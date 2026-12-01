@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="lesson-title" content="地瓜球攤的 10 分鐘認知除錯">
+  <meta name="lesson-category" content="底層理論">
+  <meta name="lesson-summary" content="拆解符號接地問題、社會線索猜測與偽陽性評量，看懂為何孩子答對卻沒真懂。">
+  <meta name="lesson-tags" content="符號接地, 偽陽性, 歷程診斷">
+  <meta name="lesson-type" content="互動沙盒">
   <title>地瓜球攤的 10 分鐘認知除錯：從符號接地到歷程診斷｜地山教育</title>
   <style>
     /* =========================================================
@@ -2319,5 +2324,34 @@
       requestAnimationFrame(tick);
     });
   </script>
+<!-- === [補丁：回到教材總目錄懸浮按鈕] === -->
+<style>
+  .dishan-back-home {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(27, 31, 38, 0.92);
+    color: #FAF8F5;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transition: all 0.2s ease;
+  }
+  .dishan-back-home:hover {
+    border-color: #F97316;
+    color: #FEF08A;
+    transform: translateY(-2px);
+  }
+</style>
+<a href="./index.html" class="dishan-back-home">← 回到教材總目錄</a>
 </body>
 </html>
