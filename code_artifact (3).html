@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地山教育｜互動教材總目錄</title>
+  <style>
+    /* =========================================================
+       設計系統變數：深色高對比美學 × 充足留白（Breathing Room）
+       ========================================================= */
+    :root {
+      --bg-canvas: #121417;
+      --bg-card: #1B1F26;
+      --bg-surface: #222730;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent-orange: #F97316;
+      --accent-orange-hover: #EA580C;
+      --accent-orange-soft: rgba(249, 115, 22, 0.14);
+      --highlight-yellow: #FEF08A;
+      --highlight-yellow-soft: rgba(254, 240, 138, 0.12);
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(249, 115, 22, 0.55);
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.42);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       主容器（最大寬度 1120px，充足留白）
+       ========================================================= */
+    .page-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* =========================================================
+       1. 頂部頁首（Header）
+       ========================================================= */
+    .site-header {
+      padding: 8px 4px;
+    }
+
+    .site-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .site-title .brand-accent {
+      color: var(--accent-orange);
+    }
+
+    .site-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 720px;
+      line-height: 1.75;
+    }
+
+    /* =========================================================
+       2. 分類篩選列（對齊四大題材）
+       ========================================================= */
+    .filter-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.28);
+    }
+
+    .filter-count {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-btn.active .filter-count {
+      background: rgba(0, 0, 0, 0.22);
+      color: #FFFFFF;
+    }
+
+    .category-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      padding-left: 6px;
+      min-height: 1.6em;
+    }
+
+    .category-desc strong {
+      color: var(--highlight-yellow);
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       3. 教材卡片網格區（Responsive Grid）
+       ========================================================= */
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .lesson-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: transform 0.28s var(--ease-smooth), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* 卡片頂部：分類標籤 ＋ 互動類型微標籤 */
+    .card-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-orange-soft);
+      color: #FDBA74;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--highlight-yellow-soft);
+      color: var(--highlight-yellow);
+      border: 1px solid rgba(254, 240, 138, 0.25);
+    }
+
+    /* 卡片主體：極簡 SVG 圖示 ＋ 標題 ＋ 兩行摘要 */
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .card-head-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .card-icon-box {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-orange);
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.4;
+      padding-top: 2px;
+    }
+
+    .card-summary {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 關鍵字標籤（最多 3 個） */
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .tag-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #CBD5E1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* 底部 CTA 按鈕 */
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .card-cta:hover {
+      background: var(--accent-orange-hover);
+    }
+
+    .card-cta .arrow {
+      transition: transform 0.2s var(--ease-smooth);
+    }
+
+    .lesson-card:hover .card-cta .arrow {
+      transform: translateX(4px);
+    }
+
+    /* =========================================================
+       空狀態提示（優雅留白）
+       ========================================================= */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--bg-card);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 64px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================
+       極簡頁尾
+       ========================================================= */
+    .site-footer {
+      margin-top: auto;
+      padding: 28px 24px 40px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    /* =========================================================
+       響應式微調（手機端）
+       ========================================================= */
+    @media (max-width: 680px) {
+      .page-wrapper {
+        padding: 32px 16px 48px;
+        gap: 28px;
+      }
+      .filter-bar {
+        padding: 8px;
+        gap: 8px;
+      }
+      .filter-btn {
+        font-size: 0.88rem;
+        padding: 9px 12px;
+      }
+      .lessons-grid {
+        grid-template-columns: 1fr;
+      }
+      .lesson-card {
+        padding: 22px 20px;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- 1. 頂部頁首 -->
+    <header class="site-header">
+      <h1 class="site-title">地山教育<span class="brand-accent">｜</span>互動教材總目錄</h1>
+      <p class="site-subtitle">把看不見的思考黑箱攤在畫面上——透過互動沙盒與視覺圖解，練習歷程除錯與概念建模。</p>
+    </header>
+
+    <!-- 2. 分類篩選列 -->
+    <section class="filter-section" aria-label="教材分類篩選">
+      <nav class="filter-bar" id="filterBar" role="tablist"></nav>
+      <p class="category-desc" id="categoryDesc"></p>
+    </section>
+
+    <!-- 3. 教材卡片網格區 -->
+    <main class="lessons-grid" id="lessonsGrid" aria-live="polite"></main>
+  </div>
+
+  <!-- 極簡頁尾 -->
+  <footer class="site-footer">地山教育</footer>
+
+  <script>
+    /* =========================================================
+       【教材資料庫：日後新增互動網頁只需在這裡加一個物件】
+       ---------------------------------------------------------
+       欄位說明：
+       - title    : 教材標題
+       - category : 分類代碼，請填寫以下四種之一：
+                    "theory"   （底層理論）
+                    "tools"    （工具實作）
+                    "cases"    （跨科實戰）
+                    "analysis" （情境思辨）
+       - type     : 互動類型微標籤（例如："實景動畫沙盒"、"互動圖解"）
+       - summary  : 兩行以內的精簡摘要
+       - tags     : 關鍵字陣列（建議最多 3 個）
+       - url      : 網頁相對路徑
+                    ※ 若放資料夾內（如 sweet-potato/index.html），填 "./sweet-potato/"
+                    ※ 若直接放根目錄（如 sweet-potato.html），改填 "./sweet-potato.html"
+       - icon     : 圖示代碼，可選："sandbox" | "diagram" | "cards" | "matrix" | "analysis"
+       ========================================================= */
+    const LESSONS = [
+      {
+        title: "地瓜球攤的 10 分鐘認知除錯",
+        category: "theory",
+        type: "實景動畫沙盒",
+        summary: "從生活算術對話拆解「符號接地問題」與「社會線索猜測」，親手操作變數看見偽陽性假懂的成因。",
+        tags: ["符號接地", "偽陽性攔截", "歷程診斷"],
+        url: "./sweet-potato/", // 若檔案直接放根目錄，請改為 "./sweet-potato.html"
+        icon: "sandbox"
+      }
+
+      /* -------------------------------------------------------
+         【未來新增教材範例】直接複製以下區塊、取消註解並修改內容：
+         -------------------------------------------------------
+      ,{
+        title: "策略卡 5.0：詳解逆向邏輯鏈追蹤",
+        category: "tools",
+        type: "互動圖解",
+        summary: "透過「左側線索、右側目標、中央邏輯」三區佈局，把被動看懂詳解轉化為主動意元解構。",
+        tags: ["策略卡", "範例效應", "意元解構"],
+        url: "./strategy-cards/",
+        icon: "cards"
+      }
+      */
+    ];
+
+    /* =========================================================
+       四大題材分類定義（完全對齊頻道架構）
+       ========================================================= */
+    const CATEGORIES = [
+      { key: "all",      label: "全部教材", desc: "瀏覽所有已上線的互動沙盒與視覺圖解教材。" },
+      { key: "theory",   label: "底層理論", desc: "認知心理學與除錯機制：工作記憶、符號接地、真假理解與流暢性錯覺。" },
+      { key: "tools",    label: "工具實作", desc: "三區白板、四象限問題矩陣、《策略卡》與《思辨卡》操作演練。" },
+      { key: "cases",    label: "跨科實戰", desc: "國英數自社考卷除錯、概念建模與高通路遷移實例。" },
+      { key: "analysis", label: "情境思辨", desc: "生活、教學現場與職場溝通案例的結構拆解。" }
+    ];
+
+    /* =========================================================
+       極簡內嵌 SVG 圖示庫（零外部依賴）
+       ========================================================= */
+    const ICONS = {
+      sandbox: `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <polygon points="10 8 15 10 10 12 10 8" fill="currentColor" stroke="none" />
+          <line x1="7" y1="20" x2="17" y2="20" />
+          <circle cx="11" cy="20" r="1.5" fill="currentColor" />
+        </svg>`,
+      diagram: `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="6" height="6" rx="1.5" />
+          <rect x="15" y="3" width="6" height="6" rx="1.5" />
+          <rect x="9" y="15" width="6" height="6" rx="1.5" />
+          <path d="M6 9v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9" />
+          <line x1="12" y1="14" x2="12" y2="15" />
+        </svg>`,
+      cards: `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="12" height="16" rx="2" />
+          <path d="M15 8h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-4" />
+          <line x1="6.5" y1="10" x2="11.5" y2="10" />
+          <line x1="6.5" y1="14" x2="10.5" y2="14" />
+        </svg>`,
+      matrix: `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="12" y1="3" x2="12" y2="21" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+        </svg>`,
+      analysis: `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          <line x1="8" y1="11" x2="14" y2="11" />
+          <line x1="11" y1="8" x2="11" y2="14" />
+        </svg>`
+    };
+
+    /* =========================================================
+       狀態與渲染引擎
+       ========================================================= */
+    let activeCategory = "all";
+
+    function getCategoryLabel(key) {
+      const found = CATEGORIES.find(c => c.key === key);
+      return found ? found.label : key;
+    }
+
+    function getCategoryCount(key) {
+      if (key === "all") return LESSONS.length;
+      return LESSONS.filter(item => item.category === key).length;
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat.key === activeCategory;
+        const count = getCategoryCount(cat.key);
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            class="filter-btn ${isActive ? "active" : ""}"
+            data-cat="${cat.key}"
+          >
+            <span>${cat.label}</span>
+            <span class="filter-count">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      const currentCat = CATEGORIES.find(c => c.key === activeCategory);
+      const descEl = document.getElementById("categoryDesc");
+      descEl.innerHTML = currentCat
+        ? `<strong>${currentCat.label}：</strong>${currentCat.desc}`
+        : "";
+
+      bar.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilterBar();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("lessonsGrid");
+      const filtered = activeCategory === "all"
+        ? LESSONS
+        : LESSONS.filter(item => item.category === activeCategory);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+            <p class="empty-text">此分類互動教材建置中，敬請期待。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(lesson => {
+        const iconSvg = ICONS[lesson.icon] || ICONS.sandbox;
+        const catLabel = getCategoryLabel(lesson.category);
+        const tagsHtml = (lesson.tags || []).slice(0, 3)
+          .map(tag => `<span class="tag-pill"># ${tag}</span>`)
+          .join("");
+
+        return `
+          <article class="lesson-card">
+            <div class="card-meta-top">
+              <span class="cat-badge">${catLabel}</span>
+              <span class="type-badge">${lesson.type}</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-head-row">
+                <div class="card-icon-box">${iconSvg}</div>
+                <h2 class="card-title">${lesson.title}</h2>
+              </div>
+              <p class="card-summary">${lesson.summary}</p>
+              <div class="card-tags">${tagsHtml}</div>
+            </div>
+
+            <a class="card-cta" href="${lesson.url}">
+              <span>進入互動網頁</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderFilterBar();
+      renderGrid();
+    });
+
+    // === [JS_APPEND_HERE] ===
+  </script>
+</body>
+</html>
