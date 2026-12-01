@@ -1,0 +1,107 @@
+name: Auto Update Lessons & Deploy Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "lessons.js"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan HTML files and generate lessons.js
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const lessons = [];
+
+          function getMeta(html, name) {
+            const re1 = new RegExp(`<meta\\s+[^>]*name=["']${name}["'][^>]*content=["']([^"']*)["']`, 'i');
+            const re2 = new RegExp(`<meta\\s+[^>]*content=["']([^"']*)["'][^>]*name=["']${name}["']`, 'i');
+            const m = html.match(re1) || html.match(re2);
+            return m ? m[1].trim() : '';
+          }
+
+          function getTitle(html, fallback) {
+            const metaTitle = getMeta(html, 'lesson-title');
+            if (metaTitle) return metaTitle;
+            const m = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+            return (m && m[1].trim()) ? m[1].trim() : fallback;
+          }
+
+          function parseFile(filePath, href, fallbackName) {
+            const html = fs.readFileSync(filePath, 'utf8');
+            const title = getTitle(html, fallbackName);
+            const category = getMeta(html, 'lesson-category') || '底層理論';
+            const summary =
+              getMeta(html, 'lesson-summary') ||
+              getMeta(html, 'description') ||
+              '點擊進入互動教學網頁，透過視覺模型與動態操作掌握核心概念。';
+            const tagsRaw = getMeta(html, 'lesson-tags');
+            const tags = tagsRaw
+              ? tagsRaw.split(/[,，、]/).map(s => s.trim()).filter(Boolean)
+              : ['互動教材'];
+            const type = getMeta(html, 'lesson-type') || '互動教材';
+
+            lessons.push({ title, category, summary, tags, type, href });
+          }
+
+          const entries = fs.readdirSync('.', { withFileTypes: true });
+          for (const entry of entries) {
+            if (entry.isFile() && entry.name.endsWith('.html') && entry.name !== 'index.html') {
+              parseFile(entry.name, `./${entry.name}`, entry.name.replace(/\.html$/i, ''));
+            } else if (entry.isDirectory() && !entry.name.startsWith('.')) {
+              const subIndex = path.join(entry.name, 'index.html');
+              if (fs.existsSync(subIndex)) {
+                parseFile(subIndex, `./${entry.name}/`, entry.name);
+              }
+            }
+          }
+
+          lessons.sort((a, b) => a.href.localeCompare(b.href));
+
+          const output = `// 此檔案由 GitHub Actions 自動掃描生成，請勿手動修改\nwindow.LESSONS = ${JSON.stringify(lessons, null, 2)};\n`;
+          fs.writeFileSync('lessons.js', output, 'utf8');
+          console.log(`已自動生成 lessons.js，共收錄 ${lessons.length} 份教材。`);
+          EOF
+
+      - name: Commit updated lessons.js
+        run: |
+          git add lessons.js
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: auto-update lessons.js"
+            git push
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
