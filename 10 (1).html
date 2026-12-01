@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地瓜球攤的 10 分鐘認知除錯：從符號接地到歷程診斷｜地山教育</title>
+  <style>
+    /* =========================================================
+       設計系統變數：深色高對比美學 × 充足留白（Breathing Room）
+       ========================================================= */
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --bg-surface: #222730;
+      --bg-card-light: #FAF8F5;
+      --text-on-dark: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-on-light: #181A1F;
+      --text-light-muted: #4B5563;
+
+      --accent-orange: #F97316;
+      --accent-orange-hover: #EA580C;
+      --highlight-yellow: #FEF08A;
+
+      --status-green: #22C55E;
+      --status-amber: #F59E0B;
+      --status-red: #EF4444;
+      --status-cyan: #06B6D4;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-light: #E6E1D8;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.28);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-on-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 螢光黃筆刷高亮 */
+    .hl {
+      background: linear-gradient(180deg, transparent 14%, var(--highlight-yellow) 14%, var(--highlight-yellow) 88%, transparent 88%);
+      color: var(--text-on-light);
+      padding: 0 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .hl-dark {
+      background-color: var(--highlight-yellow);
+      color: #181A1F;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* =========================================================
+       頁面主容器（寬鬆留白：1160px / padding: 36px 24px 64px）
+       ========================================================= */
+    .app-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    /* 極簡標頭：主標 + 一行副標，無雜訊徽章 */
+    .hero-header {
+      margin-bottom: 32px;
+      padding: 8px 4px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 780px;
+    }
+
+    /* 四分頁導覽列 */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      margin-bottom: 32px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 13px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadePanel 0.3s var(--ease-smooth);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       分頁 1｜頂部動畫沙盒容器
+       ========================================================= */
+    .sandbox-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .sandbox-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* 單一綜合狀態膠囊 */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .status-pill.is-green {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86EFAC;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .status-pill.is-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .status-pill.is-red {
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .status-pill.is-cyan {
+      background: rgba(6, 182, 212, 0.14);
+      color: #67E8F9;
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .tool-btn.active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      border-color: var(--accent-orange);
+    }
+
+    .tool-btn.play-btn {
+      color: #FDBA74;
+      border-color: rgba(249, 115, 22, 0.4);
+      margin-right: 4px;
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .svg-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-md);
+      background: #14181F;
+      border: 1px solid var(--border-subtle);
+    }
+
+    #sandboxSvg {
+      display: block;
+      width: 100%;
+      min-width: 960px;
+      height: auto;
+      user-select: none;
+    }
+
+    .station-group {
+      cursor: pointer;
+    }
+
+    .station-group:hover .station-box {
+      stroke: rgba(255, 255, 255, 0.24);
+    }
+
+    /* =========================================================
+       分頁 1｜中段雙欄（左：實驗控制台 1.15fr ｜ 右：儀表板 0.85fr）
+       ========================================================= */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      margin-bottom: 32px;
+      align-items: stretch;
+    }
+
+    .dark-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 控制區標題與醒目連動提示（強制規範） */
+    .control-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .linkage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--highlight-yellow);
+      color: #181A1F;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(254, 240, 138, 0.2);
+    }
+
+    .linkage-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    .control-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .control-row-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .segment-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: #CBD5E1;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: var(--accent-orange);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active-green {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--status-green);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.active-cyan {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: var(--status-cyan);
+      color: #FFFFFF;
+    }
+
+    .slider-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+    }
+
+    .slider-readout {
+      font-weight: 800;
+      color: var(--accent-orange);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* 儀表板區 */
+    .dash-bar {
+      transition: width 0.5s var(--ease-smooth), fill 0.3s ease;
+    }
+
+    .dash-verdict {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: #14181F;
+      border-left: 3px solid var(--accent-orange);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+      color: #E2E8F0;
+      line-height: 1.65;
+    }
+
+    .model-disclaimer {
+      margin-top: auto;
+      padding-top: 14px;
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       米白圓角 Easy Read 解說卡（#FAF8F5 + CSS Grid 抽屜）
+       ========================================================= */
+    .easy-card {
+      background: var(--bg-card-light);
+      color: var(--text-on-light);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .easy-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .easy-tag {
+      display: inline-block;
+      background: #181A1F;
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .easy-hint {
+      font-size: 0.84rem;
+      color: var(--text-light-muted);
+    }
+
+    .easy-title {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-on-light);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .easy-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .easy-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.98rem;
+      color: var(--text-on-light);
+    }
+
+    .easy-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-orange);
+      font-weight: 900;
+    }
+
+    /* 現代 CSS Grid 0fr -> 1fr 防裁切折疊抽屜 */
+    .accordion-trigger {
+      width: 100%;
+      appearance: none;
+      background: rgba(24, 26, 31, 0.05);
+      border: 1px solid rgba(24, 26, 31, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text-on-light);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .accordion-trigger:hover {
+      background: rgba(249, 115, 22, 0.1);
+    }
+
+    .accordion-trigger.is-dark {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-subtle);
+      color: #E2E8F0;
+    }
+
+    .accordion-trigger.is-dark:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .accordion-icon {
+      font-size: 0.82rem;
+      transition: transform 0.3s var(--ease-smooth);
+    }
+
+    .accordion-item.open > .accordion-trigger .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s var(--ease-smooth);
+    }
+
+    .accordion-item.open > .accordion-grid {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-content {
+      padding: 16px 6px 4px;
+      font-size: 0.95rem;
+      color: var(--text-light-muted);
+      line-height: 1.75;
+    }
+
+    .accordion-content.is-dark {
+      color: #CBD5E1;
+      padding: 14px 4px 2px;
+    }
+
+    /* =========================================================
+       分頁 2｜流程與異常分支圖
+       ========================================================= */
+    .scenario-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .scenario-btn {
+      appearance: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .scenario-btn:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .scenario-btn.active {
+      background: rgba(249, 115, 22, 0.14);
+      border-color: var(--accent-orange);
+    }
+
+    .scenario-btn strong {
+      display: block;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .scenario-btn span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+
+    .flow-board {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .flow-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .flow-row.split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .flow-node {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      transition: opacity 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .flow-row.split .flow-node {
+      max-width: none;
+    }
+
+    .flow-node.dimmed {
+      opacity: 0.35;
+    }
+
+    .flow-node.hl-orange {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35);
+    }
+
+    .flow-node.hl-green {
+      border-color: var(--status-green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+
+    .flow-node.hl-amber {
+      border-color: var(--status-amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+
+    .flow-node.hl-red {
+      border-color: var(--status-red);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+    }
+
+    .flow-node.hl-cyan {
+      border-color: var(--status-cyan);
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35);
+    }
+
+    .flow-step-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .flow-node h3 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .flow-node p {
+      font-size: 0.92rem;
+      color: #CBD5E1;
+      margin-bottom: 14px;
+    }
+
+    .flow-svg-link {
+      display: block;
+      width: 100%;
+      height: 44px;
+      overflow: visible;
+    }
+
+    /* =========================================================
+       分頁 3｜雙碼對照與 Easy Read 詳解
+       ========================================================= */
+    .section-heading {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 18px;
+    }
+
+    .vs-block {
+      margin-bottom: 32px;
+    }
+
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .vs-card-light {
+      background: var(--bg-card-light);
+      color: var(--text-on-light);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      border: 1px solid var(--border-light);
+    }
+
+    .vs-card-light h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(24, 26, 31, 0.08);
+    }
+
+    .vs-card-light ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 0.95rem;
+    }
+
+    .vs-card-light li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .vs-card-light li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-orange);
+      font-weight: 900;
+    }
+
+    .vs-badge-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .concept-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .concept-card {
+      background: var(--bg-card-light);
+      color: var(--text-on-light);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      border: 1px solid var(--border-light);
+    }
+
+    .concept-top {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .concept-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-md);
+      background: #1B1F26;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .concept-top h4 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .concept-top p {
+      font-size: 0.95rem;
+      color: var(--text-light-muted);
+    }
+
+    /* =========================================================
+       分頁 4｜情境認知檢核
+       ========================================================= */
+    .quiz-progress-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .quiz-bar-wrap {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .quiz-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .quiz-track {
+      height: 10px;
+      background: var(--bg-surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quiz-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-orange), var(--status-green));
+      transition: width 0.45s var(--ease-smooth);
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: 24px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card-light);
+      color: var(--text-on-light);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      border: 1px solid var(--border-light);
+    }
+
+    .quiz-num {
+      display: inline-block;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-question {
+      font-size: 1.1rem;
+      font-weight: 800;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quiz-opt {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid #DDD8CE;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-on-light);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.5;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent-orange);
+      background: #FFF7ED;
+    }
+
+    .quiz-opt.is-correct {
+      border-color: var(--status-green);
+      background: #F0FDF4;
+      color: #14532D;
+    }
+
+    .quiz-opt.is-wrong {
+      border-color: var(--status-red);
+      background: #FEF2F2;
+      color: #7F1D1D;
+    }
+
+    .quiz-feedback-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s var(--ease-smooth);
+    }
+
+    .quiz-feedback-grid.open {
+      grid-template-rows: 1fr;
+    }
+
+    .quiz-feedback-inner {
+      overflow: hidden;
+    }
+
+    .quiz-feedback-box {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      color: #F1F5F9;
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    .jump-btn {
+      margin-top: 14px;
+      appearance: none;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .jump-btn:hover {
+      background: var(--accent-orange-hover);
+    }
+
+    /* =========================================================
+       極簡頁尾
+       ========================================================= */
+    .site-footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    /* =========================================================
+       響應式適配（平板與行動端）
+       ========================================================= */
+    @media (max-width: 960px) {
+      .mobile-scroll-hint {
+        display: block;
+      }
+      .mid-grid {
+        grid-template-columns: 1fr;
+      }
+      .scenario-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .vs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app-container {
+        padding: 24px 16px 48px;
+      }
+      .tab-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sandbox-panel,
+      .dark-card,
+      .easy-card,
+      .flow-board,
+      .vs-card-light,
+      .concept-card,
+      .quiz-card {
+        padding: 20px;
+      }
+      .flow-row.split {
+        grid-template-columns: 1fr;
+      }
+      .scenario-strip {
+        grid-template-columns: 1fr;
+      }
+      .concept-top {
+        grid-template-columns: 1fr;
+      }
+      .concept-icon {
+        width: 58px;
+        height: 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 極簡頂部標頭 -->
+    <header class="hero-header">
+      <h1 class="hero-title">地瓜球攤的 10 分鐘認知除錯：從符號接地到歷程診斷</h1>
+      <p class="hero-subtitle">透視「30 元秒答、35 元亂猜」背後的資料型別錯位，看見 0 到 1 認知對齊的關鍵歷程。</p>
+    </header>
+
+    <!-- 四分頁導覽列 -->
+    <nav class="tab-nav" role="tablist" aria-label="主要導覽">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab1">分頁 1｜實景互動沙盒</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab2">分頁 2｜流程與異常分支圖</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab3">分頁 3｜雙碼對照與詳解</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab4">分頁 4｜情境認知檢核</button>
+    </nav>
+
+    <!-- =========================================================
+         分頁 1｜實景互動沙盒
+         ========================================================= -->
+    <section id="tab1" class="tab-panel active" role="tabpanel">
+      <!-- 頂部動態沙盒展示區 -->
+      <div class="sandbox-panel" id="sandboxAnchor">
+        <div class="sandbox-toolbar">
+          <div id="statusPill" class="status-pill is-red">
+            <span class="status-dot"></span>
+            <span id="statusPillText">亂猜當機・偽陽性警戒</span>
+          </div>
+
+          <div class="toolbar-controls">
+            <button id="playPauseBtn" class="tool-btn play-btn" type="button">⏸ 暫停</button>
+            <button class="tool-btn station-step" data-station="1" type="button">站 1</button>
+            <button class="tool-btn station-step active" data-station="2" type="button">站 2</button>
+            <button class="tool-btn station-step" data-station="3" type="button">站 3</button>
+            <button class="tool-btn station-step" data-station="4" type="button">站 4</button>
+          </div>
+        </div>
+
+        <div class="mobile-scroll-hint">← 可左右滑動檢視完整場景 →</div>
+
+        <div class="svg-scroll-wrap">
+          <!-- 純向量 SVG 實景畫布（極簡關鍵詞＋寬鬆留白） -->
+          <svg id="sandboxSvg" viewBox="0 0 1120 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="地瓜球攤認知除錯實景動態沙盒">
+            <defs>
+              <pattern id="subtleGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+              </pattern>
+
+              <linearGradient id="coinGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FDE047" />
+                <stop offset="100%" stop-color="#D97706" />
+              </linearGradient>
+
+              <linearGradient id="cyanBeam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#06B6D4" stop-opacity="0" />
+                <stop offset="50%" stop-color="#06B6D4" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#06B6D4" stop-opacity="0" />
+              </linearGradient>
+
+              <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+
+              <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#F97316" />
+              </marker>
+              <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#22C55E" />
+              </marker>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444" />
+              </marker>
+              <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+              </marker>
+              <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4" />
+              </marker>
+            </defs>
+
+            <!-- 背景與淡網格 -->
+            <rect x="0" y="0" width="1120" height="480" fill="#14181F" />
+            <rect x="0" y="0" width="1120" height="480" fill="url(#subtleGrid)" />
+
+            <!-- ================= 連接軌道層 ================= -->
+            <!-- 站 1 -> 站 2 -->
+            <path d="M 248 220 L 284 220" stroke="#28303E" stroke-width="6" stroke-linecap="round" />
+            <path id="track12" d="M 248 220 L 284 220" stroke="#F97316" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrOrange)" />
+
+            <!-- 站 2 -> 站 3 -->
+            <path d="M 508 220 L 544 220" stroke="#28303E" stroke-width="6" stroke-linecap="round" />
+            <path id="track23" d="M 508 220 L 544 220" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrRed)" />
+
+            <!-- 站 3 -> 站 4 -->
+            <path d="M 808 220 L 844 220" stroke="#28303E" stroke-width="6" stroke-linecap="round" />
+            <path id="track34" d="M 808 220 L 844 220" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrAmber)" />
+
+            <!-- 歷程診斷攔截回流導引（站 4 -> 站 2 硬幣接地） -->
+            <g id="returnPathGroup" opacity="0">
+              <path id="trackReturn" d="M 970 408 L 970 446 L 396 446 L 396 414" fill="none" stroke="#06B6D4" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#arrCyan)" />
+              <rect x="614" y="432" width="144" height="28" rx="14" fill="#0D2832" stroke="#06B6D4" stroke-width="1.5" />
+              <text x="686" y="450" text-anchor="middle" fill="#67E8F9" font-size="12.5" font-weight="800">退回硬幣接地</text>
+            </g>
+
+            <!-- ================= 站 1｜地瓜球攤 ================= -->
+            <g class="station-group" data-station="1" id="svgSt1">
+              <rect class="station-box" x="24" y="34" width="224" height="374" rx="16" fill="#1B1F26" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <text x="136" y="68" text-anchor="middle" fill="#F1F5F9" font-size="14" font-weight="800">站 1｜地瓜球攤</text>
+
+              <!-- 極簡地瓜球攤車 -->
+              <g transform="translate(56, 114)">
+                <path d="M 0 24 L 16 0 L 144 0 L 160 24 Z" fill="#F97316" />
+                <path d="M 38 0 L 32 24 L 62 24 L 64 0 Z" fill="#FEF08A" opacity="0.9" />
+                <path d="M 96 0 L 96 24 L 126 24 L 122 0 Z" fill="#FEF08A" opacity="0.9" />
+                <rect x="14" y="24" width="5" height="62" fill="#475569" />
+                <rect x="141" y="24" width="5" height="62" fill="#475569" />
+                <!-- 金黃地瓜球 -->
+                <circle cx="62" cy="76" r="8" fill="url(#coinGold)" />
+                <circle cx="80" cy="72" r="8.5" fill="url(#coinGold)" />
+                <circle cx="98" cy="76" r="8" fill="url(#coinGold)" />
+                <!-- 攤車櫃體 -->
+                <rect x="8" y="80" width="144" height="48" rx="8" fill="#252C38" />
+                <!-- 動態價格牌 -->
+                <rect x="42" y="90" width="76" height="28" rx="6" fill="#121417" stroke="#F97316" stroke-width="1.5" />
+                <text id="svgPriceTag" x="80" y="109" text-anchor="middle" fill="#FEF08A" font-size="15" font-weight="900">$35</text>
+                <!-- 輪子 -->
+                <circle cx="36" cy="134" r="9" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                <circle cx="124" cy="134" r="9" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+              </g>
+
+              <!-- 付 $50 氣泡 -->
+              <rect x="76" y="284" width="120" height="36" rx="18" fill="#222730" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" />
+              <text x="136" y="307" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="800">付 $50</text>
+
+              <!-- 底部極簡狀態字 -->
+              <text id="svgSt1Foot" x="136" y="376" text-anchor="middle" fill="#94A3B8" font-size="12.5" font-weight="700">原價變形題</text>
+            </g>
+
+            <!-- ================= 站 2｜型別編譯閘 ================= -->
+            <g class="station-group" data-station="2" id="svgSt2">
+              <rect class="station-box" x="284" y="34" width="224" height="374" rx="16" fill="#1B1F26" stroke="#F97316" stroke-width="2.5" />
+              <text x="396" y="68" text-anchor="middle" fill="#F1F5F9" font-size="14" font-weight="800">站 2｜型別編譯閘</text>
+
+              <!-- 旋轉齒輪 -->
+              <g id="svgGear" transform="translate(396, 152)">
+                <circle cx="0" cy="0" r="32" fill="#222730" stroke="#64748B" stroke-width="2.5" />
+                <g stroke="#94A3B8" stroke-width="6" stroke-linecap="round">
+                  <line x1="0" y1="-40" x2="0" y2="-32" />
+                  <line x1="0" y1="32" x2="0" y2="40" />
+                  <line x1="-40" y1="0" x2="-32" y2="0" />
+                  <line x1="32" y1="0" x2="40" y2="0" />
+                  <line x1="-28" y1="-28" x2="-22" y2="-22" />
+                  <line x1="22" y1="22" x2="28" y2="28" />
+                  <line x1="-28" y1="28" x2="-22" y2="22" />
+                  <line x1="22" y1="-22" x2="28" y2="-28" />
+                </g>
+                <circle cx="0" cy="0" r="14" fill="#14181F" />
+              </g>
+
+              <!-- 狀態 A：String 未接地亂碼方塊 -->
+              <g id="svgSt2String">
+                <rect x="316" y="230" width="160" height="58" rx="10" fill="#2A1624" stroke="#EF4444" stroke-width="2" />
+                <text x="396" y="266" text-anchor="middle" fill="#FCA5A5" font-size="18" font-weight="900" font-family="monospace">B D A E C</text>
+                <text x="396" y="376" text-anchor="middle" fill="#FCA5A5" font-size="12.5" font-weight="700">String 純字串</text>
+              </g>
+
+              <!-- 狀態 B：Integer 硬幣接地表徵 -->
+              <g id="svgSt2Integer" opacity="0">
+                <!-- 5 枚發光 10 元硬幣 -->
+                <g transform="translate(314, 214)" filter="url(#softGlow)">
+                  <circle cx="14" cy="14" r="12" fill="url(#coinGold)" /><text x="14" y="18" text-anchor="middle" fill="#78350F" font-size="10" font-weight="900">10</text>
+                  <circle cx="48" cy="14" r="12" fill="url(#coinGold)" /><text x="48" y="18" text-anchor="middle" fill="#78350F" font-size="10" font-weight="900">10</text>
+                  <circle cx="82" cy="14" r="12" fill="url(#coinGold)" /><text x="82" y="18" text-anchor="middle" fill="#78350F" font-size="10" font-weight="900">10</text>
+                  <circle cx="116" cy="14" r="12" fill="url(#coinGold)" /><text x="116" y="18" text-anchor="middle" fill="#78350F" font-size="10" font-weight="900">10</text>
+                  <circle cx="150" cy="14" r="12" fill="url(#coinGold)" /><text x="150" y="18" text-anchor="middle" fill="#78350F" font-size="10" font-weight="900">10</text>
+                </g>
+                <rect x="322" y="262" width="148" height="46" rx="10" fill="#112A1E" stroke="#22C55E" stroke-width="2" />
+                <text id="svgIntFormula" x="396" y="291" text-anchor="middle" fill="#86EFAC" font-size="18" font-weight="900" font-family="monospace">50 − 35</text>
+                <text x="396" y="376" text-anchor="middle" fill="#86EFAC" font-size="12.5" font-weight="700">Integer 硬幣接地</text>
+              </g>
+            </g>
+
+            <!-- ================= 站 3｜大腦處理器 ================= -->
+            <g class="station-group" data-station="3" id="svgSt3">
+              <rect class="station-box" x="544" y="34" width="264" height="374" rx="16" fill="#1B1F26" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <text x="676" y="68" text-anchor="middle" fill="#F1F5F9" font-size="14" font-weight="800">站 3｜大腦處理器</text>
+
+              <!-- 模式 1：Integer 心智數線（0–50） -->
+              <g id="svgSt3NumberLine" opacity="0">
+                <line x1="576" y1="226" x2="776" y2="226" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+                <line x1="576" y1="216" x2="576" y2="236" stroke="#94A3B8" stroke-width="2" />
+                <text x="576" y="254" text-anchor="middle" fill="#94A3B8" font-size="11">0</text>
+                <line x1="776" y1="216" x2="776" y2="236" stroke="#F8FAFC" stroke-width="2" />
+                <text x="776" y="254" text-anchor="middle" fill="#F8FAFC" font-size="11">50</text>
+
+                <!-- 動態滑動弧線與游標 -->
+                <path id="svgNumArc" d="M 776 212 Q 706 146 636 212" fill="none" stroke="#22C55E" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#arrGreen)" />
+                <circle id="svgNumCursor" cx="636" cy="226" r="8" fill="#22C55E" filter="url(#softGlow)" />
+                <text id="svgNumResult" x="676" y="138" text-anchor="middle" fill="#86EFAC" font-size="24" font-weight="900" font-family="monospace">= 15</text>
+                <text x="676" y="376" text-anchor="middle" fill="#86EFAC" font-size="12.5" font-weight="700">心智數線運算</text>
+              </g>
+
+              <!-- 模式 2：String + 30 元（記憶腳本管線） -->
+              <g id="svgSt3Script" opacity="0">
+                <rect x="574" y="156" width="204" height="92" rx="14" fill="#2B2112" stroke="#F59E0B" stroke-width="2" />
+                <text x="676" y="192" text-anchor="middle" fill="#FCD34D" font-size="14" font-weight="800">收 30・付 50</text>
+                <text x="676" y="226" text-anchor="middle" fill="#FEF08A" font-size="22" font-weight="900">→ 秒吐 20</text>
+                <text x="676" y="376" text-anchor="middle" fill="#FCD34D" font-size="12.5" font-weight="700">記憶腳本捷徑</text>
+              </g>
+
+              <!-- 模式 3：String + 35 元（社會線索猜測轉盤） -->
+              <g id="svgSt3Wheel" opacity="1">
+                <!-- 觀察大人臉色雷達眼 -->
+                <g transform="translate(676, 114)">
+                  <ellipse cx="0" cy="0" rx="22" ry="11" fill="#14181F" stroke="#F97316" stroke-width="1.8" />
+                  <circle id="svgEyePupil" cx="0" cy="0" r="5" fill="#F97316" />
+                </g>
+
+                <!-- 快速旋轉猜測轉盤 -->
+                <g id="svgGuessWheel" transform="translate(676, 224)">
+                  <circle cx="0" cy="0" r="54" fill="#2A171B" stroke="#EF4444" stroke-width="2.5" />
+                  <line x1="-54" y1="0" x2="54" y2="0" stroke="rgba(239,68,68,0.4)" stroke-width="1.5" />
+                  <line x1="0" y1="-54" x2="0" y2="54" stroke="rgba(239,68,68,0.4)" stroke-width="1.5" />
+                  <text x="-22" y="-16" text-anchor="middle" fill="#FCA5A5" font-size="13" font-weight="800">12</text>
+                  <text x="22" y="-16" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="800">8</text>
+                  <text x="-22" y="24" text-anchor="middle" fill="#FDBA74" font-size="13" font-weight="800">40</text>
+                  <text x="22" y="24" text-anchor="middle" fill="#86EFAC" font-size="13" font-weight="800">15?</text>
+                  <circle cx="0" cy="0" r="8" fill="#EF4444" />
+                </g>
+
+                <!-- 掉落隨機碎片（JS 動畫控制） -->
+                <g id="frag1"><rect x="596" y="286" width="34" height="22" rx="6" fill="#3B1D22" stroke="#EF4444" /><text x="613" y="301" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="800">12</text></g>
+                <g id="frag2"><rect x="658" y="286" width="34" height="22" rx="6" fill="#3B1D22" stroke="#F59E0B" /><text x="675" y="301" text-anchor="middle" fill="#FEF08A" font-size="11" font-weight="800">8</text></g>
+                <g id="frag3"><rect x="720" y="286" width="34" height="22" rx="6" fill="#183224" stroke="#22C55E" /><text x="737" y="301" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="800">15?</text></g>
+
+                <text x="676" y="376" text-anchor="middle" fill="#FCA5A5" font-size="12.5" font-weight="700">社會線索亂猜</text>
+              </g>
+            </g>
+
+            <!-- ================= 站 4｜評量濾鏡 ================= -->
+            <g class="station-group" data-station="4" id="svgSt4">
+              <rect class="station-box" x="844" y="34" width="252" height="374" rx="16" fill="#1B1F26" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <text x="970" y="68" text-anchor="middle" fill="#F1F5F9" font-size="14" font-weight="800">站 4｜評量濾鏡</text>
+
+              <!-- 答案檢驗盒 -->
+              <rect id="svgOutBox" x="904" y="120" width="132" height="72" rx="12" fill="#14181F" stroke="#475569" stroke-width="2" />
+              <text id="svgOutVal" x="970" y="166" text-anchor="middle" fill="#FEF08A" font-size="28" font-weight="900">15</text>
+
+              <!-- 青色歷程雷射掃描束 -->
+              <g id="svgLaser" opacity="0">
+                <rect id="svgLaserBand" x="880" y="130" width="180" height="24" fill="url(#cyanBeam)" />
+                <line id="svgLaserLine" x1="880" y1="142" x2="1060" y2="142" stroke="#06B6D4" stroke-width="2.5" filter="url(#softGlow)" />
+              </g>
+
+              <!-- 判定燈號與印章 -->
+              <circle id="svgJudgeLamp" cx="970" cy="248" r="20" fill="#22C55E" filter="url(#softGlow)" />
+              <rect id="svgStampRect" x="892" y="294" width="156" height="42" rx="10" fill="#2D161A" stroke="#EF4444" stroke-width="2" />
+              <text id="svgStampText" x="970" y="320" text-anchor="middle" fill="#FCA5A5" font-size="14" font-weight="900">偽陽性放行！</text>
+
+              <text id="svgSt4Foot" x="970" y="376" text-anchor="middle" fill="#FCD34D" font-size="12.5" font-weight="700">結果導向濾鏡</text>
+            </g>
+
+            <!-- ================= 流動訊號球（由 rAF 驅動） ================= -->
+            <circle id="dot12" cx="260" cy="220" r="6" fill="#F97316" filter="url(#softGlow)" />
+            <circle id="dot23" cx="520" cy="220" r="6" fill="#EF4444" filter="url(#softGlow)" />
+            <circle id="dot34" cx="820" cy="220" r="6" fill="#F59E0B" filter="url(#softGlow)" />
+            <circle id="dotReturn" cx="686" cy="446" r="6.5" fill="#06B6D4" opacity="0" filter="url(#softGlow)" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 中段雙欄：左實驗控制台 ＋ 右即時診斷儀表板 -->
+      <div class="mid-grid">
+        <!-- 左欄：實驗控制台（含明確連動提示） -->
+        <div class="dark-card">
+          <div class="control-header">
+            <h2 class="panel-title">實驗控制台</h2>
+            <span class="linkage-badge">
+              <span class="linkage-arrow">↑</span>
+              （調整這裡的變數，可以改變上方的動畫！）
+            </span>
+          </div>
+
+          <div class="control-list">
+            <div>
+              <span class="control-row-label">1. 題目情境</span>
+              <div class="segment-group">
+                <button class="seg-btn" data-key="price" data-val="30" type="button">30 元（熟悉腳本題）</button>
+                <button class="seg-btn active" data-key="price" data-val="35" type="button">35 元（原價變形題）</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="control-row-label">2. 符號接地狀態</span>
+              <div class="segment-group">
+                <button class="seg-btn active" data-key="grounding" data-val="string" type="button">未接地（純字串 String）</button>
+                <button class="seg-btn" data-key="grounding" data-val="integer" type="button">硬幣接地（整數 Integer）</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="control-row-label">3. 評量視角</span>
+              <div class="segment-group">
+                <button class="seg-btn active" data-key="diagnosis" data-val="result" type="button">結果導向（只看答對）</button>
+                <button class="seg-btn" data-key="diagnosis" data-val="process" type="button">歷程診斷（掃描斷點）</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="control-row-label">4. 動畫流速</span>
+              <div class="slider-box">
+                <span style="font-size:0.84rem;color:var(--text-muted);">0.5x</span>
+                <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="動畫流速" />
+                <span id="speedReadout" class="slider-readout mono">1.0x</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：即時認知診斷儀表板 -->
+        <div class="dark-card">
+          <div class="control-header" style="margin-bottom: 18px;">
+            <h2 class="panel-title">即時認知診斷儀表板</h2>
+          </div>
+
+          <svg viewBox="0 0 400 164" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三項認知指標水平柱狀圖">
+            <!-- 指標 1：實質理解度 -->
+            <text x="2" y="18" fill="#E2E8F0" font-size="13" font-weight="700">實質理解度（符號接地率）</text>
+            <text id="mVal1" x="398" y="18" text-anchor="end" fill="#FCA5A5" font-size="13" font-weight="800" font-family="monospace">12%</text>
+            <rect x="2" y="28" width="396" height="12" rx="6" fill="#252C38" />
+            <rect id="mBar1" class="dash-bar" x="2" y="28" width="48" height="12" rx="6" fill="#EF4444" />
+
+            <!-- 指標 2：偽陽性誤判風險 -->
+            <text x="2" y="74" fill="#E2E8F0" font-size="13" font-weight="700">偽陽性誤判風險</text>
+            <text id="mVal2" x="398" y="74" text-anchor="end" fill="#FCA5A5" font-size="13" font-weight="800" font-family="monospace">95%</text>
+            <rect x="2" y="84" width="396" height="12" rx="6" fill="#252C38" />
+            <rect id="mBar2" class="dash-bar" x="2" y="84" width="376" height="12" rx="6" fill="#EF4444" />
+
+            <!-- 指標 3：外在認知負荷 -->
+            <text x="2" y="130" fill="#E2E8F0" font-size="13" font-weight="700">外在認知負荷</text>
+            <text id="mVal3" x="398" y="130" text-anchor="end" fill="#FCA5A5" font-size="13" font-weight="800" font-family="monospace">92%</text>
+            <rect x="2" y="140" width="396" height="12" rx="6" fill="#252C38" />
+            <rect id="mBar3" class="dash-bar" x="2" y="140" width="364" height="12" rx="6" fill="#EF4444" />
+          </svg>
+
+          <div id="dashVerdict" class="dash-verdict">
+            <!-- JS 動態填入精簡診斷評語 -->
+          </div>
+
+          <div class="model-disclaimer">※ 此為示意模型</div>
+        </div>
+      </div>
+
+      <!-- 底部：工作站 Easy Read 即時解說卡 -->
+      <article class="easy-card">
+        <div class="easy-meta">
+          <span id="easyTag" class="easy-tag">站 2｜型別編譯閘</span>
+          <span class="easy-hint">點擊上方任一工作站可切換解說</span>
+        </div>
+        <h2 id="easyTitle" class="easy-title"></h2>
+        <ul id="easyBullets" class="easy-list"></ul>
+
+        <div class="accordion-item" id="stationDrawer">
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span>展開深度認知心理學機制</span>
+            <span class="accordion-icon">▼</span>
+          </button>
+          <div class="accordion-grid">
+            <div class="accordion-inner">
+              <div id="easyDeep" class="accordion-content"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         分頁 2｜流程與異常分支圖
+         ========================================================= -->
+    <section id="tab2" class="tab-panel" role="tabpanel">
+      <div class="scenario-strip" aria-label="情境快速切換">
+        <button class="scenario-btn" data-scen="1" type="button">
+          <strong>1. 腳本秒答偽陽性</strong>
+          <span>30 元・未接地・結果導向</span>
+        </button>
+        <button class="scenario-btn active" data-scen="2" type="button">
+          <strong>2. 漲價亂猜當機</strong>
+          <span>35 元・未接地・結果導向</span>
+        </button>
+        <button class="scenario-btn" data-scen="3" type="button">
+          <strong>3. 歷程診斷攔截</strong>
+          <span>35 元・未接地・歷程診斷</span>
+        </button>
+        <button class="scenario-btn" data-scen="4" type="button">
+          <strong>4. 硬幣接地成功</strong>
+          <span>35 元・硬幣接地・歷程診斷</span>
+        </button>
+      </div>
+
+      <div class="flow-board">
+        <!-- 層級 1：提問輸入 -->
+        <div class="flow-row">
+          <div id="fNodeInput" class="flow-node hl-orange">
+            <span class="flow-step-label">步驟 1｜生活情境輸入</span>
+            <h3 id="fInputTitle">地瓜球攤提問：小包 35 元，付 50 元要找多少？</h3>
+            <p>父親試圖進行生活算術啟蒙，尚未確認孩子對抽象數字是否具備真實數量感。</p>
+            <div class="accordion-item">
+              <button class="accordion-trigger is-dark" type="button" aria-expanded="false">
+                <span>常見教學／考試盲點</span>
+                <span class="accordion-icon">▼</span>
+              </button>
+              <div class="accordion-grid">
+                <div class="accordion-inner">
+                  <div class="accordion-content is-dark">
+                    受限於<span class="hl-dark">知識的詛咒</span>，精熟運算的成人早已將加減自動化，預設孩子已站在「1」的起跑點，忽略對方其實停留在把數字當作無意義文字的「0」。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 連接箭頭 1 -> 2 -->
+        <svg class="flow-svg-link" viewBox="0 0 800 44" preserveAspectRatio="none">
+          <path id="fPathLeft" d="M 400 0 L 400 18 L 200 18 L 200 38" fill="none" stroke="#22C55E" stroke-width="2.5" marker-end="url(#arrGreen)" />
+          <path id="fPathRight" d="M 400 0 L 400 18 L 600 18 L 600 38" fill="none" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arrRed)" />
+        </svg>
+
+        <!-- 層級 2：型別編譯與處理分叉 -->
+        <div class="flow-row split">
+          <div id="fNodeInt" class="flow-node">
+            <span class="flow-step-label">分支 A｜硬幣接地（Integer）</span>
+            <h3>心智數線啟動，穩定推演找零</h3>
+            <p>透過 5 枚十元硬幣與實體地瓜球綁定數量，無論售價是 30 元或變形為 35 元，都能在心智數線上精準扣除。</p>
+            <div class="accordion-item">
+              <button class="accordion-trigger is-dark" type="button" aria-expanded="false">
+                <span>常見教學／考試盲點</span>
+                <span class="accordion-icon">▼</span>
+              </button>
+              <div class="accordion-grid">
+                <div class="accordion-inner">
+                  <div class="accordion-content is-dark">
+                    唯有完成「0 到 1」的符號接地，學習才具備遷移力；面對數字改動或素養變形題時不會當機。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="fNodeStr" class="flow-node">
+            <span class="flow-step-label">分支 B｜未接地（String）</span>
+            <h3 id="fStrTitle">腳本失效 → 啟動社會線索亂猜</h3>
+            <p id="fStrDesc">算式退化為亂碼 B D A E C，孩子緊盯大人臉色隨機喊出數字，直到蒙中 5 與 15 獲得讚美。</p>
+            <div class="accordion-item">
+              <button class="accordion-trigger is-dark" type="button" aria-expanded="false">
+                <span>常見教學／考試盲點</span>
+                <span class="accordion-icon">▼</span>
+              </button>
+              <div class="accordion-grid">
+                <div class="accordion-inner">
+                  <div class="accordion-content is-dark">
+                    如同成人被問「<span class="hl-dark">1 個不思議減掉 3 個垓是多少</span>」瞬間當機。國高中生背熟講義公式卻在變形題空白，本質完全相同。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 連接箭頭 2 -> 3 -->
+        <svg class="flow-svg-link" viewBox="0 0 800 44" preserveAspectRatio="none">
+          <path id="fEndLeft" d="M 200 0 L 200 38" fill="none" stroke="#F59E0B" stroke-width="2.5" marker-end="url(#arrAmber)" />
+          <path id="fEndRight" d="M 600 0 L 600 38" fill="none" stroke="#06B6D4" stroke-width="2.5" marker-end="url(#arrCyan)" />
+          <line x1="200" y1="18" x2="600" y2="18" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-dasharray="5 5" />
+        </svg>
+
+        <!-- 層級 3：評量結果分叉 -->
+        <div class="flow-row split">
+          <div id="fNodeResult" class="flow-node">
+            <span class="flow-step-label">評量 A｜結果導向</span>
+            <h3>流暢性錯覺、偽陽性放行與歸因偏誤</h3>
+            <p>只要最終說出正解就給予讚美並推進進度；一旦後續卡關，常錯誤歸因為「粗心」或「數理天賦不佳」。</p>
+            <div class="accordion-item">
+              <button class="accordion-trigger is-dark" type="button" aria-expanded="false">
+                <span>常見教學／考試盲點</span>
+                <span class="accordion-icon">▼</span>
+              </button>
+              <div class="accordion-grid">
+                <div class="accordion-inner">
+                  <div class="accordion-content is-dark">
+                    把「靠猜測或語音腳本湊出正解」誤認成教會了，無意間強化孩子「看臉色猜題」的生存策略。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="fNodeProcess" class="flow-node">
+            <span class="flow-step-label">評量 B｜歷程層級診斷</span>
+            <h3>即時攔截偽陽性，退回實體硬幣完成 0→1 對齊</h3>
+            <p>優先檢核「答案如何產出」，揪出 String 型別錯位後暫停抽象追問，改以實體操作重建符號意義。</p>
+            <div class="accordion-item">
+              <button class="accordion-trigger is-dark" type="button" aria-expanded="false">
+                <span>常見教學／考試盲點</span>
+                <span class="accordion-icon">▼</span>
+              </button>
+              <div class="accordion-grid">
+                <div class="accordion-inner">
+                  <div class="accordion-content is-dark">
+                    歷程除錯不急著推「1 到 10」的速解，而是先把「0 到 1」的邏輯斷點外顯化並徹底修補。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 3｜雙碼對照與 Easy Read 詳解
+         ========================================================= -->
+    <section id="tab3" class="tab-panel" role="tabpanel">
+      <!-- VS 對比組 1 -->
+      <div class="vs-block">
+        <h2 class="section-heading">對照 1｜大腦資料型別錯位</h2>
+        <div class="vs-grid">
+          <div class="vs-card-light">
+            <h3>父親的大腦：整數（Integer）</h3>
+            <ul>
+              <li>數字連結至內在<span class="hl">心智數線</span>，具備明確的大小與距離感。</li>
+              <li>理解「減」與「等於」的實質操作，能自由處理 30 或 35 的變動。</li>
+              <li>如同成人直覺運算「百、千、萬」的真實規模。</li>
+            </ul>
+          </div>
+          <div class="vs-badge-wrap"><div class="vs-circle">VS</div></div>
+          <div class="vs-card-light">
+            <h3>女兒的大腦：字串（String）</h3>
+            <ul>
+              <li>知道數字是「數量詞」類別，但超出範圍就退化成<span class="hl">無法運算的純文字</span>。</li>
+              <li>算式 <span class="mono">50−30=20</span> 聽起來像無意義亂碼 <span class="mono">B D A E C</span>。</li>
+              <li>如同成人被問「<span class="hl">1 個不思議減掉 3 個垓是多少</span>」時瞬間當機。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- VS 對比組 2 -->
+      <div class="vs-block">
+        <h2 class="section-heading">對照 2｜四種教學角色的處置視角</h2>
+        <div class="vs-grid">
+          <div class="vs-card-light">
+            <h3>傳統結果導向（父母／補習班／專科家教）</h3>
+            <ul>
+              <li><strong>父母：</strong>靠生活直覺重複拆解提問，易把猜中誤判為懂了，強化看臉色猜題。</li>
+              <li><strong>補習班：</strong>講求進度與速解口訣，讓學生把題型背成更高階的「長字串」。</li>
+              <li><strong>專科家教：</strong>擅長「1 到 10」的優雅推導，卻受<span class="hl">知識的詛咒</span>跨過 0 到 1 斷層。</li>
+            </ul>
+          </div>
+          <div class="vs-badge-wrap"><div class="vs-circle">VS</div></div>
+          <div class="vs-card-light">
+            <h3>認知教練（0 到 1 歷程除錯）</h3>
+            <ul>
+              <li>不預設師生認知同步，優先檢核<span class="hl">答案產出歷程</span>。</li>
+              <li>即時攔截靠腳本或亂猜蒙對的<span class="hl">偽陽性表現</span>。</li>
+              <li>偵測到型別錯位時，退回 5 枚十元硬幣等物理表徵，先建立符號與數量連結。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 張極簡 SVG 圖示 ＋ Easy Read 折疊概念卡 -->
+      <h2 class="section-heading">四大核心認知心理學機制</h2>
+      <div class="concept-stack">
+        <div class="concept-card accordion-item">
+          <div class="concept-top">
+            <div class="concept-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <line x1="6" y1="28" x2="38" y2="28" stroke="#22C55E" stroke-width="3" stroke-linecap="round" />
+                <circle cx="13" cy="28" r="4" fill="#FEF08A" />
+                <circle cx="31" cy="28" r="4" fill="#22C55E" />
+                <path d="M 31 20 Q 22 8 13 20" stroke="#F97316" stroke-width="2.5" stroke-dasharray="4 3" />
+              </svg>
+            </div>
+            <div>
+              <h4>1. 符號接地問題與心智數線</h4>
+              <p>抽象數字必須錨定在真實數量感上，否則大腦無法執行實質加減運算。</p>
+            </div>
+          </div>
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span>展開生活類比與處方</span>
+            <span class="accordion-icon">▼</span>
+          </button>
+          <div class="accordion-grid">
+            <div class="accordion-inner">
+              <div class="accordion-content">
+                女兒首輪秒答 20，其實是靠聽覺背下買賣場域的固定台詞「<span class="hl">收你 A、付 B、找 C</span>」。一旦停止抽象口頭追問，改拿 <span class="hl">5 枚十元硬幣與實體地瓜球</span>讓孩子親手數出拿走 35 元後剩餘的 15 元，就能完成 0 到 1 的符號接地。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept-card accordion-item">
+          <div class="concept-top">
+            <div class="concept-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <ellipse cx="22" cy="20" rx="15" ry="9" stroke="#F59E0B" stroke-width="2.5" />
+                <circle cx="22" cy="20" r="4.5" fill="#F97316" />
+                <text x="22" y="38" text-anchor="middle" fill="#FEF08A" font-size="10" font-weight="800">5? 15?</text>
+              </svg>
+            </div>
+            <div>
+              <h4>2. 社會線索猜測（Social-Cue Guessing）</h4>
+              <p>腦中缺乏運算機制時，學習者會隨機吐出同類別詞彙並緊盯大人臉色直到蒙中。</p>
+            </div>
+          </div>
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span>展開生活類比與處方</span>
+            <span class="accordion-icon">▼</span>
+          </button>
+          <div class="accordion-grid">
+            <div class="accordion-inner">
+              <div class="accordion-content">
+                女孩不會亂猜「蘋果」或「玩具」，證明她知道這些詞屬於數字類別；但她不斷喊出毫無邏輯的數字，只為試探爸爸何時露笑喊對。處方是<span class="hl">要求口語外顯化推演步驟</span>，不讓猜測矇混過關。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept-card accordion-item">
+          <div class="concept-top">
+            <div class="concept-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <circle cx="22" cy="22" r="14" stroke="#06B6D4" stroke-width="2.5" />
+                <line x1="12" y1="22" x2="32" y2="22" stroke="#FEF08A" stroke-width="2.5" />
+              </svg>
+            </div>
+            <div>
+              <h4>3. 知識的詛咒與流暢性錯覺</h4>
+              <p>專家自動化後難以體會初學者的空白，容易把「湊出正解」誤判為教學成功。</p>
+            </div>
+          </div>
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span>展開生活類比與處方</span>
+            <span class="accordion-icon">▼</span>
+          </button>
+          <div class="accordion-grid">
+            <div class="accordion-inner">
+              <div class="accordion-content">
+                結果導向評量以「寫完題目、答對數字」為指標，極易放行靠猜測或腳本產出的<span class="hl">偽陽性</span>，製造看似溫馨流暢的錯覺。處方是導入<span class="hl">變形題測試</span>（如 30 改 35），即時檢驗理解真偽。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept-card accordion-item">
+          <div class="concept-top">
+            <div class="concept-icon">
+              <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+                <rect x="8" y="10" width="28" height="24" rx="5" stroke="#EF4444" stroke-width="2.5" />
+                <text x="22" y="26" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="900">A : B</text>
+              </svg>
+            </div>
+            <div>
+              <h4>4. 國高中生「高階字串背誦」與歸因偏誤</h4>
+              <p>許多中後段學生並非智力不足，而是累積了大量未接地的學科字串。</p>
+            </div>
+          </div>
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span>展開生活類比與處方</span>
+            <span class="accordion-icon">▼</span>
+          </button>
+          <div class="accordion-grid">
+            <div class="accordion-inner">
+              <div class="accordion-content">
+                例如把數學的<span class="hl">冒號標籤誤看為比例符號</span>、未定義未知數便盲目套公式、看懂詳解卻無法獨立下筆。師長若缺乏歷程視角，容易落入「粗心、沒天賦」的<span class="hl">歸因偏誤</span>；正確做法是回頭檢核底層概念是否從未接地。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         分頁 4｜情境認知檢核（可跳回沙盒驗證）
+         ========================================================= -->
+    <section id="tab4" class="tab-panel" role="tabpanel">
+      <div class="quiz-progress-card">
+        <div class="quiz-bar-wrap">
+          <div class="quiz-bar-meta">
+            <span id="qProgText">作答進度：0 / 3 題</span>
+            <span id="qScoreText" style="color:var(--status-green);">目前得分：0 / 3</span>
+          </div>
+          <div class="quiz-track">
+            <div id="qProgFill" class="quiz-fill"></div>
+          </div>
+        </div>
+        <button id="qResetBtn" class="tool-btn" type="button">↺ 重新作答</button>
+      </div>
+
+      <div id="quizList" class="quiz-list"></div>
+    </section>
+
+    <!-- 極簡頁尾 -->
+    <footer class="site-footer">地山教育</footer>
+  </div>
+
+  <script>
+    /* =========================================================
+       全域單一狀態來源（Single Source of Truth）
+       ========================================================= */
+    const state = {
+      price: 35,             // 30 | 35
+      grounding: 'string',   // 'string' | 'integer'
+      diagnosis: 'result',   // 'result' | 'process'
+      activeStation: 2,      // 1 | 2 | 3 | 4
+      speed: 1.0,            // 0.5 ~ 2.0
+      playing: true          // true | false
+    };
+
+    /* =========================================================
+       工作站 Easy Read 解說資料庫
+       ========================================================= */
+    const STATION_INFO = {
+      1: {
+        tag: '站 1｜地瓜球攤（提問輸入）',
+        title: '從 30 元降難度到 35 元原價：考驗「背台詞」還是「真運算」',
+        bullets: [
+          '小包 30 元付 50 找 20，吻合生活買賣常聽見的<span class="hl">固定語音腳本</span>。',
+          '調回原價 35 元後，微小的數字更動立刻戳破未接地的表象。'
+        ],
+        deep: '教學現場常為了建立信心先降低題目難度，但若降難度剛好落入孩子背過的聽覺腳本（收你 30、付 50、找 20），就會掩蓋符號尚未接地的問題。只有透過適度變形，才能觀察真實的思考歷程。'
+      },
+      2: {
+        tag: '站 2｜型別編譯閘（Integer vs. String）',
+        title: '資料型別錯位：當抽象算式在腦中退化成無意義亂碼',
+        bullets: [
+          '未接地時，女孩大腦將數字編譯為純文字 <span class="hl">String</span>，<span class="mono">50−35</span> 如同亂碼 <span class="mono">B D A E C</span>。',
+          '改以 <span class="hl">5 枚十元硬幣</span>與實體地瓜球接地後，符號才轉為可運算的 <span class="hl">Integer</span>。'
+        ],
+        deep: '這就像絕大多數成人能輕鬆運算「百、千、萬」，但一旦被問「1 個不思議減掉 3 個垓是多少？」，由於超出熟悉的數量感，這些大單位也會在成人腦中瞬間退化成無法運算的純字符。'
+      },
+      3: {
+        tag: '站 3｜大腦處理器（心智數線 vs. 猜測轉盤）',
+        title: '缺乏心智數線時，大腦只能啟動記憶腳本或看臉色亂猜',
+        bullets: [
+          '<strong>已接地：</strong>游標在 0–50 的<span class="hl">心智數線</span>平穩扣除，穩定算出 20 或 15。',
+          '<strong>未接地＋30 元：</strong>直接走捷徑吐出「20」，完全沒經過減法思考。',
+          '<strong>未接地＋35 元：</strong>腳本失靈，啟動<span class="hl">社會線索猜測轉盤</span>，緊盯大人臉色亂喊數字。'
+        ],
+        deep: '當孩子缺乏內部運算機制，又承受大人的期待壓力時，會發展出敏銳的「社會線索偵測」：不斷吐出同類別的數字詞彙（12、8、40、5、15），同時觀察大人的皺眉或微笑，直到蒙中正解為止。'
+      },
+      4: {
+        tag: '站 4｜評量濾鏡（流暢性錯覺 vs. 歷程診斷）',
+        title: '只看「有沒有猜對」會放行偽陽性，歷程掃描才能完成 0→1 除錯',
+        bullets: [
+          '<strong>結果導向：</strong>只要最後說出 15 或 20 就亮綠燈，產生<span class="hl">偽陽性放行與流暢性錯覺</span>。',
+          '<strong>歷程診斷：</strong>青色雷射穿透答案外殼，攔截未接地字串並引導<span class="hl">退回硬幣接地</span>。'
+        ],
+        deep: '許多國高中生看似聽懂老師詳解、講義也寫對，考場遇變形題卻一片空白，正是因為長期被結果導向評量放行了大量「高階字串背誦」的偽陽性，最後還被誤貼上「粗心」或「沒天賦」的歸因偏誤標籤。'
+      }
+    };
+
+    /* =========================================================
+       分頁 4｜情境認知檢核題庫（3 題）
+       ========================================================= */
+    const QUIZ_ITEMS = [
+      {
+        title: '女兒首輪秒答「30 付 50 找 20」，為什麼這不能代表她已具備減法能力？',
+        options: [
+          '因為她只是靠聽覺記憶背下「收你 30、付 50、找 20」的語音腳本，數字尚未接地至心智數線。',
+          '因為 30 與 50 都是整十位數，本來就不屬於減法運算的範疇。',
+          '因為她當下正在排隊買地瓜球，注意力被攤車香味分散了。'
+        ],
+        correct: 0,
+        feedback: '首輪秒答來自固定台詞配對（收你 A、付 B、找 C），在腦中屬於未接地的 String；一旦售價微調為 35 元，語音腳本立即失靈。',
+        verifyState: { price: 30, grounding: 'string', diagnosis: 'result', activeStation: 3 }
+      },
+      {
+        title: '題目改成 35 元後，父親一步步引導直到女兒猜中「5」和「15」，這段對話最危險的副作用是什麼？',
+        options: [
+          '浪費了排隊的 10 分鐘，導致地瓜球涼掉不好吃。',
+          '強化了孩子「緊盯大人臉色亂猜數字」的社會線索策略，並讓教學者因偽陽性誤以為孩子已經學會。',
+          '讓孩子對 5 這個數字產生排斥感，以後不敢再學數學。'
+        ],
+        correct: 1,
+        feedback: '結果導向的讚美會無意間獎勵「社會線索猜測」，並製造流暢性錯覺，掩蓋孩子腦中算式仍是亂碼的事實。',
+        verifyState: { price: 35, grounding: 'string', diagnosis: 'result', activeStation: 4 }
+      },
+      {
+        title: '國高中生看懂老師詳解、一遇素養變形題卻空白，從「0 到 1」歷程診斷角度第一步該做什麼？',
+        options: [
+          '立刻增加三倍同類型題庫刷題，並要求背熟速解口訣。',
+          '直接判定學生數理天賦不佳或上課不夠專心，建議放棄該科。',
+          '暫停推進進度，透過歷程掃描揪出未接地的學科字串，退回具體經驗與基礎定義重新建立連結。'
+        ],
+        correct: 2,
+        feedback: '如同地瓜球攤需暫停抽象追問、退回 5 枚十元硬幣接地，國高中生的斷層也必須先攔截偽陽性，把「0 到 1」的概念意義重新錨定。',
+        verifyState: { price: 35, grounding: 'string', diagnosis: 'process', activeStation: 4 }
+      }
+    ];
+
+    const userAnswers = [null, null, null];
+
+    /* =========================================================
+       計算即時儀表板指標與綜合狀態
+       ========================================================= */
+    function getComputedModel() {
+      const isInt = state.grounding === 'integer';
+      const is35 = state.price === 35;
+      const isProc = state.diagnosis === 'process';
+
+      let understanding = isInt ? 95 : (is35 ? 12 : 18);
+      let falsePosRisk = isInt ? (isProc ? 5 : 18) : (isProc ? 15 : (is35 ? 95 : 88));
+      let cogLoad = isInt ? 22 : (is35 ? 92 : 46);
+
+      let pillClass = 'is-red';
+      let pillText = '亂猜當機・偽陽性警戒';
+      let verdict = '售價變形為 35 元後語音腳本失效，孩子陷入看臉色亂猜；結果導向評量卻將蒙對誤判為已理解。';
+
+      if (isInt) {
+        pillClass = 'is-green';
+        pillText = '硬幣接地・心智數線正常運算';
+        verdict = '符號已透過 5 枚十元硬幣與實體地瓜球接地為 Integer，無論 30 或 35 元皆能穩定推演。';
+      } else if (isProc) {
+        pillClass = 'is-cyan';
+        pillText = '已攔截除錯・導引退回硬幣接地';
+        verdict = '青色歷程掃描穿透口頭答案，成功揪出未接地的 String 型別錯位，立即啟動 0→1 退回接地。';
+      } else if (!is35) {
+        pillClass = 'is-amber';
+        pillText = '偽陽性警戒・語音腳本秒答';
+        verdict = '看似流暢秒答 20，實則僅靠生活聽覺腳本配對，一旦調整為 35 元便會瞬間露餡。';
+      }
+
+      return { understanding, falsePosRisk, cogLoad, pillClass, pillText, verdict };
+    }
+
+    /* =========================================================
+       全域渲染同步（100% 單一狀態驅動）
+       ========================================================= */
+    function renderAll() {
+      const m = getComputedModel();
+      const isInt = state.grounding === 'integer';
+      const is35 = state.price === 35;
+      const isProc = state.diagnosis === 'process';
+      const ans = is35 ? 15 : 20;
+
+      // 1. 頂部工具列
+      const pill = document.getElementById('statusPill');
+      pill.className = 'status-pill ' + m.pillClass;
+      document.getElementById('statusPillText').textContent = m.pillText;
+      document.getElementById('playPauseBtn').textContent = state.playing ? '⏸ 暫停' : '▶ 播放';
+
+      document.querySelectorAll('.station-step').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.station) === state.activeStation);
+      });
+
+      // 2. 控制台按鈕同步
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        const k = btn.dataset.key;
+        const v = k === 'price' ? Number(btn.dataset.val) : btn.dataset.val;
+        const on = state[k] === v;
+        btn.classList.remove('active', 'active-green', 'active-cyan');
+        if (on) {
+          if (k === 'grounding' && v === 'integer') btn.classList.add('active-green');
+          else if (k === 'diagnosis' && v === 'process') btn.classList.add('active-cyan');
+          else btn.classList.add('active');
+        }
+      });
+      document.getElementById('speedSlider').value = state.speed;
+      document.getElementById('speedReadout').textContent = state.speed.toFixed(1) + 'x';
+
+      // 3. 儀表板 3 指標同步
+      const updateBar = (idx, val, invert) => {
+        const bar = document.getElementById('mBar' + idx);
+        const txt = document.getElementById('mVal' + idx);
+        bar.setAttribute('width', Math.max(14, Math.round((val / 100) * 396)));
+        txt.textContent = val + '%';
+
+        let col = '#22C55E', tCol = '#86EFAC';
+        if (invert) {
+          if (val >= 70) { col = '#EF4444'; tCol = '#FCA5A5'; }
+          else if (val >= 35) { col = '#F59E0B'; tCol = '#FCD34D'; }
+        } else {
+          if (val <= 30) { col = '#EF4444'; tCol = '#FCA5A5'; }
+          else if (val <= 65) { col = '#F59E0B'; tCol = '#FCD34D'; }
+        }
+        bar.setAttribute('fill', col);
+        txt.setAttribute('fill', tCol);
+      };
+
+      updateBar(1, m.understanding, false);
+      updateBar(2, m.falsePosRisk, true);
+      updateBar(3, m.cogLoad, true);
+
+      const verdictEl = document.getElementById('dashVerdict');
+      verdictEl.textContent = m.verdict;
+      const borderMap = { 'is-green': '#22C55E', 'is-amber': '#F59E0B', 'is-red': '#EF4444', 'is-cyan': '#06B6D4' };
+      verdictEl.style.borderLeftColor = borderMap[m.pillClass];
+
+      // 4. 底部 Easy Read 工作站解說卡
+      const doc = STATION_INFO[state.activeStation];
+      document.getElementById('easyTag').textContent = doc.tag;
+      document.getElementById('easyTitle').textContent = doc.title;
+      document.getElementById('easyBullets').innerHTML = doc.bullets.map(b => `<li>${b}</li>`).join('');
+      document.getElementById('easyDeep').innerHTML = doc.deep;
+
+      // 5. SVG 沙盒狀態同步
+      [1, 2, 3, 4].forEach(n => {
+        const box = document.querySelector(`#svgSt${n} .station-box`);
+        if (n === state.activeStation) {
+          box.setAttribute('stroke', '#F97316');
+          box.setAttribute('stroke-width', '2.5');
+        } else {
+          box.setAttribute('stroke', 'rgba(255,255,255,0.08)');
+          box.setAttribute('stroke-width', '1.5');
+        }
+      });
+
+      // 站 1
+      document.getElementById('svgPriceTag').textContent = '$' + state.price;
+      document.getElementById('svgSt1Foot').textContent = is35 ? '原價變形題' : '熟悉腳本題';
+
+      // 站 2
+      document.getElementById('svgSt2String').setAttribute('opacity', isInt ? '0' : '1');
+      document.getElementById('svgSt2Integer').setAttribute('opacity', isInt ? '1' : '0');
+      document.getElementById('svgIntFormula').textContent = is35 ? '50 − 35' : '50 − 30';
+
+      const t23 = document.getElementById('track23');
+      const d23 = document.getElementById('dot23');
+      t23.setAttribute('stroke', isInt ? '#22C55E' : '#EF4444');
+      t23.setAttribute('marker-end', isInt ? 'url(#arrGreen)' : 'url(#arrRed)');
+      d23.setAttribute('fill', isInt ? '#22C55E' : '#EF4444');
+
+      // 站 3（三種乾淨互斥視圖）
+      document.getElementById('svgSt3NumberLine').setAttribute('opacity', isInt ? '1' : '0');
+      document.getElementById('svgSt3Script').setAttribute('opacity', (!isInt && !is35) ? '1' : '0');
+      document.getElementById('svgSt3Wheel').setAttribute('opacity', (!isInt && is35) ? '1' : '0');
+
+      const curX = is35 ? 636 : 656;
+      const ctrlX = is35 ? 706 : 716;
+      document.getElementById('svgNumArc').setAttribute('d', `M 776 212 Q ${ctrlX} 146 ${curX} 212`);
+      document.getElementById('svgNumCursor').setAttribute('cx', curX);
+      document.getElementById('svgNumResult').textContent = '= ' + ans;
+
+      const t34 = document.getElementById('track34');
+      const d34 = document.getElementById('dot34');
+      const col34 = isInt ? '#22C55E' : (is35 ? '#EF4444' : '#F59E0B');
+      const arr34 = isInt ? 'url(#arrGreen)' : (is35 ? 'url(#arrRed)' : 'url(#arrAmber)');
+      t34.setAttribute('stroke', col34);
+      t34.setAttribute('marker-end', arr34);
+      d34.setAttribute('fill', col34);
+
+      // 站 4
+      document.getElementById('svgOutVal').textContent = String(ans);
+      document.getElementById('svgLaser').setAttribute('opacity', isProc ? '1' : '0');
+      document.getElementById('svgSt4Foot').textContent = isProc ? '歷程診斷掃描' : '結果導向濾鏡';
+      document.getElementById('svgSt4Foot').setAttribute('fill', isProc ? '#67E8F9' : '#FCD34D');
+
+      const lamp = document.getElementById('svgJudgeLamp');
+      const sRect = document.getElementById('svgStampRect');
+      const sText = document.getElementById('svgStampText');
+      const retGroup = document.getElementById('returnPathGroup');
+      const retDot = document.getElementById('dotReturn');
+
+      if (!isProc) {
+        retGroup.setAttribute('opacity', '0');
+        retDot.setAttribute('opacity', '0');
+        lamp.setAttribute('fill', '#22C55E');
+        if (isInt) {
+          sRect.setAttribute('fill', '#112A1E');
+          sRect.setAttribute('stroke', '#22C55E');
+          sText.setAttribute('fill', '#86EFAC');
+          sText.textContent = '答案正確通過';
+        } else {
+          sRect.setAttribute('fill', '#2D161A');
+          sRect.setAttribute('stroke', '#EF4444');
+          sText.setAttribute('fill', '#FCA5A5');
+          sText.textContent = '偽陽性放行！';
+        }
+      } else {
+        if (isInt) {
+          retGroup.setAttribute('opacity', '0');
+          retDot.setAttribute('opacity', '0');
+          lamp.setAttribute('fill', '#22C55E');
+          sRect.setAttribute('fill', '#112A1E');
+          sRect.setAttribute('stroke', '#22C55E');
+          sText.setAttribute('fill', '#86EFAC');
+          sText.textContent = '0→1 認知對齊';
+        } else {
+          retGroup.setAttribute('opacity', '1');
+          retDot.setAttribute('opacity', '1');
+          lamp.setAttribute('fill', '#06B6D4');
+          sRect.setAttribute('fill', '#0D2832');
+          sRect.setAttribute('stroke', '#06B6D4');
+          sText.setAttribute('fill', '#67E8F9');
+          sText.textContent = '已攔截除錯！';
+        }
+      }
+
+      // 6. 分頁 2 流程圖雙向同步
+      renderFlowTab();
+    }
+
+    function renderFlowTab() {
+      const isInt = state.grounding === 'integer';
+      const is35 = state.price === 35;
+      const isProc = state.diagnosis === 'process';
+
+      let activeScen = 0;
+      if (!isInt && !is35 && !isProc) activeScen = 1;
+      else if (!isInt && is35 && !isProc) activeScen = 2;
+      else if (!isInt && isProc) activeScen = 3;
+      else if (isInt && isProc) activeScen = 4;
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.scen) === activeScen);
+      });
+
+      document.getElementById('fInputTitle').textContent = is35
+        ? '地瓜球攤提問：小包 35 元（原價變形），付 50 元要找多少？'
+        : '地瓜球攤提問：小包 30 元（降難度），付 50 元要找多少？';
+
+      document.getElementById('fNodeInt').className = 'flow-node ' + (isInt ? 'hl-green' : 'dimmed');
+      document.getElementById('fNodeStr').className = 'flow-node ' + (!isInt ? (is35 ? 'hl-red' : 'hl-amber') : 'dimmed');
+      document.getElementById('fNodeResult').className = 'flow-node ' + (!isProc ? (isInt ? 'hl-green' : 'hl-amber') : 'dimmed');
+      document.getElementById('fNodeProcess').className = 'flow-node ' + (isProc ? 'hl-cyan' : 'dimmed');
+
+      document.getElementById('fStrTitle').textContent = is35
+        ? '腳本失效 → 啟動社會線索亂猜'
+        : '命中語音腳本 → 秒答 20（隱性未接地）';
+      document.getElementById('fStrDesc').textContent = is35
+        ? '算式退化為亂碼 B D A E C，孩子緊盯大人臉色隨機喊出數字，直到蒙中 5 與 15 獲得讚美。'
+        : '直接套用聽覺記憶「收你 30、付 50、找 20」，表面流暢卻未經過心智數線運算。';
+
+      document.getElementById('fPathLeft').setAttribute('opacity', isInt ? '1' : '0.2');
+      document.getElementById('fPathRight').setAttribute('opacity', isInt ? '0.2' : '1');
+      document.getElementById('fEndLeft').setAttribute('opacity', !isProc ? '1' : '0.2');
+      document.getElementById('fEndRight').setAttribute('opacity', isProc ? '1' : '0.2');
+    }
+
+    /* =========================================================
+       連續動畫迴圈（requestAnimationFrame，嚴格限制 dt <= 0.05）
+       ========================================================= */
+    let lastTime = performance.now();
+    let tAnim = 0;
+
+    function tick(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (state.playing) {
+        tAnim += dt * state.speed;
+      }
+
+      const isInt = state.grounding === 'integer';
+      const is35 = state.price === 35;
+      const isProc = state.diagnosis === 'process';
+
+      // 虛線軌道流動
+      const offset = -(tAnim * 34) % 26;
+      ['track12', 'track23', 'track34', 'trackReturn'].forEach(id => {
+        document.getElementById(id).setAttribute('stroke-dashoffset', offset.toFixed(1));
+      });
+
+      // 訊號球流動
+      const p1 = (tAnim * 0.75) % 1;
+      document.getElementById('dot12').setAttribute('cx', (248 + p1 * 36).toFixed(1));
+      document.getElementById('dot23').setAttribute('cx', (508 + ((p1 + 0.33) % 1) * 36).toFixed(1));
+      document.getElementById('dot34').setAttribute('cx', (808 + ((p1 + 0.66) % 1) * 36).toFixed(1));
+
+      // 站 2 齒輪（Integer 順暢轉動 / String 卡頓震動）
+      const gearAngle = isInt ? (tAnim * 70) % 360 : Math.sin(tAnim * 24) * 4;
+      document.getElementById('svgGear').setAttribute('transform', `translate(396, 152) rotate(${gearAngle.toFixed(1)})`);
+
+      // 站 3 猜測轉盤與掉落碎片（僅 String + 35 時作動）
+      if (!isInt && is35) {
+        const wDeg = (tAnim * 170) % 360;
+        document.getElementById('svgGuessWheel').setAttribute('transform', `translate(676, 224) rotate(${wDeg.toFixed(1)})`);
+        document.getElementById('svgEyePupil').setAttribute('cx', (Math.sin(tAnim * 4) * 8).toFixed(1));
+
+        [1, 2, 3].forEach((n, idx) => {
+          const ph = (tAnim * 0.6 + idx * 0.33) % 1;
+          const dy = ph * 42;
+          const op = ph < 0.2 ? ph / 0.2 : (ph > 0.75 ? (1 - ph) / 0.25 : 1);
+          const el = document.getElementById('frag' + n);
+          el.setAttribute('transform', `translate(0, ${dy.toFixed(1)})`);
+          el.setAttribute('opacity', Math.max(0, op).toFixed(2));
+        });
+      }
+
+      // 站 4 青色掃描雷射與回流訊號點
+      if (isProc) {
+        const scanY = 124 + (0.5 + 0.5 * Math.sin(tAnim * 3.8)) * 64;
+        document.getElementById('svgLaserBand').setAttribute('y', (scanY - 12).toFixed(1));
+        document.getElementById('svgLaserLine').setAttribute('y1', scanY.toFixed(1));
+        document.getElementById('svgLaserLine').setAttribute('y2', scanY.toFixed(1));
+
+        if (!isInt) {
+          const pr = (tAnim * 0.4) % 1;
+          document.getElementById('dotReturn').setAttribute('cx', (970 - pr * 574).toFixed(1));
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    /* =========================================================
+       分頁 4｜情境認知檢核渲染
+       ========================================================= */
+    function renderQuiz() {
+      const list = document.getElementById('quizList');
+      list.innerHTML = QUIZ_ITEMS.map((item, qIdx) => {
+        const ans = userAnswers[qIdx];
+        const done = ans !== null;
+        const ok = ans === item.correct;
+
+        const opts = item.options.map((text, oIdx) => {
+          let cls = 'quiz-opt';
+          if (done) {
+            if (oIdx === item.correct) cls += ' is-correct';
+            else if (oIdx === ans) cls += ' is-wrong';
+          }
+          return `<button class="${cls}" type="button" data-q="${qIdx}" data-o="${oIdx}" ${done ? 'disabled' : ''}>${String.fromCharCode(65 + oIdx)}. ${text}</button>`;
+        }).join('');
+
+        return `
+          <div class="quiz-card">
+            <span class="quiz-num">情境排查 第 ${qIdx + 1} 題</span>
+            <h3 class="quiz-question">${item.title}</h3>
+            <div class="quiz-options">${opts}</div>
+            <div class="quiz-feedback-grid ${done ? 'open' : ''}">
+              <div class="quiz-feedback-inner">
+                <div class="quiz-feedback-box">
+                  <div style="font-weight:800;margin-bottom:6px;color:${ok ? '#86EFAC' : '#FCA5A5'};">
+                    ${ok ? '✓ 診斷正確！' : '✕ 再對照一次歷程機制：'}
+                  </div>
+                  <div>${item.feedback}</div>
+                  <button class="jump-btn" type="button" data-verify="${qIdx}">▶ 回到沙盒親自驗證</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const answered = userAnswers.filter(v => v !== null).length;
+      const score = userAnswers.filter((v, i) => v === QUIZ_ITEMS[i].correct).length;
+      document.getElementById('qProgText').textContent = `作答進度：${answered} / ${QUIZ_ITEMS.length} 題`;
+      document.getElementById('qScoreText').textContent = `目前得分：${score} / ${QUIZ_ITEMS.length}`;
+      document.getElementById('qProgFill').style.width = `${(answered / QUIZ_ITEMS.length) * 100}%`;
+
+      list.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q);
+          if (userAnswers[qi] !== null) return;
+          userAnswers[qi] = Number(btn.dataset.o);
+          renderQuiz();
+        });
+      });
+
+      list.querySelectorAll('.jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.verify);
+          Object.assign(state, QUIZ_ITEMS[qi].verifyState, { playing: true });
+          switchTab('tab1');
+          renderAll();
+          document.getElementById('sandboxAnchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    /* =========================================================
+       分頁切換與互動事件綁定
+       ========================================================= */
+    function switchTab(id) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === id;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === id);
+      });
+    }
+
+    function initEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        state.playing = !state.playing;
+        renderAll();
+      });
+
+      document.querySelectorAll('.station-step, .station-group').forEach(el => {
+        el.addEventListener('click', () => {
+          state.activeStation = Number(el.dataset.station);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.key;
+          state[k] = k === 'price' ? Number(btn.dataset.val) : btn.dataset.val;
+          renderAll();
+        });
+      });
+
+      document.getElementById('speedSlider').addEventListener('input', e => {
+        state.speed = parseFloat(e.target.value);
+        document.getElementById('speedReadout').textContent = state.speed.toFixed(1) + 'x';
+      });
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = Number(btn.dataset.scen);
+          if (s === 1) Object.assign(state, { price: 30, grounding: 'string', diagnosis: 'result', activeStation: 3 });
+          else if (s === 2) Object.assign(state, { price: 35, grounding: 'string', diagnosis: 'result', activeStation: 4 });
+          else if (s === 3) Object.assign(state, { price: 35, grounding: 'string', diagnosis: 'process', activeStation: 4 });
+          else if (s === 4) Object.assign(state, { price: 35, grounding: 'integer', diagnosis: 'process', activeStation: 2 });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.accordion-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.accordion-item');
+          const open = item.classList.toggle('open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      });
+
+      document.getElementById('qResetBtn').addEventListener('click', () => {
+        userAnswers.fill(null);
+        renderQuiz();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      renderAll();
+      renderQuiz();
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
