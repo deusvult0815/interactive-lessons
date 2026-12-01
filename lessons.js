@@ -1,0 +1,25 @@
+// 此檔案由 GitHub Actions 自動掃描生成，請勿手動修改
+window.LESSONS = [
+  {
+    "title": "英文單字編碼決策樹與三輪快速掃描系統",
+    "category": "底層理論",
+    "summary": "點擊進入互動教學網頁，透過視覺模型與動態操作掌握核心概念。",
+    "tags": [
+      "互動教材"
+    ],
+    "type": "互動教材",
+    "href": "./mnemonic-vocabulary.html"
+  },
+  {
+    "title": "地瓜球攤的 10 分鐘認知除錯",
+    "category": "底層理論",
+    "summary": "拆解符號接地問題、社會線索猜測與偽陽性評量，看懂為何孩子答對卻沒真懂。",
+    "tags": [
+      "符號接地",
+      "偽陽性",
+      "歷程診斷"
+    ],
+    "type": "互動沙盒",
+    "href": "./sweet-potato-subtraction.html"
+  }
+];
