@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蛋白質工廠：DNA 轉錄與轉譯互動圖解</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數 (Design Tokens)
+       深邃炭黑畫布 + 米白圓角主卡 + 活力橘強調 + 螢光黃筆刷 + 生物語意配色
+       ========================================================================== */
+    :root {
+      --bg-canvas: #121417;
+      --bg-surface: #1B1F26;
+      --bg-surface-2: #242934;
+      --card-cream: #FAF8F5;
+      --card-cream-soft: #F2EEE7;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-on-dark: #F4F4F5;
+      --ink-muted-dark: #A1A1AA;
+      --border-dark: #2E3440;
+      --border-light: #DFDAD0;
+
+      /* 強調與語意色 */
+      --accent-orange: #F97316;
+      --accent-orange-dark: #EA580C;
+      --accent-orange-soft: #FFEDD5;
+      --highlight-yellow: #FEF08A;
+      --blueprint-blue: #2563EB;
+      --blueprint-blue-soft: #DBEAFE;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --teal: #0D9488;
+      --teal-soft: #CCFBF1;
+      --qc-green: #16A34A;
+      --qc-green-soft: #DCFCE7;
+      --alert-red: #DC2626;
+      --alert-red-soft: #FEE2E2;
+
+      /* 幾何與字體 */
+      --radius-card: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.32);
+      --shadow-soft: 0 4px 12px rgba(24, 24, 27, 0.08);
+      --font-sans: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+      --transition-fast: 0.2s ease;
+    }
+
+    /* ==========================================================================
+       2. 基礎重置與全域排版
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-on-dark);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 56px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    /* 真實螢光黃筆刷底線特效（覆蓋文字下半部） */
+    .hl {
+      background: linear-gradient(transparent 50%, var(--highlight-yellow) 50%, var(--highlight-yellow) 95%, transparent 95%);
+      padding: 0 4px;
+      border-radius: 3px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    /* 深色背景專用螢光筆標記 */
+    .hl-dark {
+      background: linear-gradient(transparent 56%, rgba(254, 240, 138, 0.34) 56%, rgba(254, 240, 138, 0.34) 95%, transparent 95%);
+      padding: 0 4px;
+      border-radius: 3px;
+      font-weight: 800;
+      color: var(--highlight-yellow);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 14px 40px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 32px 24px 56px;
+      }
+    }
+
+    /* ==========================================================================
+       3. 頂部標題列與 4 分頁導覽
+       ========================================================================== */
+    .hero-header {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-dark);
+      border-radius: 20px;
+      padding: 22px 18px 18px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--blueprint-blue) 0%, var(--accent-orange) 45%, var(--teal) 75%, var(--qc-green) 100%);
+    }
+
+    @media (min-width: 768px) {
+      .hero-header {
+        padding: 28px 30px 22px;
+      }
+    }
+
+    .hero-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.03em;
+    }
+
+    .pill-orange { background: var(--accent-orange); color: #FFFFFF; }
+    .pill-outline-yellow {
+      background: rgba(254, 240, 138, 0.12);
+      color: var(--highlight-yellow);
+      border: 1px solid rgba(254, 240, 138, 0.35);
+    }
+    .pill-blue { background: var(--blueprint-blue-soft); color: var(--blueprint-blue); }
+    .pill-amber { background: var(--amber-soft); color: #B45309; }
+    .pill-teal { background: var(--teal-soft); color: #0F766E; }
+    .pill-green { background: var(--qc-green-soft); color: var(--qc-green); }
+    .pill-red { background: var(--alert-red-soft); color: var(--alert-red); }
+    .pill-dark { background: var(--ink-primary); color: var(--highlight-yellow); }
+
+    .hero-title {
+      font-size: clamp(1.55rem, 3.6vw, 2.3rem);
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      background: rgba(250, 248, 245, 0.05);
+      border-left: 4px solid var(--highlight-yellow);
+      border-radius: 0 12px 12px 0;
+      padding: 10px 14px;
+      font-size: 0.98rem;
+      color: #E4E4E7;
+      margin-bottom: 20px;
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 820px) {
+      .tab-nav {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: #121417;
+      border: 1.5px solid var(--border-dark);
+      color: var(--ink-muted-dark);
+      font-size: 0.92rem;
+      font-weight: 800;
+      transition: all var(--transition-fast);
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-surface-2);
+      color: #FFFFFF;
+      border-color: #525B6B;
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. 通用卡片與區塊標題
+       ========================================================================== */
+    .section-block {
+      margin-bottom: 22px;
+    }
+
+    .section-heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-heading-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .cream-card {
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: var(--radius-card);
+      border: 1.5px solid #D6D0C5;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 768px) {
+      .cream-card {
+        padding: 24px 26px;
+      }
+    }
+
+    .dark-panel {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-dark);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ==========================================================================
+       5. 分頁 1：工廠實景 SVG 沙盒與控制台
+       ========================================================================== */
+    .scene-frame {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-dark);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .scene-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .scene-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid var(--qc-green);
+      color: #86EFAC;
+      transition: all 0.25s ease;
+    }
+
+    .scene-status-chip.is-warn {
+      background: rgba(217, 119, 6, 0.2);
+      border-color: var(--amber);
+      color: #FDE68A;
+    }
+
+    .scene-status-chip.is-danger {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: var(--alert-red);
+      color: #FCA5A5;
+    }
+
+    .status-pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: dotPulse 1.3s infinite ease-in-out;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .svg-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      background: #141820;
+      border: 1px solid #2A3140;
+    }
+
+    .factory-svg {
+      display: block;
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+      user-select: none;
+    }
+
+    .svg-zone-hit {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .svg-zone-hit:hover .zone-hover-ring {
+      stroke-opacity: 0.9;
+    }
+
+    .scroll-mobile-tip {
+      display: block;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--ink-muted-dark);
+      margin-top: 8px;
+    }
+
+    @media (min-width: 820px) {
+      .scroll-mobile-tip { display: none; }
+    }
+
+    /* 播放與站點快速步進列 */
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .play-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+      transition: all var(--transition-fast);
+      min-width: 158px;
+    }
+
+    .play-toggle-btn:hover {
+      background: var(--accent-orange-dark);
+    }
+
+    .play-toggle-btn.is-paused {
+      background: #2E3440;
+      box-shadow: none;
+      border: 1px solid #4B5563;
+    }
+
+    .step-btn-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    @media (min-width: 768px) {
+      .step-btn-group {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .step-nav-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #121417;
+      border: 1.5px solid var(--border-dark);
+      color: #D4D4D8;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+
+    .step-nav-btn:hover {
+      border-color: #6B7280;
+      color: #FFFFFF;
+    }
+
+    .step-nav-btn.is-active {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: var(--accent-orange);
+      color: #FFEDD5;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+    }
+
+    /* 控制台 + 即時儀表板雙欄佈局 */
+    .sandbox-lower-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .sandbox-lower-grid {
+        grid-template-columns: 6fr 6fr;
+        align-items: stretch;
+      }
+    }
+
+    .control-box-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 大型高對比開關卡片 */
+    .switch-row-card {
+      background: #121417;
+      border: 1.5px solid var(--border-dark);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .switch-row-card.is-alert {
+      border-color: var(--alert-red);
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .switch-row-card.is-warn {
+      border-color: var(--amber);
+      background: rgba(217, 119, 6, 0.08);
+    }
+
+    .switch-label-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .switch-main-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      display: block;
+    }
+
+    .switch-sub-desc {
+      font-size: 0.8rem;
+      color: var(--ink-muted-dark);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .toggle-pill {
+      position: relative;
+      width: 54px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #3F4552;
+      transition: background 0.25s ease;
+    }
+
+    .toggle-track::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 4px;
+      top: 4px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toggle-pill input:checked + .toggle-track {
+      background: var(--accent-orange);
+    }
+
+    .toggle-pill.toggle-red input:checked + .toggle-track {
+      background: var(--alert-red);
+    }
+
+    .toggle-pill.toggle-green input:checked + .toggle-track {
+      background: var(--qc-green);
+    }
+
+    .toggle-pill input:checked + .toggle-track::before {
+      transform: translateX(24px);
+    }
+
+    /* 突變子模式單選區 */
+    .mutation-submode-wrap {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(220, 38, 38, 0.45);
+      gap: 8px;
+      grid-template-columns: 1fr;
+    }
+
+    .mutation-submode-wrap.is-open {
+      display: grid;
+    }
+
+    @media (min-width: 560px) {
+      .mutation-submode-wrap.is-open {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .mut-radio-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #4B5563;
+      background: #1B1F26;
+      color: #E4E4E7;
+      text-align: left;
+      font-size: 0.84rem;
+      transition: all var(--transition-fast);
+    }
+
+    .mut-radio-btn:hover {
+      border-color: #FCA5A5;
+    }
+
+    .mut-radio-btn.is-selected {
+      background: rgba(220, 38, 38, 0.22);
+      border-color: var(--alert-red);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+    }
+
+    /* 轉速滑桿 */
+    .slider-card {
+      background: #121417;
+      border: 1.5px solid var(--border-dark);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .speed-readout {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--highlight-yellow);
+      background: rgba(254, 240, 138, 0.14);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #2E3440;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      border: 3px solid var(--card-cream);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      border: 3px solid var(--card-cream);
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--ink-muted-dark);
+      margin-top: 6px;
+    }
+
+    /* SVG 儀表柱狀圖卡片 */
+    .metrics-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .metric-bar-fill {
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), fill 0.3s ease;
+    }
+
+    .metrics-summary-note {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border-left: 5px solid var(--qc-green);
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Easy Read 站點即時解說卡 */
+    .station-explainer-card {
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: var(--radius-card);
+      border: 2px solid var(--accent-orange);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .explainer-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .explainer-icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: var(--blueprint-blue-soft);
+      color: var(--blueprint-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .explainer-sentences {
+      font-size: 1rem;
+      color: var(--ink-primary);
+      margin: 6px 0 12px;
+      line-height: 1.7;
+    }
+
+    .deep-drawer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--ink-primary);
+      color: var(--highlight-yellow);
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: opacity var(--transition-fast);
+    }
+
+    .deep-drawer-btn:hover { opacity: 0.9; }
+
+    .drawer-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-inner {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--card-cream-soft);
+      border: 1.5px dashed #C7C0B4;
+      font-size: 0.92rem;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       6. 分頁 2：產線流程與突變分支圖
+       ========================================================================== */
+    .scenario-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 720px) {
+      .scenario-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .scenario-pick-btn {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-dark);
+      color: #D4D4D8;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--transition-fast);
+    }
+
+    .scenario-pick-btn:hover {
+      border-color: #6B7280;
+      color: #FFFFFF;
+    }
+
+    .scenario-pick-btn.active-normal {
+      background: rgba(22, 163, 74, 0.18);
+      border-color: var(--qc-green);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .scenario-pick-btn.active-missense {
+      background: rgba(217, 119, 6, 0.2);
+      border-color: var(--amber);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+    }
+
+    .scenario-pick-btn.active-nonsense {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: var(--alert-red);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+    }
+
+    /* 主幹與決策節點 */
+    .flow-trunk-node {
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: 16px;
+      border: 2.5px solid var(--blueprint-blue);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .flow-node-btn {
+      width: 100%;
+      padding: 15px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .flow-node-btn:hover {
+      background: rgba(249, 115, 22, 0.05);
+    }
+
+    .flow-node-tip {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent-orange-dark);
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .flow-blindspot {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.32s ease;
+      background: var(--card-cream-soft);
+    }
+
+    .flow-blindspot-inner {
+      padding: 11px 16px 14px;
+      border-top: 1px dashed #D4CEC3;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+    }
+
+    .flow-arrow-v {
+      display: flex;
+      justify-content: center;
+      padding: 3px 0;
+    }
+
+    .decision-diamond-card {
+      max-width: 580px;
+      margin: 0 auto;
+      background: var(--highlight-yellow);
+      color: var(--ink-primary);
+      border: 3px solid var(--ink-primary);
+      border-radius: 16px;
+      padding: 15px 20px;
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    }
+
+    .fork-svg-desktop {
+      display: none;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 860px) {
+      .fork-svg-desktop { display: block; }
+    }
+
+    .three-branch-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 860px) {
+      .three-branch-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 0;
+      }
+    }
+
+    .branch-lane {
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: 18px;
+      padding: 16px;
+      border: 3px solid transparent;
+      transition: all 0.35s ease;
+      box-shadow: var(--shadow-card);
+    }
+
+    .branch-lane.is-dimmed {
+      opacity: 0.36;
+      filter: grayscale(45%);
+      transform: scale(0.98);
+    }
+
+    .branch-lane.glow-green {
+      border-color: var(--qc-green);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25), 0 14px 30px rgba(22, 163, 74, 0.25);
+    }
+
+    .branch-lane.glow-amber {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.28), 0 14px 30px rgba(217, 119, 6, 0.25);
+    }
+
+    .branch-lane.glow-red {
+      border-color: var(--alert-red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28), 0 14px 30px rgba(220, 38, 38, 0.25);
+    }
+
+    .branch-step-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       7. 分頁 3：VS 雙欄對比與 Easy Read 概念卡
+       ========================================================================== */
+    .vs-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    @media (min-width: 780px) {
+      .vs-container {
+        grid-template-columns: 1fr auto 1fr;
+        gap: 0;
+        align-items: stretch;
+      }
+    }
+
+    .vs-card {
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      border: 1.5px solid #D6D0C5;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vs-card-blue { border-top: 6px solid var(--blueprint-blue); }
+    .vs-card-amber { border-top: 6px solid var(--amber); }
+    .vs-card-teal { border-top: 6px solid var(--teal); }
+
+    .vs-center-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      margin: -10px 0;
+    }
+
+    @media (min-width: 780px) {
+      .vs-center-wrap { margin: 0 -18px; }
+    }
+
+    .vs-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid var(--bg-canvas);
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.45);
+    }
+
+    .vs-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .vs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vs-list li {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    .vs-key {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    /* Easy Read 4 張概念折疊卡 */
+    .easy-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 780px) {
+      .easy-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .easy-concept-card {
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: var(--radius-card);
+      border: 1.5px solid #D6D0C5;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-color var(--transition-fast);
+    }
+
+    .easy-concept-card:hover {
+      border-color: var(--accent-orange);
+    }
+
+    .easy-acc-trigger {
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .easy-acc-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chevron-svg {
+      flex-shrink: 0;
+      color: var(--ink-secondary);
+      transition: transform 0.25s ease;
+      margin-top: 4px;
+    }
+
+    [aria-expanded="true"] .chevron-svg {
+      transform: rotate(180deg);
+      color: var(--accent-orange);
+    }
+
+    .easy-acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+      background: var(--card-cream-soft);
+    }
+
+    .easy-acc-inner {
+      padding: 14px 18px 18px;
+      border-top: 1px dashed #D4CEC3;
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================================================
+       8. 分頁 4：現場廠長認知檢核
+       ========================================================================== */
+    .quiz-progress-card {
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: var(--radius-card);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quiz-track {
+      width: 100%;
+      height: 12px;
+      background: #E2DCD2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .quiz-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-orange) 0%, var(--qc-green) 100%);
+      transition: width 0.35s ease;
+    }
+
+    .quiz-card {
+      background: var(--card-cream);
+      color: var(--ink-primary);
+      border-radius: var(--radius-card);
+      border: 1.5px solid #D6D0C5;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--border-light);
+      text-align: left;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all var(--transition-fast);
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-orange);
+      background: #FFF7ED;
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--qc-green-soft);
+      border-color: var(--qc-green);
+      color: #14532D;
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--alert-red-soft);
+      border-color: var(--alert-red);
+      color: #7F1D1D;
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .quiz-feedback.is-show { display: block; }
+    .quiz-feedback.fb-ok {
+      background: var(--qc-green-soft);
+      border: 1.5px solid var(--qc-green);
+      color: #14532D;
+    }
+    .quiz-feedback.fb-no {
+      background: var(--alert-red-soft);
+      border: 1.5px solid var(--alert-red);
+      color: #7F1D1D;
+    }
+
+    .verify-jump-btn {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.3);
+      transition: background var(--transition-fast);
+    }
+
+    .verify-jump-btn:hover { background: var(--accent-orange-dark); }
+
+    .reset-quiz-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* 底部頁腳 */
+    .footer-note {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 0.8rem;
+      color: var(--ink-muted-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ========================================================================
+         頂部標題列與 4 個互動分頁
+         ======================================================================== -->
+    <header class="hero-header">
+      <div class="hero-top-meta">
+        <span class="pill-badge pill-orange">場景級純向量互動圖解</span>
+        <span class="pill-badge pill-outline-yellow">生物學中心法則 × 工廠心智模型</span>
+      </div>
+
+      <h1 class="hero-title">蛋白質工廠：DNA 轉錄與轉譯</h1>
+
+      <p class="hero-subtitle">
+        一句話看懂：把細胞想成一座精密工廠——<span class="hl-dark">DNA 原稿鎖在總部</span>，影印成 <span class="hl-dark">mRNA 施工圖</span>送進產線，由核糖體組裝成蛋白質並品管出貨。
+      </p>
+
+      <nav class="tab-nav" role="tablist" aria-label="蛋白質工廠導覽分頁">
+        <button class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-1" id="tab-1" data-tab="panel-1">
+          🏭 工廠實景互動沙盒
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2" data-tab="panel-2">
+          🔀 產線流程與突變分支圖
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-3" id="tab-3" data-tab="panel-3">
+          🧩 雙碼對照與 Easy Read 詳解
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-4" id="tab-4" data-tab="panel-4">
+          🎯 現場廠長認知檢核
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ======================================================================
+           分頁 1：🏭 工廠實景互動沙盒（核心場景級純向量 SVG）
+           ====================================================================== -->
+      <section class="tab-panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+        <div class="scene-frame" id="sandbox-anchor">
+          <div class="scene-topbar">
+            <div style="font-size:0.86rem; font-weight:700; color:#D4D4D8;">
+              💡 提示：可直接點擊下方工廠內的 <strong style="color:#FEF08A;">4 個工作站區域</strong>，或操作下方開關與滑桿即時觀察變化
+            </div>
+            <div class="scene-status-chip" id="live-factory-status">
+              <span class="status-pulse-dot"></span>
+              <span id="live-factory-status-text">產線狀態：正常運轉中（1.0x）</span>
+            </div>
+          </div>
+
+          <!-- 核心場景級純向量 SVG 畫布 (viewBox 1120 x 480) -->
+          <div class="svg-scroll-wrap">
+            <svg class="factory-svg" id="factory-svg" viewBox="0 0 1120 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="蛋白質工廠 DNA 轉錄與轉譯互動實景圖">
+              <defs>
+                <!-- 藍圖背景細格線 -->
+                <pattern id="bpGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#242C3A" stroke-width="0.8" />
+                </pattern>
+                <!-- 影印掃描光束漸層 -->
+                <linearGradient id="scanBeamGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.58" />
+                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.04" />
+                </linearGradient>
+                <!-- 正常蛋白發光漸層 -->
+                <radialGradient id="tealGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#0D9488" stop-opacity="0" />
+                </radialGradient>
+                <!-- 警示發光漸層 -->
+                <radialGradient id="redGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#EF4444" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#DC2626" stop-opacity="0" />
+                </radialGradient>
+                <!-- 箭頭端點 -->
+                <marker id="arrAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#F59E0B" />
+                </marker>
+                <marker id="arrGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#22C55E" />
+                </marker>
+                <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 8 5 L 0 9 z" fill="#EF4444" />
+                </marker>
+              </defs>
+
+              <!-- 畫布底層藍圖格線 -->
+              <rect x="0" y="0" width="1120" height="480" fill="#131720" />
+              <rect x="0" y="0" width="1120" height="480" fill="url(#bpGrid)" />
+
+              <!-- 細胞質大背景標籤 -->
+              <text x="580" y="471" text-anchor="middle" fill="#64748B" font-size="11.5" font-weight="700" letter-spacing="2">
+                CYTOPLASM｜細胞質生產車間（轉譯、折疊與包裝出貨區）
+              </text>
+
+              <!-- ==============================================================
+                   站點一：總部保險庫（細胞核）x: 16~265
+                   ============================================================== -->
+              <g class="svg-zone-hit" id="zone-0" data-station="0">
+                <!-- 站點頂部標題膠囊 -->
+                <rect x="18" y="10" width="246" height="30" rx="15" fill="#1D4ED8" />
+                <text x="141" y="29" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">01 總部保險庫（細胞核）</text>
+
+                <!-- 雙層裝甲核膜外牆（右側保留核孔通道缺口） -->
+                <rect x="18" y="48" width="246" height="404" rx="20" fill="#182234" stroke="#3B82F6" stroke-width="5" />
+                <rect x="26" y="56" width="230" height="388" rx="15" fill="none" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.55" />
+
+                <!-- 焦點外框（點擊或步進高亮） -->
+                <rect class="zone-hover-ring" id="ring-0" x="14" y="44" width="254" height="412" rx="22" fill="none" stroke="#F97316" stroke-width="3.5" stroke-opacity="1" />
+
+                <!-- 玻璃展示櫃：DNA 設計總藍圖 -->
+                <rect x="36" y="68" width="210" height="156" rx="12" fill="#0F172A" stroke="#60A5FA" stroke-width="2" />
+                <text x="48" y="88" fill="#93C5FD" font-size="12" font-weight="800">DNA 設計總藍圖</text>
+
+                <!-- 原稿絕不外帶 鎖頭標籤 -->
+                <rect x="146" y="74" width="92" height="22" rx="11" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1" />
+                <path d="M155 86 v-3 a3 3 0 0 1 6 0 v3 M153 86 h10 v6 h-10 z" fill="none" stroke="#FEF08A" stroke-width="1.4" />
+                <text x="167" y="89" fill="#FEF08A" font-size="10" font-weight="800">原稿不外帶</text>
+
+                <!-- 雙股螺旋 DNA 捲軸路徑 -->
+                <g id="svg-dna-helix">
+                  <!-- 鹼基梯級橫槓 -->
+                  <line x1="66" y1="126" x2="66" y2="162" stroke="#60A5FA" stroke-width="2.2" />
+                  <line x1="88" y1="134" x2="88" y2="154" stroke="#93C5FD" stroke-width="2.2" />
+                  <line x1="112" y1="126" x2="112" y2="162" stroke="#60A5FA" stroke-width="2.2" />
+                  <line x1="136" y1="134" x2="136" y2="154" stroke="#93C5FD" stroke-width="2.2" />
+                  <line x1="160" y1="126" x2="160" y2="162" stroke="#60A5FA" stroke-width="2.2" />
+                  <line x1="184" y1="134" x2="184" y2="154" stroke="#93C5FD" stroke-width="2.2" />
+                  <line x1="208" y1="126" x2="208" y2="162" stroke="#60A5FA" stroke-width="2.2" />
+                  <!-- 雙股正弦曲線 -->
+                  <path d="M 46 144 Q 68 106, 90 144 T 136 144 T 184 144 T 232 144" fill="none" stroke="#3B82F6" stroke-width="3.6" stroke-linecap="round" />
+                  <path d="M 46 144 Q 68 182, 90 144 T 136 144 T 184 144 T 232 144" fill="none" stroke="#38BDF8" stroke-width="3.6" stroke-linecap="round" />
+                </g>
+
+                <!-- DNA 模板股鹼基序列方塊 -->
+                <g font-family="monospace" font-size="11.5" font-weight="800" text-anchor="middle">
+                  <rect x="44" y="184" width="44" height="24" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1" />
+                  <text x="66" y="200" fill="#E0F2FE">TAC</text>
+
+                  <rect x="94" y="184" width="44" height="24" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1" />
+                  <text x="116" y="200" fill="#E0F2FE">CGT</text>
+
+                  <rect x="144" y="184" width="44" height="24" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1" />
+                  <text x="166" y="200" fill="#E0F2FE">AAG</text>
+
+                  <rect x="194" y="184" width="44" height="24" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1" />
+                  <text x="216" y="200" fill="#E0F2FE">ACT</text>
+                </g>
+
+                <!-- 發光掃描光束（由影印機射向 DNA） -->
+                <polygon id="svg-scan-beam" points="104,254 176,254 206,208 74,208" fill="url(#scanBeamGrad)" opacity="0.7" />
+
+                <!-- 藍圖影印機（RNA 聚合酶） -->
+                <g id="svg-copier">
+                  <rect x="48" y="252" width="184" height="98" rx="14" fill="#273244" stroke="#F59E0B" stroke-width="2.5" />
+                  <rect x="62" y="264" width="156" height="26" rx="6" fill="#0F172A" />
+                  <text x="140" y="281" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="800">藍圖影印機（RNA 聚合酶）</text>
+                  <!-- 影印滾輪與指示燈 -->
+                  <circle cx="84" cy="316" r="14" fill="#1E293B" stroke="#94A3B8" stroke-width="2" />
+                  <circle cx="84" cy="316" r="5" fill="#F59E0B" />
+                  <circle cx="140" cy="316" r="14" fill="#1E293B" stroke="#94A3B8" stroke-width="2" />
+                  <circle cx="140" cy="316" r="5" fill="#F59E0B" />
+                  <circle id="copier-led" cx="204" cy="316" r="7" fill="#22C55E" />
+                  <!-- 影印出紙口 -->
+                  <rect x="226" y="288" width="12" height="34" rx="3" fill="#F59E0B" />
+                </g>
+
+                <!-- 總部底部摘要牌 -->
+                <rect x="36" y="366" width="210" height="72" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2" />
+                <text x="141" y="390" text-anchor="middle" fill="#93C5FD" font-size="12.5" font-weight="800">步驟 1：轉錄（抄圖）</text>
+                <text x="141" y="410" text-anchor="middle" fill="#CBD5E1" font-size="11">DNA 原稿鎖在核內不移動</text>
+                <text x="141" y="427" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="700">影印出單股 mRNA 施工圖</text>
+              </g>
+
+              <!-- ==============================================================
+                   站點二：施工圖輸送軌道（核孔 → 細胞質）x: 270~396
+                   ============================================================== -->
+              <g class="svg-zone-hit" id="zone-1" data-station="1">
+                <rect x="272" y="10" width="122" height="30" rx="15" fill="#D97706" />
+                <text x="333" y="29" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">02 施工圖出庫</text>
+
+                <!-- 區域底框 -->
+                <rect x="272" y="48" width="122" height="404" rx="16" fill="#191D26" stroke="#475569" stroke-width="1.5" />
+                <rect class="zone-hover-ring" id="ring-1" x="268" y="44" width="130" height="412" rx="18" fill="none" stroke="#F97316" stroke-width="3.5" stroke-opacity="0" />
+
+                <!-- 放大檢視窗：mRNA 施工圖四組密碼子 -->
+                <rect x="281" y="64" width="104" height="164" rx="11" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+                <text x="333" y="83" text-anchor="middle" fill="#92400E" font-size="11.5" font-weight="900">mRNA 施工圖</text>
+                <text x="333" y="97" text-anchor="middle" fill="#B45309" font-size="9.5" font-weight="700">4 組三字密碼子</text>
+
+                <!-- 4 個獨立密碼子格（格 2 會隨突變變紅改字） -->
+                <g font-family="monospace" font-size="12" font-weight="900" text-anchor="middle">
+                  <!-- 格 1 -->
+                  <rect id="codon-box-0" x="291" y="106" width="84" height="24" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" />
+                  <text id="codon-txt-0" x="333" y="122" fill="#18181B">1. AUG</text>
+                  <!-- 格 2（突變目標） -->
+                  <rect id="codon-box-1" x="291" y="136" width="84" height="24" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" />
+                  <text id="codon-txt-1" x="333" y="152" fill="#18181B">2. GCA</text>
+                  <!-- 格 3 -->
+                  <rect id="codon-box-2" x="291" y="166" width="84" height="24" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" />
+                  <text id="codon-txt-2" x="333" y="182" fill="#18181B">3. UUC</text>
+                  <!-- 格 4 -->
+                  <rect id="codon-box-3" x="291" y="196" width="84" height="24" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" />
+                  <text id="codon-txt-3" x="333" y="212" fill="#18181B">4. UGA</text>
+                </g>
+
+                <!-- 核孔安檢門拱框（跨在核膜右側 x=254~286） -->
+                <rect x="253" y="266" width="28" height="76" rx="6" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5" />
+                <text x="333" y="256" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="800">核孔安檢通道 ➔</text>
+
+                <!-- 輸送導軌與流動虛線箭頭 -->
+                <rect x="242" y="286" width="174" height="36" rx="8" fill="#111827" stroke="#475569" stroke-width="1.5" />
+                <line id="rail-flow-line" x1="250" y1="304" x2="404" y2="304" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="10 8" marker-end="url(#arrAmber)" />
+
+                <!-- 在軌道上滑行的 mRNA 紙條膠囊 -->
+                <g id="moving-mrna-capsule" transform="translate(290, 292)">
+                  <rect x="0" y="0" width="58" height="24" rx="5" fill="#F59E0B" stroke="#FEF08A" stroke-width="1.5" />
+                  <text id="moving-mrna-label" x="29" y="16" text-anchor="middle" fill="#18181B" font-size="10.5" font-weight="900">mRNA</text>
+                </g>
+
+                <!-- 站點二底部說明 -->
+                <rect x="281" y="352" width="104" height="86" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2" />
+                <text x="333" y="376" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="800">單股輕便出庫</text>
+                <text x="333" y="397" text-anchor="middle" fill="#CBD5E1" font-size="10.5">穿過核孔通道</text>
+                <text x="333" y="415" text-anchor="middle" fill="#CBD5E1" font-size="10.5">直達核糖體機台</text>
+              </g>
+
+              <!-- ==============================================================
+                   站點三：核糖體機械組裝線（轉譯產線）x: 402~768
+                   ============================================================== -->
+              <g class="svg-zone-hit" id="zone-2" data-station="2">
+                <rect x="404" y="10" width="362" height="30" rx="15" fill="#0D9488" />
+                <text x="585" y="29" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">03 核糖體機械組裝線（轉譯產線）</text>
+
+                <!-- 區域底框 -->
+                <rect x="404" y="48" width="362" height="404" rx="18" fill="#152226" stroke="#14B8A6" stroke-width="2" />
+                <rect class="zone-hover-ring" id="ring-2" x="400" y="44" width="370" height="412" rx="20" fill="none" stroke="#F97316" stroke-width="3.5" stroke-opacity="0" />
+
+                <!-- 天車軌道 -->
+                <rect x="422" y="64" width="326" height="10" rx="5" fill="#334155" stroke="#64748B" stroke-width="1" />
+                <text x="424" y="92" fill="#5EEAD4" font-size="11" font-weight="800">tRNA 機械吊臂天車</text>
+
+                <!-- 胺基酸原料槽（右上） -->
+                <g id="svg-hopper">
+                  <rect x="626" y="84" width="128" height="104" rx="12" fill="#0F172A" stroke="#2DD4BF" stroke-width="2" />
+                  <text x="690" y="103" text-anchor="middle" fill="#99F6E4" font-size="11.5" font-weight="800">胺基酸原料槽</text>
+                  <!-- 四種不同顏色形狀積木 -->
+                  <g id="hopper-blocks">
+                    <!-- 圓形（藍 Met） -->
+                    <circle cx="654" cy="134" r="12" fill="#3B82F6" stroke="#FFFFFF" stroke-width="1.5" />
+                    <text x="654" y="138" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800">圓</text>
+                    <!-- 方形（青綠 Ala） -->
+                    <rect x="678" y="122" width="24" height="24" rx="4" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.5" />
+                    <text x="690" y="138" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800">方</text>
+                    <!-- 六角形（琥珀 Phe） -->
+                    <polygon points="726,121 738,128 738,140 726,147 714,140 714,128" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5" />
+                    <text x="726" y="138" text-anchor="middle" fill="#18181B" font-size="9" font-weight="800">六</text>
+                    <!-- 三角形（紫 Lys） -->
+                    <polygon points="670,154 683,176 657,176" fill="#A855F7" stroke="#FFFFFF" stroke-width="1.5" />
+                    <!-- 尖刺紅（錯義異常積木） -->
+                    <polygon id="hopper-spiky" points="712,152 716,161 726,158 719,167 725,176 714,173 706,179 706,169 697,164 707,161" fill="#EF4444" stroke="#FEF08A" stroke-width="1.3" opacity="0.45" />
+                  </g>
+                  <!-- 缺料警示牌（原料短缺時顯示） -->
+                  <g id="scene-shortage-sign" style="display:none;">
+                    <rect x="634" y="114" width="112" height="62" rx="8" fill="#7C2D12" stroke="#F97316" stroke-width="2" />
+                    <text x="690" y="140" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="900">⚠️ 缺料暫停</text>
+                    <text x="690" y="160" text-anchor="middle" fill="#FFEDD5" font-size="10" font-weight="700">胺基酸庫存不足</text>
+                  </g>
+                </g>
+
+                <!-- 動態 tRNA 機械吊臂（由 JS 驅動左右與上下抓取） -->
+                <g id="scene-trna-crane" transform="translate(525, 72)">
+                  <rect x="-18" y="-6" width="36" height="14" rx="4" fill="#F97316" stroke="#FEF08A" stroke-width="1.5" />
+                  <line x1="0" y1="8" x2="0" y2="54" stroke="#94A3B8" stroke-width="3.5" />
+                  <!-- 吊爪 -->
+                  <path d="M -14 54 L 0 46 L 14 54 M -14 54 L -10 68 M 14 54 L 10 68" fill="none" stroke="#CBD5E1" stroke-width="2.8" stroke-linecap="round" />
+                  <rect x="-24" y="24" width="48" height="18" rx="5" fill="#0F172A" stroke="#5EEAD4" stroke-width="1.2" />
+                  <text x="0" y="36" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800">tRNA</text>
+                  <!-- 爪中抓著的胺基酸積木 -->
+                  <g id="crane-held-block" transform="translate(0, 72)">
+                    <circle cx="0" cy="0" r="10" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.5" />
+                  </g>
+                </g>
+
+                <!-- 核糖體雙層加工機台（大次單元＋小次單元） -->
+                <g id="svg-ribosome-machine">
+                  <!-- 大次單元外殼 -->
+                  <path d="M 424 274 L 424 204 Q 424 166, 464 166 L 578 166 Q 616 166, 616 204 L 616 274 Z" fill="#1E293B" stroke="#2DD4BF" stroke-width="3" />
+                  <text x="520" y="188" text-anchor="middle" fill="#99F6E4" font-size="11.5" font-weight="800">核糖體大次單元（組裝室）</text>
+
+                  <!-- 旋轉齒輪 1（左） -->
+                  <g id="gear-1" transform="translate(454, 232)">
+                    <circle cx="0" cy="0" r="18" fill="#0F172A" stroke="#14B8A6" stroke-width="3" stroke-dasharray="6 4" />
+                    <circle cx="0" cy="0" r="7" fill="#14B8A6" />
+                  </g>
+                  <!-- 旋轉齒輪 2（右） -->
+                  <g id="gear-2" transform="translate(586, 232)">
+                    <circle cx="0" cy="0" r="16" fill="#0F172A" stroke="#F97316" stroke-width="3" stroke-dasharray="5 4" />
+                    <circle cx="0" cy="0" r="6" fill="#F97316" />
+                  </g>
+
+                  <!-- 中央密碼子讀取視窗 -->
+                  <rect id="reader-screen-bg" x="478" y="206" width="84" height="54" rx="8" fill="#090D14" stroke="#5EEAD4" stroke-width="2" />
+                  <text x="520" y="223" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="700">讀取視窗</text>
+                  <text id="reader-codon-text" x="520" y="248" text-anchor="middle" fill="#FEF08A" font-family="monospace" font-size="19" font-weight="900">AUG</text>
+
+                  <!-- 通過核糖體的 mRNA 施工帶軌道 -->
+                  <rect x="414" y="282" width="212" height="28" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+                  <g font-family="monospace" font-size="11" font-weight="900" text-anchor="middle">
+                    <text id="ribo-strip-0" x="444" y="300" fill="#18181B">AUG</text>
+                    <text x="470" y="300" fill="#D97706">-</text>
+                    <text id="ribo-strip-1" x="496" y="300" fill="#18181B">GCA</text>
+                    <text x="522" y="300" fill="#D97706">-</text>
+                    <text id="ribo-strip-2" x="548" y="300" fill="#18181B">UUC</text>
+                    <text x="574" y="300" fill="#D97706">-</text>
+                    <text id="ribo-strip-3" x="600" y="300" fill="#18181B">UGA</text>
+                  </g>
+
+                  <!-- 小次單元底座 -->
+                  <rect x="434" y="316" width="172" height="44" rx="14" fill="#1E293B" stroke="#14B8A6" stroke-width="2.5" />
+                  <text x="520" y="343" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="800">核糖體小次單元（掃描座）</text>
+                </g>
+
+                <!-- 右下：多肽鏈輸出輸送帶 -->
+                <g id="svg-conveyor">
+                  <text x="692" y="242" text-anchor="middle" fill="#99F6E4" font-size="11.5" font-weight="800">串接成多肽鏈 ➔</text>
+                  <!-- 輸送帶軌道 -->
+                  <rect x="624" y="294" width="136" height="22" rx="11" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                  <line id="conveyor-dots" x1="636" y1="305" x2="748" y2="305" stroke="#2DD4BF" stroke-width="3" stroke-dasharray="6 8" />
+
+                  <!-- 動態多肽鏈群組（依突變模式切換積木形狀） -->
+                  <g id="scene-polypeptide" transform="translate(642, 274)">
+                    <!-- 鍵結線 -->
+                    <line id="bond-1" x1="12" y1="0" x2="46" y2="0" stroke="#E2E8F0" stroke-width="3.5" />
+                    <line id="bond-2" x1="46" y1="0" x2="80" y2="0" stroke="#E2E8F0" stroke-width="3.5" />
+                    <!-- 積木 1（始終為藍色圓 Met） -->
+                    <circle id="chain-b1" cx="12" cy="0" r="12" fill="#3B82F6" stroke="#FFFFFF" stroke-width="1.8" />
+                    <!-- 積木 2A（正常青綠方塊） -->
+                    <rect id="chain-b2-normal" x="34" y="-12" width="24" height="24" rx="4" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.8" />
+                    <!-- 積木 2B（錯義紅色尖刺） -->
+                    <polygon id="chain-b2-missense" points="46,-16 51,-6 62,-8 54,1 60,12 49,8 41,15 41,4 31,-2 42,-6" fill="#EF4444" stroke="#FEF08A" stroke-width="1.6" style="display:none;" />
+                    <!-- 積木 2C（無義斷裂警示） -->
+                    <g id="chain-b2-stop" style="display:none;">
+                      <line x1="34" y1="-12" x2="54" y2="12" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" />
+                      <line x1="54" y1="-12" x2="34" y2="12" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" />
+                      <text x="44" y="-18" text-anchor="middle" fill="#FCA5A5" font-size="10" font-weight="900">斷鏈</text>
+                    </g>
+                    <!-- 積木 3（琥珀六角形） -->
+                    <polygon id="chain-b3" points="80,-13 92,-6 92,6 80,13 68,6 68,-6" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.8" />
+                  </g>
+                </g>
+
+                <!-- 站點三底部說明牌 -->
+                <rect x="422" y="378" width="326" height="60" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2" />
+                <text x="585" y="402" text-anchor="middle" fill="#5EEAD4" font-size="12.5" font-weight="800">步驟 3：轉譯（組裝）</text>
+                <text id="station3-subtext" x="585" y="423" text-anchor="middle" fill="#CBD5E1" font-size="11.2">每讀 3 個字母，tRNA 吊臂抓 1 顆對應胺基酸串接</text>
+              </g>
+
+              <!-- ==============================================================
+                   站點四：高基氏體包裝與出貨區（修飾與運輸）x: 776~1104
+                   ============================================================== -->
+              <g class="svg-zone-hit" id="zone-3" data-station="3">
+                <rect x="776" y="10" width="326" height="30" rx="15" fill="#16A34A" />
+                <text x="939" y="29" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">04 高基氏體折疊・品管與出貨</text>
+
+                <!-- 區域底框 -->
+                <rect x="776" y="48" width="326" height="404" rx="18" fill="#15221D" stroke="#22C55E" stroke-width="2" />
+                <rect class="zone-hover-ring" id="ring-3" x="772" y="44" width="334" height="412" rx="20" fill="none" stroke="#F97316" stroke-width="3.5" stroke-opacity="0" />
+
+                <!-- 上半部：3D 折疊成型室（內質網／高基氏體層疊管道） -->
+                <rect x="790" y="62" width="298" height="162" rx="14" fill="#0F172A" stroke="#2DD4BF" stroke-width="1.8" />
+                <text x="939" y="82" text-anchor="middle" fill="#99F6E4" font-size="12" font-weight="800">3D 折疊成型室（內質網／高基氏體）</text>
+
+                <!-- 高基氏體層疊弧形管道背景 -->
+                <path d="M 810 110 Q 939 92, 1068 110" fill="none" stroke="#1E3A3A" stroke-width="9" stroke-linecap="round" />
+                <path d="M 816 146 Q 939 128, 1062 146" fill="none" stroke="#1E3A3A" stroke-width="9" stroke-linecap="round" />
+                <path d="M 810 182 Q 939 164, 1068 182" fill="none" stroke="#1E3A3A" stroke-width="9" stroke-linecap="round" />
+
+                <!-- 折疊成品展示（依狀態四擇一顯示） -->
+                <!-- 狀態 A：正常對稱青綠功能蛋白 -->
+                <g id="protein-normal" transform="translate(939, 144)">
+                  <circle cx="0" cy="0" r="46" fill="url(#tealGlow)" />
+                  <polygon points="0,-32 10,-12 30,-16 18,2 28,22 6,16 -4,34 -14,14 -34,14 -18,-4 -26,-24 -6,-14" fill="#14B8A6" stroke="#CCFBF1" stroke-width="2.2" />
+                  <circle cx="0" cy="0" r="10" fill="#FEF08A" />
+                  <rect x="-66" y="42" width="132" height="22" rx="11" fill="#14532D" stroke="#22C55E" stroke-width="1.2" />
+                  <text x="0" y="57" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="800">✓ 結構精密・具活性</text>
+                </g>
+
+                <!-- 狀態 B：錯義變形怪塊 -->
+                <g id="protein-missense" transform="translate(939, 144)" style="display:none;">
+                  <circle cx="0" cy="0" r="46" fill="url(#redGlow)" />
+                  <path d="M -28 -18 L -4 -30 L 26 -14 L 14 4 L 34 20 L 2 14 L -18 30 L -34 6 Z" fill="#9D174D" stroke="#FCA5A5" stroke-width="2.2" />
+                  <circle cx="8" cy="-4" r="6" fill="#EF4444" />
+                  <rect x="-76" y="42" width="152" height="22" rx="11" fill="#7F1D1D" stroke="#EF4444" stroke-width="1.2" />
+                  <text x="0" y="57" text-anchor="middle" fill="#FECACA" font-size="11" font-weight="800">✕ 結構變形・功能失效</text>
+                </g>
+
+                <!-- 狀態 C：無義半截殘缺斷鏈 -->
+                <g id="protein-nonsense" transform="translate(939, 144)" style="display:none;">
+                  <circle cx="0" cy="0" r="44" fill="url(#redGlow)" />
+                  <circle cx="-16" cy="0" r="14" fill="#3B82F6" stroke="#FFFFFF" stroke-width="2" />
+                  <path d="M 2 -12 L 18 12 M 18 -12 L 2 12" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" />
+                  <rect x="-76" y="42" width="152" height="22" rx="11" fill="#7F1D1D" stroke="#EF4444" stroke-width="1.2" />
+                  <text x="0" y="57" text-anchor="middle" fill="#FECACA" font-size="11" font-weight="800">✕ 提早停工・嚴重殘缺</text>
+                </g>
+
+                <!-- 狀態 D：缺料待機 -->
+                <g id="protein-paused" transform="translate(939, 144)" style="display:none;">
+                  <circle cx="0" cy="0" r="26" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="6 5" />
+                  <text x="0" y="5" text-anchor="middle" fill="#FDE68A" font-size="11" font-weight="800">待料中</text>
+                  <rect x="-72" y="42" width="144" height="22" rx="11" fill="#78350F" stroke="#F59E0B" stroke-width="1.2" />
+                  <text x="0" y="57" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="800">⏸ 原料短缺・暫停產出</text>
+                </g>
+
+                <!-- 品管掃描門（QC） -->
+                <g id="svg-qc-gate">
+                  <rect x="790" y="246" width="76" height="106" rx="12" fill="#1E293B" stroke="#94A3B8" stroke-width="2" />
+                  <text x="828" y="268" text-anchor="middle" fill="#E2E8F0" font-size="11.5" font-weight="900">品管 QC</text>
+                  <!-- 紅綠燈 -->
+                  <circle id="qc-light-green" cx="828" cy="294" r="11" fill="#22C55E" stroke="#FFFFFF" stroke-width="1.5" />
+                  <circle id="qc-light-red" cx="828" cy="326" r="11" fill="#334155" stroke="#64748B" stroke-width="1.5" />
+                </g>
+
+                <!-- 上方綠色出貨路線（囊泡紙箱＋小貨車＋細胞膜出貨口） -->
+                <g id="route-ship-green">
+                  <rect x="876" y="242" width="212" height="72" rx="12" fill="#0F241B" stroke="#22C55E" stroke-width="1.8" />
+                  <text x="952" y="260" text-anchor="middle" fill="#86EFAC" font-size="10.5" font-weight="800">正常路線：囊泡打包出貨</text>
+                  <line x1="884" y1="296" x2="1044" y2="296" stroke="#22C55E" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrGreen)" />
+
+                  <!-- 極簡向量出貨小貨車 -->
+                  <g id="scene-truck" transform="translate(896, 266)">
+                    <!-- 貨斗上的囊泡紙箱 -->
+                    <rect x="0" y="4" width="32" height="22" rx="4" fill="#D97706" stroke="#FEF08A" stroke-width="1.4" />
+                    <line x1="16" y1="4" x2="16" y2="26" stroke="#FEF08A" stroke-width="1.2" />
+                    <!-- 車頭 -->
+                    <path d="M 32 10 L 46 10 L 52 18 L 52 26 L 32 26 Z" fill="#22C55E" stroke="#DCFCE7" stroke-width="1.4" />
+                    <rect x="36" y="13" width="9" height="6" rx="1" fill="#E0F2FE" />
+                    <!-- 車輪 -->
+                    <circle cx="11" cy="28" r="5" fill="#18181B" stroke="#CBD5E1" stroke-width="1.8" />
+                    <circle cx="41" cy="28" r="5" fill="#18181B" stroke="#CBD5E1" stroke-width="1.8" />
+                  </g>
+
+                  <!-- 最右側細胞膜出貨口 -->
+                  <rect x="1054" y="246" width="30" height="64" rx="6" fill="#16A34A" />
+                  <text x="1069" y="274" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="900">出</text>
+                  <text x="1069" y="290" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="900">貨</text>
+
+                  <!-- 閘門封閉紅槓（突變時顯示） -->
+                  <g id="scene-gate-closed" style="display:none;">
+                    <line x1="882" y1="248" x2="1082" y2="308" stroke="#EF4444" stroke-width="4" stroke-linecap="round" />
+                    <rect x="932" y="268" width="96" height="22" rx="6" fill="#DC2626" />
+                    <text x="980" y="283" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="900">禁止出貨</text>
+                  </g>
+                </g>
+
+                <!-- 下方紅色報廢路線（溶體回收廢料桶） -->
+                <g id="route-scrap-red" opacity="0.35">
+                  <rect x="876" y="328" width="212" height="110" rx="12" fill="#261317" stroke="#EF4444" stroke-width="1.8" stroke-dasharray="6 4" />
+                  <text x="954" y="348" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="800">異常報廢滑道 ➔ 溶體回收</text>
+                  <!-- 紅色滑道箭頭 -->
+                  <path id="scrap-chute-line" d="M 884 366 Q 946 372, 998 398" fill="none" stroke="#EF4444" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrRed)" />
+
+                  <!-- 掉落中的廢料物件（突變時滑動） -->
+                  <g id="falling-scrap" transform="translate(925, 370)" style="display:none;">
+                    <polygon points="0,-9 8,-3 5,8 -6,7 -9,-2" fill="#9D174D" stroke="#FCA5A5" stroke-width="1.5" />
+                  </g>
+
+                  <!-- 溶體回收廢料桶 -->
+                  <g transform="translate(1012, 366)">
+                    <path d="M 4 12 L 58 12 L 52 62 L 10 62 Z" fill="#7F1D1D" stroke="#FCA5A5" stroke-width="2" />
+                    <rect x="0" y="6" width="62" height="8" rx="3" fill="#DC2626" />
+                    <text x="31" y="36" text-anchor="middle" fill="#FECACA" font-size="10.5" font-weight="900">溶體</text>
+                    <text x="31" y="51" text-anchor="middle" fill="#FECACA" font-size="10" font-weight="800">回收桶</text>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <span class="scroll-mobile-tip">↔ 手機螢幕可左右滑動檢視完整 4 座工作站實景</span>
+
+          <!-- 播放控制與 4 站快速定位鈕 -->
+          <div class="playback-bar">
+            <button class="play-toggle-btn" id="btn-play-toggle" type="button">
+              <span id="play-btn-icon">⏸</span>
+              <span id="play-btn-text">暫停自動演示</span>
+            </button>
+
+            <div class="step-btn-group" role="group" aria-label="快速定位工作站">
+              <button class="step-nav-btn is-active" type="button" data-step="0">1. 總部抄圖（轉錄）</button>
+              <button class="step-nav-btn" type="button" data-step="1">2. 施工圖出庫</button>
+              <button class="step-nav-btn" type="button" data-step="2">3. 產線組裝（轉譯）</button>
+              <button class="step-nav-btn" type="button" data-step="3">4. 折疊包裝出貨</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中段雙欄：左側互動開關滑桿控制台 ＋ 右側即時產線指標 SVG 柱狀圖 -->
+        <div class="sandbox-lower-grid">
+          <!-- 左側控制台 -->
+          <div class="dark-panel">
+            <h2 class="control-box-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              產線參數與突變實驗控制台
+            </h2>
+
+            <!-- 控制 1：突變開關（施工圖抄錯一格） -->
+            <div class="switch-row-card" id="mutation-card-box">
+              <label class="switch-label-flex" for="toggle-mutation">
+                <span>
+                  <span class="switch-main-title">🚨 突變開關：施工圖抄錯一格</span>
+                  <span class="switch-sub-desc">關閉＝正常藍圖；開啟＝測試第 2 組密碼子點突變後果</span>
+                </span>
+                <span class="toggle-pill toggle-red">
+                  <input type="checkbox" id="toggle-mutation" />
+                  <span class="toggle-track"></span>
+                </span>
+              </label>
+
+              <!-- 突變子模式單選 -->
+              <div class="mutation-submode-wrap" id="mutation-submode-wrap">
+                <button class="mut-radio-btn is-selected" type="button" id="btn-mut-missense" data-mut="missense">
+                  <strong style="display:block; color:#FDE68A;">1. 錯義突變（Missense）</strong>
+                  <span>GCA → GAA：裝入尖刺異常積木，成品變形失效</span>
+                </button>
+                <button class="mut-radio-btn" type="button" id="btn-mut-nonsense" data-mut="nonsense">
+                  <strong style="display:block; color:#FCA5A5;">2. 無義突變（Nonsense）</strong>
+                  <span>GCA → UGA：誤印 STOP 終止碼，提早斷鏈報廢</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 控制 2：胺基酸原料供應開關 -->
+            <div class="switch-row-card" id="stock-card-box">
+              <label class="switch-label-flex" for="toggle-stock">
+                <span>
+                  <span class="switch-main-title">🧱 胺基酸原料庫存充足</span>
+                  <span class="switch-sub-desc">關閉時原料槽清空，核糖體組裝產線立刻缺料暫停</span>
+                </span>
+                <span class="toggle-pill toggle-green">
+                  <input type="checkbox" id="toggle-stock" checked />
+                  <span class="toggle-track"></span>
+                </span>
+              </label>
+            </div>
+
+            <!-- 控制 3：產線轉速滑桿 -->
+            <div class="slider-card">
+              <div class="slider-head">
+                <label for="slider-speed" style="font-size:0.92rem; font-weight:800; color:#FFFFFF;">⚙️ 產線轉速（核糖體轉譯速率）</label>
+                <span class="speed-readout" id="speed-readout">1.00x 標準轉速</span>
+              </div>
+              <input type="range" id="slider-speed" min="0.5" max="2.5" step="0.25" value="1" />
+              <div class="slider-ticks">
+                <span>0.5x 慢速觀察</span>
+                <span>1.0x 標準</span>
+                <span>1.75x 加速</span>
+                <span>2.5x 極速產線</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側即時產線指標 SVG 柱狀圖 -->
+          <div class="cream-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+                <h2 style="font-size:1.05rem; font-weight:900; color:var(--ink-primary);">📊 即時產線效能儀表板</h2>
+                <span class="pill-badge pill-green" id="metrics-badge">品管正常</span>
+              </div>
+
+              <svg class="metrics-svg" viewBox="0 0 500 202" role="img" aria-label="產線即時指標長條圖">
+                <!-- 指標 1：有效產出速率 -->
+                <text x="4" y="20" font-size="13.5" font-weight="800" fill="#18181B">1. 有效功能蛋白產出速率</text>
+                <text id="m-val-rate" x="496" y="20" text-anchor="end" font-size="14" font-weight="900" fill="#0D9488">40 條 / 分</text>
+                <rect x="4" y="30" width="492" height="20" rx="10" fill="#E6E0D6" />
+                <rect id="m-bar-rate" class="metric-bar-fill" x="4" y="30" width="196" height="20" rx="10" fill="#0D9488" />
+
+                <!-- 指標 2：蛋白質結構完整度 -->
+                <text x="4" y="88" font-size="13.5" font-weight="800" fill="#18181B">2. 蛋白質 3D 結構完整度</text>
+                <text id="m-val-integrity" x="496" y="88" text-anchor="end" font-size="14" font-weight="900" fill="#16A34A">98%</text>
+                <rect x="4" y="98" width="492" height="20" rx="10" fill="#E6E0D6" />
+                <rect id="m-bar-integrity" class="metric-bar-fill" x="4" y="98" width="482" height="20" rx="10" fill="#16A34A" />
+
+                <!-- 指標 3：品管掃描通過率 -->
+                <text x="4" y="156" font-size="13.5" font-weight="800" fill="#18181B">3. 高基氏體品管（QC）通過率</text>
+                <text id="m-val-qc" x="496" y="156" text-anchor="end" font-size="14" font-weight="900" fill="#16A34A">96%</text>
+                <rect x="4" y="166" width="492" height="20" rx="10" fill="#E6E0D6" />
+                <rect id="m-bar-qc" class="metric-bar-fill" x="4" y="166" width="472" height="20" rx="10" fill="#16A34A" />
+              </svg>
+            </div>
+
+            <div class="metrics-summary-note" id="metrics-summary-note" role="status" aria-live="polite">
+              <strong>目前產線診斷：</strong>施工圖完全正確、胺基酸原料充足，核糖體正以穩定速率組裝並通過品管出貨。
+            </div>
+          </div>
+        </div>
+
+        <!-- 站點 Easy Read 即時解說卡（含可展開深入生物學抽屜） -->
+        <article class="station-explainer-card" aria-live="polite">
+          <div class="explainer-top">
+            <div class="explainer-icon-box" id="exp-icon-box">
+              <!-- 由 JS 動態注入對應站點 SVG 圖示 -->
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">
+                <span class="pill-badge pill-blue" id="exp-badge">站點 01｜轉錄</span>
+                <h3 style="font-size:1.15rem; font-weight:900; color:var(--ink-primary);" id="exp-title">總部保險庫（細胞核）：原稿絕不外帶</h3>
+              </div>
+              <p class="explainer-sentences" id="exp-sentences">
+                DNA 是全廠最珍貴的<span class="hl">設計總藍圖</span>，必須安全鎖在雙層核膜內。需要生產時，由<span class="hl">RNA 聚合酶影印機</span>抄出單股 mRNA 施工圖送出門。
+              </p>
+              <button class="deep-drawer-btn" id="btn-deep-drawer" type="button" aria-expanded="false">
+                <span>展開深入生物學機制</span>
+                <svg class="chevron-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:#FEF08A; margin-top:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+          </div>
+          <div class="drawer-content" id="exp-drawer-content">
+            <div class="drawer-inner" id="exp-deep-text">
+              <!-- 由 JS 動態填入深度解析 -->
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ======================================================================
+           分頁 2：🔀 產線流程與突變分支圖
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
+        <div class="section-heading-row">
+          <div class="section-heading-left">
+            <span class="pill-badge pill-orange">決策分支圖</span>
+            <h2 class="section-title">從藍圖到成品：點選情境高亮路徑（與沙盒即時同步）</h2>
+          </div>
+        </div>
+
+        <!-- 3 顆情境快速切換鈕 -->
+        <div class="scenario-bar" role="group" aria-label="突變分支情境切換">
+          <button class="scenario-pick-btn active-normal" type="button" data-flow-mode="normal">
+            ✅ 情境 A：正常運作（密碼子完全正確）
+          </button>
+          <button class="scenario-pick-btn" type="button" data-flow-mode="missense">
+            ⚠️ 情境 B：模擬錯義突變（GCA → GAA）
+          </button>
+          <button class="scenario-pick-btn" type="button" data-flow-mode="nonsense">
+            🛑 情境 C：模擬無義突變（GCA → UGA）
+          </button>
+        </div>
+
+        <!-- 主幹節點 1 -->
+        <div class="flow-trunk-node">
+          <button class="flow-node-btn" type="button" aria-expanded="false">
+            <div>
+              <span class="pill-badge pill-blue" style="margin-bottom:4px;">起點｜總部原稿</span>
+              <h3 style="font-size:1.05rem; font-weight:900;">DNA 總藍圖（安全鎖在細胞核內）</h3>
+              <p style="font-size:0.88rem; color:var(--ink-secondary);">儲存全套遺傳密碼（例如 <code>TAC - CGT - AAG - ACT</code>），絕不直接進入產線。</p>
+              <span class="flow-node-tip">📌 點擊展開常見考試盲點</span>
+            </div>
+            <svg class="chevron-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="flow-blindspot">
+            <div class="flow-blindspot-inner">
+              <strong>常見考試盲點：</strong>真核生物的 DNA 不會離開細胞核！許多題目會設陷阱問「核糖體是否直接讀取 DNA」，答案是否定的，必須透過 mRNA 作為中介信使。
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow-v" aria-hidden="true">
+          <svg width="28" height="32" viewBox="0 0 28 32" fill="none">
+            <line x1="14" y1="2" x2="14" y2="24" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
+            <polyline points="7,18 14,26 21,18" stroke="#F97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <!-- 主幹節點 2 -->
+        <div class="flow-trunk-node" style="border-color:var(--amber);">
+          <button class="flow-node-btn" type="button" aria-expanded="false">
+            <div>
+              <span class="pill-badge pill-amber" style="margin-bottom:4px;">轉錄｜影印施工圖</span>
+              <h3 style="font-size:1.05rem; font-weight:900;">轉錄：RNA 聚合酶抄成 mRNA 施工圖</h3>
+              <p style="font-size:0.88rem; color:var(--ink-secondary);">依鹼基互補原則（A配U、T配A、C配G、G配C）抄出單股紙條，穿過核孔送進細胞質。</p>
+              <span class="flow-node-tip">📌 點擊展開常見考試盲點</span>
+            </div>
+            <svg class="chevron-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="flow-blindspot">
+            <div class="flow-blindspot-inner">
+              <strong>常見考試盲點：</strong>RNA 沒有胸腺嘧啶（T），改用尿嘧啶（U）！因此 DNA 的 <code>A</code> 在轉錄成 mRNA 時會配對成 <code>U</code>，考題極常在這裡扣分。
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow-v" aria-hidden="true">
+          <svg width="28" height="32" viewBox="0 0 28 32" fill="none">
+            <line x1="14" y1="2" x2="14" y2="24" stroke="#F97316" stroke-width="3" stroke-linecap="round" />
+            <polyline points="7,18 14,26 21,18" stroke="#F97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <!-- 菱形概念決策節點 -->
+        <div class="decision-diamond-card">
+          <div style="font-size:0.78rem; font-weight:900; letter-spacing:0.08em; margin-bottom:2px;">◆ 核心品質分歧點 ◆</div>
+          <h3 style="font-size:1.15rem; font-weight:900;">「施工圖上的密碼子是否抄對？」</h3>
+        </div>
+
+        <!-- 桌面版三向動態 SVG 分叉箭頭 -->
+        <div class="fork-svg-desktop" aria-hidden="true">
+          <svg viewBox="0 0 960 66" width="100%" height="auto" fill="none">
+            <line x1="480" y1="0" x2="480" y2="24" stroke="#F97316" stroke-width="3.5" />
+            <!-- 左路徑：正常 -->
+            <path id="fork-path-normal" d="M 480 24 L 160 24 L 160 58" stroke="#16A34A" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+            <polyline id="fork-head-normal" points="151,50 160,60 169,50" stroke="#16A34A" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- 中路徑：錯義 -->
+            <path id="fork-path-missense" d="M 480 24 L 480 58" stroke="#52525B" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round" />
+            <polyline id="fork-head-missense" points="471,50 480,60 489,50" stroke="#52525B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- 右路徑：無義 -->
+            <path id="fork-path-nonsense" d="M 480 24 L 800 24 L 800 58" stroke="#52525B" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" />
+            <polyline id="fork-head-nonsense" points="791,50 800,60 809,50" stroke="#52525B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <!-- 三條分支路徑卡片欄 -->
+        <div class="three-branch-grid">
+          <!-- 路徑 A：完全正確 -->
+          <div class="branch-lane glow-green" id="lane-normal">
+            <span class="pill-badge pill-green" style="margin-bottom:10px;">路徑 A｜完全正確（AUG-GCA-UUC-UGA）</span>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">1. 核糖體依序組裝正確積木</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">tRNA 精準配對反密碼子，串接正確胺基酸序列。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>盲點：</strong>起點密碼子 <code>AUG</code> 不只代表「開工」，它本身也編碼第一個胺基酸（甲硫胺酸）。</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow-v" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22" fill="none"><line x1="10" y1="2" x2="10" y2="17" stroke="#16A34A" stroke-width="2.5"/><polyline points="5,13 10,18 15,13" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">2. 高基氏體正確折疊修飾</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">多肽鏈折疊成特定立體幾何形狀，開啟生物活性。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>盲點：</strong>剛串好的線狀多肽鏈還不能直接工作，必須折疊成精準 3D 結構（如酵素活性位）才有功能。</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow-v" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22" fill="none"><line x1="10" y1="2" x2="10" y2="17" stroke="#16A34A" stroke-width="2.5"/><polyline points="5,13 10,18 15,13" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">3. 囊泡打包出貨（正常功能）</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">通過品管掃描，經囊泡運輸至細胞內外執行任務。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>盲點：</strong>分泌型蛋白質（如胰島素、抗體）會由高基氏體裝進囊泡，以胞吐作用送出細胞膜。</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 路徑 B：錯義突變 -->
+          <div class="branch-lane is-dimmed" id="lane-missense">
+            <span class="pill-badge pill-amber" style="margin-bottom:10px;">路徑 B｜錯義突變（GCA → GAA）</span>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">1. 吊臂裝入錯誤胺基酸</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">密碼子抄錯一字，tRNA 忠實照錯字抓來異常零件。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>盲點：</strong>並非所有單一鹼基改變都會換錯胺基酸！因密碼子具「簡併性」，若改完仍編碼同一個胺基酸則稱為「沉默突變」。</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow-v" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22" fill="none"><line x1="10" y1="2" x2="10" y2="17" stroke="#D97706" stroke-width="2.5"/><polyline points="5,13 10,18 15,13" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">2. 折疊形狀嚴重走樣</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">單顆零件的帶電性或親水性改變，破壞整體 3D 結構。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>盲點：</strong>錯義突變產出的多肽鏈「總長度沒變短」，問題出在關鍵位置換錯零件導致立體形狀變形。</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow-v" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22" fill="none"><line x1="10" y1="2" x2="10" y2="17" stroke="#D97706" stroke-width="2.5"/><polyline points="5,13 10,18 15,13" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">3. 活性下降或異常</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">如<span class="hl">鐮刀型紅血球貧血症</span>原理，僅錯 1 個胺基酸就變形。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>經典考例：</strong>血紅素 β 鏈第 6 號胺基酸由麩胺酸（親水）誤換為纈胺酸（疏水），讓紅血球在低氧下扭曲成鐮刀狀。</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 路徑 C：無義突變 -->
+          <div class="branch-lane is-dimmed" id="lane-nonsense">
+            <span class="pill-badge pill-red" style="margin-bottom:10px;">路徑 C｜無義突變（GCA → UGA）</span>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">1. 產線半途緊急煞車</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">核糖體讀到 <code>UGA</code> 終止碼，立刻釋放多肽鏈並停機。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>盲點：</strong>三大終止密碼子（<code>UAA</code>、<code>UAG</code>、<code>UGA</code>）並「沒有」對應任何胺基酸，而是結合釋放因子來結束轉譯。</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow-v" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22" fill="none"><line x1="10" y1="2" x2="10" y2="17" stroke="#DC2626" stroke-width="2.5"/><polyline points="5,13 10,18 15,13" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">2. 產出短截斷鏈</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">後方所有密碼子全部跳過不讀，蛋白質嚴重缺件。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>盲點：</strong>無義突變發生得越靠前端，切斷的片段越多，對蛋白質功能的毀滅性通常越嚴重。</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow-v" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22" fill="none"><line x1="10" y1="2" x2="10" y2="17" stroke="#DC2626" stroke-width="2.5"/><polyline points="5,13 10,18 15,13" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+            <div class="branch-step-card">
+              <button class="flow-node-btn" type="button" aria-expanded="false">
+                <div>
+                  <strong style="font-size:0.95rem;">3. 品管報廢分解回收</strong>
+                  <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:2px;">殘缺斷鏈無法通過品管，被送往回收系統拆回胺基酸。</p>
+                  <span class="flow-node-tip">點看盲點</span>
+                </div>
+                <svg class="chevron-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="flow-blindspot">
+                <div class="flow-blindspot-inner"><strong>細胞品管機制：</strong>細胞會透過溶體或蛋白酶體將變形與殘缺蛋白分解回收成胺基酸原料，避免廢料堆積毒害細胞。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           分頁 3：🧩 雙碼對照與 Easy Read 詳解
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+        <!-- VS 對比組 1：DNA vs mRNA -->
+        <div class="section-heading-row">
+          <div class="section-heading-left">
+            <span class="pill-badge pill-orange">對照 01</span>
+            <h2 class="section-title">DNA 總藍圖 VS mRNA 施工圖</h2>
+          </div>
+        </div>
+
+        <div class="vs-container">
+          <div class="vs-card vs-card-blue">
+            <div class="vs-head">
+              <div class="easy-acc-icon" style="background:var(--blueprint-blue-soft); color:var(--blueprint-blue);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3c0 4.5 10 4.5 10 9s-10 4.5-10 9"/><path d="M17 3c0 4.5-10 4.5-10 9s10 4.5 10 9"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+              </div>
+              <div>
+                <span class="pill-badge pill-blue">原稿檔案</span>
+                <h3 style="font-size:1.15rem; font-weight:900; margin-top:4px;">DNA 設計總藍圖</h3>
+              </div>
+            </div>
+            <ul class="vs-list">
+              <li><span class="vs-key">存在位置</span><div>安全鎖在<span class="hl">細胞核（總部保險庫）</span>內，不隨意外出。</div></li>
+              <li><span class="vs-key">股數結構</span><div><strong>雙股螺旋</strong>（去氧核糖，鹼基 A、T、C、G），結構極穩固。</div></li>
+              <li><span class="vs-key">任務角色</span><div>永久保存全廠所有蛋白質的完整設計總檔。</div></li>
+              <li><span class="vs-key">毀損後果</span><div><strong>災難性影響</strong>：可能造成永久突變並遺傳給子代細胞。</div></li>
+            </ul>
+          </div>
+
+          <div class="vs-center-wrap" aria-hidden="true"><div class="vs-circle">VS</div></div>
+
+          <div class="vs-card vs-card-amber">
+            <div class="vs-head">
+              <div class="easy-acc-icon" style="background:var(--amber-soft); color:var(--amber);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12c3-5 5-5 8 0s5 5 8 0"/><line x1="7" y1="10" x2="7" y2="15"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="17" y1="10" x2="17" y2="15"/></svg>
+              </div>
+              <div>
+                <span class="pill-badge pill-amber">現場影本</span>
+                <h3 style="font-size:1.15rem; font-weight:900; margin-top:4px;">mRNA 現場施工圖</h3>
+              </div>
+            </div>
+            <ul class="vs-list">
+              <li><span class="vs-key">存在位置</span><div>核內抄完後穿過核孔，進入<span class="hl">細胞質核糖體產線</span>。</div></li>
+              <li><span class="vs-key">股數結構</span><div><strong>單股短條</strong>（核糖，鹼基 A、<strong>U</strong>、C、G），輕巧好運輸。</div></li>
+              <li><span class="vs-key">任務角色</span><div>單次任務的臨時施工指令，可同時印多份加速量產。</div></li>
+              <li><span class="vs-key">毀損後果</span><div><strong>局部可控</strong>：用完即分解回收，隨時可回總部重印新圖。</div></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- VS 對比組 2：轉錄 vs 轉譯 -->
+        <div class="section-heading-row">
+          <div class="section-heading-left">
+            <span class="pill-badge pill-orange">對照 02</span>
+            <h2 class="section-title">轉錄（Transcription）VS 轉譯（Translation）</h2>
+          </div>
+        </div>
+
+        <div class="vs-container">
+          <div class="vs-card vs-card-blue">
+            <div class="vs-head">
+              <div class="easy-acc-icon" style="background:var(--blueprint-blue-soft); color:var(--blueprint-blue);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
+              </div>
+              <div>
+                <span class="pill-badge pill-blue">步驟一</span>
+                <h3 style="font-size:1.15rem; font-weight:900; margin-top:4px;">轉錄（Transcription）</h3>
+              </div>
+            </div>
+            <ul class="vs-list">
+              <li><span class="vs-key">發生地點</span><div><strong>細胞核內</strong>（總部保險庫）。</div></li>
+              <li><span class="vs-key">輸入與輸出</span><div>輸入 <strong>DNA 模板股</strong> ➔ 輸出 <strong>mRNA 單股</strong>。</div></li>
+              <li><span class="vs-key">工廠類比</span><div>拿藍圖影印機把總藍圖影印成現場施工圖。</div></li>
+              <li><span class="vs-key">語言轉換邏輯</span><div><span class="hl">同語言抄寫</span>（核酸語言 ➔ 核酸語言，只是 T 換成 U）。</div></li>
+            </ul>
+          </div>
+
+          <div class="vs-center-wrap" aria-hidden="true"><div class="vs-circle">VS</div></div>
+
+          <div class="vs-card vs-card-teal">
+            <div class="vs-head">
+              <div class="easy-acc-icon" style="background:var(--teal-soft); color:var(--teal);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="3"/><rect x="14" y="9" width="6" height="6" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+              </div>
+              <div>
+                <span class="pill-badge pill-teal">步驟二</span>
+                <h3 style="font-size:1.15rem; font-weight:900; margin-top:4px;">轉譯（Translation）</h3>
+              </div>
+            </div>
+            <ul class="vs-list">
+              <li><span class="vs-key">發生地點</span><div><strong>細胞質中的核糖體</strong>（機械組裝產線）。</div></li>
+              <li><span class="vs-key">輸入與輸出</span><div>輸入 <strong>mRNA ＋ 胺基酸原料</strong> ➔ 輸出 <strong>多肽鏈</strong>。</div></li>
+              <li><span class="vs-key">工廠類比</span><div>看著施工圖，操作吊臂把不同積木串成實體產品。</div></li>
+              <li><span class="vs-key">語言轉換邏輯</span><div><span class="hl">跨語言翻譯</span>（核酸密碼語言 ➔ 胺基酸蛋白質實體語言）。</div></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4 張 Easy Read 降維概念卡（可點擊展開進階詳情） -->
+        <div class="section-heading-row">
+          <div class="section-heading-left">
+            <span class="pill-badge pill-orange">Easy Read 詳解</span>
+            <h2 class="section-title">4 個最常卡關的核心問題（點擊卡片展開破解）</h2>
+          </div>
+        </div>
+
+        <div class="easy-cards-grid">
+          <!-- 概念卡 1 -->
+          <article class="easy-concept-card">
+            <button class="easy-acc-trigger" type="button" aria-expanded="false">
+              <div class="easy-acc-icon" style="background:var(--blueprint-blue-soft); color:var(--blueprint-blue);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div style="flex:1;">
+                <h3 style="font-size:1rem; font-weight:900; margin-bottom:4px;">1. 為什麼 DNA 不能直接拿去核糖體用？</h3>
+                <p style="font-size:0.9rem; color:var(--ink-secondary);">把唯一原稿鎖在總部，靠<span class="hl">多份影本同時量產</span>才安全又快速。</p>
+                <span class="flow-node-tip">點擊展開結構對映與迷思破解</span>
+              </div>
+              <svg class="chevron-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="easy-acc-body">
+              <div class="easy-acc-inner">
+                <strong>雙重優勢：</strong>① <strong>保護原稿</strong>：細胞質充滿酵素與化學反應，DNA 留在核內能大幅降低受損風險；② <strong>產能放大</strong>：一份 DNA 藍圖可以同時影印出數百份 mRNA，讓數百台核糖體同步趕工，瞬間衝高產量。
+              </div>
+            </div>
+          </article>
+
+          <!-- 概念卡 2 -->
+          <article class="easy-concept-card">
+            <button class="easy-acc-trigger" type="button" aria-expanded="false">
+              <div class="easy-acc-icon" style="background:var(--amber-soft); color:var(--amber);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="5" height="10" rx="1"/><rect x="9.5" y="7" width="5" height="10" rx="1"/><rect x="16" y="7" width="5" height="10" rx="1"/></svg>
+              </div>
+              <div style="flex:1;">
+                <h3 style="font-size:1rem; font-weight:900; margin-bottom:4px;">2. 為什麼要「三個鹼基」配一個胺基酸？</h3>
+                <p style="font-size:0.9rem; color:var(--ink-secondary);">因為原料有 20 種，<span class="hl">4×4×4 = 64 種組合</span>才夠分配給每一種。</p>
+                <span class="flow-node-tip">點擊展開數學直覺解析</span>
+              </div>
+              <svg class="chevron-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="easy-acc-body">
+              <div class="easy-acc-inner">
+                <strong>組合數學真相：</strong>RNA 只有 4 種字母（A、U、C、G），但胺基酸積木共有 20 種。如果 1 字代表 1 種只能配 4 種；2 字一組（4²=16）還是不夠；必須 <strong>3 字一組（4³=64 組密碼子）</strong>，不只夠配 20 種胺基酸，還多出額度當作「安全備援（同義密碼子）」與「開工／停工訊號」。
+              </div>
+            </div>
+          </article>
+
+          <!-- 概念卡 3 -->
+          <article class="easy-concept-card">
+            <button class="easy-acc-trigger" type="button" aria-expanded="false">
+              <div class="easy-acc-icon" style="background:var(--teal-soft); color:var(--teal);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 15l5 5 5-5"/><circle cx="12" cy="5" r="2"/></svg>
+              </div>
+              <div style="flex:1;">
+                <h3 style="font-size:1rem; font-weight:900; margin-bottom:4px;">3. tRNA 吊臂怎麼知道該抓哪顆積木？</h3>
+                <p style="font-size:0.9rem; color:var(--ink-secondary);">吊臂是<span class="hl">雙頭轉接頭</span>：一頭卡進密碼子，另一頭只抓專屬積木。</p>
+                <span class="flow-node-tip">點擊展開反密碼子對接原理</span>
+              </div>
+              <svg class="chevron-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="easy-acc-body">
+              <div class="easy-acc-inner">
+                <strong>防呆卡榫設計：</strong>每支 tRNA 機械吊臂底部都有獨特的「反密碼子（Anticodon）」插槽，例如 mRNA 寫 <code>GCA</code> 時，只有反密碼子為 <code>CGU</code> 的吊臂能精準卡進去，而那支吊臂上方永遠只掛著丙胺酸（Ala），徹底避免拿錯原料。
+              </div>
+            </div>
+          </article>
+
+          <!-- 概念卡 4 -->
+          <article class="easy-concept-card">
+            <button class="easy-acc-trigger" type="button" aria-expanded="false">
+              <div class="easy-acc-icon" style="background:var(--qc-green-soft); color:var(--qc-green);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 19 6 19 18 12 22 5 18 5 6 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div style="flex:1;">
+                <h3 style="font-size:1rem; font-weight:900; margin-bottom:4px;">4. 為什麼「折疊形狀」會決定蛋白質功能？</h3>
+                <p style="font-size:0.9rem; color:var(--ink-secondary);">蛋白質就像<span class="hl">精密鑰匙</span>，只要齒紋歪掉一格就開不了鎖。</p>
+                <span class="flow-node-tip">點擊展開結構決定功能原理解析</span>
+              </div>
+              <svg class="chevron-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="easy-acc-body">
+              <div class="easy-acc-inner">
+                <strong>生物學黃金定律「結構決定功能」：</strong>不同胺基酸彼此間有親水、疏水與正負電吸斥力，會讓長鏈自動折疊成特定立體形狀。只要其中一顆換錯（錯義突變）或少了一截（無義突變），整體折疊走樣，就無法與目標受質結合，最終被品管報廢。
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           分頁 4：🎯 現場廠長認知檢核
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
+        <div class="quiz-progress-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <span class="pill-badge pill-orange" style="margin-bottom:4px;">現場廠長認證</span>
+              <h2 style="font-size:1.15rem; font-weight:900;" id="quiz-progress-title">廠區突發狀況排查（已完成 0 / 3 題）</h2>
+            </div>
+            <button class="reset-quiz-btn" id="btn-reset-quiz" type="button">↺ 重新作答</button>
+          </div>
+          <div class="quiz-track" aria-hidden="true">
+            <div class="quiz-fill" id="quiz-progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- 題目 1 -->
+        <article class="quiz-card" data-qid="1" data-correct="B">
+          <span class="pill-badge pill-blue">情境題 01｜總部資安管理</span>
+          <h3 style="font-size:1.08rem; font-weight:900; margin-top:8px;">
+            實習生建議：「把細胞核裡的 DNA 總藍圖直接搬去核糖體產線，省去影印 mRNA 不是更快嗎？」身為廠長，你會怎麼回覆？
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-opt-btn" type="button" data-opt="A"><span>A.</span><span>好主意！直接搬出去可以減少影印錯誤，提升全廠壽命。</span></button>
+            <button class="quiz-opt-btn" type="button" data-opt="B"><span>B.</span><span>不行！DNA 是唯一原稿，搬到細胞質易受損；抄成可多份複製的 mRNA 既安全又能同時大量生產。</span></button>
+            <button class="quiz-opt-btn" type="button" data-opt="C"><span>C.</span><span>不行！因為 DNA 裡面裝的是胺基酸，核糖體看不懂。</span></button>
+          </div>
+          <div class="quiz-feedback" id="fb-1" role="status" aria-live="polite">
+            <div class="fb-text"></div>
+            <button class="verify-jump-btn" type="button" data-jump-mode="normal" data-jump-step="0">
+              🏭 回到工廠沙盒：親自檢視「01 總部保險庫」
+            </button>
+          </div>
+        </article>
+
+        <!-- 題目 2 -->
+        <article class="quiz-card" data-qid="2" data-correct="C">
+          <span class="pill-badge pill-red">情境題 02｜產線急煞排查</span>
+          <h3 style="font-size:1.08rem; font-weight:900; margin-top:8px;">
+            品管回報：核糖體組裝線只串了 1 顆胺基酸積木就突然停工切斷，源源不絕產出半截殘缺廢料掉進溶體回收桶。最可能的原因是什麼？
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-opt-btn" type="button" data-opt="A"><span>A.</span><span>產線轉速調太快，導致高基氏體來不及幫成品貼出貨標籤。</span></button>
+            <button class="quiz-opt-btn" type="button" data-opt="B"><span>B.</span><span>發生錯義突變，雖然長度完整，但換錯了一顆尖刺積木。</span></button>
+            <button class="quiz-opt-btn" type="button" data-opt="C"><span>C.</span><span>發生無義突變，mRNA 第 2 組密碼子誤印成終止碼（如 UGA），讓產線提早煞車斷鏈。</span></button>
+          </div>
+          <div class="quiz-feedback" id="fb-2" role="status" aria-live="polite">
+            <div class="fb-text"></div>
+            <button class="verify-jump-btn" type="button" data-jump-mode="nonsense" data-jump-step="2">
+              🏭 回到工廠沙盒：一鍵模擬「無義突變斷鏈」
+            </button>
+          </div>
+        </article>
+
+        <!-- 題目 3 -->
+        <article class="quiz-card" data-qid="3" data-correct="A">
+          <span class="pill-badge pill-amber">情境題 03｜施工圖回收效益</span>
+          <h3 style="font-size:1.08rem; font-weight:900; margin-top:8px;">
+            研究員發現 mRNA 施工圖使用一段時間後就會被細胞自動分解回收，認為這是「設計不良的浪費」。從工廠營運角度來看，這是優點還是缺點？
+          </h3>
+          <div class="quiz-options">
+            <button class="quiz-opt-btn" type="button" data-opt="A"><span>A.</span><span>是關鍵優點！讓細胞能精準控制「何時停產」，避免不需要的蛋白質無限量產、浪費胺基酸與能量。</span></button>
+            <button class="quiz-opt-btn" type="button" data-opt="B"><span>B.</span><span>是重大缺點！分解 mRNA 會同時把細胞核裡的 DNA 總藍圖一起銷毀。</span></button>
+            <button class="quiz-opt-btn" type="button" data-opt="C"><span>C.</span><span>沒有任何影響，因為蛋白質不需要靠 mRNA 就能自動生成。</span></button>
+          </div>
+          <div class="quiz-feedback" id="fb-3" role="status" aria-live="polite">
+            <div class="fb-text"></div>
+            <button class="verify-jump-btn" type="button" data-jump-mode="normal" data-jump-step="1">
+              🏭 回到工廠沙盒：檢視「02 施工圖出庫」
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <p class="footer-note">《蛋白質工廠：DNA 轉錄與轉譯互動圖解》・純原生離線單檔場景 SVG 教材版</p>
+  </div>
+
+  <!-- ==========================================================================
+       互動與場景動畫腳本 (純原生 Vanilla JavaScript)
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. 全域單一狀態來源 (Single Source of Truth)
+         確保分頁 1 沙盒、分頁 2 分支圖與分頁 4 驗證跳轉 100% 即時同步
+         ======================================================================== */
+      const state = {
+        activeTab: 'panel-1',
+        activeStation: 0,       // 0=總部抄圖, 1=施工圖出庫, 2=產線組裝, 3=折疊包裝出貨
+        isPlaying: true,
+        mutationEnabled: false,
+        mutationType: 'missense', // 'missense' | 'nonsense' (當 mutationEnabled=true 時生效)
+        stockOk: true,
+        speed: 1.0,             // 0.5 ~ 2.5
+        // 動畫累積計時器
+        animTime: 0,
+        stepAccumulator: 0,
+        gearAngle: 0,
+        dashOffset: 0
+      };
+
+      /**
+       * 取得目前有效突變模式：'normal' | 'missense' | 'nonsense'
+       */
+      function getEffectiveMode() {
+        return state.mutationEnabled ? state.mutationType : 'normal';
+      }
+
+      /* ========================================================================
+         2. 4 個工作站的 Easy Read 雙碼解說資料
+         ======================================================================== */
+      const STATION_INFO = [
+        {
+          badge: '站點 01｜轉錄（Transcription）',
+          badgeClass: 'pill-blue',
+          iconBg: '#DBEAFE',
+          iconColor: '#2563EB',
+          iconSvg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+          title: '總部保險庫（細胞核）：原稿絕不外帶',
+          sentences: 'DNA 是全廠最珍貴的<span class="hl">設計總藍圖</span>，必須安全鎖在雙層核膜內。需要生產時，由<span class="hl">RNA 聚合酶影印機</span>抄出單股 mRNA 施工圖送出門。',
+          deep: '<strong>生物學深入機制：</strong>轉錄由「RNA 聚合酶」解開一小段 DNA 雙股螺旋，以模板股為範本，依照鹼基互補配對規則（A→U、T→A、C→G、G→C）合成單股 mRNA。在真核細胞中，mRNA 還會加上保護頭尾（5\'端帽與 poly-A 尾）並剪接去除非編碼區（內含子）後才能出核。'
+        },
+        {
+          badge: '站點 02｜核孔出庫（Export）',
+          badgeClass: 'pill-amber',
+          iconBg: '#FEF3C7',
+          iconColor: '#D97706',
+          iconSvg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+          title: '施工圖輸送軌道（核孔 → 細胞質）',
+          sentences: '抄好的單股 <span class="hl">mRNA 施工圖</span>輕巧穿過核孔安檢門進入細胞質。上面的字母每 <span class="hl">3 個一組</span>叫做「密碼子」，就像零件編號。',
+          deep: '<strong>生物學深入機制：</strong>核膜上的「核孔複合體」就像智慧安檢通道，能辨識已成熟的 mRNA 並主動將其運送到細胞質。若在複製或轉錄階段發生點突變（例如第 2 組密碼子由 GCA 變成 GAA 或 UGA），這張帶錯字的施工圖就會直接把錯誤指令帶進產線。'
+        },
+        {
+          badge: '站點 03｜轉譯（Translation）',
+          badgeClass: 'pill-teal',
+          iconBg: '#CCFBF1',
+          iconColor: '#0D9488',
+          iconSvg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="12" r="3"/><rect x="14" y="9" width="6" height="6" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+          title: '核糖體機械組裝線：逐格讀取、串接積木',
+          sentences: '核糖體一次讀一組密碼子，指揮 <span class="hl">tRNA 機械吊臂</span>從原料槽抓來對應的<span class="hl">胺基酸積木</span>，依序串成一條多肽鏈。',
+          deep: '<strong>生物學深入機制：</strong>核糖體由大、小次單元夾住 mRNA，從起始密碼子 AUG 開始掃描。tRNA 靠反密碼子與 mRNA 互補配對，將胺基酸以「肽鍵」相連；一旦遇見終止密碼子（UAA、UAG、UGA）或胺基酸原料短缺，產線便會停止延伸。'
+        },
+        {
+          badge: '站點 04｜修飾、品管與出貨',
+          badgeClass: 'pill-green',
+          iconBg: '#DCFCE7',
+          iconColor: '#16A34A',
+          iconSvg: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+          title: '高基氏體折疊成型室與品管（QC）出貨',
+          sentences: '多肽鏈必須折疊成精準的 <span class="hl">3D 立體形狀</span>才具備功能；通過品管就裝進<span class="hl">囊泡出貨</span>，變形或殘缺則送進溶體回收桶。',
+          deep: '<strong>生物學深入機制：</strong>內質網與高基氏體負責多肽鏈的立體折疊、加上醣鏈修飾並分裝進運輸囊泡。若因突變導致蛋白質無法正確折疊，細胞內的品質控管系統會標記這些不良品，送往溶體或蛋白酶體分解為胺基酸再利用。'
+        }
+      ];
+
+      /* ========================================================================
+         3. 分頁切換控制 (Tab System)
+         ======================================================================== */
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabId;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('is-active', panel.id === tabId);
+        });
+      }
+
+      /* ========================================================================
+         4. 核心渲染函式：同步更新 SVG 場景、控制台、儀表板、解說卡與分支圖
+         ======================================================================== */
+      function renderAllViews() {
+        const mode = getEffectiveMode();
+        const stockOk = state.stockOk;
+
+        // --- A. 更新 4 站焦點外框與步進按鈕 ---
+        for (let i = 0; i < 4; i++) {
+          const ring = document.getElementById('ring-' + i);
+          if (ring) {
+            ring.setAttribute('stroke-opacity', i === state.activeStation ? '1' : '0');
+          }
+        }
+        document.querySelectorAll('.step-nav-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', Number(btn.dataset.step) === state.activeStation);
+        });
+
+        // --- B. 更新站點 Easy Read 解說卡 ---
+        const info = STATION_INFO[state.activeStation];
+        const expBadge = document.getElementById('exp-badge');
+        expBadge.textContent = info.badge;
+        expBadge.className = 'pill-badge ' + info.badgeClass;
+        document.getElementById('exp-title').textContent = info.title;
+
+        // 依當前突變/缺料動態補充重點提醒
+        let extraWarning = '';
+        if (!stockOk && state.activeStation >= 2) {
+          extraWarning = ' <strong style="color:#D97706;">（目前原料槽缺料，此站已暫停運作！）</strong>';
+        } else if (mode === 'missense' && state.activeStation >= 1) {
+          extraWarning = ' <strong style="color:#DC2626;">（警告：目前處於錯義突變 GCA→GAA，將裝入尖刺異常積木並導致成品變形！）</strong>';
+        } else if (mode === 'nonsense' && state.activeStation >= 1) {
+          extraWarning = ' <strong style="color:#DC2626;">（警告：目前處於無義突變 GCA→UGA，產線讀到第 2 格即強制煞車斷鏈！）</strong>';
+        }
+        document.getElementById('exp-sentences').innerHTML = info.sentences + extraWarning;
+        document.getElementById('exp-deep-text').innerHTML = info.deep;
+
+        const iconBox = document.getElementById('exp-icon-box');
+        iconBox.style.background = info.iconBg;
+        iconBox.style.color = info.iconColor;
+        iconBox.innerHTML = info.iconSvg;
+
+        // 若深入抽屜已展開，重新調整高度防裁切
+        const drawerContent = document.getElementById('exp-drawer-content');
+        const drawerBtn = document.getElementById('btn-deep-drawer');
+        if (drawerBtn.getAttribute('aria-expanded') === 'true') {
+          drawerContent.style.maxHeight = drawerContent.scrollHeight + 'px';
+        }
+
+        // --- C. 更新 SVG 站點二 mRNA 密碼子與核糖體軌道文字 ---
+        const box1 = document.getElementById('codon-box-1');
+        const txt1 = document.getElementById('codon-txt-1');
+        const ribo1 = document.getElementById('ribo-strip-1');
+        const movingLabel = document.getElementById('moving-mrna-label');
+        const hopperSpiky = document.getElementById('hopper-spiky');
+
+        if (mode === 'normal') {
+          box1.setAttribute('fill', '#FFFFFF');
+          box1.setAttribute('stroke', '#D97706');
+          txt1.setAttribute('fill', '#18181B');
+          txt1.textContent = '2. GCA';
+          ribo1.setAttribute('fill', '#18181B');
+          ribo1.textContent = 'GCA';
+          movingLabel.textContent = 'mRNA';
+          hopperSpiky.setAttribute('opacity', '0.35');
+        } else if (mode === 'missense') {
+          box1.setAttribute('fill', '#FEE2E2');
+          box1.setAttribute('stroke', '#DC2626');
+          txt1.setAttribute('fill', '#DC2626');
+          txt1.textContent = '2. GAA!';
+          ribo1.setAttribute('fill', '#DC2626');
+          ribo1.textContent = 'GAA';
+          movingLabel.textContent = '錯字!';
+          hopperSpiky.setAttribute('opacity', '1');
+        } else {
+          box1.setAttribute('fill', '#DC2626');
+          box1.setAttribute('stroke', '#FEF08A');
+          txt1.setAttribute('fill', '#FFFFFF');
+          txt1.textContent = '2. STOP';
+          ribo1.setAttribute('fill', '#DC2626');
+          ribo1.textContent = 'UGA';
+          movingLabel.textContent = 'STOP!';
+          hopperSpiky.setAttribute('opacity', '0.35');
+        }
+
+        // --- D. 更新 SVG 站點三：缺料狀態、讀取視窗、多肽鏈積木 ---
+        const hopperBlocks = document.getElementById('hopper-blocks');
+        const shortageSign = document.getElementById('scene-shortage-sign');
+        hopperBlocks.setAttribute('opacity', stockOk ? '1' : '0.12');
+        shortageSign.style.display = stockOk ? 'none' : 'block';
+
+        const readerBg = document.getElementById('reader-screen-bg');
+        const readerTxt = document.getElementById('reader-codon-text');
+        const station3Sub = document.getElementById('station3-subtext');
+
+        if (!stockOk) {
+          readerBg.setAttribute('stroke', '#F59E0B');
+          readerTxt.setAttribute('fill', '#FDE68A');
+          readerTxt.textContent = '待料';
+          station3Sub.textContent = '⚠️ 原料槽缺料，tRNA 吊臂與輸送帶已暫停';
+        } else if (mode === 'nonsense') {
+          readerBg.setAttribute('stroke', '#EF4444');
+          readerTxt.setAttribute('fill', '#FCA5A5');
+          readerTxt.textContent = 'STOP';
+          station3Sub.textContent = '🛑 讀到第 2 格終止碼 UGA，產線提早停機切斷';
+        } else if (mode === 'missense') {
+          readerBg.setAttribute('stroke', '#EF4444');
+          readerTxt.setAttribute('fill', '#FCA5A5');
+          readerTxt.textContent = state.activeStation === 2 ? 'GAA!' : 'AUG';
+          station3Sub.textContent = '⚠️ 依錯字 GAA 裝入紅色尖刺異常胺基酸積木';
+        } else {
+          readerBg.setAttribute('stroke', '#5EEAD4');
+          readerTxt.setAttribute('fill', '#FEF08A');
+          const normalCodons = ['AUG', 'GCA', 'UUC', 'UGA'];
+          readerTxt.textContent = normalCodons[state.activeStation % 4];
+          station3Sub.textContent = '每讀 3 個字母，tRNA 吊臂抓 1 顆對應胺基酸串接';
+        }
+
+        // 多肽鏈積木顯示切換
+        const b2Normal = document.getElementById('chain-b2-normal');
+        const b2Missense = document.getElementById('chain-b2-missense');
+        const b2Stop = document.getElementById('chain-b2-stop');
+        const b3 = document.getElementById('chain-b3');
+        const bond2 = document.getElementById('bond-2');
+        const polyGroup = document.getElementById('scene-polypeptide');
+
+        polyGroup.setAttribute('opacity', stockOk ? '1' : '0.28');
+        b2Normal.style.display = mode === 'normal' ? 'block' : 'none';
+        b2Missense.style.display = mode === 'missense' ? 'block' : 'none';
+        b2Stop.style.display = mode === 'nonsense' ? 'block' : 'none';
+        b3.style.display = mode === 'nonsense' ? 'none' : 'block';
+        bond2.style.display = mode === 'nonsense' ? 'none' : 'block';
+
+        // 吊臂抓著的積木顏色
+        const craneBlock = document.getElementById('crane-held-block');
+        if (!stockOk) {
+          craneBlock.innerHTML = '';
+        } else if (mode === 'missense') {
+          craneBlock.innerHTML = '<polygon points="0,-12 4,-4 12,-6 6,1 10,9 2,6 -4,11 -4,3 -11,-1 -3,-4" fill="#EF4444" stroke="#FEF08A" stroke-width="1.3" />';
+        } else if (mode === 'nonsense') {
+          craneBlock.innerHTML = '<rect x="-12" y="-8" width="24" height="16" rx="4" fill="#DC2626" /><text x="0" y="3" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="900">停</text>';
+        } else {
+          craneBlock.innerHTML = '<rect x="-10" y="-10" width="20" height="20" rx="4" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.5" />';
+        }
+
+        // --- E. 更新 SVG 站點四：折疊成品、品管紅綠燈與出貨/報廢雙分支 ---
+        document.getElementById('protein-normal').style.display = (stockOk && mode === 'normal') ? 'block' : 'none';
+        document.getElementById('protein-missense').style.display = (stockOk && mode === 'missense') ? 'block' : 'none';
+        document.getElementById('protein-nonsense').style.display = (stockOk && mode === 'nonsense') ? 'block' : 'none';
+        document.getElementById('protein-paused').style.display = !stockOk ? 'block' : 'none';
+
+        const qcGreen = document.getElementById('qc-light-green');
+        const qcRed = document.getElementById('qc-light-red');
+        const routeShip = document.getElementById('route-ship-green');
+        const gateClosed = document.getElementById('scene-gate-closed');
+        const routeScrap = document.getElementById('route-scrap-red');
+        const fallingScrap = document.getElementById('falling-scrap');
+
+        if (!stockOk) {
+          qcGreen.setAttribute('fill', '#334155');
+          qcRed.setAttribute('fill', '#F59E0B');
+          routeShip.setAttribute('opacity', '0.45');
+          gateClosed.style.display = 'none';
+          routeScrap.setAttribute('opacity', '0.3');
+          fallingScrap.style.display = 'none';
+        } else if (mode === 'normal') {
+          qcGreen.setAttribute('fill', '#22C55E');
+          qcRed.setAttribute('fill', '#334155');
+          routeShip.setAttribute('opacity', '1');
+          gateClosed.style.display = 'none';
+          routeScrap.setAttribute('opacity', '0.28');
+          fallingScrap.style.display = 'none';
+        } else {
+          qcGreen.setAttribute('fill', '#334155');
+          qcRed.setAttribute('fill', '#EF4444');
+          routeShip.setAttribute('opacity', '0.42');
+          gateClosed.style.display = 'block';
+          routeScrap.setAttribute('opacity', '1');
+          fallingScrap.style.display = 'block';
+        }
+
+        // --- F. 更新頂部即時狀態膠囊與控制台外觀 ---
+        const statusChip = document.getElementById('live-factory-status');
+        const statusText = document.getElementById('live-factory-status-text');
+        const mutBox = document.getElementById('mutation-card-box');
+        const stockBox = document.getElementById('stock-card-box');
+        const subWrap = document.getElementById('mutation-submode-wrap');
+
+        subWrap.classList.toggle('is-open', state.mutationEnabled);
+        mutBox.classList.toggle('is-alert', state.mutationEnabled);
+        stockBox.classList.toggle('is-warn', !stockOk);
+
+        document.getElementById('btn-mut-missense').classList.toggle('is-selected', state.mutationType === 'missense');
+        document.getElementById('btn-mut-nonsense').classList.toggle('is-selected', state.mutationType === 'nonsense');
+        document.getElementById('toggle-mutation').checked = state.mutationEnabled;
+        document.getElementById('toggle-stock').checked = state.stockOk;
+
+        if (!stockOk) {
+          statusChip.className = 'scene-status-chip is-warn';
+          statusText.textContent = '產線狀態：胺基酸缺料・暫停運轉';
+        } else if (mode === 'missense') {
+          statusChip.className = 'scene-status-chip is-danger';
+          statusText.textContent = `警報：錯義突變（GCA→GAA）品管攔截報廢`;
+        } else if (mode === 'nonsense') {
+          statusChip.className = 'scene-status-chip is-danger';
+          statusText.textContent = `警報：無義突變（GCA→UGA）提早斷鏈停工`;
+        } else {
+          statusChip.className = 'scene-status-chip';
+          statusText.textContent = `產線狀態：正常運轉中（${state.speed.toFixed(2)}x）`;
+        }
+
+        // --- G. 更新即時產線指標 SVG 柱狀圖 ---
+        updateMetricsChart(mode, stockOk, state.speed);
+
+        // --- H. 同步更新分頁 2（產線流程與突變分支圖）---
+        updateFlowchartBranch(mode);
+      }
+
+      /**
+       * 更新即時產線指標 SVG 水平柱狀圖與診斷評語
+       */
+      function updateMetricsChart(mode, stockOk, speed) {
+        const MAX_W = 492;
+        let rateVal = 0;
+        let ratePct = 0;
+        let integrity = 0;
+        let qcPass = 0;
+        let badgeText = '';
+        let badgeClass = 'pill-green';
+        let noteHtml = '';
+        let noteColor = '#16A34A';
+
+        if (!stockOk) {
+          rateVal = 0;
+          ratePct = 0;
+          integrity = 0;
+          qcPass = 0;
+          badgeText = '缺料停工';
+          badgeClass = 'pill-amber';
+          noteColor = '#D97706';
+          noteHtml = '<strong>目前產線診斷：</strong>胺基酸原料庫存歸零，核糖體無法串接新積木，請開啟「胺基酸原料庫存充足」恢復生產。';
+        } else if (mode === 'normal') {
+          rateVal = Math.round(speed * 40); // 20 ~ 100 條/分
+          ratePct = Math.min(100, rateVal);
+          integrity = speed > 2.0 ? 95 : 98;
+          qcPass = speed > 2.0 ? 93 : 96;
+          badgeText = '品管優良';
+          badgeClass = 'pill-green';
+          noteColor = '#16A34A';
+          noteHtml = `<strong>目前產線診斷：</strong>施工圖無誤且原料充足，目前以 <strong>${speed.toFixed(2)}x</strong> 轉速穩定生產具活性的 3D 功能蛋白，順利經囊泡出貨。`;
+        } else if (mode === 'missense') {
+          rateVal = Math.round(speed * 6);
+          ratePct = Math.min(100, rateVal);
+          integrity = 42;
+          qcPass = 12;
+          badgeText = '結構變形警示';
+          badgeClass = 'pill-red';
+          noteColor = '#DC2626';
+          noteHtml = '<strong>目前產線診斷：</strong>錯義突變（GCA→GAA）雖產出完整長度的鏈條，但單顆尖刺積木使 3D 結構嚴重變形，絕大多數遭品管攔截報廢。';
+        } else {
+          rateVal = 0;
+          ratePct = 0;
+          integrity = 18;
+          qcPass = 0;
+          badgeText = '提早斷鏈報廢';
+          badgeClass = 'pill-red';
+          noteColor = '#DC2626';
+          noteHtml = '<strong>目前產線診斷：</strong>無義突變（GCA→UGA）造成第 2 格即提前終止，只做出 1 顆積木的殘缺斷鏈，有效產出與品管通過率雙雙歸零。';
+        }
+
+        const rateColor = ratePct >= 40 ? '#0D9488' : (ratePct > 0 ? '#D97706' : '#DC2626');
+        const intColor = integrity >= 80 ? '#16A34A' : (integrity >= 40 ? '#D97706' : '#DC2626');
+        const qcColor = qcPass >= 80 ? '#16A34A' : (qcPass >= 20 ? '#D97706' : '#DC2626');
+
+        document.getElementById('m-bar-rate').setAttribute('width', String((ratePct / 100) * MAX_W));
+        document.getElementById('m-bar-rate').setAttribute('fill', rateColor);
+        document.getElementById('m-val-rate').textContent = `${rateVal} 條 / 分`;
+        document.getElementById('m-val-rate').setAttribute('fill', rateColor);
+
+        document.getElementById('m-bar-integrity').setAttribute('width', String((integrity / 100) * MAX_W));
+        document.getElementById('m-bar-integrity').setAttribute('fill', intColor);
+        document.getElementById('m-val-integrity').textContent = `${integrity}%`;
+        document.getElementById('m-val-integrity').setAttribute('fill', intColor);
+
+        document.getElementById('m-bar-qc').setAttribute('width', String((qcPass / 100) * MAX_W));
+        document.getElementById('m-bar-qc').setAttribute('fill', qcColor);
+        document.getElementById('m-val-qc').textContent = `${qcPass}%`;
+        document.getElementById('m-val-qc').setAttribute('fill', qcColor);
+
+        const badge = document.getElementById('metrics-badge');
+        badge.textContent = badgeText;
+        badge.className = 'pill-badge ' + badgeClass;
+
+        const noteEl = document.getElementById('metrics-summary-note');
+        noteEl.style.borderLeftColor = noteColor;
+        noteEl.innerHTML = noteHtml;
+      }
+
+      /**
+       * 同步高亮分頁 2 的三條決策分支與 SVG 箭頭
+       */
+      function updateFlowchartBranch(mode) {
+        const lanes = {
+          normal: { el: document.getElementById('lane-normal'), glow: 'glow-green', color: '#16A34A' },
+          missense: { el: document.getElementById('lane-missense'), glow: 'glow-amber', color: '#D97706' },
+          nonsense: { el: document.getElementById('lane-nonsense'), glow: 'glow-red', color: '#DC2626' }
+        };
+
+        Object.keys(lanes).forEach((key) => {
+          const isTarget = key === mode;
+          const item = lanes[key];
+          item.el.classList.toggle('is-dimmed', !isTarget);
+          item.el.classList.toggle(item.glow, isTarget);
+
+          const path = document.getElementById('fork-path-' + key);
+          const head = document.getElementById('fork-head-' + key);
+          if (path && head) {
+            if (isTarget) {
+              path.setAttribute('stroke', item.color);
+              path.setAttribute('stroke-width', '4');
+              path.removeAttribute('stroke-dasharray');
+              head.setAttribute('stroke', item.color);
+              head.setAttribute('stroke-width', '4');
+            } else {
+              path.setAttribute('stroke', '#52525B');
+              path.setAttribute('stroke-width', '2.2');
+              path.setAttribute('stroke-dasharray', '6 4');
+              head.setAttribute('stroke', '#52525B');
+              head.setAttribute('stroke-width', '2.2');
+            }
+          }
+        });
+
+        document.querySelectorAll('.scenario-pick-btn').forEach((btn) => {
+          const m = btn.dataset.flowMode;
+          btn.classList.remove('active-normal', 'active-missense', 'active-nonsense');
+          if (m === mode) {
+            btn.classList.add('active-' + mode);
+          }
+        });
+      }
+
+      /* ========================================================================
+         5. 連續 SVG 機械動畫迴圈 (requestAnimationFrame)
+         齒輪旋轉、掃描光束呼吸、mRNA 紙條滑動、tRNA 吊臂搬運、貨車／報廢滑落
+         ======================================================================== */
+      let lastTimestamp = 0;
+
+      function animateFactory(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        const mode = getEffectiveMode();
+        const activeSpeed = state.isPlaying ? state.speed : 0;
+        const machineRunning = state.isPlaying && state.stockOk;
+
+        if (activeSpeed > 0) {
+          state.animTime += dt * activeSpeed;
+          state.stepAccumulator += dt * activeSpeed;
+
+          // 自動步進：約每 3.6 秒（1x 轉速）推進下一個工作站
+          if (state.stepAccumulator >= 3.6) {
+            state.stepAccumulator = 0;
+            state.activeStation = (state.activeStation + 1) % 4;
+            renderAllViews();
+          }
+        }
+
+        // 1. 掃描光束與影印 LED 呼吸閃爍（總部始終運作）
+        const scanBeam = document.getElementById('svg-scan-beam');
+        if (scanBeam) {
+          const pulse = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(state.animTime * 4.2));
+          scanBeam.setAttribute('opacity', pulse.toFixed(2));
+        }
+
+        // 2. 核孔輸送軌道虛線流動與 mRNA 紙條移動
+        state.dashOffset -= dt * activeSpeed * 42;
+        const railLine = document.getElementById('rail-flow-line');
+        if (railLine) {
+          railLine.setAttribute('stroke-dashoffset', String(state.dashOffset));
+        }
+        const mrnaCap = document.getElementById('moving-mrna-capsule');
+        if (mrnaCap) {
+          const travel = (state.animTime * 36) % 108;
+          mrnaCap.setAttribute('transform', `translate(${254 + travel}, 292)`);
+        }
+
+        // 3. 核糖體齒輪旋轉、輸送帶虛線與 tRNA 吊臂運動（缺料時停擺）
+        if (machineRunning) {
+          const gearFactor = mode === 'nonsense' ? 0.25 : 1;
+          state.gearAngle = (state.gearAngle + dt * state.speed * 110 * gearFactor) % 360;
+
+          const g1 = document.getElementById('gear-1');
+          const g2 = document.getElementById('gear-2');
+          if (g1) g1.setAttribute('transform', `translate(454, 232) rotate(${state.gearAngle})`);
+          if (g2) g2.setAttribute('transform', `translate(586, 232) rotate(${-state.gearAngle * 1.2})`);
+
+          const convDots = document.getElementById('conveyor-dots');
+          if (convDots) convDots.setAttribute('stroke-dashoffset', String(state.dashOffset * gearFactor));
+
+          // tRNA 吊臂在原料槽 (x=665) 與核糖體組裝口 (x=520) 之間來回搬運
+          const crane = document.getElementById('scene-trna-crane');
+          if (crane) {
+            const swing = 0.5 + 0.5 * Math.sin(state.animTime * 2.1);
+            const craneX = mode === 'nonsense' ? 520 : (520 + swing * 128);
+            const craneY = mode === 'nonsense' ? 72 : (72 + Math.sin(state.animTime * 4.2) * 5);
+            crane.setAttribute('transform', `translate(${craneX.toFixed(1)}, ${craneY.toFixed(1)})`);
+          }
+
+          // 4. 正常出貨小貨車滑行 vs 異常廢料滑落
+          const truck = document.getElementById('scene-truck');
+          const scrap = document.getElementById('falling-scrap');
+          if (mode === 'normal' && truck) {
+            const truckOffset = (state.animTime * 48) % 116;
+            truck.setAttribute('transform', `translate(${888 + truckOffset}, 266)`);
+          } else if (mode !== 'normal' && scrap) {
+            const t = (state.animTime * 0.75) % 1;
+            const sx = 890 + t * 115;
+            const sy = 365 + t * t * 34;
+            scrap.setAttribute('transform', `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${t * 240})`);
+          }
+        }
+
+        // 5. 突變時讓第 2 格密碼子微幅脈動吸引注意力
+        const codonBox1 = document.getElementById('codon-box-1');
+        if (codonBox1) {
+          if (mode !== 'normal') {
+            const sw = 2.0 + 1.4 * (0.5 + 0.5 * Math.sin(state.animTime * 7));
+            codonBox1.setAttribute('stroke-width', sw.toFixed(2));
+          } else {
+            codonBox1.setAttribute('stroke-width', '1.6');
+          }
+        }
+
+        window.requestAnimationFrame(animateFactory);
+      }
+
+      /* ========================================================================
+         6. 綁定所有互動事件監聽器
+         ======================================================================== */
+      function bindEvents() {
+        // 分頁切換
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // 播放 / 暫停鈕
+        const playBtn = document.getElementById('btn-play-toggle');
+        playBtn.addEventListener('click', () => {
+          state.isPlaying = !state.isPlaying;
+          playBtn.classList.toggle('is-paused', !state.isPlaying);
+          document.getElementById('play-btn-icon').textContent = state.isPlaying ? '⏸' : '▶';
+          document.getElementById('play-btn-text').textContent = state.isPlaying ? '暫停自動演示' : '播放全自動演示';
+        });
+
+        // 4 站快速定位鈕
+        document.querySelectorAll('.step-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeStation = Number(btn.dataset.step);
+            state.stepAccumulator = 0;
+            renderAllViews();
+          });
+        });
+
+        // 直接點擊 SVG 內的 4 個工廠工作站區域
+        document.querySelectorAll('.svg-zone-hit').forEach((zone) => {
+          zone.addEventListener('click', () => {
+            state.activeStation = Number(zone.dataset.station);
+            state.stepAccumulator = 0;
+            renderAllViews();
+          });
+        });
+
+        // 突變開關
+        document.getElementById('toggle-mutation').addEventListener('change', (e) => {
+          state.mutationEnabled = e.target.checked;
+          renderAllViews();
+        });
+
+        // 突變子模式單選
+        document.querySelectorAll('.mut-radio-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mutationEnabled = true;
+            state.mutationType = btn.dataset.mut;
+            renderAllViews();
+          });
+        });
+
+        // 胺基酸庫存開關
+        document.getElementById('toggle-stock').addEventListener('change', (e) => {
+          state.stockOk = e.target.checked;
+          renderAllViews();
+        });
+
+        // 產線轉速滑桿
+        const speedSlider = document.getElementById('slider-speed');
+        const speedReadout = document.getElementById('speed-readout');
+        speedSlider.addEventListener('input', (e) => {
+          state.speed = Number(e.target.value);
+          const tag = state.speed <= 0.75 ? '慢速觀察' : (state.speed >= 2.0 ? '極速運轉' : '標準轉速');
+          speedReadout.textContent = `${state.speed.toFixed(2)}x ${tag}`;
+          renderAllViews();
+        });
+
+        // 站點解說卡的「深入生物學機制」抽屜
+        const deepBtn = document.getElementById('btn-deep-drawer');
+        const deepBody = document.getElementById('exp-drawer-content');
+        deepBtn.addEventListener('click', () => {
+          const open = deepBtn.getAttribute('aria-expanded') !== 'true';
+          deepBtn.setAttribute('aria-expanded', String(open));
+          deepBtn.querySelector('span').textContent = open ? '收合深入生物學機制' : '展開深入生物學機制';
+          deepBody.style.maxHeight = open ? deepBody.scrollHeight + 'px' : '0px';
+        });
+
+        // 分頁 2：3 顆情境快速切換鈕（同步寫回全域狀態）
+        document.querySelectorAll('.scenario-pick-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.flowMode;
+            if (mode === 'normal') {
+              state.mutationEnabled = false;
+            } else {
+              state.mutationEnabled = true;
+              state.mutationType = mode;
+            }
+            renderAllViews();
+          });
+        });
+
+        // 分頁 2：所有流程節點點擊展開常見考試盲點
+        document.querySelectorAll('.flow-node-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            const body = btn.nextElementSibling;
+            btn.setAttribute('aria-expanded', String(!expanded));
+            if (body) {
+              body.style.maxHeight = !expanded ? body.scrollHeight + 'px' : '0px';
+            }
+          });
+        });
+
+        // 分頁 3：Easy Read 4 張概念折疊卡
+        document.querySelectorAll('.easy-acc-trigger').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            const body = btn.nextElementSibling;
+            btn.setAttribute('aria-expanded', String(!expanded));
+            if (body) {
+              body.style.maxHeight = !expanded ? body.scrollHeight + 'px' : '0px';
+            }
+          });
+        });
+
+        // 分頁 4：現場廠長認知檢核測驗系統
+        initQuiz();
+      }
+
+      /* ========================================================================
+         7. 分頁 4：認知檢核互動邏輯與一鍵跳回沙盒驗證
+         ======================================================================== */
+      function initQuiz() {
+        const EXPLANATIONS = {
+          '1': {
+            ok: '✅ 答對了！這正是「總部保險庫」的核心思維：DNA 原稿留在細胞核內避免受損，且能同時影印多張 mRNA 施工圖讓多台核糖體併行量產。',
+            no: '❌ 再想想看！DNA 是雙股珍貴原稿，不會搬進細胞質；正因為影印成可拋棄的 mRNA 施工圖，才能兼顧「保護原稿」與「大量同時生產」。'
+          },
+          '2': {
+            ok: '✅ 精準排查！當第 2 組密碼子變成終止碼（UGA），核糖體會誤判「已完工」而緊急切斷產線，造成嚴重短截斷鏈送進溶體回收。',
+            no: '❌ 答案是 C 喔！錯義突變會維持原本長度只是形狀走樣；只有「無義突變（誤印終止碼 UGA）」會讓產線在半途強制停工斷鏈。'
+          },
+          '3': {
+            ok: '✅ 廠長級判斷！mRNA 用完即分解回收是細胞重要的「產能開關」，需要時才重新轉錄，不需要時立刻停產，大幅節省胺基酸與能量。',
+            no: '❌ 其實這是關鍵優點（答案 A）！mRNA 只是可替換的影本，分解它絕不會傷害核內的 DNA，反而能讓細胞靈活停止過量生產。'
+          }
+        };
+
+        const answers = {};
+        const cards = document.querySelectorAll('.quiz-card');
+        const progressTitle = document.getElementById('quiz-progress-title');
+        const progressFill = document.getElementById('quiz-progress-fill');
+
+        function updateQuizProgress() {
+          const answeredCount = Object.keys(answers).length;
+          const correctCount = Object.values(answers).filter(Boolean).length;
+          progressTitle.textContent = `廠區突發狀況排查（已完成 ${answeredCount} / ${cards.length} 題・答對 ${correctCount} 題）`;
+          progressFill.style.width = `${(answeredCount / cards.length) * 100}%`;
+        }
+
+        cards.forEach((card) => {
+          const qid = card.dataset.qid;
+          const correctOpt = card.dataset.correct;
+          const opts = card.querySelectorAll('.quiz-opt-btn');
+          const fb = document.getElementById('fb-' + qid);
+
+          opts.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const chosen = btn.dataset.opt;
+              const isCorrect = chosen === correctOpt;
+              answers[qid] = isCorrect;
+
+              opts.forEach((o) => {
+                o.classList.remove('is-correct', 'is-wrong');
+                if (o.dataset.opt === correctOpt) o.classList.add('is-correct');
+                else if (o === btn && !isCorrect) o.classList.add('is-wrong');
+              });
+
+              fb.className = 'quiz-feedback is-show ' + (isCorrect ? 'fb-ok' : 'fb-no');
+              fb.querySelector('.fb-text').textContent = isCorrect ? EXPLANATIONS[qid].ok : EXPLANATIONS[qid].no;
+              updateQuizProgress();
+            });
+          });
+        });
+
+        // 重新作答按鈕
+        document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+          Object.keys(answers).forEach((k) => delete answers[k]);
+          cards.forEach((card) => {
+            card.querySelectorAll('.quiz-opt-btn').forEach((o) => o.classList.remove('is-correct', 'is-wrong'));
+            const fb = document.getElementById('fb-' + card.dataset.qid);
+            if (fb) fb.className = 'quiz-feedback';
+          });
+          updateQuizProgress();
+        });
+
+        // 「回到工廠沙盒親自驗證」按鈕：自動跳轉分頁 1 並切換對應狀態
+        document.querySelectorAll('.verify-jump-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const jumpMode = btn.dataset.jumpMode;
+            const jumpStep = Number(btn.dataset.jumpStep);
+
+            state.stockOk = true;
+            if (jumpMode === 'normal') {
+              state.mutationEnabled = false;
+            } else {
+              state.mutationEnabled = true;
+              state.mutationType = jumpMode;
+            }
+            state.activeStation = jumpStep;
+            state.stepAccumulator = 0;
+
+            switchTab('panel-1');
+            renderAllViews();
+
+            const anchor = document.getElementById('sandbox-anchor');
+            if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      /* ========================================================================
+         8. 啟動初始化（含錯誤防護）
+         ======================================================================== */
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          bindEvents();
+          renderAllViews();
+          window.requestAnimationFrame(animateFactory);
+        } catch (err) {
+          console.error('蛋白質工廠互動圖解初始化錯誤：', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
