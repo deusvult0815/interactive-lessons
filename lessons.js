@@ -31,18 +31,6 @@ window.LESSONS = [
     "href": "./mnemonic-vocabulary.html"
   },
   {
-    "title": "別把「導航指令」當成「真地圖」",
-    "category": "底層理論",
-    "summary": "透過路況沙盒與圓滾動幾何實戰，破解看懂詳解卻解不出變形題的學習盲點，學會用策略卡檢視步驟銜接。",
-    "tags": [
-      "導航與地圖",
-      "一鍵巨集",
-      "策略卡系統"
-    ],
-    "type": "互動沙盒",
-    "href": "./navigation_vs_map.html"
-  },
-  {
     "title": "地瓜球攤的 10 分鐘認知除錯",
     "category": "底層理論",
     "summary": "拆解符號接地問題、社會線索猜測與偽陽性評量，看懂為何孩子答對卻沒真懂。",
