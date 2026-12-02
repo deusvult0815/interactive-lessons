@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>別把「導航指令」當成「真地圖」：破解看懂詳解卻解不出變形題的學習盲點｜地山教育</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數（深色高對比美學 × 高留白 Breathing Room）
+       ========================================================================== */
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --bg-surface: #222731;
+      --bg-card-light: #FAF8F5;
+      --bg-card-white: #FFFFFF;
+
+      --text-on-dark: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-on-light: #18181B;
+      --text-light-muted: #4B5563;
+
+      --accent-orange: #F97316;
+      --accent-orange-hover: #EA580C;
+      --highlight-yellow: #FEF08A;
+      --highlight-yellow-border: #EAB308;
+
+      --status-green: #10B981;
+      --status-amber: #F59E0B;
+      --status-red: #EF4444;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-light: #E6E1D8;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+
+      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.28);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-on-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      line-height: 1.72;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .hl {
+      background: linear-gradient(180deg, transparent 14%, var(--highlight-yellow) 14%, var(--highlight-yellow) 88%, transparent 88%);
+      color: var(--text-on-light);
+      padding: 0 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    /* ==========================================================================
+       2. 主容器、標頭與四分頁導覽列
+       ========================================================================== */
+    .app-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    .hero-header {
+      margin-bottom: 32px;
+      padding: 4px 2px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.34;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      max-width: 820px;
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      margin-bottom: 32px;
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      padding: 12px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.32);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadePanel 0.3s var(--ease-smooth);
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       3. 通用卡片、控制區連動膠囊、CSS Grid 防裁切手風琴
+       ========================================================================== */
+    .dark-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .easy-card {
+      background: var(--bg-card-light);
+      color: var(--text-on-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .panel-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .section-heading {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .control-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .linkage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--highlight-yellow);
+      color: var(--text-on-light);
+      border: 1px solid var(--highlight-yellow-border);
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      line-height: 1.35;
+    }
+
+    /* 現代 CSS Grid 0fr -> 1fr 防裁切手風琴 */
+    .accordion-trigger {
+      width: 100%;
+      background: rgba(24, 24, 27, 0.05);
+      border: 1px solid rgba(24, 24, 27, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-on-light);
+      text-align: left;
+      transition: background 0.2s ease;
+    }
+
+    .accordion-trigger:hover {
+      background: rgba(249, 115, 22, 0.1);
+    }
+
+    .accordion-icon {
+      font-size: 0.82rem;
+      transition: transform 0.3s var(--ease-smooth);
+      flex-shrink: 0;
+    }
+
+    .accordion-item.is-open > .accordion-trigger .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.34s var(--ease-smooth);
+    }
+
+    .accordion-item.is-open > .accordion-grid {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-content {
+      padding: 16px 6px 4px;
+      font-size: 0.95rem;
+      color: var(--text-light-muted);
+      line-height: 1.75;
+    }
+
+    /* ==========================================================================
+       4. 分頁 1｜3 種學習模式 × 4 種考場情境變因沙盒
+       ========================================================================== */
+    .sandbox-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-chip {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #CBD5E1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: all 0.28s ease;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .status-pill.is-green {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .status-pill.is-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .status-pill.is-red {
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .tool-btn {
+      background: var(--bg-surface);
+      color: #FDBA74;
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(249, 115, 22, 0.16);
+      color: #FFFFFF;
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .svg-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-md);
+      background: #14181F;
+      border: 1px solid var(--border-subtle);
+    }
+
+    #mapSandboxSvg {
+      display: block;
+      width: 100%;
+      min-width: 960px;
+      height: auto;
+      user-select: none;
+    }
+
+    /* 中段雙欄（左：控制台 ｜ 右：儀表板） */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      margin-bottom: 30px;
+      align-items: stretch;
+    }
+
+    .mid-grid .dark-panel {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .control-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .mode-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .scenario-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      color: #CBD5E1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .choice-btn.is-row {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .choice-btn:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .choice-btn.is-active {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: var(--accent-orange);
+      color: #FFFFFF;
+    }
+
+    .choice-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .choice-btn.is-active .choice-sub {
+      color: #FDBA74;
+    }
+
+    .slider-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+    }
+
+    .slider-readout {
+      font-weight: 800;
+      color: var(--accent-orange);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* 儀表板 */
+    .dash-bar {
+      transition: width 0.45s var(--ease-smooth), fill 0.3s ease;
+    }
+
+    .dash-verdict {
+      margin-top: 20px;
+      padding: 14px 16px;
+      background: #14181F;
+      border-left: 3px solid var(--accent-orange);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.93rem;
+      color: #E2E8F0;
+      line-height: 1.65;
+    }
+
+    .model-disclaimer {
+      margin-top: auto;
+      padding-top: 14px;
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .easy-tag {
+      display: inline-block;
+      background: #18181B;
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+
+    .easy-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .easy-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .easy-list li {
+      padding-left: 20px;
+      position: relative;
+      font-size: 0.97rem;
+    }
+
+    .easy-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-orange);
+      font-weight: 900;
+    }
+
+    /* ==========================================================================
+       5. 分頁 2｜為何聽懂卻不會寫？
+       ========================================================================== */
+    .macro-intro {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .macro-svg-box {
+      width: 120px;
+      height: 104px;
+      background: #1B1F26;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 22px;
+    }
+
+    .vs-card {
+      background: var(--bg-card-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+    }
+
+    .vs-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(24, 24, 27, 0.08);
+    }
+
+    .vs-card ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--text-light-muted);
+    }
+
+    .vs-card li {
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .vs-card li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-orange);
+      font-weight: 900;
+    }
+
+    .vs-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .common-conclusion {
+      background: var(--highlight-yellow);
+      border: 1px solid var(--highlight-yellow-border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      color: var(--text-on-light);
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    .concept-stack {
+      display: grid;
+      gap: 22px;
+    }
+
+    .concept-card {
+      background: var(--bg-card-light);
+      color: var(--text-on-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .concept-top {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .concept-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: var(--radius-md);
+      background: #1B1F26;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .concept-top h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .concept-top p {
+      font-size: 0.95rem;
+      color: var(--text-light-muted);
+    }
+
+    /* ==========================================================================
+       6. 分頁 3｜策略卡系統與圓滾動實戰
+       ========================================================================== */
+    .usage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .usage-box {
+      background: var(--bg-card-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .usage-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: #FFF7ED;
+      color: #C2410C;
+      border: 1px solid #FDBA74;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .usage-box h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .usage-box p {
+      font-size: 0.94rem;
+      color: var(--text-light-muted);
+    }
+
+    .zoom-card-wrap {
+      margin-top: 6px;
+      border: 1.5px dashed #FDBA74;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: #FFFBF5;
+    }
+
+    .zoom-card-hint {
+      font-size: 0.82rem;
+      color: #9A3412;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .zoom-sub-card {
+      margin-top: 12px;
+      background: #1B1F26;
+      color: #F1F5F9;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .zoom-formula {
+      margin-top: 8px;
+      background: #121417;
+      border-left: 3px solid var(--accent-orange);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      color: #FEF08A;
+      font-weight: 700;
+    }
+
+    .geo-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .geo-roll-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    #geoSvg {
+      display: block;
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+      user-select: none;
+    }
+
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .strategy-btn {
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .strategy-btn:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .strategy-btn.is-active {
+      background: rgba(249, 115, 22, 0.14);
+      border-color: var(--accent-orange);
+    }
+
+    .strategy-zone {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #FDBA74;
+    }
+
+    .strategy-btn strong {
+      font-size: 1rem;
+      color: #FFFFFF;
+    }
+
+    .strategy-btn span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       7. 分頁 4｜學習盲點診斷檢核
+       ========================================================================== */
+    .quiz-progress-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .quiz-bar-wrap {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .quiz-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .quiz-track {
+      height: 10px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .quiz-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-orange), var(--status-green));
+      transition: width 0.45s var(--ease-smooth);
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: 24px;
+    }
+
+    .quiz-card {
+      background: var(--bg-card-light);
+      color: var(--text-on-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .quiz-num {
+      display: inline-block;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+
+    .quiz-question {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid #DDD8CE;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-on-light);
+      transition: all 0.2s ease;
+      line-height: 1.55;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent-orange);
+      background: #FFF7ED;
+    }
+
+    .quiz-opt.is-correct {
+      border-color: var(--status-green);
+      background: #ECFDF5;
+      color: #064E3B;
+    }
+
+    .quiz-opt.is-wrong {
+      border-color: var(--status-red);
+      background: #FEF2F2;
+      color: #7F1D1D;
+    }
+
+    .quiz-fb-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.34s var(--ease-smooth);
+    }
+
+    .quiz-fb-grid.is-open {
+      grid-template-rows: 1fr;
+    }
+
+    .quiz-fb-inner {
+      overflow: hidden;
+    }
+
+    .quiz-fb-box {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      color: #F1F5F9;
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    .jump-btn {
+      margin-top: 14px;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .jump-btn:hover {
+      background: var(--accent-orange-hover);
+    }
+
+    /* ==========================================================================
+       8. 極簡頁尾與響應式適配
+       ========================================================================== */
+    .site-footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    @media (max-width: 960px) {
+      .mobile-scroll-hint { display: block; }
+      .mid-grid,
+      .vs-grid,
+      .usage-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .app-container { padding: 24px 16px 48px; }
+      .tab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dark-panel,
+      .easy-card,
+      .concept-card,
+      .quiz-card { padding: 20px; }
+      .macro-intro,
+      .concept-top,
+      .strategy-grid,
+      .scenario-group { grid-template-columns: 1fr; }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ==================== 頂部標題區 ==================== -->
+    <header class="hero-header">
+      <h1 class="hero-title">別把「導航指令」當成「真地圖」：破解看懂詳解卻解不出變形題的學習盲點</h1>
+      <p class="hero-subtitle">真正的理解不是把步驟打包硬記，而是看清每一步的「條件線索、岔路選擇與限制條件」，讓解題銜接不再出現斷層。</p>
+    </header>
+
+    <!-- ==================== 四分頁導覽列 ==================== -->
+    <nav class="tab-nav" role="tablist" aria-label="主要導覽">
+      <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="tab1">1. 實景沙盒：模式 × 考場情境</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab2">2. 為何聽懂卻不會寫？</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab3">3. 策略卡系統與圓滾動實戰</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab4">4. 學習盲點診斷檢核</button>
+      <!-- === [NAV_TAB_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <!-- ======================================================================
+           分頁 1｜3 種學習模式 × 4 種考場情境變因交叉實景沙盒
+           ====================================================================== -->
+      <section id="tab1" class="tab-panel is-active" role="tabpanel">
+        <!-- 上方大型純向量 SVG 實景動畫畫布 -->
+        <div class="dark-panel" id="sandboxAnchor">
+          <div class="sandbox-toolbar">
+            <div id="statusPill" class="status-pill is-green">
+              <span class="status-dot"></span>
+              <span id="statusPillText">常規原題・沿主幹道順利抵達</span>
+            </div>
+            <div class="toolbar-right">
+              <span id="progressChip" class="progress-chip mono">行進進度：0%</span>
+              <button id="playPauseBtn" class="tool-btn" type="button">⏸ 暫停動畫</button>
+            </div>
+          </div>
+
+          <div class="mobile-scroll-hint">← 可左右滑動檢視完整場景 →</div>
+
+          <div class="svg-scroll-wrap">
+            <svg id="mapSandboxSvg" viewBox="0 0 1120 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3種學習模式與4種考場情境交叉實景動畫">
+              <defs>
+                <pattern id="mapGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+                </pattern>
+                <filter id="glowSoft" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <rect x="0" y="0" width="1120" height="440" fill="#14181F" />
+              <rect x="0" y="0" width="1120" height="440" fill="url(#mapGrid)" />
+
+              <!-- 下方替代道路（模式二、三清楚呈現；模式一極淡表示未察覺） -->
+              <g id="svgAltRoadGroup" opacity="0.14">
+                <path d="M 300 240 L 350 354 L 790 354 L 840 240" fill="none" stroke="#283140" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" />
+                <path id="svgAltRoadDash" d="M 300 240 L 350 354 L 790 354 L 840 240" fill="none" stroke="#64748B" stroke-width="3" stroke-dasharray="10 8" />
+                <text x="570" y="392" text-anchor="middle" fill="#94A3B8" font-size="13.5" font-weight="700">下方替代道路（備用繞路）</text>
+              </g>
+
+              <!-- 上方新高架橋／快速道路（僅在 express 情境出現） -->
+              <g id="svgExpressGroup" opacity="0">
+                <path d="M 300 240 C 360 98, 780 98, 840 240" fill="none" stroke="#064E3B" stroke-width="26" stroke-linecap="round" />
+                <path id="svgExpressDash" d="M 300 240 C 360 98, 780 98, 840 240" fill="none" stroke="#10B981" stroke-width="4" stroke-dasharray="10 8" filter="url(#glowSoft)" />
+                <rect x="444" y="64" width="252" height="32" rx="16" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
+                <text x="570" y="85" text-anchor="middle" fill="#6EE7B7" font-size="13.5" font-weight="800">新高架橋／快速道路（更優解）</text>
+              </g>
+
+              <!-- 主幹道 -->
+              <path d="M 130 240 L 990 240" fill="none" stroke="#2C3545" stroke-width="30" stroke-linecap="round" />
+              <path id="svgMainRoadDash" d="M 130 240 L 990 240" fill="none" stroke="#F97316" stroke-width="3" stroke-dasharray="12 10" />
+
+              <!-- 情境 A（deadend）：原路段移除蓋新大樓 -->
+              <g id="svgDeadendGroup" opacity="0">
+                <rect x="512" y="218" width="216" height="44" fill="#14181F" />
+                <line x1="510" y1="224" x2="510" y2="256" stroke="#EF4444" stroke-width="4" />
+                <rect x="434" y="168" width="76" height="28" rx="6" fill="#7F1D1D" stroke="#EF4444" stroke-width="1.5" />
+                <text x="472" y="187" text-anchor="middle" fill="#FCA5A5" font-size="13" font-weight="800">死胡同</text>
+                <g transform="translate(540, 134)">
+                  <rect x="0" y="0" width="160" height="142" rx="8" fill="#1E293B" stroke="#64748B" stroke-width="2" />
+                  <rect x="18" y="18" width="26" height="20" rx="3" fill="#38BDF8" opacity="0.55" />
+                  <rect x="66" y="18" width="26" height="20" rx="3" fill="#38BDF8" opacity="0.55" />
+                  <rect x="114" y="18" width="26" height="20" rx="3" fill="#38BDF8" opacity="0.55" />
+                  <rect x="18" y="52" width="26" height="20" rx="3" fill="#38BDF8" opacity="0.55" />
+                  <rect x="66" y="52" width="26" height="20" rx="3" fill="#38BDF8" opacity="0.55" />
+                  <rect x="114" y="52" width="26" height="20" rx="3" fill="#38BDF8" opacity="0.55" />
+                  <rect x="56" y="96" width="48" height="46" rx="4" fill="#0F172A" />
+                  <text x="80" y="-12" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="800">新大樓（原路段已移除）</text>
+                </g>
+              </g>
+
+              <!-- 情境 B（jam）：主幹道嚴重壅塞紅點車陣 -->
+              <g id="svgJamGroup" opacity="0">
+                <rect x="426" y="168" width="288" height="32" rx="16" fill="#3B1D1D" stroke="#EF4444" stroke-width="1.5" />
+                <text x="570" y="189" text-anchor="middle" fill="#FCA5A5" font-size="13.5" font-weight="800">主幹道嚴重壅塞（硬算費時費力）</text>
+                <circle cx="430" cy="240" r="8" fill="#EF4444" opacity="0.9" />
+                <circle cx="486" cy="240" r="8" fill="#EF4444" opacity="0.9" />
+                <circle cx="542" cy="240" r="8" fill="#EF4444" opacity="0.9" />
+                <circle cx="598" cy="240" r="8" fill="#EF4444" opacity="0.9" />
+                <circle cx="654" cy="240" r="8" fill="#EF4444" opacity="0.9" />
+                <circle cx="710" cy="240" r="8" fill="#EF4444" opacity="0.9" />
+              </g>
+
+              <!-- 岔路即時警示標籤（依模式顯示） -->
+              <g id="svgJunctionAlert" opacity="0">
+                <circle cx="300" cy="240" r="9" fill="#10B981" filter="url(#glowSoft)" />
+                <rect x="218" y="184" width="164" height="28" rx="14" fill="#1B1F26" stroke="#10B981" stroke-width="1.5" />
+                <text id="svgJunctionText" x="300" y="203" text-anchor="middle" fill="#6EE7B7" font-size="12.5" font-weight="800">即時偵測・自動切道</text>
+              </g>
+
+              <!-- 起點與終點標誌 -->
+              <g transform="translate(86, 200)">
+                <rect x="0" y="0" width="88" height="80" rx="14" fill="#1B1F26" stroke="#F97316" stroke-width="2" />
+                <text x="44" y="34" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">起點</text>
+                <text x="44" y="58" text-anchor="middle" fill="#FDBA74" font-size="12.5" font-weight="700">（讀題）</text>
+              </g>
+
+              <g transform="translate(946, 200)">
+                <rect x="0" y="0" width="88" height="80" rx="14" fill="#1B1F26" stroke="#10B981" stroke-width="2" />
+                <text x="44" y="34" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">終點</text>
+                <text x="44" y="58" text-anchor="middle" fill="#6EE7B7" font-size="12.5" font-weight="700">（正解）</text>
+              </g>
+
+              <!-- 移動中的純向量車輛（rAF 驅動） -->
+              <g id="svgCar" transform="translate(190, 240)">
+                <rect x="-24" y="-14" width="48" height="28" rx="8" fill="#F97316" stroke="#FEF08A" stroke-width="2" filter="url(#glowSoft)" />
+                <rect x="-8" y="-10" width="18" height="20" rx="4" fill="#18181B" opacity="0.65" />
+                <circle cx="20" cy="-7" r="3" fill="#FEF08A" />
+                <circle cx="20" cy="7" r="3" fill="#FEF08A" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 中段雙欄：左實驗控制台 ＋ 右即時儀表板 -->
+        <div class="mid-grid">
+          <div class="dark-panel">
+            <div class="control-header">
+              <h2 class="panel-title">實驗控制台</h2>
+              <span class="linkage-badge">↑（調整這裡的模式與考場情境，可以改變上方的動畫！）</span>
+            </div>
+
+            <div class="control-stack">
+              <div>
+                <span class="control-label">1. 選擇學習模式（三選一）</span>
+                <div class="mode-group">
+                  <button type="button" class="choice-btn is-row is-active" data-mode="mode1">
+                    <span>模式一｜單線語音導航</span>
+                    <span class="choice-sub">只記固定步驟</span>
+                  </button>
+                  <button type="button" class="choice-btn is-row" data-mode="mode2">
+                    <span>模式二｜靜態平面地圖</span>
+                    <span class="choice-sub">有圖但無路況</span>
+                  </button>
+                  <button type="button" class="choice-btn is-row" data-mode="mode3">
+                    <span>模式三｜即時路況導航</span>
+                    <span class="choice-sub">有線索、岔路與最佳路線</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span class="control-label">2. 選擇考場情境變因（四選一，每種模式皆可測試）</span>
+                <div class="scenario-group">
+                  <button type="button" class="choice-btn is-active" data-scenario="normal">
+                    <span>常規原題</span>
+                    <span class="choice-sub">路況單純・無變形</span>
+                  </button>
+                  <button type="button" class="choice-btn" data-scenario="deadend">
+                    <span>情境 A｜原路段蓋新大樓</span>
+                    <span class="choice-sub">原解法失效・條件大改</span>
+                  </button>
+                  <button type="button" class="choice-btn" data-scenario="jam">
+                    <span>情境 B｜主幹道嚴重壅塞</span>
+                    <span class="choice-sub">走得通但極費時費力</span>
+                  </button>
+                  <button type="button" class="choice-btn" data-scenario="express">
+                    <span>情境 C｜開通新高架橋</span>
+                    <span class="choice-sub">存在更優解法・省時捷徑</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span class="control-label">3. 動畫速率</span>
+                <div class="slider-box">
+                  <span style="font-size:0.84rem;color:var(--text-muted);">0.5x</span>
+                  <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="動畫速率" />
+                  <span id="speedReadout" class="slider-readout mono">1.0x</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dark-panel">
+            <div class="control-header" style="margin-bottom:18px;">
+              <h2 class="panel-title">即時應變儀表板</h2>
+            </div>
+
+            <svg viewBox="0 0 400 164" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三項學習指標橫向柱狀圖">
+              <text x="2" y="18" fill="#E2E8F0" font-size="13" font-weight="700">腦力負擔（越低越省力）</text>
+              <text id="mVal1" x="398" y="18" text-anchor="end" fill="#6EE7B7" font-size="13" font-weight="800" font-family="monospace">25%</text>
+              <rect x="2" y="28" width="396" height="12" rx="6" fill="#252C38" />
+              <rect id="mBar1" class="dash-bar" x="2" y="28" width="100" height="12" rx="6" fill="#10B981" />
+
+              <text x="2" y="74" fill="#E2E8F0" font-size="13" font-weight="700">變形題應變力</text>
+              <text id="mVal2" x="398" y="74" text-anchor="end" fill="#FCA5A5" font-size="13" font-weight="800" font-family="monospace">15%</text>
+              <rect x="2" y="84" width="396" height="12" rx="6" fill="#252C38" />
+              <rect id="mBar2" class="dash-bar" x="2" y="84" width="60" height="12" rx="6" fill="#EF4444" />
+
+              <text x="2" y="130" fill="#E2E8F0" font-size="13" font-weight="700">解題效率</text>
+              <text id="mVal3" x="398" y="130" text-anchor="end" fill="#6EE7B7" font-size="13" font-weight="800" font-family="monospace">88%</text>
+              <rect x="2" y="140" width="396" height="12" rx="6" fill="#252C38" />
+              <rect id="mBar3" class="dash-bar" x="2" y="140" width="348" height="12" rx="6" fill="#10B981" />
+            </svg>
+
+            <div id="dashVerdict" class="dash-verdict"></div>
+            <div class="model-disclaimer">※ 此為示意模型</div>
+          </div>
+        </div>
+
+        <!-- 底部 Easy Read 即時解說卡 -->
+        <article class="easy-card">
+          <span id="easyTag" class="easy-tag">模式一 × 常規原題</span>
+          <h2 id="easyTitle" class="easy-title"></h2>
+          <ul id="easyBullets" class="easy-list"></ul>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button" aria-expanded="false">
+              <span>展開補充：路徑知識 vs. 鳥瞰知識、工具性理解 vs. 關係性理解</span>
+              <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-grid">
+              <div class="accordion-inner">
+                <div class="accordion-content">
+                  <p style="margin-bottom:10px;"><strong>1. 路徑知識 vs. 鳥瞰知識：</strong>「路徑知識」只記住「直走、左轉、再右轉」的單線指令；「鳥瞰知識」則掌握各節點間的相對位置與多條連通路徑。但即便有了靜態鳥瞰圖，上路時仍需結合即時路況與替代方案才能真正順利抵達。</p>
+                  <p><strong>2. 工具性理解 vs. 關係性理解：</strong>「工具性理解」只記住規則與固定步驟，遇常規題看似流暢；「關係性理解」則清楚規則背後的因果結構，並能在時間壓力與題目限制下，主動評估哪條路徑最省力、哪裡有限制條件。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <!-- === [TAB_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 2｜為何「聽懂卻不會寫」？一鍵巨集與兩大卡關原因
+           ====================================================================== -->
+      <section id="tab2" class="tab-panel" role="tabpanel">
+        <!-- 頂部概念卡：什麼是「巨集」？ -->
+        <div class="easy-card">
+          <span class="easy-tag">核心概念</span>
+          <div class="macro-intro">
+            <div class="macro-svg-box" aria-hidden="true">
+              <svg width="96" height="80" viewBox="0 0 96 80" fill="none">
+                <rect x="6" y="10" width="12" height="12" rx="3" fill="#475569" />
+                <rect x="22" y="10" width="12" height="12" rx="3" fill="#475569" />
+                <rect x="6" y="26" width="12" height="12" rx="3" fill="#475569" />
+                <rect x="22" y="26" width="12" height="12" rx="3" fill="#475569" />
+                <rect x="6" y="42" width="12" height="12" rx="3" fill="#475569" />
+                <rect x="22" y="42" width="12" height="12" rx="3" fill="#475569" />
+                <path d="M 42 32 L 56 32 M 51 27 L 56 32 L 51 37" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="62" y="16" width="28" height="32" rx="8" fill="#F97316" />
+                <text x="76" y="37" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">1</text>
+                <text x="48" y="70" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700">10 鍵 ➔ 1 鍵</text>
+              </svg>
+            </div>
+            <div>
+              <h2 class="easy-title" style="margin-bottom:8px;">什麼是「巨集」？用電玩遊戲一秒看懂</h2>
+              <p style="font-size:0.97rem;color:var(--text-light-muted);">
+                在電玩遊戲中，<span class="hl">「巨集」就是把原本需要輪番按下的 10 個按鍵，打包成一顆「一鍵連招」按鈕</span>。你只要按一下，系統就會依序跑完這 10 個動作。套在學習上，就是把整段解題步驟打包成單一反射動作，跳過了中間每一步的思考銜接。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- VS 雙欄對比卡：顯性巨集 vs. 隱性巨集 -->
+        <div class="easy-card">
+          <h2 class="easy-title" style="margin-bottom:20px;">兩種讓解題步驟變成「巨集」的教學模式</h2>
+          <div class="vs-grid">
+            <div class="vs-card">
+              <h3>顯性巨集（明著打包）</h3>
+              <ul>
+                <li>直接提供速成口訣與固定題型套路。</li>
+                <li>將特定題目關鍵字與固定解法綁定成單一反射動作。</li>
+                <li>常規題寫得很快，但完全沒建立條件改變時的調整能力。</li>
+              </ul>
+            </div>
+
+            <div class="vs-center"><div class="vs-circle">VS</div></div>
+
+            <div class="vs-card">
+              <h3>隱性巨集（暗中打包）</h3>
+              <ul>
+                <li>講解範例時省略了「怎麼從題目條件推導出這一步」的過程。</li>
+                <li>常以「這步很自然」、「多寫幾題就有感覺」帶過關鍵轉折。</li>
+                <li>學生看不出銜接依據，最後只能把整段範例原封不動硬記下來。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="common-conclusion">
+            <strong>比想像中更嚴重的共通影響：</strong>這不只讓中後段學生一遇到變形題就卡關；<strong>就連吸收能力很強的前段學生</strong>，也可能因為在中學階段靠高效率記憶就能拿高分，到了大學或研究所需要<strong>獨立完成推演與學習全新知識</strong>時，才突然發現自己無法自行拆解問題。
+          </div>
+        </div>
+
+        <!-- 2 張折疊概念卡 -->
+        <h2 class="section-heading">另外兩大常見的卡關原因</h2>
+        <div class="concept-stack">
+          <article class="concept-card accordion-item">
+            <div class="concept-top">
+              <div class="concept-icon" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+                  <rect x="6" y="10" width="34" height="26" rx="6" stroke="#F97316" stroke-width="2.5" />
+                  <text x="23" y="28" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="900" font-family="monospace">F=ma</text>
+                </svg>
+              </div>
+              <div>
+                <h3>1. 符號還沒懂意思就直接代公式</h3>
+                <p>在還沒搞懂每個代號的實際意義與比例關係前，就把數字往空格裡硬塞，公式就只是沒有意義的填空題。</p>
+              </div>
+            </div>
+            <button class="accordion-trigger" type="button" aria-expanded="false">
+              <span>展開具體例子說明</span>
+              <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-grid">
+              <div class="accordion-inner">
+                <div class="accordion-content">
+                  例如物理的 <span class="mono">F = ma</span> 或三角函數 <span class="mono">sin θ</span>，若未先確認「合力、質量與加速度的因果關係」或「角度與對邊、斜邊的比例關係」，只靠背位置填數字，只要題目改問反向條件或更換單位，就會立刻不知道該把數字放進哪個代號裡。
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="concept-card accordion-item">
+            <div class="concept-top">
+              <div class="concept-icon" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+                  <line x1="6" y1="34" x2="40" y2="34" stroke="#64748B" stroke-width="2" />
+                  <path d="M 10 14 Q 18 34 26 14" stroke="#94A3B8" stroke-width="2" stroke-dasharray="3 3" />
+                  <path d="M 20 14 Q 28 34 36 14" stroke="#10B981" stroke-width="2.5" />
+                  <path d="M 18 22 L 26 22 M 23 19 L 26 22 L 23 25" stroke="#F97316" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <h3>2. 多餘的心智想像負擔</h3>
+                <p>用繞路的抽象想像來解釋原本很直觀的數學關係，反而耗費大量腦力，遮蔽了題目本質。</p>
+              </div>
+            </div>
+            <button class="accordion-trigger" type="button" aria-expanded="false">
+              <span>展開二次函數平移舉例</span>
+              <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-grid">
+              <div class="accordion-inner">
+                <div class="accordion-content">
+                  以學習「二次函數圖形平移（左加右減）」為例，不要在腦中硬轉座標平面，<span class="hl">其實直接代入兩個具體數字點算一遍、重新畫新的圖，一眼就能看懂圖形為何會往右移</span>，完全不必靠硬轉想像力或死背口訣。
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+        <!-- === [TAB_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 3｜實戰案例拆解：《策略卡系統》與圓滾動相切問題
+           ====================================================================== -->
+      <section id="tab3" class="tab-panel" role="tabpanel">
+        <!-- 區塊 A：《策略卡系統》雙用途卡片 -->
+        <div class="easy-card">
+          <span class="easy-tag">地山教育《策略卡系統》</span>
+          <h2 class="easy-title" style="margin-bottom:18px;">專為檢視「步驟斷層」與「銜接度」設計的兩種核心用法</h2>
+
+          <div class="usage-grid">
+            <div class="usage-box">
+              <span class="usage-badge">用法一｜學生展示 ➔ 老師精準調整</span>
+              <h3>針對性調整每個思考節點的銜接方式</h3>
+              <p>學生先展示自己的做題方式，老師從旁檢視每一步之間的連接是否合理，針對性地調整每個思考節點間的銜接方式。</p>
+              <p style="color:var(--text-on-light);font-weight:700;">特別適用情境：面對「觀念貌似正確，但答案卻錯」的情境特別有效。</p>
+            </div>
+
+            <div class="usage-box">
+              <span class="usage-badge">用法二｜老師演示 ➔ 學生指定「概念縮放」</span>
+              <h3>按需求展開補充，草稿紙與黑／白板不再雜亂</h3>
+              <p>老師演示做法時，學生可指定某張卡牌展開說明，老師隨時補上額外卡牌補充，讓解題步驟可依雙方問題點自由進行概念縮放；沒問題就不用展開，版面永遠清晰明瞭。</p>
+
+              <!-- 互動微示範：移項變號概念縮放 -->
+              <div class="zoom-card-wrap accordion-item">
+                <div class="zoom-card-hint">互動體驗：沒問題就不用展開；點擊下方卡牌體驗「概念縮放」</div>
+                <button class="accordion-trigger" type="button" aria-expanded="false">
+                  <span>🃏 策略卡節點：移項變號</span>
+                  <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-grid">
+                  <div class="accordion-inner">
+                    <div class="zoom-sub-card">
+                      <strong>🔍 展開補充卡：等號兩旁同步四則運算</strong>
+                      <p style="margin-top:6px;color:#CBD5E1;">移項變號不是把數字「搬過牆就變臉」，而是為了維持等號兩邊平衡，同時減去相同數值的簡寫結果：</p>
+                      <div class="zoom-formula mono">x + 3 = 7  ➔  x + 3 - 3 = 7 - 3  ➔  x = 4</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 B：高中數學實戰：圓沿水平軸滾動相切，求直線截距 -->
+        <div class="dark-panel">
+          <div class="geo-toolbar">
+            <div>
+              <h2 class="panel-title">高中數學實戰：圓沿水平軸滾動相切，求直線截距</h2>
+              <p style="font-size:0.9rem;color:var(--text-muted);margin-top:4px;">拖拉滾動進度或重播動畫，直觀看見弧長 L = rθ 與圓心水平位移相等。</p>
+            </div>
+            <div class="geo-roll-controls">
+              <div class="slider-box" style="padding:6px 12px;min-width:190px;">
+                <span style="font-size:0.8rem;color:var(--text-muted);">滾動進度</span>
+                <input id="geoRollSlider" type="range" min="0" max="100" value="100" aria-label="圓滾動進度" />
+              </div>
+              <button id="replayRollBtn" class="tool-btn" type="button">↺ 播放滾動</button>
+            </div>
+          </div>
+
+          <div class="mobile-scroll-hint">← 可左右滑動檢視完整幾何圖 →</div>
+
+          <div class="svg-scroll-wrap" style="margin-bottom:26px;">
+            <svg id="geoSvg" viewBox="0 0 960 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圓沿水平軸無滑動滾動與直線相切幾何圖">
+              <rect x="0" y="0" width="960" height="340" fill="#14181F" />
+
+              <!-- 水平軸（x 軸，同時也是 m = 0 切線） -->
+              <line id="geoXAxis" x1="60" y1="260" x2="900" y2="260" stroke="#64748B" stroke-width="2.5" />
+              <text x="890" y="282" text-anchor="end" fill="#94A3B8" font-size="13" font-weight="700">水平軸（m = 0 切線）</text>
+
+              <!-- 初始圓 C -->
+              <g id="geoCircleStart" opacity="0.45">
+                <circle cx="220" cy="190" r="70" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 5" />
+                <circle cx="220" cy="190" r="4" fill="#94A3B8" />
+                <text x="220" y="178" text-anchor="middle" fill="#CBD5E1" font-size="13" font-weight="700">原圓心 C</text>
+                <line x1="220" y1="190" x2="220" y2="260" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" />
+              </g>
+
+              <!-- 長方形位移對應與弧長 L = rθ -->
+              <g id="geoShiftGroup">
+                <line id="geoTopShift" x1="220" y1="190" x2="540" y2="190" stroke="#F97316" stroke-width="2.5" stroke-dasharray="6 4" />
+                <line id="geoBotShift" x1="220" y1="260" x2="540" y2="260" stroke="#F97316" stroke-width="4" />
+                <text id="geoArcLabel" x="380" y="286" text-anchor="middle" fill="#FDBA74" font-size="14" font-weight="800">滾動距離 = 弧長 L = rθ</text>
+              </g>
+
+              <!-- 滾動後的新圓 C' -->
+              <g id="geoCircleEnd" transform="translate(540, 190)">
+                <circle cx="0" cy="0" r="70" fill="rgba(16,185,129,0.08)" stroke="#10B981" stroke-width="3" />
+                <line id="geoSpoke" x1="0" y1="0" x2="0" y2="70" stroke="#FEF08A" stroke-width="2" />
+                <circle cx="0" cy="0" r="5" fill="#10B981" />
+                <text x="0" y="-12" text-anchor="middle" fill="#6EE7B7" font-size="14" font-weight="800">新圓心 C'</text>
+              </g>
+
+              <!-- 過定點 P 的斜切線 L（負斜率）與鉛直線檢查虛線 -->
+              <g id="geoTangentGroup">
+                <line id="geoVertCheck" x1="760" y1="40" x2="760" y2="300" stroke="#EF4444" stroke-width="2" stroke-dasharray="5 5" opacity="0.35" />
+                <text id="geoVertLabel" x="772" y="64" fill="#FCA5A5" font-size="12" font-weight="700" opacity="0.45">鉛直線檢查</text>
+
+                <line id="geoTangentLine" x1="410" y1="54" x2="820" y2="296" stroke="#FEF08A" stroke-width="3" />
+                <text x="430" y="50" fill="#FEF08A" font-size="14" font-weight="800">斜切線 L（負斜率）</text>
+
+                <line id="geoDistLine" x1="540" y1="190" x2="575" y2="152" stroke="#F97316" stroke-width="3" />
+                <text id="geoDistLabel" x="598" y="142" fill="#FDBA74" font-size="13" font-weight="800">d(C', L) = r</text>
+
+                <circle cx="760" cy="260" r="6" fill="#F97316" />
+                <text x="760" y="290" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">定點 P</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 下方策略卡步驟控制台 -->
+          <div class="control-header">
+            <h3 class="panel-title">策略卡步驟控制台</h3>
+            <span class="linkage-badge">↑（點擊下方 4 張策略卡，同步高亮上方幾何圖形與對應算式！）</span>
+          </div>
+
+          <div class="strategy-grid">
+            <button type="button" class="strategy-btn is-active" data-step="1">
+              <span class="strategy-zone">【左側｜條件與推理線索】</span>
+              <strong>1. 定義確認與新圓心 C'</strong>
+              <span>確認 θ 與 rad 定義，由無滑動滾動推出水平位移 L = rθ。</span>
+            </button>
+
+            <button type="button" class="strategy-btn" data-step="2">
+              <span class="strategy-zone">【右側｜目標倒推】</span>
+              <strong>2. 確認每一步都不是白算</strong>
+              <span>求 y 截距 ➔ 需直線方程式 ➔ 缺斜率 m ➔ 用新圓心列相切條件。</span>
+            </button>
+
+            <button type="button" class="strategy-btn" data-step="3">
+              <span class="strategy-zone">【中央｜岔路選擇】</span>
+              <strong>3. 距離公式 d = r vs. 判別式 Δ = 0</strong>
+              <span>並列兩條可行路徑，看懂為何選 d(C', L) = r 最省力。</span>
+            </button>
+
+            <button type="button" class="strategy-btn" data-step="4">
+              <span class="strategy-zone">【中央｜條件與雙解核對】</span>
+              <strong>4. 鉛直線檢查與 m = 0 對應</strong>
+              <span>檢查點斜式不涵蓋鉛直線，並在圖上指認 m = 0 即為水平軸。</span>
+            </button>
+          </div>
+
+          <div class="easy-card" style="margin-bottom:0;">
+            <span id="geoDetailTag" class="easy-tag">【左側｜條件與推理線索】</span>
+            <h3 id="geoDetailTitle" class="easy-title"></h3>
+            <p id="geoDetailBody" style="font-size:0.97rem;color:var(--text-light-muted);"></p>
+          </div>
+        </div>
+        <!-- === [TAB_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 4｜學習盲點診斷檢核（3 題客觀檢核，可跳回沙盒驗證）
+           ====================================================================== -->
+      <section id="tab4" class="tab-panel" role="tabpanel">
+        <div class="quiz-progress-card">
+          <div class="quiz-bar-wrap">
+            <div class="quiz-bar-meta">
+              <span id="qProgText">作答進度：0 / 3 題</span>
+              <span id="qScoreText" style="color:var(--status-green);">目前得分：0 / 3</span>
+            </div>
+            <div class="quiz-track">
+              <div id="qProgFill" class="quiz-fill"></div>
+            </div>
+          </div>
+          <button id="qResetBtn" class="tool-btn" type="button">↺ 重新作答</button>
+        </div>
+
+        <div id="quizList" class="quiz-list"></div>
+        <!-- === [TAB_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [HTML_TAB_APPEND_HERE] === -->
+    </main>
+
+    <!-- 極簡頁尾 -->
+    <footer class="site-footer">地山教育</footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       全域統一狀態物件（Single Source of Truth）與擴充連動插座（renderHooks）
+       ========================================================================== */
+    window.appState = {
+      activeTab: 'tab1',
+      mode: 'mode1',        // 'mode1' | 'mode2' | 'mode3'
+      scenario: 'normal',   // 'normal' | 'deadend' | 'jam' | 'express'
+      speed: 1.0,           // 0.5 ~ 2.0
+      playing: true,
+      geoStep: 1            // 1 | 2 | 3 | 4
+    };
+
+    window.renderHooks = [];
+
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         12 組「學習模式 × 考場情境」完整資料模型
+         ======================================================================== */
+      var MATRIX_DOCS = {
+        mode1: {
+          name: '模式一｜單線語音導航',
+          normal: {
+            pillClass: 'is-green',
+            pillText: '常規原題・沿主幹道順利抵達',
+            m1: 25, m2: 15, m3: 85,
+            verdict: '路況單純時照著背過的單線步驟走非常順暢，但這也最容易讓人誤以為自己真的懂了。',
+            title: '常規原題看似順暢，卻隱藏「遇變形就失靈」的盲點',
+            bullets: [
+              '起點到終點沒有任何條件變動，單線步驟能直接走到正解。',
+              '因為沒有建立其他路網與判斷依據，一旦題目調整條件就會立刻失去方向。'
+            ]
+          },
+          deadend: {
+            pillClass: 'is-red',
+            pillText: '情境 A・原路段已蓋新大樓，停在死胡同',
+            m1: 95, m2: 10, m3: 10,
+            verdict: '原路段已移除並蓋起新大樓，只記單線步驟的車輛只能停在死胡同前，無法抵達終點。',
+            title: '原解法失效，單線步驟走到死胡同無法抵達',
+            bullets: [
+              '題目條件大改，原本背熟的公式或步驟已不再適用。',
+              '眼中只有固定單線，看不見下方的替代道路，只能在死胡同前停下。'
+            ]
+          },
+          jam: {
+            pillClass: 'is-red',
+            pillText: '情境 B・毫無察覺開進壅塞車陣，龜速前進',
+            m1: 88, m2: 18, m3: 22,
+            verdict: '單線導航沒有路況資訊，直接開進紅色壅塞車陣，車速極慢，在考場極容易算到寫不完。',
+            title: '直接開進嚴重壅塞路段，極度費時費力',
+            bullets: [
+              '雖然原路線勉強走得通，但計算量爆增、過程極慢。',
+              '因缺乏其他解法備案，只能硬著頭皮在車陣中緩慢前進。'
+            ]
+          },
+          express: {
+            pillClass: 'is-amber',
+            pillText: '情境 C・未發現新高架橋，照舊走慢速主幹道',
+            m1: 52, m2: 20, m3: 55,
+            verdict: '上方明明開通了更快的新高架橋，但單線模式眼中只有背過的舊路，白白錯失更優解法。',
+            title: '完全沒發現旁邊的新高架橋，照舊走舊路',
+            bullets: [
+              '雖然最後能沿著舊主幹道抵達終點，但花費的時間明顯比高架橋長。',
+              '只記固定套路會讓人錯失題目暗藏的省時捷徑。'
+            ]
+          }
+        },
+        mode2: {
+          name: '模式二｜靜態平面地圖',
+          normal: {
+            pillClass: 'is-green',
+            pillText: '常規原題・沿主幹道平穩抵達',
+            m1: 38, m2: 55, m3: 78,
+            verdict: '腦中擁有完整的重點筆記與概念關聯，面對常規原題能平穩沿主幹道抵達終點。',
+            title: '擁有完整靜態地圖，常規題穩定通行',
+            bullets: [
+              '除了主幹道，也知道下方存在替代道路。',
+              '在題目沒有特殊變形時，可以順利依循熟悉路線完成作答。'
+            ]
+          },
+          deadend: {
+            pillClass: 'is-amber',
+            pillText: '情境 A・路口停頓看圖，改走下方替代道路勉強抵達',
+            m1: 72, m2: 64, m3: 48,
+            verdict: '在路口看見原路段蓋起新大樓後，停頓查看靜態地圖並改走下方較遠的替代道路，雖偏慢但仍能抵達。',
+            title: '短暫停頓看圖後改走下方替代路，勉強抵達終點',
+            bullets: [
+              '因為有完整觀念地圖，不會像模式一那樣停在死胡同。',
+              '但因為缺乏事前判讀，到了路口才停下來重找替代路線，耗時較長。'
+            ]
+          },
+          jam: {
+            pillClass: 'is-red',
+            pillText: '情境 B・平面地圖看不出塞車，仍開進壅塞車陣',
+            m1: 82, m2: 45, m3: 28,
+            verdict: '靜態平面地圖沒有即時路況，因此無法提前避開塞車，同樣開進壅塞車陣而耗時費力。',
+            title: '靜態地圖看不出即時壅塞，硬走主幹道費時費力',
+            bullets: [
+              '雖然整理了完整筆記，但缺少評估「哪條解法計算量太大」的判斷準則。',
+              '直接走進計算量爆增的路段，勉強通過卻耗盡考場時間。'
+            ]
+          },
+          express: {
+            pillClass: 'is-amber',
+            pillText: '情境 C・看得到新路但缺乏效率評估，習慣走舊主幹道',
+            m1: 45, m2: 58, m3: 60,
+            verdict: '地圖上雖然畫出了上方的新高架橋，但因缺乏路徑效率評估，仍習慣沿著熟悉的舊主幹道前進。',
+            title: '看得到新高架橋，卻因缺乏評估習慣走舊路',
+            bullets: [
+              '能走通並拿到正確答案，但沒有善用更省力的更優解。',
+              '這就是許多學生「明明背了新公式，考場還是忍不住用慢方法硬算」的原因。'
+            ]
+          }
+        },
+        mode3: {
+          name: '模式三｜即時路況導航',
+          normal: {
+            pillClass: 'is-green',
+            pillText: '常規原題・流暢行駛主幹道抵達',
+            m1: 20, m2: 92, m3: 94,
+            verdict: '同時掌握條件線索、岔路選擇與限制條件，常規原題寫得又快又穩。',
+            title: '條件線索清晰，常規題輕鬆流暢抵達',
+            bullets: [
+              '每一步都知道為何而算，不必靠死背硬記。',
+              '隨時保持對題目條件的敏銳度，為後續變形題做好準備。'
+            ]
+          },
+          deadend: {
+            pillClass: 'is-green',
+            pillText: '情境 A・提前偵測路段變更，流暢切入替代道路',
+            m1: 30, m2: 95, m3: 88,
+            verdict: '在岔路口提前偵測到原路段已蓋起新大樓，不需停頓，流暢切入下方替代道路順利抵達終點。',
+            title: '提前偵測條件變更，流暢切換替代路線抵達',
+            bullets: [
+              '讀題時即辨識出原解法不適用，直接在岔路口轉往替代方案。',
+              '全程節奏平穩，不慌亂也不浪費時間在死胡同上。'
+            ]
+          },
+          jam: {
+            pillClass: 'is-green',
+            pillText: '情境 B・提前看見壅塞警示，果斷繞過車陣快速抵達',
+            m1: 26, m2: 96, m3: 92,
+            verdict: '提前看見主幹道壅塞警示，果斷在岔路口切入順暢的下方替代道路，輕鬆繞過高計算量車陣。',
+            title: '提前避開壅塞車陣，繞道順暢抵達終點',
+            bullets: [
+              '動筆前先評估運算代價，避免一頭栽進繁雜展開式裡。',
+              '透過主動切換策略，在限時考場中大幅節省時間與腦力。'
+            ]
+          },
+          express: {
+            pillClass: 'is-green',
+            pillText: '情境 C・辨識翠綠新高架橋，以最快速度直達終點',
+            m1: 16, m2: 98, m3: 99,
+            verdict: '精準辨識上方翠綠色的新高架橋，在岔路口直接切上快速道路，以最省力的方式直達正解。',
+            title: '一眼辨識新高架橋，用更優解法高速直達',
+            bullets: [
+              '不只原本的路走得通，還能從題目線索中挑出最省時的捷徑。',
+              '這正是從「看懂詳解」跨越到「獨立解出變形題」的關鍵能力。'
+            ]
+          }
+        }
+      };
+
+      /* ========================================================================
+         分頁 3 圓滾動策略卡詳解
+         ======================================================================== */
+      var GEO_STEPS = {
+        1: {
+          tag: '【左側｜條件與推理線索】',
+          title: '確認 θ 與弧度單位 rad，由幾何直覺直接推出新圓心 C\'',
+          body: '先明確交代 θ 是角度變數、rad 是以半徑定義的弧度單位。圓沿水平軸無滑動滾動時，底部攤平於地面的長度就是弧長 L = rθ；又因起點圓心與終點圓心構成的長方形對邊相等，所以圓心水平位移直接等於 rθ，輕鬆寫出新圓心 C\' 座標。'
+        },
+        2: {
+          tag: '【右側｜目標倒推】',
+          title: '由終點倒推需求，確認「找新圓心」不是無故背下來的招式',
+          body: '動筆前先看終點：想求直線 L 的 y 截距 ➔ 必須先寫出直線方程式 ➔ 題目已經給了定點 P，所以唯一缺口就是斜率 m ➔ 而題目給的條件是「滾動後的新圓與直線相切」，因此先算出新圓心 C\' 是將幾何相切轉成代數算式的必要橋樑。'
+        },
+        3: {
+          tag: '【中央｜岔路選擇】',
+          title: '抵達「圓與直線相切」岔路口：比較兩條可行路徑的運算代價',
+          body: '路徑 A（推薦）：利用「圓心到直線的垂直距離等於半徑 d(C\', L) = r」，計算量小、最不容易算錯。路徑 B（替代）：將直線與圓方程式聯立並令判別式 Δ = 0，雖然也走得通，但展開二次多項式非常費時費力。並列比較才能學會挑選最佳路線。'
+        },
+        4: {
+          tag: '【中央｜條件與雙解核對】',
+          title: '檢查點斜式不涵蓋鉛直線，並回到圖上指認 m = 0 即為水平軸',
+          body: '假設點斜式時，必須同步檢查它無法表示的「鉛直線」是否為漏網切線。此外，當算式解出 m = 0 與一個負斜率時，不靠模糊直覺判斷，而是直接在圖上指認出 m = 0 就是圓原本踩著滾動的水平軸本身，因此題目所求的斜切線必為另一個負斜率。'
+        }
+      };
+
+      /* ========================================================================
+         分頁 4 診斷檢核題庫（3 題，客觀聚焦結構盲點）
+         ======================================================================== */
+      var QUIZ_ITEMS = [
+        {
+          q: '為什麼很多學生看詳解覺得「每一步都合理」，自己寫變形題卻馬上卡住？',
+          options: [
+            '因為解題步驟被打包成了單線「巨集」，缺少每一步之間的條件銜接，題目條件大改後原路線就走不通。',
+            '因為看詳解時沒有把整段算式逐字抄寫三遍以上。',
+            '因為變形題一定都超出課綱範圍，只能靠臨場運氣。'
+          ],
+          correct: 0,
+          feedback: '無論是顯性口訣還是省略推導依據的範例，都會讓步驟退化成「一鍵巨集」。一旦題目條件更動，就像原路段被移除蓋起新大樓一樣，單線步驟會直接停在死胡同前。',
+          verify: { mode: 'mode1', scenario: 'deadend' }
+        },
+        {
+          q: '如果已經把整章重點與公式整理成精美筆記，為什麼考場上還是容易算到一半卡住或寫不完？',
+          options: [
+            '因為筆記的字體不夠整齊，影響閱讀速度。',
+            '因為靜態筆記只提供「平面地圖」，看不出哪條路正在嚴重壅塞，缺少比較運算代價與提前繞道的判斷。',
+            '因為筆記整理得太完整，反而會讓大腦忘記原本背過的公式。'
+          ],
+          correct: 1,
+          feedback: '重點筆記屬於「靜態平面地圖」，能幫你確認觀念關聯，但看不出即時路況。若沒練習在岔路口評估運算代價（例如距離公式 vs. 判別式），考場上就容易開進嚴重壅塞的路段而費時費力。',
+          verify: { mode: 'mode2', scenario: 'jam' }
+        },
+        {
+          q: '面對有多種解法的題目，現行學習模式最常漏掉哪個關鍵習慣，導致無法發揮「即時路況導航」的優勢？',
+          options: [
+            '漏掉把舊做法再多抄幾遍以加深印象。',
+            '漏掉換一支不同顏色的原子筆做記號。',
+            '漏掉在動筆前辨識更省力的更優路徑（新高架橋），並同步核對公式的限制條件與圖形意義。'
+          ],
+          correct: 2,
+          feedback: '「即時路況導航」不只在原路受阻時能繞道，更能在條件允許時一眼辨識出更快的新高架橋（更優解），並搭配策略卡核對限制條件，讓解題又快又穩。',
+          verify: { mode: 'mode3', scenario: 'express' }
+        }
+      ];
+
+      var userAnswers = [null, null, null];
+
+      /* ========================================================================
+         集中渲染主函式（驅動全部 UI ＋ 執行外部擴充 renderHooks）
+         ======================================================================== */
+      window.render = function render() {
+        var st = window.appState;
+
+        // 1. 分頁切換
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          var on = b.getAttribute('data-tab') === st.activeTab;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (p) {
+          p.classList.toggle('is-active', p.id === st.activeTab);
+        });
+
+        // 2. 分頁 1 控制台與狀態膠囊
+        var modeObj = MATRIX_DOCS[st.mode];
+        var doc = modeObj[st.scenario];
+
+        var pill = document.getElementById('statusPill');
+        pill.className = 'status-pill ' + doc.pillClass;
+        document.getElementById('statusPillText').textContent = doc.pillText;
+        document.getElementById('playPauseBtn').textContent = st.playing ? '⏸ 暫停動畫' : '▶ 播放動畫';
+
+        document.querySelectorAll('[data-mode]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-mode') === st.mode);
+        });
+        document.querySelectorAll('[data-scenario]').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-scenario') === st.scenario);
+        });
+        document.getElementById('speedSlider').value = st.speed;
+        document.getElementById('speedReadout').textContent = st.speed.toFixed(1) + 'x';
+
+        // 3. 分頁 1 SVG 場景元素顯示控制
+        document.getElementById('svgAltRoadGroup').setAttribute('opacity', st.mode === 'mode1' ? '0.14' : '1');
+        document.getElementById('svgDeadendGroup').setAttribute('opacity', st.scenario === 'deadend' ? '1' : '0');
+        document.getElementById('svgJamGroup').setAttribute('opacity', st.scenario === 'jam' ? '1' : '0');
+
+        var expressEl = document.getElementById('svgExpressGroup');
+        if (st.scenario === 'express') {
+          expressEl.setAttribute('opacity', st.mode === 'mode1' ? '0.28' : (st.mode === 'mode2' ? '0.55' : '1'));
+        } else {
+          expressEl.setAttribute('opacity', '0');
+        }
+
+        // 岔路即時警示標籤
+        var alertEl = document.getElementById('svgJunctionAlert');
+        var alertTxt = document.getElementById('svgJunctionText');
+        if (st.mode === 'mode3' && st.scenario !== 'normal') {
+          alertEl.setAttribute('opacity', '1');
+          if (st.scenario === 'deadend') alertTxt.textContent = '偵測路段變更・切入替代道';
+          else if (st.scenario === 'jam') alertTxt.textContent = '偵測主道壅塞・果斷繞道';
+          else if (st.scenario === 'express') alertTxt.textContent = '偵測新高架橋・切換更優解';
+        } else if (st.mode === 'mode2' && st.scenario === 'deadend') {
+          alertEl.setAttribute('opacity', '1');
+          alertTxt.textContent = '路口停頓看圖・改走替代道';
+        } else {
+          alertEl.setAttribute('opacity', '0');
+        }
+
+        var mainDash = document.getElementById('svgMainRoadDash');
+        if (st.scenario === 'deadend' || st.scenario === 'jam') mainDash.setAttribute('stroke', '#EF4444');
+        else if (st.mode === 'mode3') mainDash.setAttribute('stroke', '#10B981');
+        else mainDash.setAttribute('stroke', '#F97316');
+
+        // 4. 分頁 1 儀表板 3 指標
+        function setBar(idx, val, invert) {
+          var bar = document.getElementById('mBar' + idx);
+          var txt = document.getElementById('mVal' + idx);
+          bar.setAttribute('width', Math.max(16, Math.round((val / 100) * 396)));
+          txt.textContent = val + '%';
+          var col = '#10B981', tCol = '#6EE7B7';
+          if (invert) {
+            if (val >= 70) { col = '#EF4444'; tCol = '#FCA5A5'; }
+            else if (val >= 40) { col = '#F59E0B'; tCol = '#FCD34D'; }
+          } else {
+            if (val <= 30) { col = '#EF4444'; tCol = '#FCA5A5'; }
+            else if (val <= 65) { col = '#F59E0B'; tCol = '#FCD34D'; }
+          }
+          bar.setAttribute('fill', col);
+          txt.setAttribute('fill', tCol);
+        }
+
+        setBar(1, doc.m1, true);
+        setBar(2, doc.m2, false);
+        setBar(3, doc.m3, false);
+
+        var verdictEl = document.getElementById('dashVerdict');
+        verdictEl.textContent = doc.verdict;
+        verdictEl.style.borderLeftColor = doc.pillClass === 'is-green' ? '#10B981' : (doc.pillClass === 'is-amber' ? '#F59E0B' : '#EF4444');
+
+        // 5. 分頁 1 底部 Easy Read 解說卡
+        var scNames = { normal: '常規原題', deadend: '情境 A｜原路段蓋新大樓', jam: '情境 B｜主幹道嚴重壅塞', express: '情境 C｜開通新高架橋' };
+        document.getElementById('easyTag').textContent = modeObj.name + ' × ' + scNames[st.scenario];
+        document.getElementById('easyTitle').textContent = doc.title;
+        document.getElementById('easyBullets').innerHTML = doc.bullets.map(function (b) {
+          return '<li>' + b + '</li>';
+        }).join('');
+
+        // 6. 分頁 3 策略卡高亮同步
+        var gStep = st.geoStep;
+        document.querySelectorAll('.strategy-btn').forEach(function (btn) {
+          btn.classList.toggle('is-active', Number(btn.getAttribute('data-step')) === gStep);
+        });
+
+        var gd = GEO_STEPS[gStep];
+        document.getElementById('geoDetailTag').textContent = gd.tag;
+        document.getElementById('geoDetailTitle').textContent = gd.title;
+        document.getElementById('geoDetailBody').textContent = gd.body;
+
+        document.getElementById('geoShiftGroup').setAttribute('opacity', gStep === 1 ? '1' : '0.45');
+        document.getElementById('geoDistLine').setAttribute('opacity', gStep === 3 ? '1' : '0.35');
+        document.getElementById('geoDistLabel').setAttribute('opacity', gStep === 3 ? '1' : '0.35');
+        document.getElementById('geoVertCheck').setAttribute('opacity', gStep === 4 ? '1' : '0.28');
+        document.getElementById('geoVertLabel').setAttribute('opacity', gStep === 4 ? '1' : '0.35');
+        document.getElementById('geoXAxis').setAttribute('stroke', gStep === 4 ? '#FEF08A' : '#64748B');
+        document.getElementById('geoTangentLine').setAttribute('stroke-width', (gStep === 2 || gStep === 4) ? '4' : '2.5');
+
+        // 7. 執行外部擴充連動插座
+        window.renderHooks.forEach(function (fn) {
+          try { fn(window.appState); } catch (err) { console.error('renderHook error:', err); }
+        });
+      };
+
+      /* ========================================================================
+         連續動畫迴圈（3×4 交叉路況車輛動畫 ＋ 分頁 3 圓滾動，dt <= 0.05）
+         ======================================================================== */
+      var lastTime = performance.now();
+      var carProgress = 0; // 0 ~ 1
+      var pauseTimer = 0;  // 模式二在死胡同路口短暫停頓查看地圖
+      var dashOffset = 0;
+      var rollProgress = 1;
+      var isRollPlaying = false;
+
+      function cubicBezier(p0, p1, p2, p3, t) {
+        var u = 1 - t;
+        return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      // 下方替代道路折線點位計算（p 範圍 0 ~ 1）
+      function sampleAltRoad(p) {
+        if (p < 0.16) {
+          var t = p / 0.16;
+          return { x: lerp(190, 300, t), y: 240, a: 0 };
+        } else if (p < 0.28) {
+          var t2 = (p - 0.16) / 0.12;
+          return { x: lerp(300, 350, t2), y: lerp(240, 354, t2), a: 66 };
+        } else if (p < 0.72) {
+          var t3 = (p - 0.28) / 0.44;
+          return { x: lerp(350, 790, t3), y: 354, a: 0 };
+        } else if (p < 0.84) {
+          var t4 = (p - 0.72) / 0.12;
+          return { x: lerp(790, 840, t4), y: lerp(354, 240, t4), a: -66 };
+        } else {
+          var t5 = (p - 0.84) / 0.16;
+          return { x: lerp(840, 920, t5), y: 240, a: 0 };
+        }
+      }
+
+      // 上方新高架橋路徑點位計算（p 範圍 0 ~ 1）
+      function sampleExpressRoad(p) {
+        if (p < 0.15) {
+          var t = p / 0.15;
+          return { x: lerp(190, 300, t), y: 240, a: 0 };
+        } else if (p <= 0.88) {
+          var t2 = (p - 0.15) / 0.73;
+          var bx = cubicBezier(300, 360, 780, 840, t2);
+          var by = cubicBezier(240, 98, 98, 240, t2);
+          var tNext = Math.min(1, t2 + 0.02);
+          var nx = cubicBezier(300, 360, 780, 840, tNext);
+          var ny = cubicBezier(240, 98, 98, 240, tNext);
+          return { x: bx, y: by, a: Math.atan2(ny - by, nx - bx) * (180 / Math.PI) };
+        } else {
+          var t3 = (p - 0.88) / 0.12;
+          return { x: lerp(840, 920, t3), y: 240, a: 0 };
+        }
+      }
+
+      function applyGeoRoll(p) {
+        var curX = 220 + p * 320;
+        var rotDeg = p * 262;
+        document.getElementById('geoCircleEnd').setAttribute('transform', 'translate(' + curX.toFixed(1) + ', 190)');
+        document.getElementById('geoSpoke').setAttribute('transform', 'rotate(' + rotDeg.toFixed(1) + ')');
+        document.getElementById('geoTopShift').setAttribute('x2', curX.toFixed(1));
+        document.getElementById('geoBotShift').setAttribute('x2', curX.toFixed(1));
+        document.getElementById('geoRollSlider').value = Math.round(p * 100);
+      }
+
+      function tick(now) {
+        var dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+        lastTime = now;
+
+        var st = window.appState;
+
+        if (st.playing) {
+          dashOffset = (dashOffset - dt * 38 * st.speed) % 44;
+          document.getElementById('svgMainRoadDash').setAttribute('stroke-dashoffset', dashOffset.toFixed(1));
+          document.getElementById('svgAltRoadDash').setAttribute('stroke-dashoffset', dashOffset.toFixed(1));
+          document.getElementById('svgExpressDash').setAttribute('stroke-dashoffset', (dashOffset * 1.5).toFixed(1));
+
+          // 決定當前組合的車速與行為
+          var rate = 0.22 * st.speed;
+          if ((st.mode === 'mode1' || st.mode === 'mode2') && st.scenario === 'jam') {
+            rate = 0.065 * st.speed; // 龜速塞車
+          } else if (st.mode === 'mode2' && st.scenario === 'deadend') {
+            rate = 0.13 * st.speed;  // 改走較遠替代道偏慢
+          } else if (st.mode === 'mode3' && st.scenario === 'express') {
+            rate = 0.36 * st.speed;  // 新高架橋高速直達
+          } else if (st.mode === 'mode3' && (st.scenario === 'deadend' || st.scenario === 'jam')) {
+            rate = 0.25 * st.speed;  // 提前流暢繞道
+          } else if ((st.mode === 'mode1' || st.mode === 'mode2') && st.scenario === 'express') {
+            rate = 0.17 * st.speed;  // 走舊路相對較慢
+          }
+
+          // 模式二＋死胡同：在路口（0.16）短暫停頓查看靜態地圖
+          if (st.mode === 'mode2' && st.scenario === 'deadend' && carProgress >= 0.15 && carProgress <= 0.17 && pauseTimer < 0.75) {
+            pauseTimer += dt;
+          } else {
+            carProgress += dt * rate;
+          }
+
+          if (st.mode === 'mode1' && st.scenario === 'deadend') {
+            if (carProgress > 0.39) carProgress = 0.39; // 停在新大樓前的死胡同
+          } else if (carProgress > 1) {
+            carProgress = 0;
+            pauseTimer = 0;
+          }
+        }
+
+        // 依組合決定路徑幾何
+        var pos = { x: lerp(190, 920, carProgress), y: 240, a: 0 };
+        if ((st.mode === 'mode2' && st.scenario === 'deadend') ||
+            (st.mode === 'mode3' && (st.scenario === 'deadend' || st.scenario === 'jam'))) {
+          pos = sampleAltRoad(carProgress);
+        } else if (st.mode === 'mode3' && st.scenario === 'express') {
+          pos = sampleExpressRoad(carProgress);
+        }
+
+        document.getElementById('svgCar').setAttribute(
+          'transform',
+          'translate(' + pos.x.toFixed(1) + ', ' + pos.y.toFixed(1) + ') rotate(' + pos.a.toFixed(1) + ')'
+        );
+
+        var chip = document.getElementById('progressChip');
+        if (st.mode === 'mode1' && st.scenario === 'deadend' && carProgress >= 0.38) {
+          chip.textContent = '狀態：停在死胡同（無法抵達）';
+        } else {
+          chip.textContent = '行進進度：' + Math.round(carProgress * 100) + '%';
+        }
+
+        // 分頁 3 圓滾動動畫
+        if (isRollPlaying) {
+          rollProgress = Math.min(1, rollProgress + dt * 0.55);
+          applyGeoRoll(rollProgress);
+          if (rollProgress >= 1) isRollPlaying = false;
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      /* ========================================================================
+         分頁 4 診斷檢核渲染
+         ======================================================================== */
+      function renderQuiz() {
+        var list = document.getElementById('quizList');
+        list.innerHTML = QUIZ_ITEMS.map(function (item, qIdx) {
+          var ans = userAnswers[qIdx];
+          var done = ans !== null;
+          var ok = ans === item.correct;
+
+          var opts = item.options.map(function (text, oIdx) {
+            var cls = 'quiz-opt';
+            if (done) {
+              if (oIdx === item.correct) cls += ' is-correct';
+              else if (oIdx === ans) cls += ' is-wrong';
+            }
+            return '<button class="' + cls + '" type="button" data-q="' + qIdx + '" data-o="' + oIdx + '" ' + (done ? 'disabled' : '') + '>' +
+              String.fromCharCode(65 + oIdx) + '. ' + text + '</button>';
+          }).join('');
+
+          return (
+            '<div class="quiz-card">' +
+              '<span class="quiz-num">診斷檢核 第 ' + (qIdx + 1) + ' 題</span>' +
+              '<h3 class="quiz-question">' + item.q + '</h3>' +
+              '<div class="quiz-options">' + opts + '</div>' +
+              '<div class="quiz-fb-grid ' + (done ? 'is-open' : '') + '">' +
+                '<div class="quiz-fb-inner">' +
+                  '<div class="quiz-fb-box">' +
+                    '<div style="font-weight:800;margin-bottom:6px;color:' + (ok ? '#6EE7B7' : '#FCA5A5') + ';">' +
+                      (ok ? '✓ 判斷正確！' : '✕ 看看關鍵原因：') +
+                    '</div>' +
+                    '<div>' + item.feedback + '</div>' +
+                    '<button class="jump-btn" type="button" data-verify="' + qIdx + '">▶ 回到沙盒親自驗證</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var answered = userAnswers.filter(function (v) { return v !== null; }).length;
+        var score = userAnswers.filter(function (v, i) { return v === QUIZ_ITEMS[i].correct; }).length;
+        document.getElementById('qProgText').textContent = '作答進度：' + answered + ' / ' + QUIZ_ITEMS.length + ' 題';
+        document.getElementById('qScoreText').textContent = '目前得分：' + score + ' / ' + QUIZ_ITEMS.length;
+        document.getElementById('qProgFill').style.width = ((answered / QUIZ_ITEMS.length) * 100) + '%';
+
+        list.querySelectorAll('.quiz-opt').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var qi = Number(btn.getAttribute('data-q'));
+            if (userAnswers[qi] !== null) return;
+            userAnswers[qi] = Number(btn.getAttribute('data-o'));
+            renderQuiz();
+          });
+        });
+
+        list.querySelectorAll('.jump-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var qi = Number(btn.getAttribute('data-verify'));
+            var v = QUIZ_ITEMS[qi].verify;
+            window.appState.mode = v.mode;
+            window.appState.scenario = v.scenario;
+            window.appState.playing = true;
+            window.appState.activeTab = 'tab1';
+            carProgress = 0;
+            pauseTimer = 0;
+            window.render();
+            document.getElementById('sandboxAnchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      /* ========================================================================
+         事件綁定與初始化
+         ======================================================================== */
+      function initEvents() {
+        document.querySelector('.tab-nav').addEventListener('click', function (e) {
+          var btn = e.target.closest('.tab-btn');
+          if (!btn) return;
+          window.appState.activeTab = btn.getAttribute('data-tab');
+          window.render();
+        });
+
+        document.getElementById('playPauseBtn').addEventListener('click', function () {
+          window.appState.playing = !window.appState.playing;
+          window.render();
+        });
+
+        document.querySelectorAll('[data-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window.appState.mode = btn.getAttribute('data-mode');
+            carProgress = 0;
+            pauseTimer = 0;
+            window.render();
+          });
+        });
+
+        document.querySelectorAll('[data-scenario]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window.appState.scenario = btn.getAttribute('data-scenario');
+            carProgress = 0;
+            pauseTimer = 0;
+            window.render();
+          });
+        });
+
+        document.getElementById('speedSlider').addEventListener('input', function (e) {
+          window.appState.speed = parseFloat(e.target.value);
+          document.getElementById('speedReadout').textContent = window.appState.speed.toFixed(1) + 'x';
+        });
+
+        document.querySelectorAll('.strategy-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window.appState.geoStep = Number(btn.getAttribute('data-step'));
+            window.render();
+          });
+        });
+
+        document.getElementById('replayRollBtn').addEventListener('click', function () {
+          rollProgress = 0;
+          isRollPlaying = true;
+        });
+
+        document.getElementById('geoRollSlider').addEventListener('input', function (e) {
+          isRollPlaying = false;
+          rollProgress = parseFloat(e.target.value) / 100;
+          applyGeoRoll(rollProgress);
+        });
+
+        document.querySelectorAll('.accordion-trigger').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var item = btn.closest('.accordion-item');
+            if (!item) return;
+            var open = item.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        });
+
+        document.getElementById('qResetBtn').addEventListener('click', function () {
+          userAnswers = [null, null, null];
+          renderQuiz();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          initEvents();
+          window.render();
+          renderQuiz();
+          requestAnimationFrame(tick);
+        } catch (err) {
+          console.error('初始化錯誤：', err);
+        }
+      });
+    })();
+
+    // === [JS_APPEND_HERE] ===
+  </script>
+</body>
+</html>
