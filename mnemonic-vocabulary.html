@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英文單字編碼決策樹與三輪快速掃描系統</title>
+  <title>英文單字編碼決策樹與三輪快速掃描系統（可擴充字庫版）</title>
   <style>
     :root {
       --bg-canvas: #121417;
@@ -11,10 +11,11 @@
       --card-bg: #FAF8F5;
       --card-subtle: #F1EFEA;
       --text-main: #18181B;
-      --text-sub: #475569;
+      --text-sub: #52525B;
       --text-light: #F8FAFC;
       --text-muted: #94A3B8;
       --accent: #F97316;
+      --accent-hover: #EA580C;
       --accent-soft: #FFF7ED;
       --accent-border: #FDBA74;
       --highlight-bg: #FEF08A;
@@ -22,11 +23,13 @@
       --border-card: #E2E0D8;
       --success: #16A34A;
       --success-bg: #DCFCE7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
       --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.28);
-      --shadow-active: 0 0 0 3px rgba(249, 115, 22, 0.25), 0 8px 20px rgba(249, 115, 22, 0.14);
+      --shadow-active: 0 0 0 3px rgba(249, 115, 22, 0.24), 0 8px 20px rgba(249, 115, 22, 0.14);
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -41,21 +44,21 @@
       background-color: var(--bg-canvas);
       color: var(--text-light);
       font-family: var(--font-sans);
-      line-height: 1.6;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 64px;
+      padding-bottom: 72px;
     }
 
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 20px;
+      padding: 32px 20px;
     }
 
     /* Header */
     .app-header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 32px;
     }
 
     .app-badge {
@@ -67,13 +70,13 @@
       border: 1px solid rgba(249, 115, 22, 0.35);
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       margin-bottom: 14px;
     }
 
     .app-title {
-      font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #FFFFFF;
@@ -83,11 +86,11 @@
     .app-subtitle {
       font-size: 1rem;
       color: var(--text-muted);
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
     }
 
-    /* Main Navigation Tabs */
+    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -103,9 +106,9 @@
       background: var(--bg-surface);
       color: #CBD5E1;
       border: 1.5px solid #2A3038;
-      padding: 13px 22px;
+      padding: 13px 20px;
       border-radius: 14px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -141,7 +144,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Infographic Card */
+    /* Cards */
     .card {
       background: var(--card-bg);
       color: var(--text-main);
@@ -156,8 +159,8 @@
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .card-title-wrap {
@@ -198,9 +201,9 @@
       border: 1px solid #EAB308;
     }
 
-    /* Controls & Chips */
+    /* Controls & Buttons */
     .control-section {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .control-section:last-child {
@@ -208,7 +211,7 @@
     }
 
     .control-label {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text-sub);
       margin-bottom: 10px;
@@ -254,13 +257,80 @@
       opacity: 0.85;
     }
 
+    .primary-btn {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .secondary-btn {
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 1.5px solid #CBD5E1;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--text-sub);
+      background: var(--card-subtle);
+    }
+
+    .danger-btn {
+      background: #FFFFFF;
+      color: var(--danger);
+      border: 1.5px solid #FCA5A5;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .danger-btn:hover {
+      background: var(--danger-bg);
+    }
+
     /* Highlight Mark */
     .hl {
       background: var(--highlight-bg);
       color: var(--highlight-text);
       padding: 2px 7px;
       border-radius: 6px;
-      font-weight: 700;
+      font-weight: 800;
+    }
+
+    .trap-hl {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 0 4px;
+      margin: 0 1px;
+      font-weight: 900;
     }
 
     /* Flowchart Layout */
@@ -272,15 +342,13 @@
     }
 
     .flow-stage-label {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--text-sub);
       background: var(--card-subtle);
-      padding: 4px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       border: 1px solid var(--border-card);
     }
 
@@ -305,14 +373,12 @@
       padding: 18px;
       transition: all 0.25s ease;
       cursor: pointer;
-      position: relative;
       width: 100%;
     }
 
     .flow-node.start-node,
     .flow-node.end-node {
-      max-width: 560px;
-      text-align: left;
+      max-width: 580px;
     }
 
     .flow-node.dimmed {
@@ -360,10 +426,6 @@
       font-weight: 800;
       color: var(--text-main);
       margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .node-desc {
@@ -372,35 +434,31 @@
     }
 
     .node-tip-toggle {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--accent);
       font-weight: 700;
       margin-top: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      display: inline-block;
     }
 
     .node-tip-content {
       display: none;
       margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #CBD5E1;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       color: var(--text-main);
       background: var(--card-subtle);
       padding: 10px 12px;
       border-radius: 8px;
+      border-left: 3px solid var(--accent);
     }
 
     .flow-node.tip-open .node-tip-content {
       display: block;
     }
 
-    /* SVG Connectors */
     .flow-connector {
       width: 100%;
-      height: 44px;
+      height: 42px;
       display: block;
       overflow: visible;
     }
@@ -417,11 +475,11 @@
       stroke-width: 3.5;
     }
 
-    /* Practice / Breakdown Card */
+    /* Practice & Breakdown */
     .practice-grid {
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
-      gap: 22px;
+      gap: 24px;
     }
 
     .info-box {
@@ -440,10 +498,9 @@
     }
 
     .word-text {
-      font-size: 1.8rem;
+      font-size: 1.85rem;
       font-weight: 900;
       color: var(--text-main);
-      letter-spacing: -0.01em;
     }
 
     .word-phonetic {
@@ -457,7 +514,7 @@
     }
 
     .word-meaning {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 700;
       color: var(--text-sub);
     }
@@ -483,7 +540,7 @@
       margin-bottom: 4px;
     }
 
-    /* Interactive Quiz */
+    /* Quiz Box */
     .quiz-box {
       background: #FFFBF7;
       border: 2px solid var(--accent-border);
@@ -495,12 +552,6 @@
       gap: 14px;
     }
 
-    .quiz-prompt {
-      font-size: 0.95rem;
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
     .quiz-sentence {
       font-size: 1.05rem;
       font-weight: 700;
@@ -508,7 +559,6 @@
       padding: 12px 14px;
       border-radius: 10px;
       border: 1px solid var(--border-card);
-      color: var(--text-main);
     }
 
     .quiz-input-row {
@@ -519,80 +569,50 @@
 
     .quiz-input {
       flex: 1;
-      min-width: 160px;
+      min-width: 150px;
       padding: 11px 14px;
       border-radius: 10px;
       border: 2px solid #CBD5E1;
       font-size: 1rem;
       font-weight: 700;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     .quiz-input:focus {
       border-color: var(--accent);
     }
 
-    .primary-btn {
-      background: var(--accent);
-      color: #FFFFFF;
-      border: none;
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .primary-btn:hover {
-      background: #EA580C;
-    }
-
-    .secondary-btn {
-      background: #FFFFFF;
-      color: var(--text-main);
-      border: 1.5px solid #CBD5E1;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .secondary-btn:hover {
-      border-color: var(--text-sub);
-    }
-
-    .quiz-feedback {
+    .feedback-banner {
       font-size: 0.9rem;
       font-weight: 700;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
       display: none;
     }
 
-    .quiz-feedback.show {
+    .feedback-banner.show {
       display: block;
     }
 
-    .quiz-feedback.ok {
+    .feedback-banner.ok {
       background: var(--success-bg);
       color: #166534;
     }
 
-    .quiz-feedback.err {
+    .feedback-banner.err {
       background: var(--highlight-bg);
       color: var(--highlight-text);
     }
 
-    /* ACT-R Slider & Gauge (Tab 2) */
+    .feedback-banner.danger {
+      background: var(--danger-bg);
+      color: #991B1B;
+    }
+
+    /* Tab 2 ACT-R Slider & Gauge */
     .adv-top-grid {
       display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
+      grid-template-columns: 1.3fr 0.7fr;
       gap: 24px;
       align-items: start;
     }
@@ -627,30 +647,23 @@
       padding: 18px;
     }
 
-    .gauge-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
     .gauge-badge {
       display: inline-block;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 800;
       background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid var(--accent-border);
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    /* Accordion */
+    /* Accordions & Tables */
     .accordion-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     .accordion-item {
@@ -667,7 +680,7 @@
       border: none;
       padding: 20px 24px;
       text-align: left;
-      font-size: 1.04rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--text-main);
       display: flex;
@@ -683,6 +696,7 @@
     .accordion-chevron {
       transition: transform 0.2s ease;
       color: var(--accent);
+      flex-shrink: 0;
     }
 
     .accordion-item.open .accordion-chevron {
@@ -700,7 +714,6 @@
       padding-top: 20px;
     }
 
-    /* Tables & VS Cards */
     .clean-table {
       width: 100%;
       border-collapse: collapse;
@@ -718,7 +731,6 @@
     .clean-table th {
       background: var(--card-subtle);
       font-weight: 800;
-      color: var(--text-main);
     }
 
     .vs-grid {
@@ -754,52 +766,40 @@
       color: var(--text-sub);
     }
 
-    /* Tab 3 Prompt Box */
-    .steps-strip {
+    /* Timeline Strip (Tab 2) */
+    .timeline-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
     }
 
-    .step-pill {
+    .timeline-card {
       background: #FFFFFF;
-      border: 1px solid var(--border-card);
+      border: 1.5px solid var(--border-card);
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      padding: 16px;
     }
 
-    .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      flex-shrink: 0;
+    .timeline-day {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
     }
 
+    /* Tab 3 Prompt Box */
     .prompt-box {
       background: #18181B;
       color: #F8FAFC;
       border-radius: 14px;
       padding: 20px;
       font-family: var(--font-mono);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       line-height: 1.65;
       white-space: pre-wrap;
       overflow-x: auto;
       border: 1px solid #27272A;
-      max-height: 460px;
+      max-height: 440px;
       overflow-y: auto;
     }
 
@@ -808,10 +808,9 @@
       border: 1.5px solid var(--border-card);
       border-radius: 14px;
       padding: 20px;
-      margin-top: 16px;
+      margin-top: 14px;
       font-size: 0.94rem;
       line-height: 1.7;
-      color: var(--text-main);
     }
 
     .preview-box h4 {
@@ -824,79 +823,121 @@
       margin-top: 0;
     }
 
-    /* Responsive */
-    @media (max-width: 860px) {
-      .flow-grid-3,
-      .flow-grid-2,
-      .practice-grid,
-      .adv-top-grid,
-      .vs-grid,
-      .steps-strip {
-        grid-template-columns: 1fr;
-      }
-
-      .flow-connector {
-        height: 28px;
-      }
-
-      .card {
-        padding: 20px;
-      }
-    }
-
-    /* === [CSS_APPEND_HERE] === */
-    /* Tab 4: Rapid Scanning Protocol */
-    .scan-overview-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .scan-mini-card {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border-card);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .scan-mini-card.active-round {
-      border-color: var(--accent);
-      background: #FFFBF7;
-      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.14);
-    }
-
-    .scan-status-bar {
+    /* Tab 4: Vocab Engine & Rapid Scanning */
+    .vocab-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      background: var(--card-subtle);
-      padding: 14px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border-card);
-      margin-bottom: 18px;
+      gap: 16px;
     }
 
-    .scan-timer-wrap {
+    .vocab-stats {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      flex: 1;
-      min-width: 220px;
-      max-width: 380px;
+      font-size: 0.92rem;
+      font-weight: 700;
     }
 
-    .scan-timer-text {
-      font-family: var(--font-mono);
-      font-size: 1.15rem;
-      font-weight: 900;
+    .stat-pill {
+      background: var(--card-subtle);
+      border: 1px solid var(--border-card);
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: var(--text-main);
+    }
+
+    .stat-pill strong {
       color: var(--accent);
-      min-width: 48px;
-      text-align: right;
+    }
+
+    .json-panel {
+      display: none;
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1.5px dashed var(--border-card);
+    }
+
+    .json-panel.open {
+      display: block;
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 170px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+      margin: 12px 0;
+    }
+
+    .json-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .vocab-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .vocab-manage-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .vocab-del-btn {
+      background: transparent;
+      border: 1px solid #FCA5A5;
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vocab-del-btn:hover {
+      background: var(--danger-bg);
+    }
+
+    /* Scanning Simulator */
+    .scan-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--card-subtle);
+      padding: 18px 22px;
+      border-radius: 14px;
+      border: 1px solid var(--border-card);
+      margin-bottom: 20px;
+    }
+
+    .scan-ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
     .timeout-alert {
@@ -905,10 +946,10 @@
       color: var(--highlight-text);
       border: 2px solid var(--accent);
       border-radius: 12px;
-      padding: 12px 16px;
+      padding: 14px 18px;
       font-weight: 800;
-      font-size: 0.94rem;
-      margin-bottom: 16px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -926,7 +967,7 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .scan-zone {
@@ -945,8 +986,8 @@
     }
 
     .scan-zone.scan-blur > .scan-zone-inner {
-      opacity: 0.2;
-      filter: blur(3.5px);
+      opacity: 0.18;
+      filter: blur(4px);
       user-select: none;
       pointer-events: none;
     }
@@ -965,28 +1006,19 @@
     }
 
     .scan-blur-pill {
-      background: rgba(24, 24, 27, 0.85);
+      background: rgba(24, 24, 27, 0.88);
       color: #FFFFFF;
-      padding: 6px 14px;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
 
     .scan-word-display {
-      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
       font-weight: 900;
       letter-spacing: 0.02em;
       color: var(--text-main);
-    }
-
-    .hl-circle {
-      background: var(--highlight-bg);
-      color: var(--highlight-text);
-      border: 2px solid var(--accent);
-      border-radius: 8px;
-      padding: 0 5px;
-      margin: 0 1px;
     }
 
     .masked-word-box {
@@ -995,36 +1027,36 @@
       gap: 10px;
       background: #18181B;
       color: #FEF08A;
-      padding: 8px 18px;
+      padding: 10px 18px;
       border-radius: 10px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
 
-    .brain-box {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      background: #FFF7ED;
-      border: 1.5px solid var(--accent-border);
-      border-radius: 14px;
-      padding: 16px 18px;
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
     }
 
-    .stubborn-panel {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1.5px dashed var(--border-card);
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
     .stubborn-chip {
       background: var(--highlight-bg);
       color: var(--highlight-text);
       border: 1.5px solid #EAB308;
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -1037,10 +1069,25 @@
     }
 
     @media (max-width: 860px) {
-      .scan-overview-grid {
+      .flow-grid-3,
+      .flow-grid-2,
+      .practice-grid,
+      .adv-top-grid,
+      .vs-grid,
+      .timeline-grid {
         grid-template-columns: 1fr;
       }
+
+      .flow-connector {
+        height: 28px;
+      }
+
+      .card {
+        padding: 20px;
+      }
     }
+
+    /* === [CSS_APPEND_HERE] === */
   </style>
 </head>
 <body>
@@ -1049,124 +1096,121 @@
     <header class="app-header">
       <div class="app-badge">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        認知心理學 × 雙重索引詞彙系統
+        認知心理學 × 可擴充單字庫引擎
       </div>
-      <h1 class="app-title">英文單字編碼決策樹與三輪快速掃描系統</h1>
-      <p class="app-subtitle">把高階語感外顯為可操作的認知鷹架，從音形掃描、構詞分流、情境提取到雜誌式快速翻頁記憶</p>
+      <h1 class="app-title">英文單字編碼決策樹與三輪快速掃描系統（可擴充字庫版）</h1>
+      <p class="app-subtitle">將高階語感外顯化為可操作的認知鷹架，結合防幻覺 AI 備課指令與自訂 JSON 字庫，告別低效抄寫</p>
     </header>
 
     <!-- Navigation Tabs -->
     <nav class="nav-tabs" role="tablist" aria-label="主要功能分頁">
       <button class="nav-tab-btn active" data-tab="tab1" role="tab" aria-selected="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-        簡易版決策樹（國中／初階）
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        分頁一：簡易版決策樹
       </button>
       <button class="nav-tab-btn" data-tab="tab2" role="tab" aria-selected="false">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        進階完整版決策樹（認知教學）
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        分頁二：進階完整版決策樹
       </button>
       <button class="nav-tab-btn" data-tab="tab3" role="tab" aria-selected="false">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        學生專用 AI 提示詞模板
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        分頁三：AI 提示詞模板
       </button>
       <button class="nav-tab-btn" data-tab="tab4" role="tab" aria-selected="false">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        三輪快速掃描法（互動計時）
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        分頁四：三輪快速掃描法（可擴充字庫）
       </button>
       <!-- === [NAV_APPEND_HERE] === -->
     </nav>
 
-    <!-- Main Tabs Container -->
     <main id="tabs-container">
       <!-- ==================== TAB 1: 簡易版決策樹 ==================== -->
       <section id="tab1" class="tab-panel active" role="tabpanel">
-        <!-- Control Panel -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </div>
-              <h2 class="card-title">互動模擬控制台</h2>
+              <h2 class="card-title">簡易版互動控制台</h2>
             </div>
             <div class="linkage-notice">
-              互動控制台（點擊範例單字或切換下方條件開關，會即時高亮下方決策樹的走法並更新「破關卡」！）
+              調整這裡的範例單字或開關，會即時高亮下方的決策樹路徑並更新「破關卡」與測驗！
             </div>
           </div>
 
           <div class="control-section">
-            <span class="control-label">1. 快速體驗範例單字：</span>
+            <span class="control-label">1. 快速範例單字（點擊立即載入路徑）：</span>
             <div class="btn-group" id="simple-word-btns">
-              <button class="chip-btn active" data-word="hospital">hospital <span class="chip-sub">乖乖牌＋方法 A</span></button>
-              <button class="chip-btn" data-word="island">island <span class="chip-sub">小陷阱＋方法 A</span></button>
+              <button class="chip-btn active" data-word="island">island <span class="chip-sub">小陷阱＋方法 A</span></button>
+              <button class="chip-btn" data-word="different">different <span class="chip-sub">小陷阱＋方法 B</span></button>
+              <button class="chip-btn" data-word="restaurant">restaurant <span class="chip-sub">小陷阱＋方法 A</span></button>
               <button class="chip-btn" data-word="bicycle">bicycle <span class="chip-sub">乖乖牌＋方法 B</span></button>
               <button class="chip-btn" data-word="nice">nice <span class="chip-sub">乖乖牌＋方法 C</span></button>
             </div>
           </div>
 
           <div class="control-section">
-            <span class="control-label">2. 手動切換第一關「怎麼唸、怎麼拼？」：</span>
+            <span class="control-label">2. 條件開關一：拼法有沒有陷阱？</span>
             <div class="btn-group" id="simple-phonics-btns">
-              <button class="chip-btn active" data-val="regular">✅ 規則乖乖牌（會唸就會拼）</button>
-              <button class="chip-btn" data-val="trap">⚠️ 注意小陷阱（有特殊拼法／不發音）</button>
+              <button class="chip-btn" data-val="regular">✅ 規則乖乖牌（會唸就會拼）</button>
+              <button class="chip-btn active" data-val="trap">⚠️ 注意小陷阱（有不發音或特殊拼法）</button>
             </div>
           </div>
 
           <div class="control-section">
-            <span class="control-label">3. 手動切換第二關「能不能拆成小零件？」：</span>
+            <span class="control-label">3. 條件開關二：能不能拆成小零件？</span>
             <div class="btn-group" id="simple-morph-btns">
-              <button class="chip-btn active" data-val="A">方法 A：不能拆（用畫面記）</button>
-              <button class="chip-btn" data-val="B">方法 B：可拆、意思直接（記零件串聯）</button>
-              <button class="chip-btn" data-val="C">方法 C：可拆、意思大轉彎（記小故事）</button>
+              <button class="chip-btn active" data-val="A">方法 A｜不能拆（用畫面＋片語記）</button>
+              <button class="chip-btn" data-val="B">方法 B｜可拆且意思直接（記零件串聯）</button>
+              <button class="chip-btn" data-val="C">方法 C｜可拆但意思大轉彎（記趣味故事）</button>
             </div>
           </div>
         </div>
 
-        <!-- Visual Decision Tree (Simple) -->
+        <!-- Flowchart -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
               </div>
-              <h2 class="card-title">簡易版單字破關決策樹（點擊任一節點可展開小提示）</h2>
+              <h2 class="card-title">簡易版單字破關決策樹（點擊節點可展開小提示）</h2>
             </div>
           </div>
 
-          <div class="flow-wrapper" id="simple-tree">
-            <!-- Start -->
+          <div class="flow-wrapper">
             <div class="flow-node start-node active-path" data-tip-toggle>
               <div class="node-dual">
                 <div class="node-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                 </div>
                 <div class="node-body">
-                  <div class="node-title">起點：看到新單字！先唸出來</div>
-                  <div class="node-desc">不要急著拿筆一直抄，先聽發音、切開音節唸兩遍。</div>
-                  <div class="node-tip-toggle">▼ 點擊看為什麼有效</div>
-                  <div class="node-tip-content">大腦記聲音比記一串無意義的字母快很多！先有聲音，後面拼字就會輕鬆一半。</div>
+                  <div class="node-title">起點：看到新單字，先切音節唸出來</div>
+                  <div class="node-desc">不要急著罰寫！先聽聲音、把單字切成 2–3 個音節塊。</div>
+                  <span class="node-tip-toggle">▼ 點擊看原理</span>
+                  <div class="node-tip-content">大腦記聲音組塊比記零散字母快很多，把 8 個字母切成 3 個音節，負擔立刻少一半。</div>
                 </div>
               </div>
             </div>
 
-            <!-- Connector Start -> Step 1 -->
-            <svg class="flow-connector" viewBox="0 0 600 44" preserveAspectRatio="none">
-              <path id="s-conn-reg" class="conn-line" d="M300 0 L300 18 L150 18 L150 44" />
-              <path id="s-conn-trap" class="conn-line" d="M300 0 L300 18 L450 18 L450 44" />
+            <svg class="flow-connector" viewBox="0 0 600 42" preserveAspectRatio="none">
+              <path id="s-conn-reg" class="conn-line" d="M300 0 L300 18 L150 18 L150 42" />
+              <path id="s-conn-trap" class="conn-line" d="M300 0 L300 18 L450 18 L450 42" />
             </svg>
 
-            <div class="flow-stage-label">第一關：音形檢查（怎麼唸、怎麼拼？）</div>
+            <div class="flow-stage-label">第一關：音形分流（拼法有沒有陷阱？）</div>
             <div class="flow-grid-2">
               <div class="flow-node" id="s-node-reg" data-tip-toggle>
                 <div class="node-dual">
                   <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
                   <div class="node-body">
                     <div class="node-title">✅ 規則乖乖牌</div>
-                    <div class="node-desc">照發音就能拼出來，省腦力直接過關！</div>
-                    <div class="node-tip-toggle">▼ 小提示</div>
-                    <div class="node-tip-content">像 hos-pi-tal 每個字母都乖乖發音，只要會唸就不需要死背拼法。</div>
+                    <div class="node-desc">照發音就能拼出來，省腦力直接放行！</div>
+                    <span class="node-tip-toggle">▼ 小提示</span>
+                    <div class="node-tip-content">像 bi-cy-cle 每個音節都符合常規，只要會唸就不用花時間死背拼法。</div>
                   </div>
                 </div>
               </div>
@@ -1174,37 +1218,36 @@
               <div class="flow-node" id="s-node-trap" data-tip-toggle>
                 <div class="node-dual">
                   <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   </div>
                   <div class="node-body">
                     <div class="node-title">⚠️ 注意小陷阱</div>
-                    <div class="node-desc">用 <span class="hl">螢光黃標記特別字母</span>，反而是最強記憶點！</div>
-                    <div class="node-tip-toggle">▼ 小提示</div>
-                    <div class="node-tip-content">大腦對「怪怪的地方」特別有印象！特別圈出不發音或怪拼法（如 i<b>s</b>land 的 s），反而最不容易忘。</div>
+                    <div class="node-desc">只用 <span class="hl">螢光黃圈出 1–2 個陷阱字母</span>，這反而是最穩的記憶點！</div>
+                    <span class="node-tip-toggle">▼ 小提示</span>
+                    <div class="node-tip-content">大腦對「特別怪的地方」印象最深！只圈出 i<b>s</b>land 的 s 或 res-t<b>au</b>-rant 的 au，比整字畫螢光筆有效十倍。</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Connector Step 1 -> Step 2 -->
-            <svg class="flow-connector" viewBox="0 0 600 44" preserveAspectRatio="none">
-              <path id="s-conn-A" class="conn-line" d="M300 0 L300 18 L100 18 L100 44" />
-              <path id="s-conn-B" class="conn-line" d="M300 0 L300 44" />
-              <path id="s-conn-C" class="conn-line" d="M300 0 L300 18 L500 18 L500 44" />
+            <svg class="flow-connector" viewBox="0 0 600 42" preserveAspectRatio="none">
+              <path id="s-conn-A" class="conn-line" d="M300 0 L300 18 L100 18 L100 42" />
+              <path id="s-conn-B" class="conn-line" d="M300 0 L300 42" />
+              <path id="s-conn-C" class="conn-line" d="M300 0 L300 18 L500 18 L500 42" />
             </svg>
 
-            <div class="flow-stage-label">第二關：拆解判斷（可問 AI 確認能不能拆成小零件）</div>
+            <div class="flow-stage-label">第二關：拆解判斷（能不能拆成小零件？）</div>
             <div class="flow-grid-3">
               <div class="flow-node" id="s-node-A" data-tip-toggle>
                 <div class="node-dual">
                   <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                   </div>
                   <div class="node-body">
                     <div class="node-title">方法 A｜不能拆</div>
-                    <div class="node-desc">不硬拆！用「生活畫面 ＋ 2 個超短片語」記。</div>
-                    <div class="node-tip-toggle">▼ 小提示</div>
-                    <div class="node-tip-content">很多基礎單字本來就沒有零件，千萬不要硬湊諧音，直接配一張腦中畫面最快。</div>
+                    <div class="node-desc">不硬拆！改用「生活畫面 ＋ 超短片語」記憶。</div>
+                    <span class="node-tip-toggle">▼ 小提示</span>
+                    <div class="node-tip-content">國中基礎單字大多不能拆字根，千萬不要胡亂湊諧音，直接記畫面與片語最快。</div>
                   </div>
                 </div>
               </div>
@@ -1212,13 +1255,13 @@
               <div class="flow-node" id="s-node-B" data-tip-toggle>
                 <div class="node-dual">
                   <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                   </div>
                   <div class="node-body">
-                    <div class="node-title">方法 B｜可拆，意思直接</div>
-                    <div class="node-desc">記住小零件，順便串聯 1–2 個國中常考親戚字。</div>
-                    <div class="node-tip-toggle">▼ 小提示</div>
-                    <div class="node-tip-content">像積木一樣！記住 bi-（兩個）＋ cycle（輪子），以後看到 recycle 就能秒懂。</div>
+                    <div class="node-title">方法 B｜可拆且意思直接</div>
+                    <div class="node-desc">記住小零件，順便串聯 1–2 個常考親戚字。</div>
+                    <span class="node-tip-toggle">▼ 小提示</span>
+                    <div class="node-tip-content">例如記住動詞 differ（不同）＋ -ent ＝ different，一次串聯兩三個字。</div>
                   </div>
                 </div>
               </div>
@@ -1226,50 +1269,48 @@
               <div class="flow-node" id="s-node-C" data-tip-toggle>
                 <div class="node-dual">
                   <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                   </div>
                   <div class="node-body">
-                    <div class="node-title">方法 C｜可拆，意思大轉彎</div>
-                    <div class="node-desc">當成趣味小故事，靠「反差感」記住！</div>
-                    <div class="node-tip-toggle">▼ 小提示</div>
-                    <div class="node-tip-content">有些字古代的意思跟現在完全相反（例如 nice 原本是笨笨的），這種反差故事超好記。</div>
+                    <div class="node-title">方法 C｜可拆但意思大轉彎</div>
+                    <div class="node-desc">當成趣味特例故事，靠「反差感」定錨。</div>
+                    <span class="node-tip-toggle">▼ 小提示</span>
+                    <div class="node-tip-content">有些單字古代原意跟現代完全相反，當成有趣特例記住即可，避免用字根猜錯意思。</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Connector Step 2 -> End -->
-            <svg class="flow-connector" viewBox="0 0 600 44" preserveAspectRatio="none">
-              <path id="s-conn-end-A" class="conn-line" d="M100 0 L100 22 L300 22 L300 44" />
-              <path id="s-conn-end-B" class="conn-line" d="M300 0 L300 44" />
-              <path id="s-conn-end-C" class="conn-line" d="M500 0 L500 22 L300 22 L300 44" />
+            <svg class="flow-connector" viewBox="0 0 600 42" preserveAspectRatio="none">
+              <path id="s-conn-end-A" class="conn-line" d="M100 0 L100 20 L300 20 L300 42" />
+              <path id="s-conn-end-B" class="conn-line" d="M300 0 L300 42" />
+              <path id="s-conn-end-C" class="conn-line" d="M500 0 L500 20 L300 20 L300 42" />
             </svg>
 
-            <!-- End Node -->
             <div class="flow-node end-node active-path" data-tip-toggle>
               <div class="node-dual">
                 <div class="node-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
                 </div>
                 <div class="node-body">
-                  <div class="node-title">🎯 終點匯流：馬上用用看！</div>
-                  <div class="node-desc">做 1 題生活情境挖空填空，把單字從腦中主動叫出來。</div>
-                  <div class="node-tip-toggle">▼ 點擊看為什麼有效</div>
-                  <div class="node-tip-content">「看得懂」不等於「寫得出來」。自己動手填出來一次，才算真正把單字存進大腦！</div>
+                  <div class="node-title">🎯 終點匯流：馬上用用看（情境填空）</div>
+                  <div class="node-desc">不看答案，自己把單字從腦中主動提取並拼出來！</div>
+                  <span class="node-tip-toggle">▼ 點擊看原理</span>
+                  <div class="node-tip-content">看懂不等於會寫，親手從記憶中提取一次，才算真正建立「情境 → 單字」的產出路徑。</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Dynamic Practice Card -->
+        <!-- Practice Card -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
               </div>
-              <h2 class="card-title">動態破關實戰卡</h2>
+              <h2 class="card-title">動態破關實戰卡與「馬上用用看」</h2>
             </div>
           </div>
 
@@ -1277,8 +1318,8 @@
             <div class="info-box" id="simple-card-info"></div>
             <div class="quiz-box">
               <div>
-                <div class="control-label" style="color: var(--accent);">🎯 步驟三：馬上用用看（互動填空）</div>
-                <p class="quiz-prompt" id="simple-quiz-zh"></p>
+                <div class="control-label" style="color: var(--accent);">🎯 馬上用用看（互動填空小測驗）</div>
+                <p id="simple-quiz-zh" style="font-weight:700;"></p>
               </div>
               <div class="quiz-sentence" id="simple-quiz-en"></div>
               <div class="quiz-input-row">
@@ -1286,7 +1327,7 @@
                 <button type="button" class="primary-btn" id="simple-quiz-check">檢查答案</button>
                 <button type="button" class="secondary-btn" id="simple-quiz-hint">看提示</button>
               </div>
-              <div id="simple-quiz-feedback" class="quiz-feedback"></div>
+              <div id="simple-quiz-feedback" class="feedback-banner"></div>
             </div>
           </div>
         </div>
@@ -1296,199 +1337,62 @@
 
       <!-- ==================== TAB 2: 進階完整版決策樹 ==================== -->
       <section id="tab2" class="tab-panel" role="tabpanel">
-        <!-- Advanced Controls + ACT-R Gauge -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
               </div>
-              <h2 class="card-title">進階診斷與技能習得控制台</h2>
+              <h2 class="card-title">進階認知診斷與 ACT-R 控制台</h2>
             </div>
             <div class="linkage-notice">
-              進階參數與診斷控制台（點選範例字、切換下方診斷開關或拖動 ACT-R 滑桿，會即時更新下方決策樹高亮路徑與右側「鷹架撤除儀表」！）
+              切換下方實戰案例或拖動 ACT-R 熟練度滑桿，會即時更新右側「鷹架依賴度儀表」與下方認知拆解！
             </div>
           </div>
 
           <div class="adv-top-grid">
             <div>
               <div class="control-section">
-                <span class="control-label">1. 實戰範例單字（5 大典型案例）：</span>
+                <span class="control-label">1. 切換 5 大實戰案例：</span>
                 <div class="btn-group" id="adv-word-btns">
-                  <button class="chip-btn active" data-word="repository">repository <span class="chip-sub">常規＋B1</span></button>
+                  <button class="chip-btn active" data-word="hospital">hospital <span class="chip-sub">常規＋A</span></button>
                   <button class="chip-btn" data-word="reservoir">reservoir <span class="chip-sub">特例＋B1</span></button>
-                  <button class="chip-btn" data-word="deposit">deposit <span class="chip-sub">常規＋B1</span></button>
+                  <button class="chip-btn" data-word="repository">repository <span class="chip-sub">常規＋B1</span></button>
                   <button class="chip-btn" data-word="nice">nice <span class="chip-sub">常規＋B2</span></button>
-                  <button class="chip-btn" data-word="silo">silo <span class="chip-sub">常規＋A</span></button>
-                </div>
-              </div>
-
-              <div class="control-section">
-                <span class="control-label">2. 關卡一：正字法映射（Orthographic Mapping）：</span>
-                <div class="btn-group" id="adv-ortho-btns">
-                  <button class="chip-btn active" data-val="regular">常規拼讀（次詞彙路徑）</button>
-                  <button class="chip-btn" data-val="exception">拼讀特例（詞彙路徑／隔離效應）</button>
-                </div>
-              </div>
-
-              <div class="control-section">
-                <span class="control-label">3. 關卡二：形態分析（Morphological Analysis）：</span>
-                <div class="btn-group" id="adv-morph-btns">
-                  <button class="chip-btn" data-val="A">路徑 A｜不可拆分（基礎詞幹）</button>
-                  <button class="chip-btn active" data-val="B1">路徑 B1｜可拆分・語意透明</button>
-                  <button class="chip-btn" data-val="B2">路徑 B2｜可拆分・語意漂移</button>
+                  <button class="chip-btn" data-word="separate">separate <span class="chip-sub">特例＋B1</span></button>
                 </div>
               </div>
 
               <div class="slider-wrap">
                 <label class="control-label" for="actr-slider" style="margin-bottom:0;">
-                  4. ACT-R 技能習得階段模擬（拖動觀察鷹架撤除 Fading）：
+                  2. ACT-R 技能習得熟練度滑桿（0% 認知期 → 50% 聯結期 → 100% 自動化期）：
                 </label>
-                <input type="range" id="actr-slider" class="slider-input" min="1" max="3" step="1" value="1" />
+                <input type="range" id="actr-slider" class="slider-input" min="0" max="100" step="5" value="15" />
                 <div class="slider-ticks">
-                  <span>階段 1：認知期</span>
-                  <span>階段 2：聯結期</span>
-                  <span>階段 3：自動化期</span>
+                  <span>0% 認知期</span>
+                  <span>50% 聯結期</span>
+                  <span>100% 自動化期</span>
                 </div>
               </div>
             </div>
 
-            <!-- SVG Dynamic Gauge -->
+            <!-- Dynamic SVG Gauge -->
             <div class="gauge-card">
-              <div class="gauge-title">ACT-R 鷹架撤除儀表</div>
-              <div class="gauge-badge" id="actr-stage-badge">階段 1：認知期（陳述性知識）</div>
+              <div style="font-size:0.98rem; font-weight:800; margin-bottom:6px;">鷹架撤除（Fading）動態儀表</div>
+              <div class="gauge-badge" id="actr-stage-badge">認知期（陳述性知識）</div>
               <p id="actr-stage-desc" style="font-size:0.84rem; color:var(--text-sub); margin-bottom:14px;"></p>
 
-              <svg id="actr-svg" viewBox="0 0 260 112" width="100%" height="112">
-                <!-- Bar 1: Scaffolding -->
-                <text x="0" y="16" font-size="12" font-weight="700" fill="#475569">外在鷹架依賴度（流程圖提示）</text>
-                <text id="svg-scaf-txt" x="260" y="16" font-size="12" font-weight="800" fill="#F97316" text-anchor="end">90%</text>
+              <svg viewBox="0 0 260 112" width="100%" height="112">
+                <text x="0" y="16" font-size="12" font-weight="700" fill="#52525B">鷹架依賴度（Fading）</text>
+                <text id="svg-scaf-txt" x="260" y="16" font-size="12" font-weight="800" fill="#F97316" text-anchor="end">85%</text>
                 <rect x="0" y="24" width="260" height="16" rx="8" fill="#E2E8F0" />
-                <rect id="svg-scaf-bar" x="0" y="24" width="234" height="16" rx="8" fill="#F97316" style="transition: width 0.35s ease;" />
+                <rect id="svg-scaf-bar" x="0" y="24" width="221" height="16" rx="8" fill="#F97316" style="transition: width 0.25s ease;" />
 
-                <!-- Bar 2: Procedural -->
-                <text x="0" y="72" font-size="12" font-weight="700" fill="#475569">程序性記憶／內隱直覺自動化</text>
-                <text id="svg-proc-txt" x="260" y="72" font-size="12" font-weight="800" fill="#16A34A" text-anchor="end">15%</text>
+                <text x="0" y="72" font-size="12" font-weight="700" fill="#52525B">工作記憶負荷（Cognitive Load）</text>
+                <text id="svg-load-txt" x="260" y="72" font-size="12" font-weight="800" fill="#16A34A" text-anchor="end">80%</text>
                 <rect x="0" y="80" width="260" height="16" rx="8" fill="#E2E8F0" />
-                <rect id="svg-proc-bar" x="0" y="80" width="39" height="16" rx="8" fill="#16A34A" style="transition: width 0.35s ease;" />
+                <rect id="svg-load-bar" x="0" y="80" width="208" height="16" rx="8" fill="#16A34A" style="transition: width 0.25s ease;" />
               </svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- Complete Dual-Index Decision Tree -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title-wrap">
-              <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </div>
-              <h2 class="card-title">完整版雙重索引決策樹</h2>
-            </div>
-            <span class="gauge-badge" id="adv-tree-mode-badge" style="margin:0;">目前運作模式：逐步檢核模式</span>
-          </div>
-
-          <div class="flow-wrapper">
-            <div class="flow-stage-label">第一關｜音形對應（正字法映射 Orthographic Mapping）</div>
-            <div class="flow-grid-2">
-              <div class="flow-node" id="a-node-reg" data-tip-toggle>
-                <div class="node-dual">
-                  <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                  </div>
-                  <div class="node-body">
-                    <div class="node-title">符合常規 → 次詞彙路徑</div>
-                    <div class="node-desc">直接套用拼音規則（Phonics），大幅降低工作記憶負荷。</div>
-                    <div class="node-tip-toggle">▼ 認知機制</div>
-                    <div class="node-tip-content">閱讀雙路徑模型（Dual-Route Model）中的次詞彙路徑，靠統計學習內化的音形規律直接解碼。</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flow-node" id="a-node-exc" data-tip-toggle>
-                <div class="node-dual">
-                  <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  </div>
-                  <div class="node-body">
-                    <div class="node-title">拼讀特例 → 詞彙路徑＋隔離效應</div>
-                    <div class="node-desc">觸發 <span class="hl">預測誤差（Prediction Error）</span> 與隔離效應，轉化為高顯著記憶固著點。</div>
-                    <div class="node-tip-toggle">▼ 認知機制</div>
-                    <div class="node-tip-content">Von Restorff Effect（隔離效應）：打破規則預期的異常值（如法語借詞 -voir）會被大腦優先深層編碼。</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <svg class="flow-connector" viewBox="0 0 600 44" preserveAspectRatio="none">
-              <path id="a-conn-A" class="conn-line" d="M300 0 L300 18 L100 18 L100 44" />
-              <path id="a-conn-B1" class="conn-line" d="M300 0 L300 44" />
-              <path id="a-conn-B2" class="conn-line" d="M300 0 L300 18 L500 18 L500 44" />
-            </svg>
-
-            <div class="flow-stage-label">第二關｜構詞拆解判斷（形態分析 Morphological Analysis，搭配防幻覺 AI 查核）</div>
-            <div class="flow-grid-3">
-              <div class="flow-node" id="a-node-A" data-tip-toggle>
-                <div class="node-dual">
-                  <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  </div>
-                  <div class="node-body">
-                    <div class="node-title">路徑 A｜不可拆分</div>
-                    <div class="node-desc">雙重編碼（圖畫情境）＋編碼特定性原則＋高頻搭配詞（Collocations）。</div>
-                    <div class="node-tip-toggle">▼ 認知機制</div>
-                    <div class="node-tip-content">拒絕偽詞源！直接以視覺意象與真實語境建立雙重提取線索。</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flow-node" id="a-node-B1" data-tip-toggle>
-                <div class="node-dual">
-                  <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v7m0 6v7M2 12h7m6 0h7"/></svg>
-                  </div>
-                  <div class="node-body">
-                    <div class="node-title">路徑 B1｜可拆・語意透明</div>
-                    <div class="node-desc">原型中心化（Prototype）＋詞素組塊化（Chunking）＋語意網絡擴散激發。</div>
-                    <div class="node-tip-toggle">▼ 認知機制</div>
-                    <div class="node-tip-content">以核心字根（如 pos/posit）為樞紐，將多個單字壓縮為單一認知組塊，橫向遷移效率最高。</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flow-node" id="a-node-B2" data-tip-toggle>
-                <div class="node-dual">
-                  <div class="node-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                  </div>
-                  <div class="node-body">
-                    <div class="node-title">路徑 B2｜可拆・語意漂移</div>
-                    <div class="node-desc">歷史轉譯故事＋情節記憶（Episodic Memory），避免過度類化誤判。</div>
-                    <div class="node-tip-toggle">▼ 認知機制</div>
-                    <div class="node-tip-content">針對 Semantic Drift（語意漂移），改以情節脈絡定錨，防止過度依賴字根猜錯現代字義。</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <svg class="flow-connector" viewBox="0 0 600 44" preserveAspectRatio="none">
-              <path id="a-conn-end-A" class="conn-line" d="M100 0 L100 22 L300 22 L300 44" />
-              <path id="a-conn-end-B1" class="conn-line" d="M300 0 L300 44" />
-              <path id="a-conn-end-B2" class="conn-line" d="M500 0 L500 22 L300 22 L300 44" />
-            </svg>
-
-            <div class="flow-node end-node active-path" data-tip-toggle>
-              <div class="node-dual">
-                <div class="node-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-                </div>
-                <div class="node-body">
-                  <div class="node-title">第三關｜匯流閉環：無提示情境提取（Cued Recall / 造句）</div>
-                  <div class="node-desc">打通「語意 → 詞彙」反向提取路徑，修復「接受性詞彙強、產出性詞彙弱」的詞彙提取斷層。</div>
-                  <div class="node-tip-toggle">▼ 認知機制</div>
-                  <div class="node-tip-content">前兩關屬於輸入端解碼（Decoding）；唯有透過無選項的主動提取練習，才能將被動單字轉化為寫作與口說的主動詞彙。</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -1498,55 +1402,55 @@
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               </div>
-              <h2 class="card-title">深度認知拆解卡</h2>
+              <h2 class="card-title">深度認知拆解卡（雙重索引路徑）</h2>
             </div>
           </div>
           <div class="info-box" id="adv-breakdown-content"></div>
         </div>
 
-        <!-- Supplementary Accordions -->
+        <!-- Accordions -->
         <div class="accordion-list">
-          <div class="accordion-item">
+          <div class="accordion-item open">
             <button class="accordion-trigger" type="button">
-              <span>五大核心策略 × 認知心理學機制對照</span>
-              <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>五大核心策略 × 認知心理學對照表</span>
+              <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="accordion-body">
               <table class="clean-table">
                 <thead>
                   <tr>
-                    <th>教學維度</th>
-                    <th>認知／教育心理學對應機制</th>
-                    <th>解決的核心痛點</th>
+                    <th>核心策略</th>
+                    <th>認知心理學對應機制</th>
+                    <th>解決的學習痛點</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>圖畫</strong></td>
-                    <td>雙重編碼理論（Dual Coding Theory）</td>
-                    <td>同時啟動視覺意象與語文系統，建立兩條獨立提取路徑，降低遺忘率。</td>
+                    <td><strong>圖畫意象</strong></td>
+                    <td>雙重編碼理論（Dual Coding）</td>
+                    <td>同時啟動視覺與語文系統，建立雙重提取路徑，降低遺忘率。</td>
                   </tr>
                   <tr>
-                    <td><strong>情境</strong></td>
+                    <td><strong>情境定錨</strong></td>
                     <td>編碼特定性原則（Encoding Specificity）</td>
-                    <td>提取線索與學習情境一致，解決寫作／口說想不到要用該字的斷層。</td>
+                    <td>提取線索與學習情境一致，解決寫作與口說想不到要用該字的斷層。</td>
                   </tr>
                   <tr>
-                    <td><strong>模組化</strong></td>
+                    <td><strong>模組化組塊</strong></td>
                     <td>組塊化（Chunking）與語塊理論</td>
-                    <td>將單字打包為「情境＋行為＋搭配詞」，直接減少工作記憶負荷。</td>
+                    <td>將單字打包為音節塊、字根或搭配詞，大幅減輕工作記憶負荷。</td>
                   </tr>
                   <tr>
-                    <td><strong>規則化</strong></td>
+                    <td><strong>規則化分流</strong></td>
                     <td>形態意識與正字法外顯化</td>
-                    <td>將高階學習者的隱性語感（字根、常規／特例二分）轉化為可複製規則。</td>
+                    <td>把高階學習者的隱性語感（常規 vs. 特例）轉化為可複製的判斷規則。</td>
                   </tr>
                   <tr>
-                    <td><strong>中心化</strong></td>
-                    <td>原型理論（Prototype Theory）與基模</td>
-                    <td>先確立核心原型詞作為樞紐（Hub），再向外掛載衍生詞，避免碎片化。</td>
+                    <td><strong>原型中心化</strong></td>
+                    <td>原型理論（Prototype Theory）</td>
+                    <td>以當下核心單字或字根為樞紐向外掛載衍生字，避免知識碎片化。</td>
                   </tr>
                 </tbody>
               </table>
@@ -1555,26 +1459,27 @@
 
           <div class="accordion-item">
             <button class="accordion-trigger" type="button">
-              <span>VS 雙欄對比卡：傳統情境單字書 vs. 雙重索引決策樹</span>
-              <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>間隔提取複習時間軸（第 1、3、7、21 天）</span>
+              <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="accordion-body">
-              <div class="vs-grid">
-                <div class="vs-col">
-                  <h4>傳統情境單字書（表層分類）</h4>
-                  <ul>
-                    <li><strong>平面清單效應</strong>：同場景羅列數十個單字，字與字缺乏結構掛鉤，仍須機械硬背。</li>
-                    <li><strong>語意干擾（Semantic Interference）</strong>：同時背誦大量同類別、同詞性單字，提取時容易互相干擾混淆。</li>
-                    <li><strong>專家盲點與產出斷層</strong>：缺乏音形特例標記與主動提取閉環，容易淪為「看過有印象、考出來寫不出」。</li>
-                  </ul>
+              <p style="font-size:0.92rem; color:var(--text-sub); margin-bottom:16px;">單次編碼做得再深，缺乏時間軸上的延遲提取仍會遺忘。請將決策樹與以下間隔重複（SRS）節點結合：</p>
+              <div class="timeline-grid">
+                <div class="timeline-card">
+                  <div class="timeline-day">第 1 天｜初始編碼</div>
+                  <p style="font-size:0.86rem; color:var(--text-sub);">跑完三輪快速掃描，只圈出陷阱字母並標記頑固詞（✓）。</p>
                 </div>
-                <div class="vs-col pro">
-                  <h4>雙重索引決策樹（認知鷹架系統）</h4>
-                  <ul>
-                    <li><strong>橫向情境定錨</strong>：以圖畫、情境與高頻搭配詞決定「什麼時候用」。</li>
-                    <li><strong>縱向詞素規則</strong>：透過音形二分與字根家族決定「怎麼拼、怎麼推演」。</li>
-                    <li><strong>強制提取閉環</strong>：所有路徑最終匯流至無提示情境提取（Cued Recall），穩定將被動詞彙轉化為主動產出。</li>
-                  </ul>
+                <div class="timeline-card">
+                  <div class="timeline-day">第 3 天｜首次延遲提取</div>
+                  <p style="font-size:0.86rem; color:var(--text-sub);">直接進分頁四「第三輪遮蔽推導」，只看中文與填空推出拼法。</p>
+                </div>
+                <div class="timeline-card">
+                  <div class="timeline-day">第 7 天｜頑固詞集中清除</div>
+                  <p style="font-size:0.86rem; color:var(--text-sub);">篩選「只練頑固詞」，針對仍卡住的單字重新確認記憶錨點。</p>
+                </div>
+                <div class="timeline-card">
+                  <div class="timeline-day">第 21 天｜長期記憶固化</div>
+                  <p style="font-size:0.86rem; color:var(--text-sub);">在閱讀或造句情境中無提示提取，達成自動化提取（Automaticity）。</p>
                 </div>
               </div>
             </div>
@@ -1586,49 +1491,44 @@
 
       <!-- ==================== TAB 3: AI 提示詞模板 ==================== -->
       <section id="tab3" class="tab-panel" role="tabpanel">
-        <!-- Switcher & Copy Card -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </div>
-              <h2 class="card-title">學生專用 AI 提示詞模板（防幻覺指令庫）</h2>
+              <h2 class="card-title">AI 提示詞模板（防幻覺工具庫）</h2>
             </div>
             <div class="linkage-notice">
-              模板切換器（點選下方版本按鈕，會即時切換右側／下方的可複製 AI 指令與範例輸出預覽！）
+              切換下方三組指令分頁，會即時更新可複製的 AI 提示詞與下方的輸出預覽！
+            </div>
+          </div>
+
+          <!-- Two-Column Usage Guide -->
+          <div class="vs-grid" style="margin-bottom: 22px;">
+            <div class="vs-col">
+              <h4>🌱 入門模式（開新對話立即使用）</h4>
+              <ul>
+                <li>開啟一個全新的 ChatGPT / Gemini 對話，貼上指令送出後，直接輸入單字即可。</li>
+                <li><strong>防稀釋原則</strong>：單一對話查詢約 <span class="hl">15–20 個單字</span> 後，建議重開新對話重新貼上指令，避免長對話稀釋防幻覺規則。</li>
+              </ul>
+            </div>
+            <div class="vs-col pro">
+              <h4>🚀 進階模式（存成專屬工具永久使用）</h4>
+              <ul>
+                <li>將下方指令貼入 <strong>Gemini（Gem）</strong>、<strong>ChatGPT（GPTs）</strong> 或 <strong>Claude（Project）</strong> 的系統指令欄位儲存。</li>
+                <li>以後點開專屬工具即可直接輸入單字，<strong>規則永不稀釋</strong>，也不必重複貼上。</li>
+              </ul>
             </div>
           </div>
 
           <div class="control-section">
+            <span class="control-label">選擇指令版本（已移除角色扮演設定，改以純任務與約束條件防幻覺）：</span>
             <div class="btn-group" id="prompt-version-btns">
-              <button class="chip-btn active" data-ver="junior">國中初階版：單字記憶小幫手</button>
-              <button class="chip-btn" data-ver="senior">高中／進階版：單字編碼決策樹（詞源防幻覺）</button>
+              <button class="chip-btn active" data-ver="junior">1. 國中初階版（白話降維）</button>
+              <button class="chip-btn" data-ver="senior">2. 高中進階版（詞源網絡）</button>
+              <button class="chip-btn" data-ver="json">3. 批次轉 JSON 備課指令（直匯分頁四）</button>
             </div>
-          </div>
-
-          <!-- Easy Read Guide: Beginner vs Advanced Usage -->
-          <div class="vs-grid" style="margin-bottom: 18px;">
-            <div class="vs-col">
-              <h4>🌱 入門用法（零門檻・立即開始）</h4>
-              <ul>
-                <li>開啟一個「<strong>全新對話</strong>」（ChatGPT / Gemini 皆可），把下方指令貼上去送出，接著直接輸入英文單字即可。</li>
-                <li><strong>防稀釋提醒</strong>：同一個對話查超過 <span class="hl">15–20 個單字</span> 後，建議重開新對話再貼一次指令，避免對話過長導致 AI 記憶稀釋而忘記規則。</li>
-              </ul>
-            </div>
-            <div class="vs-col pro">
-              <h4>🚀 進階用法（存成專屬工具／Skill）</h4>
-              <ul>
-                <li>若使用 <strong>Gemini（Gem）</strong>、<strong>ChatGPT（GPTs）</strong> 或 <strong>Claude（Project）</strong>，可將下方指令直接貼入「系統指令／自訂指示」欄位儲存。</li>
-                <li>儲存後，以後點開這個專屬工具就能直接輸入單字，<strong>規則永不稀釋</strong>，也不必每次重複貼上。</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="steps-strip">
-            <div class="step-pill"><span class="step-num">1</span>點擊下方「一鍵複製完整指令」</div>
-            <div class="step-pill"><span class="step-num">2</span>貼給 AI（ChatGPT / Gemini）送出</div>
-            <div class="step-pill"><span class="step-num">3</span>之後只要直接輸入英文單字即可</div>
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -1639,518 +1539,665 @@
           <div class="prompt-box" id="prompt-display"></div>
         </div>
 
-        <!-- Interactive Output Previewer -->
+        <!-- Output Previewer -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
               </div>
-              <h2 class="card-title">互動式「AI 實際輸出預覽器」</h2>
+              <h2 class="card-title">AI 輸出預覽器</h2>
+            </div>
+            <div class="linkage-notice">
+              切換下方預覽模式，查看套用國中版或高中版指令後的實際生成範本！
             </div>
           </div>
 
-          <div class="control-section">
-            <span class="control-label">點選單字，預覽套用「當前所選版本模板」後的 AI 真實回覆格式：</span>
-            <div class="btn-group" id="preview-word-btns">
-              <button class="chip-btn active" data-word="island">island</button>
-              <button class="chip-btn" data-word="bicycle">bicycle</button>
-              <button class="chip-btn" data-word="reservoir">reservoir</button>
-              <button class="chip-btn" data-word="repository">repository</button>
-              <button class="chip-btn" data-word="nice">nice</button>
-            </div>
+          <div class="btn-group" id="preview-mode-btns">
+            <button class="chip-btn active" data-mode="junior">國中版範本（island）</button>
+            <button class="chip-btn" data-mode="senior">高中版範本（reservoir）</button>
           </div>
 
           <div class="preview-box" id="ai-preview-output"></div>
         </div>
 
-        <!-- Anti-hallucination Principles Accordion -->
-        <div class="accordion-list">
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button">
-              <span>防幻覺與教學設計原理（點擊展開）</span>
-              <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="accordion-body">
-              <div class="detail-list">
-                <div class="detail-item">
-                  <strong>1. 給予 AI「拒絕拆解」的合法出口</strong>
-                  大型語言模型容易編造偽詞源（Folk Etymology），主因是提示詞隱含「每個字都要拆」的壓力。明確設立路徑 A（不可拆分）作為預設安全網，能大幅壓低幻覺率。
-                </div>
-                <div class="detail-item">
-                  <strong>2. 外顯化認知負荷控管</strong>
-                  嚴格限制核心釋義只給 1–2 個、延伸同源詞只列 1–3 個，避免 AI 一次吐出過多資訊造成學生工作記憶超載（Working Memory Overload）。
-                </div>
-                <div class="detail-item">
-                  <strong>3. 強制提取閉環（步驟三）</strong>
-                  所有指令最後都強制要求 AI 出一題「不洩漏答案」的情境填空或造句，把編碼直接接軌到提取練習（Retrieval Practice）。
-                </div>
-                <div class="detail-item">
-                  <strong>4. 初階學習者降維與近側發展區（ZPD）調適</strong>
-                  國中版將專有名詞轉譯為「規則乖乖牌、小陷阱、小零件」，並鎖定延伸字難度於國中基礎範圍，確保鷹架落在學生的 ZPD 內，建立自我效能感。
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- === [TAB_3_APPEND_HERE] === -->
       </section>
 
-      <!-- ==================== TAB 4: 三輪快速掃描法 ==================== -->
+      <!-- ==================== TAB 4: 三輪快速掃描法（可擴充字庫） ==================== -->
       <section id="tab4" class="tab-panel" role="tabpanel">
-        <!-- Easy Read Overview -->
+        <!-- Vocab Library Management Bar -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
               </div>
-              <h2 class="card-title">三輪快速掃描法（Rapid Scanning Protocol）總覽</h2>
+              <h2 class="card-title">單字庫管理與匯入控制條</h2>
+            </div>
+            <div class="linkage-notice">
+              在這裡篩選、匯入或管理自訂 JSON 單字，會即時同步到下方的三輪掃描卡片池並自動儲存！
             </div>
           </div>
 
-          <div class="scan-overview-grid">
-            <div class="scan-mini-card" id="scan-ov-1">
-              <div class="node-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </div>
-              <div>
-                <div class="node-title">第一輪｜音形掃描（3–5秒）</div>
-                <div class="node-desc">只看拼法、音節與核心中文義，圈出特例字母，略過長例句。</div>
+          <div class="vocab-bar">
+            <div class="vocab-stats">
+              <span class="stat-pill">目前字庫：<strong id="stat-total">10</strong> 字</span>
+              <span class="stat-pill">自訂單字：<strong id="stat-custom">0</strong> 字</span>
+              <span class="stat-pill">頑固詞標記：<strong id="stat-stubborn">0</strong> 字</span>
+            </div>
+
+            <div class="btn-group" id="vocab-filter-btns">
+              <button class="chip-btn active" data-filter="all">全部單字</button>
+              <button class="chip-btn" data-filter="custom">只練自訂</button>
+              <button class="chip-btn" data-filter="stubborn">只練頑固詞</button>
+            </div>
+          </div>
+
+          <div class="btn-group" style="margin-top: 16px;">
+            <button type="button" class="primary-btn" id="toggle-json-panel-btn">＋ 匯入／追加單字 (JSON)</button>
+            <button type="button" class="secondary-btn" id="export-json-btn">📤 匯出目前字庫 (JSON)</button>
+            <button type="button" class="danger-btn" id="reset-default-btn">↺ 還原預設會考 10 字</button>
+          </div>
+          <div id="vocab-bar-feedback" class="feedback-banner" style="margin-top: 12px;"></div>
+
+          <!-- Expandable JSON Import Panel -->
+          <div class="json-panel" id="json-import-panel">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <strong style="font-size:0.96rem;">貼上標準 JSON 單字陣列（支援單筆物件或陣列）：</strong>
+              <div class="btn-group">
+                <button type="button" class="secondary-btn" id="fill-demo-json-btn">✨ 填入 2 個示範單字 JSON</button>
+                <button type="button" class="secondary-btn" id="jump-to-json-prompt-btn">🤖 跳轉分頁三複製 AI 轉 JSON 指令</button>
               </div>
             </div>
 
-            <div class="scan-mini-card" id="scan-ov-2">
-              <div class="node-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              </div>
-              <div>
-                <div class="node-title">第二輪｜結構掛鉤（5–10秒）</div>
-                <div class="node-desc">聚焦字根串聯或 3–4 字高頻搭配語塊，建立現場推理錨點。</div>
-              </div>
-            </div>
+            <textarea id="json-input-area" class="json-textarea" placeholder='請貼上 JSON 陣列，例如：[{"word":"separate","syllables":"sep-a-rate","meaning":"分開的","isRegular":false,"trapLetters":"a","path":"B1","pathLabel":"可拆且意思直接","anchor":"視覺輪廓較平，中間放 a","chunk":"separate A from B","quiz":"Please _________ the white clothes from the dark ones."}]'></textarea>
 
-            <div class="scan-mini-card" id="scan-ov-3">
-              <div class="node-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              </div>
-              <div>
-                <div class="node-title">第三輪｜遮蔽推導（3–5秒）</div>
-                <div class="node-desc">遮住英文只看提示，靠規則推導拼法；卡住就打勾 ✓ 列入頑固詞。</div>
-              </div>
+            <div class="btn-group">
+              <button type="button" class="primary-btn" id="import-append-btn">＋ 追加至現有字庫</button>
+              <button type="button" class="secondary-btn" id="import-replace-btn">🔄 覆蓋現有字庫</button>
+            </div>
+            <div id="json-import-feedback" class="feedback-banner" style="margin-top: 12px;"></div>
+
+            <div style="margin-top: 20px;">
+              <span class="control-label">目前字庫清單（可單獨刪除）：</span>
+              <div class="vocab-list-grid" id="vocab-manage-list"></div>
             </div>
           </div>
         </div>
 
-        <!-- Magazine-style Rapid Scanning Simulator -->
+        <!-- Round & Timer Control + Scanning Card -->
         <div class="card">
           <div class="card-header">
             <div class="card-title-wrap">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
-              <h2 class="card-title">雜誌式快速掃描模擬視窗</h2>
+              <h2 class="card-title">三輪快速掃描模擬器</h2>
+            </div>
+            <div class="linkage-notice">
+              切換下方輪次或點擊開始計時，會即時改變單字卡的動態遮罩狀態與圓形倒數環！
             </div>
           </div>
 
-          <!-- Status Bar & SVG Countdown -->
-          <div class="scan-status-bar">
-            <div>
-              <span class="gauge-badge" id="scan-round-badge" style="margin:0;">第一輪｜音形掃描與分流（上限 5 秒）</span>
+          <!-- Round Selector -->
+          <div class="control-section">
+            <div class="btn-group" id="scan-round-btns">
+              <button class="chip-btn active" data-round="1">第一輪｜音形分流（5 秒／字）</button>
+              <button class="chip-btn" data-round="2">第二輪｜結構與語境掛鉤（8 秒／字）</button>
+              <button class="chip-btn" data-round="3">第三輪｜遮蔽推導驗證（5 秒／字）</button>
             </div>
-            <div class="scan-timer-wrap">
-              <svg viewBox="0 0 200 14" width="100%" height="14">
-                <rect x="0" y="0" width="200" height="14" rx="7" fill="#CBD5E1" />
-                <rect id="scan-timer-bar" x="0" y="0" width="200" height="14" rx="7" fill="#F97316" style="transition: width 0.1s linear;" />
+          </div>
+
+          <!-- Circular Timer & Progress Header -->
+          <div class="scan-header-row">
+            <div class="scan-ring-wrap">
+              <svg width="68" height="68" viewBox="0 0 68 68">
+                <circle cx="34" cy="34" r="28" fill="none" stroke="#CBD5E1" stroke-width="6" />
+                <circle id="scan-ring-circle" cx="34" cy="34" r="28" fill="none" stroke="#F97316" stroke-width="6"
+                        stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="0"
+                        transform="rotate(-90 34 34)" style="transition: stroke-dashoffset 0.1s linear, stroke 0.2s;" />
+                <text id="scan-ring-text" x="34" y="39" text-anchor="middle" font-size="14" font-weight="900" fill="#18181B" font-family="ui-monospace, monospace">5.0s</text>
               </svg>
-              <span class="scan-timer-text" id="scan-timer-text">5.0s</span>
+              <div>
+                <div id="scan-round-title" style="font-weight:800; font-size:1rem;">第一輪｜音形分流</div>
+                <div id="scan-progress-text" style="font-size:0.86rem; color:var(--text-sub); font-weight:700;">進度：1 / 10</div>
+                <div class="progress-track" style="width:160px;">
+                  <div id="scan-progress-fill" class="progress-fill" style="width:10%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button type="button" class="primary-btn" id="scan-start-btn">▶ 開始計時</button>
+              <button type="button" class="secondary-btn" id="scan-pause-btn">⏸ 暫停</button>
+              <button type="button" class="secondary-btn" id="scan-reset-btn">↺ 重設</button>
+              <button type="button" class="secondary-btn" id="scan-prev-btn">◀ 上一個</button>
+              <button type="button" class="secondary-btn" id="scan-next-btn">下一個 ▶</button>
             </div>
           </div>
 
           <!-- Timeout Alert -->
           <div class="timeout-alert" id="scan-timeout-alert">
-            <span>⚠️ 超過停留上限！嚴禁在單一單字卡死，請立即強制翻頁！</span>
-            <button type="button" class="primary-btn" id="scan-force-next-btn" style="padding:7px 14px; font-size:0.84rem;">⏭ 立即翻下一個字</button>
+            <span>⚠️ 時間到！強制翻頁！嚴禁在單一單字停留卡死。</span>
+            <button type="button" class="primary-btn" id="scan-force-next-btn" style="padding:7px 14px; font-size:0.85rem;">⏭ 立即翻下一個字</button>
           </div>
 
           <!-- Dynamic Visual Focus Canvas -->
-          <div class="scan-canvas">
-            <!-- Zone 1: Word & Phonics -->
+          <div class="scan-canvas" id="scan-canvas-wrap">
             <div class="scan-zone" id="scan-zone-1">
               <div class="scan-zone-inner" id="scan-zone-1-content"></div>
             </div>
 
-            <!-- Zone 2: Structure & Collocation -->
             <div class="scan-zone" id="scan-zone-2">
-              <div class="scan-blur-badge"><span class="scan-blur-pill">第一輪眼睛先略過（保持快速節奏）</span></div>
+              <div class="scan-blur-badge"><span class="scan-blur-pill">第一輪先略過記憶錨點與語塊（保持 5 秒快速節奏）</span></div>
               <div class="scan-zone-inner" id="scan-zone-2-content"></div>
             </div>
 
-            <!-- Zone 3: Cloze / Verification -->
             <div class="scan-zone" id="scan-zone-3">
-              <div class="scan-blur-badge"><span class="scan-blur-pill" id="scan-zone-3-mask-txt">第一輪眼睛先略過</span></div>
+              <div class="scan-blur-badge"><span class="scan-blur-pill">第一輪先略過填空例句</span></div>
               <div class="scan-zone-inner" id="scan-zone-3-content"></div>
             </div>
           </div>
 
-          <!-- Brain Directive Box -->
-          <div class="brain-box">
-            <div class="node-icon" style="background: var(--accent); color: #FFFFFF;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+          <!-- Stubborn Words Area -->
+          <div style="padding-top: 18px; border-top: 1.5px dashed var(--border-card);">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+              <strong style="font-size:0.95rem;">📌 考前頑固詞集中區（✓）（點擊單字膠囊可立即跳回複習）</strong>
+              <button type="button" class="secondary-btn" id="clear-stubborn-btn" style="padding:6px 12px; font-size:0.82rem;">清空全部標記</button>
             </div>
-            <div>
-              <div style="font-size:0.84rem; font-weight:800; color:var(--accent); margin-bottom:2px;">🧠 此時此刻，大腦該做什麼判斷？</div>
-              <div id="scan-brain-directive" style="font-size:0.95rem; font-weight:700; color:var(--text-main);"></div>
-            </div>
+            <div class="btn-group" id="scan-stubborn-list"></div>
           </div>
         </div>
 
-        <!-- Scanning Control Panel -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title-wrap">
-              <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              </div>
-              <h2 class="card-title">掃描模擬控制台</h2>
-            </div>
-            <div class="linkage-notice">
-              掃描模擬控制台（切換這裡的輪次、單字與計時按鈕，會即時改變上方「掃描視窗」的視覺焦點、遮罩狀態與倒數計時！）
-            </div>
-          </div>
-
-          <div class="control-section">
-            <span class="control-label">1. 切換掃描輪次：</span>
-            <div class="btn-group" id="scan-round-btns">
-              <button class="chip-btn active" data-round="1">第一輪｜音形分流（5s）</button>
-              <button class="chip-btn" data-round="2">第二輪｜結構掛鉤（8s）</button>
-              <button class="chip-btn" data-round="3">第三輪｜遮蔽推導（5s）</button>
-            </div>
-          </div>
-
-          <div class="control-section">
-            <span class="control-label">2. 選擇示範單字：</span>
-            <div class="btn-group" id="scan-word-btns">
-              <button class="chip-btn active" data-word="separate">separate</button>
-              <button class="chip-btn" data-word="reservoir">reservoir</button>
-              <button class="chip-btn" data-word="repository">repository</button>
-              <button class="chip-btn" data-word="island">island</button>
-              <button class="chip-btn" data-word="deposit">deposit</button>
-            </div>
-          </div>
-
-          <div class="control-section">
-            <span class="control-label">3. 計時器操作：</span>
-            <div class="btn-group">
-              <button type="button" class="primary-btn" id="scan-start-btn">▶ 開始掃描計時</button>
-              <button type="button" class="secondary-btn" id="scan-pause-btn">⏸ 暫停</button>
-              <button type="button" class="secondary-btn" id="scan-next-btn">⏭ 重置／下一個字</button>
-            </div>
-          </div>
-
-          <!-- Stubborn Words Tracker -->
-          <div class="stubborn-panel">
-            <span class="control-label">📌 考前頑固詞集中區（第三輪打勾 ✓ 的單字會集中於此，點擊可立即跳回檢視）：</span>
-            <div class="btn-group" id="scan-stubborn-list">
-              <span style="font-size:0.88rem; color:var(--text-sub);">目前尚無打勾頑固詞（切換至「第三輪」測試並標記卡住的單字）</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3 Classroom Guardrails Accordion -->
-        <div class="accordion-list">
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button">
-              <span>教學現場 3 條防呆紀律（點擊展開）</span>
-              <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="accordion-body">
-              <div class="detail-list">
-                <div class="detail-item">
-                  <strong>1. 嚴禁單字卡死超過 10 秒</strong>
-                  任何一輪在單一單字上停留超過 10 秒，必須強制翻頁。高頻率、多輪次的間隔重複，記憶成效遠勝於盯著單一單字發呆 3 分鐘。
-                </div>
-                <div class="detail-item">
-                  <strong>2. 標記極簡化（禁全字塗滿螢光筆）</strong>
-                  全字塗滿會破壞視覺對比度。標記只允許圈出「1–2 個特例字母」（如 separate 的平字母 a）與第三輪打勾（✓）的頑固詞。
-                </div>
-                <div class="detail-item">
-                  <strong>3. 考前 5 分鐘只看「打勾字」</strong>
-                  經過三輪篩網分流後，考前只需要快速掃描第三輪留下來的少數打勾頑固詞，就能用最短準備時間達到最高提取準確率。
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- === [TAB4_APPEND_HERE] === -->
+        <!-- === [TAB_4_APPEND_HERE] === -->
       </section>
 
-      <!-- === [TABS_END_APPEND_HERE] === -->
+      <!-- === [MAIN_APPEND_HERE] === -->
     </main>
   </div>
 
   <script>
-    /* ==================== Global State & Hooks ==================== */
+    /* ==================== Standard Default Vocab Data (JSON Schema) ==================== */
+    const DEFAULT_VOCAB_DATA = [
+      {
+        id: 'def-1',
+        word: 'island',
+        syllables: 'is-land',
+        meaning: '島嶼',
+        isRegular: false,
+        trapLetters: 's',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '拆成 is + land，唸的時候 s 不發音，寫的時候別漏掉。',
+        chunk: 'on a small island',
+        quiz: 'They live on a small _________ in the ocean.',
+        isCustom: false
+      },
+      {
+        id: 'def-2',
+        word: 'Wednesday',
+        syllables: 'Wed-nes-day',
+        meaning: '星期三',
+        isRegular: false,
+        trapLetters: 'd, e',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '拼字時強制在腦中唸成 Wed-nes-day 三段，避免漏掉不發音的 d 與 e。',
+        chunk: 'on Wednesday morning',
+        quiz: 'We have a math test on _________ morning.',
+        isCustom: false
+      },
+      {
+        id: 'def-3',
+        word: 'vegetable',
+        syllables: 'vege-table',
+        meaning: '蔬菜',
+        isRegular: false,
+        trapLetters: 'e',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '後半段綁定已知字 table，蔬菜放桌上就不會漏掉中間的 e。',
+        chunk: 'eat fresh vegetables',
+        quiz: 'You should eat more fresh _________ every day.',
+        isCustom: false
+      },
+      {
+        id: 'def-4',
+        word: 'different',
+        syllables: 'dif-fer-ent',
+        meaning: '不同的',
+        isRegular: false,
+        trapLetters: 'ff, e',
+        path: 'B1',
+        pathLabel: '可拆且意思直接（字根串聯）',
+        anchor: '字根 differ（不同）＋ 形容詞字尾 -ent，記住動詞就不會漏掉 ff 與中間的 e。',
+        chunk: 'be different from',
+        quiz: 'My school bag is _________ from yours.',
+        isCustom: false
+      },
+      {
+        id: 'def-5',
+        word: 'library',
+        syllables: 'li-bra-ry',
+        meaning: '圖書館',
+        isRegular: false,
+        trapLetters: 'r',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '常因唸太快漏掉第一個 r，特別圈出中間的 bra 強化視覺錨點。',
+        chunk: 'go to the library',
+        quiz: 'She goes to the _________ to borrow books.',
+        isCustom: false
+      },
+      {
+        id: 'def-6',
+        word: 'restaurant',
+        syllables: 'res-tau-rant',
+        meaning: '餐廳',
+        isRegular: false,
+        trapLetters: 'au, a',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '法語借詞：鎖定中間是 au（不是 o），字尾是 rant（不是 rent）。',
+        chunk: 'at a nice restaurant',
+        quiz: 'We had dinner at a nice _________ last night.',
+        isCustom: false
+      },
+      {
+        id: 'def-7',
+        word: 'tomorrow',
+        syllables: 'to-mor-row',
+        meaning: '明天',
+        isRegular: false,
+        trapLetters: 'm, rr',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '數字規則「1 個 m、2 個 r」，字尾直接綁定已知字 row。',
+        chunk: 'see you tomorrow',
+        quiz: 'I will call you _________ afternoon.',
+        isCustom: false
+      },
+      {
+        id: 'def-8',
+        word: 'friend',
+        syllables: 'fri-end',
+        meaning: '朋友',
+        isRegular: false,
+        trapLetters: 'ie',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '鎖定後半段 end，好朋友會陪你到最後 end，避免把 ie 寫成 ei。',
+        chunk: 'make a new friend',
+        quiz: 'Tom is my best _________ at school.',
+        isCustom: false
+      },
+      {
+        id: 'def-9',
+        word: 'believe',
+        syllables: 'be-lie-ve',
+        meaning: '相信',
+        isRegular: false,
+        trapLetters: 'ie',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '鎖定中間藏著已知字 lie（謊言），就算有謊言還是選擇相信。',
+        chunk: 'believe in yourself',
+        quiz: 'You have to _________ in yourself.',
+        isCustom: false
+      },
+      {
+        id: 'def-10',
+        word: 'quiet',
+        syllables: 'qui-et',
+        meaning: '安靜的',
+        isRegular: false,
+        trapLetters: 'et',
+        path: 'A',
+        pathLabel: '不可拆分（畫面＋片語）',
+        anchor: '用音節數區分 quite：qui-et 有 2 音節，尾音 /ət/ 所以 e 在前。',
+        chunk: 'keep quiet',
+        quiz: 'Please keep _________ in the reading room.',
+        isCustom: false
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      VOCAB: 'vocab_tree_custom_library_v1',
+      STUBBORN: 'vocab_tree_stubborn_ids_v1'
+    };
+
+    function loadStoredVocab() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.VOCAB);
+        if (!raw) return DEFAULT_VOCAB_DATA.map(item => ({ ...item }));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) { /* fallback */ }
+      return DEFAULT_VOCAB_DATA.map(item => ({ ...item }));
+    }
+
+    function loadStoredStubborn() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STUBBORN);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) { /* fallback */ }
+      return [];
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.VOCAB, JSON.stringify(state.vocabList));
+        localStorage.setItem(STORAGE_KEYS.STUBBORN, JSON.stringify(state.stubbornIds));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    /* ==================== Global State & Render Hooks ==================== */
     const state = {
       activeTab: 'tab1',
+      vocabList: loadStoredVocab(),
+      stubbornIds: loadStoredStubborn(),
       simple: {
-        word: 'hospital',
-        phonics: 'regular', // 'regular' | 'trap'
-        morph: 'A'          // 'A' | 'B' | 'C'
+        word: 'island',
+        phonics: 'trap',
+        morph: 'A'
       },
       adv: {
-        word: 'repository',
-        ortho: 'regular',   // 'regular' | 'exception'
-        morph: 'B1',        // 'A' | 'B1' | 'B2'
-        actrStage: 1        // 1 | 2 | 3
+        word: 'hospital',
+        proficiency: 15
       },
       prompt: {
-        version: 'junior',  // 'junior' | 'senior'
-        previewWord: 'island'
+        version: 'junior',
+        previewMode: 'junior'
       },
       scan: {
+        filter: 'all',      // 'all' | 'custom' | 'stubborn'
         round: 1,           // 1 | 2 | 3
-        word: 'separate',
+        currentIndex: 0,
         timeLeft: 5.0,
         maxTime: 5.0,
         running: false,
         timedOut: false,
         revealed: false,
-        stubborn: []
+        panelOpen: false
       }
     };
 
     const renderHooks = [];
 
-    /* ==================== Data Repositories ==================== */
-    const SIMPLE_WORDS = {
-      hospital: {
-        word: 'hospital',
-        syllables: 'hos-pi-tal',
-        meaning: '醫院',
-        phonics: 'regular',
-        morph: 'A',
-        phonicsNote: '✅ 規則乖乖牌：每個音節都照自然發音規則唸，會唸就會拼！',
-        methodTitle: '方法 A｜不能拆（用畫面＋超短片語記）',
-        methodBody: '這個字不能拆開，我們用畫面記！想像救護車開進白色大樓的急診室。<br>超短片語：<b>go to the hospital</b>（去醫院）、<b>in the hospital</b>（住院中）。',
-        quizZh: '情境提示：我爺爺生病了，現在正在「醫院」裡。',
-        quizEn: 'My grandpa is sick and he is in the ________ now.',
-        hint: '開頭是 h，共有 8 個字母（hos-pi-tal）。'
-      },
+    /* ==================== Tab 1, 2, 3 Static Data ==================== */
+    const SIMPLE_EXAMPLES = {
       island: {
-        word: 'island',
-        syllables: 'is-land',
-        meaning: '島嶼',
-        phonics: 'trap',
-        morph: 'A',
-        phonicsNote: '⚠️ 注意小陷阱：裡面的 <span class="hl">s 不發音</span>（唸作 eye-land），把這個不發音的 s 特別圈起來記！',
+        word: 'island', syllables: 'is-land', meaning: '島嶼', phonics: 'trap', morph: 'A',
+        phonicsNote: '⚠️ 注意小陷阱：裡面的 <span class="hl">s</span> 不發音（唸作 eye-land），特別圈出 s！',
         methodTitle: '方法 A｜不能拆（用畫面＋超短片語記）',
-        methodBody: '這個字不能拆開，我們用畫面記！想像一片被藍色海水包圍的綠色陸地。<br>超短片語：<b>a small island</b>（一座小島）、<b>on the island</b>（在島上）。',
-        quizZh: '情境提示：台灣是一座美麗的「島嶼」。',
-        quizEn: 'Taiwan is a beautiful ________.',
-        hint: '開頭是 i，記得裡面藏著一個不發音的 s！'
+        methodBody: '拆成 is + land 幫助記憶拼法，畫面想像海中的小島。片語：<b>on a small island</b>。',
+        quizZh: '他們住在海裡的一座小「島嶼」上。',
+        quizEn: 'They live on a small _________ in the ocean.',
+        hint: 'i 開頭，記得中間藏著不發音的 s！'
+      },
+      different: {
+        word: 'different', syllables: 'dif-fer-ent', meaning: '不同的', phonics: 'trap', morph: 'B',
+        phonicsNote: '⚠️ 注意小陷阱：雙字母 <span class="hl">ff</span> 與中間弱化的 <span class="hl">e</span> 最容易漏寫！',
+        methodTitle: '方法 B｜可拆且意思直接（記零件串聯）',
+        methodBody: '先記動詞 <b>differ</b>（不同）＋ 形容詞字尾 <b>-ent</b>，一次串聯 <b>difference</b>（差異）。',
+        quizZh: '我的書包跟你的「不一樣」。',
+        quizEn: 'My school bag is _________ from yours.',
+        hint: '動詞 differ 加上形容詞字尾 -ent。'
+      },
+      restaurant: {
+        word: 'restaurant', syllables: 'res-tau-rant', meaning: '餐廳', phonics: 'trap', morph: 'A',
+        phonicsNote: '⚠️ 注意小陷阱：法語借詞！中間是 <span class="hl">au</span>（不是 o），字尾是 <span class="hl">rant</span>（不是 rent）。',
+        methodTitle: '方法 A｜不能拆（用畫面＋超短片語記）',
+        methodBody: '不硬拆字根，直接鎖定 au 與 a 兩個陷阱點，綁定片語：<b>at a nice restaurant</b>。',
+        quizZh: '我們昨晚在一家很棒的「餐廳」吃晚餐。',
+        quizEn: 'We had dinner at a nice _________ last night.',
+        hint: '切成 res-tau-rant，注意中間的 au！'
       },
       bicycle: {
-        word: 'bicycle',
-        syllables: 'bi-cy-cle',
-        meaning: '腳踏車',
-        phonics: 'regular',
-        morph: 'B',
-        phonicsNote: '✅ 規則乖乖牌：切成 bi-cy-cle 三段，照著聲音就能拼出來！',
-        methodTitle: '方法 B｜可拆，意思直接（記零件串聯）',
-        methodBody: '拆成小零件：<b>bi-</b>（兩個）＋ <b>cycle</b>（圓圈／輪子）＝ 兩個輪子的車。<br>國中親戚字串聯：<b>recycle</b>（re- 再次＋cycle 循環 → 回收）。',
-        quizZh: '情境提示：我每天早上騎「腳踏車」去上學。',
-        quizEn: 'I ride my ________ to school every morning.',
-        hint: '兩個輪子：bi- 開頭，加上 cycle。'
+        word: 'bicycle', syllables: 'bi-cy-cle', meaning: '腳踏車', phonics: 'regular', morph: 'B',
+        phonicsNote: '✅ 規則乖乖牌：切成 bi-cy-cle 三段，照聲音就能拼出來！',
+        methodTitle: '方法 B｜可拆且意思直接（記零件串聯）',
+        methodBody: '<b>bi-</b>（兩個）＋ <b>cycle</b>（輪子／圓圈）＝ 兩個輪子的車。順便串聯 <b>recycle</b>（回收）。',
+        quizZh: '我每天早上騎「腳踏車」去上學。',
+        quizEn: 'I ride my _________ to school every morning.',
+        hint: 'bi-（兩個）加上 cycle（輪子）。'
       },
       nice: {
-        word: 'nice',
-        syllables: 'nice',
-        meaning: '好的、友善的',
-        phonics: 'regular',
-        morph: 'C',
-        phonicsNote: '✅ 規則乖乖牌：單音節字，字尾 e 不發音讓 i 發長音，照規則拼即可。',
-        methodTitle: '方法 C｜可拆，意思大轉彎（記趣味小故事）',
-        methodBody: '它原本的拉丁文意思是「無知、愚蠢」！後來演變成「過分挑剔」→「講究精緻」→ 最後大轉彎變成現在的「美好、友善」。反差超大，聽過就忘不掉！',
-        quizZh: '情境提示：我們的新老師對大家非常「友善」。',
-        quizEn: 'Our new teacher is very ________ to everyone.',
+        word: 'nice', syllables: 'nice', meaning: '好的、友善的', phonics: 'regular', morph: 'C',
+        phonicsNote: '✅ 規則乖乖牌：單音節字尾 e 不發音讓 i 發長音，照規則拼即可。',
+        methodTitle: '方法 C｜可拆但意思大轉彎（記趣味故事）',
+        methodBody: '拉丁文原意竟然是「無知、愚蠢」！後來演變成「很挑剔」→「講究精緻」→ 最後大轉彎變成現在的「友善、美好」。',
+        quizZh: '我們的新老師對大家非常「友善」。',
+        quizEn: 'Our new teacher is very _________ to everyone.',
         hint: '4 個字母，n 開頭，e 結尾。'
       }
     };
 
-    const ADV_WORDS = {
-      repository: {
-        word: 'repository',
-        phonetic: '/rɪˈpɒz.ɪ.tər.i/',
-        meaning: '儲存庫、知識庫、典藏所',
-        ortho: 'regular',
-        morph: 'B1',
-        orthoDesc: '符合英語多音節重音與拼音規律，走次詞彙路徑（Sub-lexical Route）即可穩定解碼。',
-        morphDesc: '拉丁文 <b>re-</b>（放回）＋ <b>posit</b>（放置）＋ <b>-ory</b>（場所）＝ 妥善收放以備提取的場所。語意高度透明，可作為原型樞紐串聯 <b>deposit</b>、<b>component</b>、<b>expose</b>。',
-        outputTask: '【無提示提取練習】在軟體團隊中，我們把所有程式碼集中管理在同一個「儲存庫」裡，確保單一事實來源（Single Source of Truth）。請用此字造一個英文句子。'
+    const ADV_CASES = {
+      hospital: {
+        word: 'hospital', phonetic: '/ˈhɒs.pɪ.təl/', meaning: '醫院',
+        ortho: '常規拼讀（次詞彙路徑）：三音節 hos-pi-tal 音形高度對應，無須額外耗費工作記憶。',
+        morph: '路徑 A（基礎高頻語境定錨）：雖具拉丁詞源 hospes（款待），對初學者以「急診室畫面＋高頻語塊 in the hospital」記憶效益最高。',
+        output: '無提示提取：請用此字搭配介系詞表達「住院中（in the ...）」並造句。'
       },
       reservoir: {
-        word: 'reservoir',
-        phonetic: '/ˈrez.ə.vwɑːr/',
-        meaning: '水庫、儲備庫',
-        ortho: 'exception',
-        morph: 'B1',
-        orthoDesc: '拼讀特例：字尾 <span class="hl">-voir</span> 屬法語借詞拼法，發音 /vwɑːr/ 打破英語常規預期，觸發預測誤差與隔離效應（Von Restorff Effect），成為高顯著記憶固著點。',
-        morphDesc: '法語／拉丁文 <b>re-</b>（回、持續）＋ <b>serv</b>（保存）＋ <b>-oir</b>（場所）＝ 保存大量水源或資源的場所。可串聯 <b>preserve</b>、<b>conserve</b>。',
-        outputTask: '【無提示提取練習】經過連續幾週的大雨後，這座城市的主要「水庫」終於蓄滿了水。請嘗試在無提示下提取該單字並完成英文造句。'
+        word: 'reservoir', phonetic: '/ˈrez.ə.vwɑːr/', meaning: '水庫、儲備庫',
+        ortho: '拼讀特例（詞彙路徑＋隔離效應）：法語借詞字尾 <span class="hl">-voir</span>（/vwɑːr/）打破英語常規預期，觸發預測誤差成為強記憶固著點。',
+        morph: '路徑 B1（語意透明）：re-（持續）＋ serv（保存）＋ -oir（場所），串聯 <b>preserve</b>、<b>conserve</b>。',
+        output: '無提示提取：表達「這座城市的主要水庫水位驟降」。'
       },
-      deposit: {
-        word: 'deposit',
-        phonetic: '/dɪˈpɒz.ɪt/',
-        meaning: '存款、押金、沉積物',
-        ortho: 'regular',
-        morph: 'B1',
-        orthoDesc: '完全符合常規音形對應（de-pos-it），無須消耗額外工作記憶。',
-        morphDesc: '拉丁文 <b>de-</b>（往下）＋ <b>posit</b>（放置）＝ 往下放 → 把錢放進銀行（存款）或泥沙沉到底部（沉積）。與 <b>repository</b> 共享同一核心字根。',
-        outputTask: '【無提示提取練習】租房子簽約時，房東通常會要求先付兩個月的「押金」。請用此字搭配動詞（如 pay a ...）造句。'
+      repository: {
+        word: 'repository', phonetic: '/rɪˈpɒz.ɪ.tər.i/', meaning: '儲存庫、知識庫',
+        ortho: '常規拼讀（次詞彙路徑）：多音節 re-pos-i-to-ry 依重音規律直接解碼。',
+        morph: '路徑 B1（原型中心化）：re-（放回）＋ posit（放置）＋ -ory（場所），串聯 <b>deposit</b>、<b>component</b>、<b>expose</b>。',
+        output: '無提示提取：表達「團隊把所有程式碼集中在同一個儲存庫」。'
       },
       nice: {
-        word: 'nice',
-        phonetic: '/naɪs/',
-        meaning: '美好的、親切的、精微的',
-        ortho: 'regular',
-        morph: 'B2',
-        orthoDesc: '符合母音＋子音＋不發音 e（VCe）的常規拼讀規則。',
-        morphDesc: '典型<b>語意漂移（Semantic Drift）</b>：源自拉丁文 <i>nescius</i>（ne- 不 ＋ scire 知道 ＝ 無知、愚蠢）。經古法語進入英語後，歷經「愚蠢 → 怯懦 → 過度挑剔 → 精細考究 → 美好友善」的歷史大轉彎，適合以情節記憶定錨。',
-        outputTask: '【無提示提取練習】除了日常的「友善」，試著用此字表達「這是一個很精微的區別（a ______ distinction）」。'
+        word: 'nice', phonetic: '/naɪs/', meaning: '美好的、精微的',
+        ortho: '常規拼讀（VCe 規則）：字尾不發音 e 決定 i 發長音。',
+        morph: '路徑 B2（語意漂移 Semantic Drift）：拉丁文 <i>nescius</i>（無知）→ 挑剔 → 精細 → 現代「美好」，改以情節記憶防過度類化。',
+        output: '無提示提取：用此字表達「精微的區別（a ________ distinction）」。'
       },
-      silo: {
-        word: 'silo',
-        phonetic: '/ˈsaɪ.ləʊ/',
-        meaning: '穀倉、筒倉；（比喻）資訊孤島',
-        ortho: 'regular',
-        morph: 'A',
-        orthoDesc: '雙音節開音節規則（si-lo），音形對應直接。',
-        morphDesc: '<b>路徑 A｜不可拆分基礎詞幹</b>（源自西班牙語地窖／筒倉）。不應強行拆字，改用「高聳封閉、彼此隔絕的穀倉」視覺意象，搭配高頻語塊 <b>data silo</b>（資料孤島）、<b>break down silos</b>（打破部門隔閡）建立情境連結。',
-        outputTask: '【無提示提取練習】公司各部門的資料彼此不相通，形成了嚴重的「資料孤島」。請用此字搭配 break down 造句。'
-      }
-    };
-
-    const ACTR_STAGES = {
-      1: {
-        badge: '階段 1：認知期（陳述性知識）',
-        desc: '學習者需有意識地看著決策樹，逐步檢核音形與字根分流。',
-        scaf: 90,
-        proc: 15,
-        mode: '目前運作模式：逐步檢核模式（高鷹架）'
-      },
-      2: {
-        badge: '階段 2：聯結期（程序化 Proceduralization）',
-        desc: '判斷步驟開始壓縮為 IF-THEN 產生式規則，反應速度大幅提升。',
-        scaf: 50,
-        proc: 60,
-        mode: '目前運作模式：IF-THEN 快速分流'
-      },
-      3: {
-        badge: '階段 3：自動化期（程序性記憶）',
-        desc: '完成鷹架撤除（Fading），大腦遇見新字能瞬間完成音形掃描與語意歸類。',
-        scaf: 10,
-        proc: 95,
-        mode: '目前運作模式：隱性語感自動化（低鷹架）'
+      separate: {
+        word: 'separate', phonetic: '/ˈsep.ər.ət/', meaning: '分開的；使分離',
+        ortho: '拼讀特例（弱化母音＋詞形輪廓）：中間母音弱化，利用「詞形較平排除高字母 i」鎖定中間為 <span class="hl">a</span>。',
+        morph: '路徑 B1（語意透明）：se-（分開）＋ parare（準備／排列），搭配高頻語塊 <b>separate A from B</b>。',
+        output: '無提示提取：表達「請把白衣服和深色衣服分開」。'
       }
     };
 
     const PROMPTS = {
       junior: {
-        title: '國中初階版：單字記憶小幫手',
-        text: `任務：當我輸入一個英文單字時，請用「國中生一看就懂」的簡單中文，嚴格按照下面三個步驟整理並輸出結果。回答要簡短、好讀，不要有多餘的寒暄，也絕對不要使用艱深的文法或語言學術語。
+        title: '1. 國中初階版：白話降維、防幻覺、情境填空',
+        text: `任務：當我輸入一個英文單字時，請用「國中生一看就懂」的簡單中文，嚴格按照以下三個步驟整理並輸出結果。回答要簡短好讀，不要寒暄，也不要使用艱深的語言學術語。
 
-【嚴格規定（防胡扯原則）】
-1. 絕對不能胡扯或亂編字根，也不要用奇怪的中文諧音硬背。
-2. 如果這個字本來就不能拆，就直接說「不能拆」，千萬不要勉強拆字。
-3. 舉例用的單字和句子，請盡量控制在「國中基礎單字」的難度，不要太難。
-
-【請固定按照這三步回答】
+【嚴格防幻覺規定】
+1. 絕對不能編造「偽詞源」或無根據的中文諧音。
+2. 如果該單字本來就不能拆字根，請直接判定為「方法 A（不能拆）」，絕不勉強拆字。
+3. 舉例單字與例句請控制在「國中基礎單字」難度。
 
 ### 1. 怎麼唸、怎麼拼？
-* 寫出音節切分（例如：hos-pi-tal）和最常用的 1 個中文意思。
-* 檢查拼法：
-  * 如果照著發音就能拼出來，請說：「✅ 規則乖乖牌：會唸就會拼！」
-  * 如果有不發音的字母或特別的唸法，請說：「⚠️ 注意小陷阱：裡面的『某某字母』比較特別（簡單說明原因），把這幾個字母特別記下來！」
+* 寫出音節切分（例如：hos-pi-tal）與最常用的 1 個中文意思。
+* 檢查拼法：符合常規請標示「✅ 規則乖乖牌」；若有不發音字母或特殊拼法，請標示「⚠️ 注意小陷阱」並明確指出哪幾個字母最容易拼錯。
 
-### 2. 怎麼記最輕鬆？（請只挑最適合的「一種」方式回答）
-* **方法 A（不能拆的字）**：
-  * 先說：「這個字不能拆開，我們用畫面記！」
-  * 用 1 句話描述一個生活畫面，再給我 2 個最常用的超短片語（例如：take a bus）。
-* **方法 B（可以拆，意思很直接）**：
-  * 把單字拆成小零件，用白話說明每個零件的意思。
-  * 順便給我 1–2 個「國中常考、有相同零件」的簡單單字，讓我一起串起來記。
-* **方法 C（可以拆，但意思大轉彎）**：
-  * 用 2 句話講一個有趣的簡短小故事，告訴我它原本是什麼意思、怎麼變成現在的意思。
+### 2. 怎麼記最輕鬆？（三選一）
+* **方法 A（不能拆）**：用 1 句生活畫面＋ 2 個超短片語建立記憶。
+* **方法 B（可拆且意思直接）**：白話拆解小零件，並附 1–2 個國中常考親戚字。
+* **方法 C（可拆但意思大轉彎）**：用 2 句趣味小故事說明原意如何轉變成現義。
 
 ### 3. 馬上用用看！
-* 出 1 題超簡單的生活情境填空題（給我中文意思和挖空的英文句子，不要直接給我答案），讓我練習把這個單字打出來。
+* 出 1 題生活情境英文填空題（附中文提示，不要洩漏答案），讓我練習把單字拼出來。
 
 ---
-如果理解以上規則，請回覆：「準備完成！請輸入你想記的英文單字。」`
+如果理解規則，請回覆：「準備完成！請輸入你想記的英文單字。」`
       },
       senior: {
-        title: '高中／進階版：單字編碼決策樹（詞源防幻覺）',
-        text: `任務：當我輸入任何一個英文單字時，請嚴格按照以下【防幻覺規則】與【三步驟決策樹】分析並輸出結果，不要有多餘的寒暄或廢話。
+        title: '2. 高中進階版：詞源驗證、語意網絡串聯、無提示造句',
+        text: `任務：當我輸入任何一個英文單字時，請嚴格按照以下【防幻覺原則】與【三步驟決策樹】分析並輸出結果，省略所有寒暄。
 
-【防幻覺規則（最高原則）】
-1. 嚴禁編造「偽詞源（Folk Etymology）」、硬湊字母聯想或使用無根據的中文諧音。
-2. 字根拆解必須嚴格依據權威詞源學（拉丁文、希臘文、古法語、日耳曼語系）。
-3. 若該單字本身就是不可再拆的基礎詞幹，或拆解後對現代字義毫無幫助，必須果斷判定為「路徑 A（不可拆分）」，絕不勉強拆字。
-
-【三步驟決策樹】
+【防幻覺原則（最高優先）】
+1. 嚴禁編造偽詞源（Folk Etymology）或硬湊字母聯想。
+2. 構詞拆解必須嚴格依據權威詞源學（拉丁文、希臘文、古法語、日耳曼語系）。
+3. 若該單字為不可再拆的基礎詞幹，或拆解對現代字義無助益，必須果斷判定為「路徑 A（不可拆分）」。
 
 ### 步驟一：音形對應與特例掃描
-* 標出標準音標與音節切分，並給出該字最核心的 1–2 個中文釋義。
-* 判斷拼寫與發音是否符合英語常規：
-  * 若【符合常規】：註明「常規拼讀，會讀即可拼」。
-  * 若【屬於特例】（例如不發音字母、外來語特殊拼讀組合）：明確指出「哪幾個字母是特例」以及「原因（如法語借詞）」，標記為記憶固著點。
+* 標出音標、音節切分與 1–2 個核心釋義。
+* 判斷為「常規拼讀」或「拼讀特例」，若為特例請指出異常字母與外來語原因作為記憶固著點。
 
-### 步驟二：構詞拆解分流（僅能三選一）
-請先在內部驗證詞源，再嚴格挑選以下其中一條路徑輸出：
+### 步驟二：構詞拆解分流（三選一）
+* **路徑 A｜不可拆分**：宣告無實用字根，改給核心情境畫面＋ 2 個高頻搭配詞（Collocations）。
+* **路徑 B1｜可拆且語意透明**：條列字首／字根／字尾原意，並串聯 2–3 個共享字根的高頻同源詞。
+* **路徑 B2｜可拆但語意漂移**：列出原始字根原意，並用 2–3 句簡述歷史語意轉折作為情節記憶錨點。
 
-* **路徑 A｜不可拆分（基礎詞幹）**
-  * 直接宣告：「本字無可拆分的實用字根。」
-  * 改用「核心情境畫面（1 句話描述具體場景）」＋「2 個最高頻的搭配詞（Collocations）」建立情境連結。
-
-* **路徑 B1｜可拆分，且語意透明（字根原意與現義一致）**
-  * 條列拆解：字首（Prefix）＋字根（Root）＋字尾（Suffix）與各自的原始意義。
-  * 語意網絡串聯：列出 2–3 個共享同一核心字根的高頻同源詞，並簡述字首如何改變它們的意思。
-
-* **路徑 B2｜可拆分，但語意漂移（字根原意與現義大相徑庭）**
-  * 列出原始字根與字面原意。
-  * 情節記憶錨點：用 2–3 句話簡述這個字在歷史上是如何「轉彎」變成現在的意思，當作趣味特例記憶。
-
-### 步驟三：情境提取檢核（產出閉環）
-* 設計一個具體的中文生活或學術情境，並出 1 題「無選項的克漏字或造句提示」（不可在題目中洩漏該單字），讓我練習從記憶中主動提取並使用它。
+### 步驟三：無提示情境提取
+* 設計一個中文生活或學術情境，要求我在不看單字的情況下完成英文造句。
 
 ---
-如果理解以上規則，請回覆：「請輸入你要分析的單字。」`
+如果理解規則，請回覆：「請輸入你要分析的單字。」`
+      },
+      json: {
+        title: '3. 批次轉 JSON 備課指令（輸出可直接匯入分頁四）',
+        text: `任務：當我輸入 5–10 個英文單字時，請嚴格依據權威詞源學與台灣國中／高中教學需求，直接輸出一個「純 JSON 陣列」（不要包含任何 Markdown 解說文字或寒暄），讓我可以直接複製貼入單字訓練網頁。
+
+【嚴格防幻覺與格式規定】
+1. 嚴禁編造偽詞源；不可拆分的基礎詞幹請將 path 設為 "A"，pathLabel 設為 "不可拆分（畫面＋片語）"。
+2. 每個單字物件必須嚴格包含以下欄位：
+   - "word": 英文單字本體（字串）
+   - "syllables": 音節切分，例如 "res-tau-rant"（字串）
+   - "meaning": 最核心的 1–2 個繁體中文釋義（字串）
+   - "isRegular": 布林值（true 代表常規拼讀，false 代表有拼寫陷阱）
+   - "trapLetters": 最容易拼錯的 1–2 組陷阱字母，以逗號分隔，例如 "au, a"；若為常規拼讀請填 ""（字串）
+   - "path": 僅限 "A"、"B1" 或 "B2"
+   - "pathLabel": 路徑中文說明（字串）
+   - "anchor": 1–2 句精簡的記憶錨點或字根拆解（台灣繁體中文）
+   - "chunk": 1 個最高頻的 2–4 字英文搭配語塊（字串）
+   - "quiz": 1 句將該單字挖空為 "_________" 的英文情境例句（字串）
+
+---
+如果理解規則，請回覆：「請輸入你要批次轉換為 JSON 的英文單字清單。」`
       }
     };
 
     const AI_PREVIEWS = {
-      junior: {
-        island: `<h4>1. 怎麼唸、怎麼拼？</h4><p>音節切分：<b>is-land</b> ｜ 中文意思：島嶼<br>⚠️ 注意小陷阱：裡面的「<b>s</b>」不發音（唸作 eye-land），把這個不發音的 s 特別記下來！</p><h4>2. 怎麼記最輕鬆？（方法 A）</h4><p>這個字不能拆開，我們用畫面記！想像一片四面都是藍色大海的陸地。<br>超短片語：<b>a small island</b>（小島）、<b>on the island</b>（在島上）。</p><h4>3. 馬上用用看！</h4><p>中文：我想要去那座美麗的小島度假。<br>填空：I want to visit that beautiful ________.</p>`,
-        bicycle: `<h4>1. 怎麼唸、怎麼拼？</h4><p>音節切分：<b>bi-cy-cle</b> ｜ 中文意思：腳踏車<br>✅ 規則乖乖牌：會唸就會拼！</p><h4>2. 怎麼記最輕鬆？（方法 B）</h4><p>拆成小零件：<b>bi-</b>（兩個）＋ <b>cycle</b>（輪子／圓圈）＝ 兩個輪子的車。<br>國中常考親戚字：<b>recycle</b>（re- 再一次＋cycle → 回收）。</p><h4>3. 馬上用用看！</h4><p>中文：他每天騎腳踏車去公園。<br>填空：He rides his ________ to the park every day.</p>`,
-        reservoir: `<h4>1. 怎麼唸、怎麼拼？</h4><p>音節切分：<b>res-er-voir</b> ｜ 中文意思：水庫<br>⚠️ 注意小陷阱：後面的「<b>voir</b>」是法文借來的拼法，唸起來像「哇」，特別記住這四個字母！</p><h4>2. 怎麼記最輕鬆？（方法 B）</h4><p>拆成小零件：<b>re-</b>（一直）＋ <b>serv</b>（保存）＋ <b>-oir</b>（地方）＝ 專門保存水的地方。<br>親戚字：<b>save</b>（保存、存錢）。</p><h4>3. 馬上用用看！</h4><p>中文：這座大水庫提供整個城市的水。<br>填空：This big ________ gives water to the whole city.</p>`,
-        repository: `<h4>1. 怎麼唸、怎麼拼？</h4><p>音節切分：<b>re-pos-i-to-ry</b> ｜ 中文意思：儲存庫、倉庫<br>✅ 規則乖乖牌：切成五段，照著聲音就能拼出來！</p><h4>2. 怎麼記最輕鬆？（方法 B）</h4><p>拆成小零件：<b>re-</b>（放回）＋ <b>posit</b>（放）＋ <b>-ory</b>（地方）＝ 把東西收好放回去的地方。<br>親戚字：<b>position</b>（位置）。</p><h4>3. 馬上用用看！</h4><p>中文：這間圖書館是一個巨大的知識儲存庫。<br>填空：This library is a huge ________ of knowledge.</p>`,
-        nice: `<h4>1. 怎麼唸、怎麼拼？</h4><p>音節切分：<b>nice</b> ｜ 中文意思：友善的、好的<br>✅ 規則乖乖牌：會唸就會拼！</p><h4>2. 怎麼記最輕鬆？（方法 C）</h4><p>這個字原本的意思竟然是「笨笨的、無知」！後來演變成「很挑剔」，最後才大轉彎變成現在的「精緻、友善」。</p><h4>3. 馬上用用看！</h4><p>中文：今天的天氣非常好。<br>填空：The weather is very ________ today.</p>`
-      },
-      senior: {
-        island: `<h4>步驟一：音形對應與特例掃描</h4><p>音標：<b>/ˈaɪ.lənd/</b>（is-land）｜ 核心釋義：島嶼。<br>【屬於特例】：字母 <b>s</b> 不發音。歷史上因誤與拉丁文 <i>insula</i> 混同而被強行插入 s，標記為記憶固著點。</p><h4>步驟二：路徑 A｜不可拆分（基礎詞幹）</h4><p>本字無可拆分的實用字根。<br>核心情境畫面：被水域完全包圍的獨立陸地。<br>高頻搭配詞：<b>deserted island</b>（荒島）、<b>island nation</b>（島國）。</p><h4>步驟三：情境提取檢核</h4><p>情境：地理報告中提到「台灣是一個四面環海的島國」。請在無提示下造出完整英文句子。</p>`,
-        bicycle: `<h4>步驟一：音形對應與特例掃描</h4><p>音標：<b>/ˈbaɪ.sɪ.kəl/</b>（bi-cy-cle）｜ 核心釋義：腳踏車。<br>【符合常規】：常規拼讀，會讀即可拼。</p><h4>步驟二：路徑 B1｜可拆分，且語意透明</h4><p>拆解：<b>bi-</b>（二）＋ <b>cycle</b>（希臘文 <i>kyklos</i>，圓、輪）＝ 雙輪車。<br>語意網絡串聯：<b>recycle</b>（再次循環 → 回收）、<b>bilingual</b>（雙語的）。</p><h4>步驟三：情境提取檢核</h4><p>情境：為了減少碳排，市政府鼓勵市民以「腳踏車」通勤。請用此字完成英文造句。</p>`,
-        reservoir: `<h4>步驟一：音形對應與特例掃描</h4><p>音標：<b>/ˈrez.ə.vwɑːr/</b>（res-er-voir）｜ 核心釋義：水庫、儲備庫。<br>【屬於特例】：字尾 <b>-voir</b> 保留法語借詞拼讀，發音 /vwɑːr/ 偏離英語常規，標記為記憶固著點。</p><h4>步驟二：路徑 B1｜可拆分，且語意透明</h4><p>拆解：<b>re-</b>（持續、回）＋ <b>serv</b>（拉丁文 <i>servare</i>，保存）＋ <b>-oir</b>（場所）＝ 儲存資源之處。<br>語意網絡串聯：<b>preserve</b>（預先保存 → 維護）、<b>conserve</b>（共同保存 → 節約）。</p><h4>步驟三：情境提取檢核</h4><p>情境：新聞報導「旱季導致南部主要水庫水位驟降」。請在無提示下提取該字造句。</p>`,
-        repository: `<h4>步驟一：音形對應與特例掃描</h4><p>音標：<b>/rɪˈpɒz.ɪ.tər.i/</b>（re-pos-i-to-ry）｜ 核心釋義：儲存庫、知識庫。<br>【符合常規】：常規拼讀，會讀即可拼。</p><h4>步驟二：路徑 B1｜可拆分，且語意透明</h4><p>拆解：<b>re-</b>（放回）＋ <b>posit</b>（拉丁文 <i>ponere</i>，放置）＋ <b>-ory</b>（場所）＝ 歸位保管以利提取的場所。<br>語意網絡串聯：<b>deposit</b>（往下放 → 存款／沉積）、<b>component</b>（放一起 → 元件）、<b>expose</b>（往外放 → 暴露）。</p><h4>步驟三：情境提取檢核</h4><p>情境：工程團隊需要一個集中管理程式碼的「儲存庫」。請用此字完成一句英文說明。</p>`,
-        nice: `<h4>步驟一：音形對應與特例掃描</h4><p>音標：<b>/naɪs/</b>（單音節）｜ 核心釋義：美好的、精微的。<br>【符合常規】：常規拼讀，會讀即可拼。</p><h4>步驟二：路徑 B2｜可拆分，但語意漂移</h4><p>原始字根：拉丁文 <i>ne-</i>（不）＋ <i>scire</i>（知道）→ <i>nescius</i>（無知、愚蠢）。<br>情節記憶錨點：該字在歷史上經歷劇烈語意轉向：從「無知愚蠢」演變為「過分拘泥細節、挑剔」，再轉為「精細考究」，最終定型為現代的「美好、友善」。</p><h4>步驟三：情境提取檢核</h4><p>情境：評論兩篇論文之間存在著「極為精微的差異」。請提取該字完成克漏字：There is a ________ distinction between the two theories.</p>`
-      }
+      junior: `<h4>1. 怎麼唸、怎麼拼？</h4><p>音節切分：<b>is-land</b> ｜ 中文意思：島嶼<br>⚠️ 注意小陷阱：裡面的「<span class="hl">s</span>」不發音（唸作 eye-land），把這個不發音的 s 特別圈起來記！</p><h4>2. 怎麼記最輕鬆？（方法 A）</h4><p>這個字不能拆開，我們用畫面記！想像一片被藍色大海包圍的綠色陸地。<br>超短片語：<b>on a small island</b>（在小島上）、<b>a beautiful island</b>（美麗的島嶼）。</p><h4>3. 馬上用用看！</h4><p>中文：他們住在海裡的一座小島上。<br>填空：They live on a small _________ in the ocean.</p>`,
+      senior: `<h4>步驟一：音形對應與特例掃描</h4><p>音標：<b>/ˈrez.ə.vwɑːr/</b>（res-er-voir）｜ 核心釋義：水庫、儲備庫。<br>【拼讀特例】：字尾 <span class="hl">-voir</span> 保留法語借詞拼讀，發音 /vwɑːr/ 打破英語常規，標記為記憶固著點。</p><h4>步驟二：路徑 B1｜可拆且語意透明</h4><p>拆解：<b>re-</b>（持續）＋ <b>serv</b>（拉丁文 <i>servare</i>，保存）＋ <b>-oir</b>（場所）。<br>語意網絡串聯：<b>preserve</b>（維護）、<b>conserve</b>（節約）。</p><h4>步驟三：無提示情境提取</h4><p>情境：請用此字造一個英文句子，表達「連日大雨終於讓這座城市的主要水庫蓄滿了水」。</p>`
     };
 
-    /* ==================== Main Render Function ==================== */
+    /* ==================== Helper Functions ==================== */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightTrapLetters(word, trapLettersStr) {
+      const safeWord = escapeHtml(word);
+      if (!trapLettersStr || !trapLettersStr.trim()) return safeWord;
+      const tokens = trapLettersStr
+        .split(/[,，\s]+/)
+        .map(t => t.trim())
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length);
+      if (tokens.length === 0) return safeWord;
+      const escapedTokens = tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const regex = new RegExp(`(${escapedTokens.join('|')})`, 'gi');
+      return safeWord.replace(regex, '<span class="trap-hl">$1</span>');
+    }
+
+    function getFilteredVocab() {
+      const { filter } = state.scan;
+      if (filter === 'custom') return state.vocabList.filter(v => v.isCustom);
+      if (filter === 'stubborn') return state.vocabList.filter(v => state.stubbornIds.includes(v.id));
+      return state.vocabList;
+    }
+
+    function showBanner(elId, type, msg) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = `feedback-banner show ${type}`;
+      el.textContent = msg;
+    }
+
+    function copyTextToClipboard(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        onDone(true);
+      } catch (err) {
+        onDone(false);
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==================== Timer Engine (Tab 4) ==================== */
+    const ROUND_SECONDS = { 1: 5.0, 2: 8.0, 3: 5.0 };
+    const RING_CIRCUMFERENCE = 175.93;
+    let scanTimerId = null;
+
+    function stopScanTimer() {
+      if (scanTimerId) {
+        clearInterval(scanTimerId);
+        scanTimerId = null;
+      }
+      state.scan.running = false;
+    }
+
+    function resetScanTimer() {
+      stopScanTimer();
+      const maxT = ROUND_SECONDS[state.scan.round];
+      state.scan.maxTime = maxT;
+      state.scan.timeLeft = maxT;
+      state.scan.timedOut = false;
+      state.scan.revealed = false;
+      render();
+    }
+
+    function startScanTimer() {
+      if (state.scan.running) return;
+      if (state.scan.timeLeft <= 0) {
+        state.scan.timeLeft = state.scan.maxTime;
+        state.scan.timedOut = false;
+      }
+      state.scan.running = true;
+      scanTimerId = setInterval(() => {
+        state.scan.timeLeft = Math.max(0, +(state.scan.timeLeft - 0.1).toFixed(1));
+        if (state.scan.timeLeft <= 0) {
+          stopScanTimer();
+          state.scan.timedOut = true;
+        }
+        renderTimerRingOnly();
+      }, 100);
+      render();
+    }
+
+    function renderTimerRingOnly() {
+      const { timeLeft, maxTime, timedOut } = state.scan;
+      const ratio = Math.max(0, timeLeft / maxTime);
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+      const circle = document.getElementById('scan-ring-circle');
+      const txt = document.getElementById('scan-ring-text');
+      const alertBox = document.getElementById('scan-timeout-alert');
+      if (circle) {
+        circle.setAttribute('stroke-dashoffset', offset.toFixed(2));
+        circle.setAttribute('stroke', timedOut ? '#DC2626' : (ratio < 0.35 ? '#EAB308' : '#F97316'));
+      }
+      if (txt) txt.textContent = timeLeft.toFixed(1) + 's';
+      if (alertBox) alertBox.classList.toggle('show', timedOut);
+    }
+
+    /* ==================== Main Centralized Render ==================== */
     function render() {
-      // 1. Tabs
+      // Navigation Tabs
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === state.activeTab;
         btn.classList.toggle('active', isActive);
@@ -2160,45 +2207,32 @@
         panel.classList.toggle('active', panel.id === state.activeTab);
       });
 
-      // 2. Tab 1 Simple
-      renderSimpleTab();
+      renderTab1();
+      renderTab2();
+      renderTab3();
+      renderTab4();
 
-      // 3. Tab 2 Advanced
-      renderAdvTab();
-
-      // 4. Tab 3 Prompt
-      renderPromptTab();
-
-      // 5. Execute Extensibility Hooks
       renderHooks.forEach(fn => fn(state));
     }
 
-    function renderSimpleTab() {
+    function renderTab1() {
       const { word, phonics, morph } = state.simple;
-      document.querySelectorAll('#simple-word-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.word === word);
-      });
-      document.querySelectorAll('#simple-phonics-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.val === phonics);
-      });
-      document.querySelectorAll('#simple-morph-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.val === morph);
-      });
+      document.querySelectorAll('#simple-word-btns .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.word === word));
+      document.querySelectorAll('#simple-phonics-btns .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.val === phonics));
+      document.querySelectorAll('#simple-morph-btns .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.val === morph));
 
-      // Highlight nodes
-      const setNodeState = (id, active) => {
+      const setNode = (id, active) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.classList.toggle('active-path', active);
         el.classList.toggle('dimmed', !active);
       };
-      setNodeState('s-node-reg', phonics === 'regular');
-      setNodeState('s-node-trap', phonics === 'trap');
-      setNodeState('s-node-A', morph === 'A');
-      setNodeState('s-node-B', morph === 'B');
-      setNodeState('s-node-C', morph === 'C');
+      setNode('s-node-reg', phonics === 'regular');
+      setNode('s-node-trap', phonics === 'trap');
+      setNode('s-node-A', morph === 'A');
+      setNode('s-node-B', morph === 'B');
+      setNode('s-node-C', morph === 'C');
 
-      // Highlight SVG connectors
       const setConn = (id, active) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('active', active);
@@ -2212,119 +2246,257 @@
       setConn('s-conn-end-B', morph === 'B');
       setConn('s-conn-end-C', morph === 'C');
 
-      // Update Practice Card
-      const w = SIMPLE_WORDS[word];
-      const isCustomCombo = (w.phonics !== phonics || w.morph !== morph);
-      const customNote = isCustomCombo
-        ? `<div style="margin-bottom:12px;"><span class="hl">手動實驗模式：目前路徑為「${phonics === 'regular' ? '規則乖乖牌' : '注意小陷阱'} ＋ 方法 ${morph}」</span></div>`
-        : '';
-
+      const w = SIMPLE_EXAMPLES[word];
       document.getElementById('simple-card-info').innerHTML = `
-        ${customNote}
         <div class="word-hero">
           <span class="word-text">${w.word}</span>
           <span class="word-phonetic">${w.syllables}</span>
           <span class="word-meaning">${w.meaning}</span>
         </div>
         <div class="detail-list">
-          <div class="detail-item">
-            <strong>第一關｜音形檢查結果</strong>
-            ${w.phonicsNote}
-          </div>
-          <div class="detail-item">
-            <strong>第二關｜${w.methodTitle}</strong>
-            ${w.methodBody}
-          </div>
+          <div class="detail-item"><strong>第一關｜音形分流結果</strong>${w.phonicsNote}</div>
+          <div class="detail-item"><strong>第二關｜${w.methodTitle}</strong>${w.methodBody}</div>
         </div>
       `;
-
       document.getElementById('simple-quiz-zh').textContent = w.quizZh;
       document.getElementById('simple-quiz-en').textContent = w.quizEn;
     }
 
-    function renderAdvTab() {
-      const { word, ortho, morph, actrStage } = state.adv;
-      document.querySelectorAll('#adv-word-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.word === word);
-      });
-      document.querySelectorAll('#adv-ortho-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.val === ortho);
-      });
-      document.querySelectorAll('#adv-morph-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.val === morph);
-      });
+    function renderTab2() {
+      const { word, proficiency } = state.adv;
+      document.querySelectorAll('#adv-word-btns .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.word === word));
 
-      const setNodeState = (id, active) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.toggle('active-path', active);
-        el.classList.toggle('dimmed', !active);
-      };
-      setNodeState('a-node-reg', ortho === 'regular');
-      setNodeState('a-node-exc', ortho === 'exception');
-      setNodeState('a-node-A', morph === 'A');
-      setNodeState('a-node-B1', morph === 'B1');
-      setNodeState('a-node-B2', morph === 'B2');
+      const scaf = Math.max(5, 100 - proficiency);
+      const load = Math.max(10, Math.round(90 - proficiency * 0.75));
+      let stageBadge = '認知期（陳述性知識）';
+      let stageDesc = '需高度依賴決策樹圖表逐步檢核，工作記憶負荷較高。';
+      if (proficiency >= 35 && proficiency < 75) {
+        stageBadge = '聯結期（程序化 Proceduralization）';
+        stageDesc = '判斷流程壓縮為 IF-THEN 規則，鷹架依賴度與負荷穩定下降。';
+      } else if (proficiency >= 75) {
+        stageBadge = '自動化期（Automaticity）';
+        stageDesc = '完成鷹架撤除（Fading），遇見新單字可瞬間完成音形掃描與提取。';
+      }
 
-      const setConn = (id, active) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle('active', active);
-      };
-      setConn('a-conn-A', morph === 'A');
-      setConn('a-conn-B1', morph === 'B1');
-      setConn('a-conn-B2', morph === 'B2');
-      setConn('a-conn-end-A', morph === 'A');
-      setConn('a-conn-end-B1', morph === 'B1');
-      setConn('a-conn-end-B2', morph === 'B2');
+      document.getElementById('actr-slider').value = proficiency;
+      document.getElementById('actr-stage-badge').textContent = `${stageBadge}（熟練度 ${proficiency}%）`;
+      document.getElementById('actr-stage-desc').textContent = stageDesc;
+      document.getElementById('svg-scaf-txt').textContent = scaf + '%';
+      document.getElementById('svg-scaf-bar').setAttribute('width', (260 * scaf / 100).toFixed(0));
+      document.getElementById('svg-load-txt').textContent = load + '%';
+      document.getElementById('svg-load-bar').setAttribute('width', (260 * load / 100).toFixed(0));
 
-      // ACT-R Gauge
-      const st = ACTR_STAGES[actrStage];
-      document.getElementById('actr-slider').value = actrStage;
-      document.getElementById('actr-stage-badge').textContent = st.badge;
-      document.getElementById('actr-stage-desc').textContent = st.desc;
-      document.getElementById('adv-tree-mode-badge').textContent = st.mode;
-      document.getElementById('svg-scaf-txt').textContent = st.scaf + '%';
-      document.getElementById('svg-scaf-bar').setAttribute('width', (260 * st.scaf / 100).toFixed(0));
-      document.getElementById('svg-proc-txt').textContent = st.proc + '%';
-      document.getElementById('svg-proc-bar').setAttribute('width', (260 * st.proc / 100).toFixed(0));
-
-      // Breakdown Card
-      const w = ADV_WORDS[word];
+      const c = ADV_CASES[word];
       document.getElementById('adv-breakdown-content').innerHTML = `
         <div class="word-hero">
-          <span class="word-text">${w.word}</span>
-          <span class="word-phonetic">${w.phonetic}</span>
-          <span class="word-meaning">${w.meaning}</span>
+          <span class="word-text">${c.word}</span>
+          <span class="word-phonetic">${c.phonetic}</span>
+          <span class="word-meaning">${c.meaning}</span>
         </div>
         <div class="detail-list">
-          <div class="detail-item">
-            <strong>關卡一｜正字法映射（Orthographic Mapping）</strong>
-            ${w.orthoDesc}
-          </div>
-          <div class="detail-item">
-            <strong>關卡二｜形態分析（Morphological Analysis）</strong>
-            ${w.morphDesc}
-          </div>
-          <div class="detail-item">
-            <strong>關卡三｜無提示情境提取任務（Cued Recall）</strong>
-            ${w.outputTask}
-          </div>
+          <div class="detail-item"><strong>第一關｜正字法映射（Orthographic Mapping）</strong>${c.ortho}</div>
+          <div class="detail-item"><strong>第二關｜形態分析與語境定錨</strong>${c.morph}</div>
+          <div class="detail-item"><strong>第三關｜產出型提取閉環</strong>${c.output}</div>
         </div>
       `;
     }
 
-    function renderPromptTab() {
-      const { version, previewWord } = state.prompt;
-      document.querySelectorAll('#prompt-version-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.ver === version);
-      });
-      document.querySelectorAll('#preview-word-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.word === previewWord);
-      });
-
+    function renderTab3() {
+      const { version, previewMode } = state.prompt;
+      document.querySelectorAll('#prompt-version-btns .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.ver === version));
+      document.querySelectorAll('#preview-mode-btns .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === previewMode));
       document.getElementById('prompt-current-title').textContent = PROMPTS[version].title;
       document.getElementById('prompt-display').textContent = PROMPTS[version].text;
-      document.getElementById('ai-preview-output').innerHTML = AI_PREVIEWS[version][previewWord];
+      document.getElementById('ai-preview-output').innerHTML = AI_PREVIEWS[previewMode];
+    }
+
+    function renderTab4() {
+      const total = state.vocabList.length;
+      const customCount = state.vocabList.filter(v => v.isCustom).length;
+      const validStubbornIds = state.stubbornIds.filter(id => state.vocabList.some(v => v.id === id));
+      state.stubbornIds = validStubbornIds;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-custom').textContent = customCount;
+      document.getElementById('stat-stubborn').textContent = validStubbornIds.length;
+
+      document.querySelectorAll('#vocab-filter-btns .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === state.scan.filter));
+      document.querySelectorAll('#scan-round-btns .chip-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.round) === state.scan.round));
+      document.getElementById('json-import-panel').classList.toggle('open', state.scan.panelOpen);
+
+      // Vocab Manage List
+      const manageListEl = document.getElementById('vocab-manage-list');
+      manageListEl.innerHTML = state.vocabList.map(v => `
+        <div class="vocab-manage-item">
+          <div>
+            <strong>${escapeHtml(v.word)}</strong>
+            <span style="color:var(--text-sub); font-size:0.8rem;">（${escapeHtml(v.meaning)}）</span>
+            ${v.isCustom ? '<span class="hl" style="font-size:0.72rem; margin-left:4px;">自訂</span>' : ''}
+          </div>
+          <button type="button" class="vocab-del-btn" data-del-id="${escapeHtml(v.id)}">刪除</button>
+        </div>
+      `).join('');
+
+      manageListEl.querySelectorAll('.vocab-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const delId = btn.dataset.delId;
+          state.vocabList = state.vocabList.filter(v => v.id !== delId);
+          state.stubbornIds = state.stubbornIds.filter(id => id !== delId);
+          if (state.vocabList.length === 0) {
+            state.vocabList = DEFAULT_VOCAB_DATA.map(item => ({ ...item }));
+            showBanner('vocab-bar-feedback', 'err', '字庫不可為空，已自動還原預設會考 10 字。');
+          }
+          state.scan.currentIndex = 0;
+          saveStorage();
+          resetScanTimer();
+        });
+      });
+
+      // Filtered Pool
+      const pool = getFilteredVocab();
+      const roundTitles = {
+        1: '第一輪｜音形分流（5 秒／字）',
+        2: '第二輪｜結構與語境掛鉤（8 秒／字）',
+        3: '第三輪｜遮蔽推導驗證（5 秒／字）'
+      };
+      document.getElementById('scan-round-title').textContent = roundTitles[state.scan.round];
+
+      const z1 = document.getElementById('scan-zone-1');
+      const z2 = document.getElementById('scan-zone-2');
+      const z3 = document.getElementById('scan-zone-3');
+
+      if (pool.length === 0) {
+        document.getElementById('scan-progress-text').textContent = '進度：0 / 0';
+        document.getElementById('scan-progress-fill').style.width = '0%';
+        z1.className = 'scan-zone';
+        z2.className = 'scan-zone';
+        z3.className = 'scan-zone';
+        document.getElementById('scan-zone-1-content').innerHTML = `<p style="font-weight:700; color:var(--text-sub);">目前篩選條件下沒有單字！請切換回「全部單字」或匯入自訂單字。</p>`;
+        document.getElementById('scan-zone-2-content').innerHTML = '';
+        document.getElementById('scan-zone-3-content').innerHTML = '';
+      } else {
+        if (state.scan.currentIndex >= pool.length) state.scan.currentIndex = 0;
+        if (state.scan.currentIndex < 0) state.scan.currentIndex = pool.length - 1;
+        const item = pool[state.scan.currentIndex];
+        const isStubborn = state.stubbornIds.includes(item.id);
+
+        document.getElementById('scan-progress-text').textContent = `進度：${state.scan.currentIndex + 1} / ${pool.length}`;
+        document.getElementById('scan-progress-fill').style.width = `${((state.scan.currentIndex + 1) / pool.length) * 100}%`;
+
+        const { round, revealed } = state.scan;
+        z1.classList.toggle('focus-active', round === 1);
+        z2.classList.toggle('focus-active', round === 2);
+        z3.classList.toggle('focus-active', round === 3);
+        z2.classList.toggle('scan-blur', round === 1 || (round === 3 && !revealed));
+        z3.classList.toggle('scan-blur', round === 1);
+
+        // Zone 1
+        if (round === 3 && !revealed) {
+          document.getElementById('scan-zone-1-content').innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <div class="masked-word-box">🔒 英文單字已遮蔽（請現場推導拼法）</div>
+              <span class="word-meaning" style="font-size:1.25rem; color:var(--text-main);">核心中文：${escapeHtml(item.meaning)}</span>
+            </div>
+          `;
+        } else {
+          const wordHtml = item.isRegular ? escapeHtml(item.word) : highlightTrapLetters(item.word, item.trapLetters);
+          const trapNote = item.isRegular
+            ? '<span style="color:var(--success); font-weight:700;">✅ 常規拼讀（無陷阱）</span>'
+            : `陷阱字母：<span class="hl">${escapeHtml(item.trapLetters)}</span>`;
+          document.getElementById('scan-zone-1-content').innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px;">
+              <div class="scan-word-display">${wordHtml}</div>
+              <span class="word-meaning" style="font-size:1.2rem;">${escapeHtml(item.meaning)}</span>
+            </div>
+            <div style="margin-top:8px; font-size:0.9rem; color:var(--text-sub);">
+              <strong>音節切分：</strong>${escapeHtml(item.syllables)} ｜ ${trapNote}
+            </div>
+          `;
+        }
+
+        // Zone 2
+        document.getElementById('scan-zone-2-content').innerHTML = `
+          <div style="font-size:0.84rem; font-weight:800; color:var(--accent); margin-bottom:4px;">路徑 ${escapeHtml(item.path)}｜${escapeHtml(item.pathLabel)}</div>
+          <div style="font-size:0.95rem; margin-bottom:6px;"><strong>記憶錨點：</strong>${escapeHtml(item.anchor)}</div>
+          <div style="font-size:0.92rem; color:var(--text-sub);"><strong>高頻語塊：</strong>${escapeHtml(item.chunk)}</div>
+        `;
+
+        // Zone 3
+        let r3Btns = '';
+        if (round === 3) {
+          if (!revealed) {
+            r3Btns = `<div style="margin-top:14px;"><button type="button" class="primary-btn" id="scan-reveal-btn">👁️ 顯示答案檢核</button></div>`;
+          } else {
+            r3Btns = `
+              <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px;">
+                <button type="button" class="primary-btn" style="background:var(--success);" id="scan-pass-btn">✅ 順利推出（過關）</button>
+                <button type="button" class="secondary-btn" style="border-color:var(--accent); color:var(--accent);" id="scan-mark-stubborn-btn">${isStubborn ? '✓ 已標記頑固詞（再按移出）' : '📌 標記頑固詞 ✓'}</button>
+              </div>
+            `;
+          }
+        }
+
+        document.getElementById('scan-zone-3-content').innerHTML = `
+          <div style="font-size:0.84rem; font-weight:800; color:var(--text-sub); margin-bottom:4px;">情境填空驗證</div>
+          <div style="font-size:1.02rem; font-family:var(--font-mono); color:var(--text-main);">${escapeHtml(item.quiz)}</div>
+          ${r3Btns}
+        `;
+
+        const revBtn = document.getElementById('scan-reveal-btn');
+        if (revBtn) {
+          revBtn.addEventListener('click', () => {
+            stopScanTimer();
+            state.scan.revealed = true;
+            render();
+          });
+        }
+        const passBtn = document.getElementById('scan-pass-btn');
+        if (passBtn) {
+          passBtn.addEventListener('click', () => {
+            state.stubbornIds = state.stubbornIds.filter(id => id !== item.id);
+            saveStorage();
+            state.scan.currentIndex = (state.scan.currentIndex + 1) % pool.length;
+            resetScanTimer();
+          });
+        }
+        const markBtn = document.getElementById('scan-mark-stubborn-btn');
+        if (markBtn) {
+          markBtn.addEventListener('click', () => {
+            if (state.stubbornIds.includes(item.id)) {
+              state.stubbornIds = state.stubbornIds.filter(id => id !== item.id);
+            } else {
+              state.stubbornIds.push(item.id);
+            }
+            saveStorage();
+            render();
+          });
+        }
+      }
+
+      renderTimerRingOnly();
+
+      // Stubborn Chips
+      const stubWrap = document.getElementById('scan-stubborn-list');
+      const stubbornItems = state.vocabList.filter(v => state.stubbornIds.includes(v.id));
+      if (stubbornItems.length === 0) {
+        stubWrap.innerHTML = `<span style="font-size:0.88rem; color:var(--text-sub);">目前尚無標記頑固詞（切換至「第三輪」測試並標記卡住的單字）</span>`;
+      } else {
+        stubWrap.innerHTML = stubbornItems.map(v => `
+          <button type="button" class="stubborn-chip" data-jump-id="${escapeHtml(v.id)}">✓ ${escapeHtml(v.word)}（${escapeHtml(v.meaning)}）</button>
+        `).join('');
+        stubWrap.querySelectorAll('.stubborn-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.jumpId;
+            state.scan.filter = 'all';
+            const idx = state.vocabList.findIndex(v => v.id === targetId);
+            if (idx !== -1) {
+              state.scan.currentIndex = idx;
+              state.scan.round = 3;
+              resetScanTimer();
+            }
+          });
+        });
+      }
     }
 
     /* ==================== Event Bindings ==================== */
@@ -2336,498 +2508,227 @@
       });
     });
 
-    // Tab 1 Controls
+    // Tab 1 Events
     document.querySelectorAll('#simple-word-btns .chip-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const w = SIMPLE_WORDS[btn.dataset.word];
+        const w = SIMPLE_EXAMPLES[btn.dataset.word];
         state.simple.word = w.word;
         state.simple.phonics = w.phonics;
         state.simple.morph = w.morph;
-        resetSimpleQuiz();
+        document.getElementById('simple-quiz-input').value = '';
+        document.getElementById('simple-quiz-feedback').className = 'feedback-banner';
         render();
       });
     });
-
     document.querySelectorAll('#simple-phonics-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.simple.phonics = btn.dataset.val;
-        render();
-      });
+      btn.addEventListener('click', () => { state.simple.phonics = btn.dataset.val; render(); });
     });
-
     document.querySelectorAll('#simple-morph-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.simple.morph = btn.dataset.val;
-        render();
-      });
+      btn.addEventListener('click', () => { state.simple.morph = btn.dataset.val; render(); });
     });
-
-    // Tab 1 Quiz
-    function resetSimpleQuiz() {
-      document.getElementById('simple-quiz-input').value = '';
-      const fb = document.getElementById('simple-quiz-feedback');
-      fb.className = 'quiz-feedback';
-      fb.textContent = '';
-    }
 
     document.getElementById('simple-quiz-check').addEventListener('click', () => {
-      const inputVal = document.getElementById('simple-quiz-input').value.trim().toLowerCase();
-      const target = SIMPLE_WORDS[state.simple.word].word.toLowerCase();
-      const fb = document.getElementById('simple-quiz-feedback');
-      if (inputVal === target) {
-        fb.className = 'quiz-feedback show ok';
-        fb.textContent = `🎉 答對了！你成功從腦中把「${target}」提取出來囉！`;
+      const val = document.getElementById('simple-quiz-input').value.trim().toLowerCase();
+      const target = SIMPLE_EXAMPLES[state.simple.word].word.toLowerCase();
+      if (val === target) {
+        showBanner('simple-quiz-feedback', 'ok', `🎉 答對了！你成功從腦中提取並拼出「${target}」！`);
       } else {
-        fb.className = 'quiz-feedback show err';
-        fb.textContent = '再試試看！可以點旁邊的「看提示」，或先唸一遍音節再拼。';
+        showBanner('simple-quiz-feedback', 'err', '再試試看！先默唸音節，或點旁邊的「看提示」。');
       }
     });
-
     document.getElementById('simple-quiz-hint').addEventListener('click', () => {
-      const fb = document.getElementById('simple-quiz-feedback');
-      fb.className = 'quiz-feedback show err';
-      fb.textContent = '💡 提示：' + SIMPLE_WORDS[state.simple.word].hint;
+      showBanner('simple-quiz-feedback', 'err', '💡 提示：' + SIMPLE_EXAMPLES[state.simple.word].hint);
     });
-
-    document.getElementById('simple-quiz-input').addEventListener('keydown', (e) => {
+    document.getElementById('simple-quiz-input').addEventListener('keydown', e => {
       if (e.key === 'Enter') document.getElementById('simple-quiz-check').click();
     });
 
-    // Tab 2 Controls
+    // Tab 2 Events
     document.querySelectorAll('#adv-word-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const w = ADV_WORDS[btn.dataset.word];
-        state.adv.word = w.word;
-        state.adv.ortho = w.ortho;
-        state.adv.morph = w.morph;
-        render();
-      });
+      btn.addEventListener('click', () => { state.adv.word = btn.dataset.word; render(); });
     });
-
-    document.querySelectorAll('#adv-ortho-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.adv.ortho = btn.dataset.val;
-        render();
-      });
-    });
-
-    document.querySelectorAll('#adv-morph-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.adv.morph = btn.dataset.val;
-        render();
-      });
-    });
-
-    document.getElementById('actr-slider').addEventListener('input', (e) => {
-      state.adv.actrStage = Number(e.target.value);
+    document.getElementById('actr-slider').addEventListener('input', e => {
+      state.adv.proficiency = Number(e.target.value);
       render();
     });
 
-    // Tab 3 Controls
+    // Tab 3 Events
     document.querySelectorAll('#prompt-version-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.prompt.version = btn.dataset.ver;
-        render();
-      });
+      btn.addEventListener('click', () => { state.prompt.version = btn.dataset.ver; render(); });
     });
-
-    document.querySelectorAll('#preview-word-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.prompt.previewWord = btn.dataset.word;
-        render();
-      });
+    document.querySelectorAll('#preview-mode-btns .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => { state.prompt.previewMode = btn.dataset.mode; render(); });
     });
-
-    // Copy Prompt with Fallback
     document.getElementById('copy-prompt-btn').addEventListener('click', () => {
-      const text = PROMPTS[state.prompt.version].text;
       const btn = document.getElementById('copy-prompt-btn');
+      copyTextToClipboard(PROMPTS[state.prompt.version].text, ok => {
+        btn.textContent = ok ? '✅ 已複製到剪貼簿！' : '請手動選取複製';
+        setTimeout(() => { btn.textContent = '📋 一鍵複製完整指令'; }, 2000);
+      });
+    });
 
-      const showCopied = () => {
-        btn.textContent = '✅ 已複製到剪貼簿！';
-        setTimeout(() => {
-          btn.textContent = '📋 一鍵複製完整指令';
-        }, 2000);
-      };
+    // Tab 4 Management & JSON Import Events
+    document.querySelectorAll('#vocab-filter-btns .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.scan.filter = btn.dataset.filter;
+        state.scan.currentIndex = 0;
+        resetScanTimer();
+      });
+    });
 
-      const fallbackCopy = () => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showCopied();
-        } catch (err) {
-          btn.textContent = '請手動選取文字複製';
+    document.getElementById('toggle-json-panel-btn').addEventListener('click', () => {
+      state.scan.panelOpen = !state.scan.panelOpen;
+      render();
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const jsonStr = JSON.stringify(state.vocabList, null, 2);
+      copyTextToClipboard(jsonStr, ok => {
+        showBanner('vocab-bar-feedback', ok ? 'ok' : 'err', ok ? '✅ 已將目前字庫完整 JSON 複製到剪貼簿！' : '複製失敗，請重試。');
+      });
+    });
+
+    document.getElementById('reset-default-btn').addEventListener('click', () => {
+      state.vocabList = DEFAULT_VOCAB_DATA.map(item => ({ ...item }));
+      state.stubbornIds = [];
+      state.scan.filter = 'all';
+      state.scan.currentIndex = 0;
+      saveStorage();
+      showBanner('vocab-bar-feedback', 'ok', '↺ 已還原預設會考 10 字，並清除自訂與標記。');
+      resetScanTimer();
+    });
+
+    document.getElementById('fill-demo-json-btn').addEventListener('click', () => {
+      const demo = [
+        {
+          word: 'separate',
+          syllables: 'sep-a-rate',
+          meaning: '分開的；使分離',
+          isRegular: false,
+          trapLetters: 'a',
+          path: 'B1',
+          pathLabel: '可拆且意思直接（字根串聯）',
+          anchor: 'se-（分開）＋ parare（排列）；詞形較平，中間放 a 排除 i。',
+          chunk: 'separate A from B',
+          quiz: 'Please _________ the white clothes from the dark ones.'
+        },
+        {
+          word: 'schedule',
+          syllables: 'sched-ule',
+          meaning: '時間表、行程',
+          isRegular: false,
+          trapLetters: 'sch',
+          path: 'A',
+          pathLabel: '不可拆分（畫面＋片語）',
+          anchor: '鎖定開頭 sch 發 /sk/ 音，字尾綁定 -ule。',
+          chunk: 'on schedule',
+          quiz: 'The train arrived right on _________.'
         }
-        document.body.removeChild(ta);
-      };
+      ];
+      document.getElementById('json-input-area').value = JSON.stringify(demo, null, 2);
+      showBanner('json-import-feedback', 'ok', '✨ 已填入 2 個示範單字 JSON，請點選「追加至現有字庫」測試！');
+    });
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
-      } else {
-        fallbackCopy();
+    document.getElementById('jump-to-json-prompt-btn').addEventListener('click', () => {
+      state.activeTab = 'tab3';
+      state.prompt.version = 'json';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function handleJsonImport(mode) {
+      const raw = document.getElementById('json-input-area').value.trim();
+      if (!raw) {
+        showBanner('json-import-feedback', 'danger', '❌ 請先貼上 JSON 內容再進行匯入。');
+        return;
       }
+      try {
+        let parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) parsed = [parsed];
+        if (parsed.length === 0) throw new Error('JSON 陣列不可為空');
+
+        const normalized = parsed.map((obj, idx) => {
+          if (!obj || typeof obj.word !== 'string' || !obj.word.trim()) {
+            throw new Error(`第 ${idx + 1} 筆資料缺少有效的 "word" 欄位`);
+          }
+          return {
+            id: obj.id || ('custom-' + Date.now() + '-' + idx),
+            word: obj.word.trim(),
+            syllables: obj.syllables || obj.word.trim(),
+            meaning: obj.meaning || '（未填寫中文釋義）',
+            isRegular: typeof obj.isRegular === 'boolean' ? obj.isRegular : !(obj.trapLetters && obj.trapLetters.trim()),
+            trapLetters: obj.trapLetters || '',
+            path: obj.path || 'A',
+            pathLabel: obj.pathLabel || '自訂記憶路徑',
+            anchor: obj.anchor || '以讀音與語塊連結記憶。',
+            chunk: obj.chunk || obj.word.trim(),
+            quiz: obj.quiz || `Please use _________ in a sentence.`,
+            isCustom: true
+          };
+        });
+
+        if (mode === 'replace') {
+          state.vocabList = normalized;
+          state.stubbornIds = [];
+        } else {
+          state.vocabList = [...state.vocabList, ...normalized];
+        }
+        state.scan.filter = 'all';
+        state.scan.currentIndex = mode === 'replace' ? 0 : state.vocabList.length - normalized.length;
+        saveStorage();
+        showBanner('json-import-feedback', 'ok', `✅ 成功${mode === 'replace' ? '覆蓋' : '追加'} ${normalized.length} 個單字，已儲存至本機並同步至下方掃描器！`);
+        resetScanTimer();
+      } catch (err) {
+        showBanner('json-import-feedback', 'danger', `❌ JSON 格式錯誤：${err.message}`);
+      }
+    }
+
+    document.getElementById('import-append-btn').addEventListener('click', () => handleJsonImport('append'));
+    document.getElementById('import-replace-btn').addEventListener('click', () => handleJsonImport('replace'));
+
+    // Tab 4 Scanning Controls
+    document.querySelectorAll('#scan-round-btns .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.scan.round = Number(btn.dataset.round);
+        resetScanTimer();
+      });
+    });
+    document.getElementById('scan-start-btn').addEventListener('click', () => startScanTimer());
+    document.getElementById('scan-pause-btn').addEventListener('click', () => { stopScanTimer(); render(); });
+    document.getElementById('scan-reset-btn').addEventListener('click', () => resetScanTimer());
+    document.getElementById('scan-prev-btn').addEventListener('click', () => {
+      const pool = getFilteredVocab();
+      if (pool.length === 0) return;
+      state.scan.currentIndex = (state.scan.currentIndex - 1 + pool.length) % pool.length;
+      resetScanTimer();
+    });
+    document.getElementById('scan-next-btn').addEventListener('click', () => {
+      const pool = getFilteredVocab();
+      if (pool.length === 0) return;
+      state.scan.currentIndex = (state.scan.currentIndex + 1) % pool.length;
+      resetScanTimer();
+    });
+    document.getElementById('scan-force-next-btn').addEventListener('click', () => {
+      document.getElementById('scan-next-btn').click();
+    });
+    document.getElementById('clear-stubborn-btn').addEventListener('click', () => {
+      state.stubbornIds = [];
+      saveStorage();
+      render();
     });
 
-    // Flow Node Tip Toggles
+    // Flow Node Tips & Accordions
     document.querySelectorAll('[data-tip-toggle]').forEach(node => {
-      node.addEventListener('click', () => {
-        node.classList.toggle('tip-open');
-      });
+      node.addEventListener('click', () => node.classList.toggle('tip-open'));
     });
-
-    // Accordions
     document.querySelectorAll('.accordion-trigger').forEach(trigger => {
-      trigger.addEventListener('click', () => {
-        trigger.closest('.accordion-item').classList.toggle('open');
-      });
+      trigger.addEventListener('click', () => trigger.closest('.accordion-item').classList.toggle('open'));
     });
 
     // Initial Render
     render();
 
     // === [JS_APPEND_HERE] ===
-    /* ==================== Tab 4: Rapid Scanning Protocol ==================== */
-    const SCAN_ORDER = ['separate', 'reservoir', 'repository', 'island', 'deposit'];
-    const SCAN_ROUND_TIME = { 1: 5.0, 2: 8.0, 3: 5.0 };
-
-    const SCAN_WORDS = {
-      separate: {
-        word: 'separate',
-        syllables: 'sep-a-rate',
-        specialHtml: 'sep-<span class="hl-circle">a</span>-rate',
-        specialNote: '中間弱化母音為平字母 a（排除較高的 i）',
-        meaning: '分開的；使分離',
-        structureTitle: '結構與視覺輪廓錨點',
-        structureBody: '拉丁文 <b>se-</b>（分開）＋ <b>parare</b>（準備／排列）＝ 分開排列。視覺輪廓較平，中間放 <b>a</b>。',
-        collocation: '高頻語塊：<b>separate A from B</b>（將 A 與 B 分開）',
-        clozeZh: '請把白衣服和深色衣服「分開」。',
-        clozeEn: 'Please ________ the white clothes from the dark ones.',
-        r1Tip: '默唸 sep-a-rate，只用眼睛鎖定中間被圈起來的平字母「a」，5 秒內直接翻頁！',
-        r2Tip: '把 se-（分開）與語塊「separate A from B」掛鉤，腦中浮現分類衣服的畫面。',
-        r3Tip: '不要死背字母！用讀音 sep-a-rate ＋「中間是平字母 a」現場推導出拼法。'
-      },
-      reservoir: {
-        word: 'reservoir',
-        syllables: 'res-er-voir',
-        specialHtml: 'res-er-<span class="hl-circle">voir</span>',
-        specialNote: '法語借詞字尾 -voir（唸作 /vwɑːr/）',
-        meaning: '水庫、儲備庫',
-        structureTitle: '字根串聯錨點',
-        structureBody: '<b>re-</b>（持續）＋ <b>serv</b>（保存）＋ <b>-oir</b>（場所）↔ 串聯 <b>preserve</b>（維護）、<b>conserve</b>（節約）。',
-        collocation: '高頻語塊：<b>a large water reservoir</b>（大型水庫）',
-        clozeZh: '這座城市的主要「水庫」目前水位偏低。',
-        clozeEn: 'The city’s main ________ is running low on water.',
-        r1Tip: '掃描 res-er-voir，只把打破英語常規的法語字尾「-voir」釘進腦中！',
-        r2Tip: '用 serv（保存）串聯 preserve，聯想「專門保存大量水源的地方」。',
-        r3Tip: '調用「re + serv + 法語特例字尾 oir」，3 秒內在腦中拼出來！'
-      },
-      repository: {
-        word: 'repository',
-        syllables: 're-pos-i-to-ry',
-        specialHtml: 're-pos-i-to-ry <span style="font-size:0.85rem;color:var(--success);font-weight:700;">（常規乖乖牌）</span>',
-        specialNote: '完全符合多音節拼讀常規，零特例負擔',
-        meaning: '儲存庫、知識庫',
-        structureTitle: '原型字根網絡錨點',
-        structureBody: '<b>re-</b>（放回）＋ <b>posit</b>（放置）＋ <b>-ory</b>（場所）↔ 串聯 <b>deposit</b>（存款）、<b>position</b>（位置）。',
-        collocation: '高頻語塊：<b>a code repository</b>（程式碼儲存庫）',
-        clozeZh: '工程師把所有檔案上傳到同一個「儲存庫」。',
-        clozeEn: 'Engineers upload all files to the same ________.',
-        r1Tip: '這字沒有拼讀陷阱！唸一遍 re-pos-i-to-ry 確認音節切分即可放行。',
-        r2Tip: '以核心字根 posit（放置）為中心，掛載到熟悉的 deposit 與 position 上。',
-        r3Tip: '用積木組裝推導：re（放回）＋ posit（放）＋ ory（場所）。'
-      },
-      island: {
-        word: 'island',
-        syllables: 'is-land',
-        specialHtml: 'i<span class="hl-circle">s</span>-land',
-        specialNote: '字母 s 不發音（唸作 /ˈaɪ.lənd/）',
-        meaning: '島嶼',
-        structureTitle: '不可拆詞幹（畫面＋語塊路徑）',
-        structureBody: '本字為基礎詞幹，<b>不硬拆字根</b>！直接想像被藍色海水包圍的綠色陸地。',
-        collocation: '高頻語塊：<b>a deserted island</b>（荒島）、<b>island nation</b>（島國）',
-        clozeZh: '台灣是一座四面環海的美麗「島嶼」。',
-        clozeEn: 'Taiwan is a beautiful ________ surrounded by the sea.',
-        r1Tip: '一眼抓住唯一陷阱：不發音的「s」，其他字母照發音走，立刻翻頁！',
-        r2Tip: '放棄拆字！用「荒島（deserted island）」的畫面停留 2 秒完成雙重編碼。',
-        r3Tip: '唸出 eye-land，記得在 i 和 land 中間補上那顆「不發音的 s」！'
-      },
-      deposit: {
-        word: 'deposit',
-        syllables: 'de-pos-it',
-        specialHtml: 'de-pos-it <span style="font-size:0.85rem;color:var(--success);font-weight:700;">（常規乖乖牌）</span>',
-        specialNote: '完全符合常規音形對應，會唸就會拼',
-        meaning: '存款、押金、沉積物',
-        structureTitle: '原型字根網絡錨點',
-        structureBody: '<b>de-</b>（往下）＋ <b>posit</b>（放置）＝ 往下放 → 存錢、付押金、泥沙沉積。↔ 串聯 <b>repository</b>。',
-        collocation: '高頻語塊：<b>pay a deposit</b>（付押金）、<b>bank deposit</b>（銀行存款）',
-        clozeZh: '租屋簽約時需要先付兩個月的「押金」。',
-        clozeEn: 'You need to pay a two-month ________ when signing the lease.',
-        r1Tip: '完全常規拼讀 de-pos-it，3 秒確認音節與核心意思即可通過！',
-        r2Tip: '記住「往下放（de + posit）」的核心動作，就能同時看懂存款、押金與沉積。',
-        r3Tip: '依音節 de-pos-it 直接推導，並搭配動詞 pay a ________ 驗證。'
-      }
-    };
-
-    let scanInterval = null;
-
-    function stopScanTimer() {
-      if (scanInterval) {
-        clearInterval(scanInterval);
-        scanInterval = null;
-      }
-      state.scan.running = false;
-    }
-
-    function resetScanTimer(autoStart = false) {
-      stopScanTimer();
-      const maxT = SCAN_ROUND_TIME[state.scan.round];
-      state.scan.maxTime = maxT;
-      state.scan.timeLeft = maxT;
-      state.scan.timedOut = false;
-      state.scan.revealed = false;
-      if (autoStart) startScanTimer();
-      render();
-    }
-
-    function startScanTimer() {
-      if (state.scan.running) return;
-      if (state.scan.timeLeft <= 0) {
-        state.scan.timeLeft = state.scan.maxTime;
-        state.scan.timedOut = false;
-      }
-      state.scan.running = true;
-      scanInterval = setInterval(() => {
-        state.scan.timeLeft = Math.max(0, +(state.scan.timeLeft - 0.1).toFixed(1));
-        if (state.scan.timeLeft <= 0) {
-          stopScanTimer();
-          state.scan.timedOut = true;
-        }
-        renderScanTimerOnly();
-      }, 100);
-      render();
-    }
-
-    function renderScanTimerOnly() {
-      const { timeLeft, maxTime, timedOut } = state.scan;
-      const pct = Math.max(0, (timeLeft / maxTime) * 100);
-      const bar = document.getElementById('scan-timer-bar');
-      const txt = document.getElementById('scan-timer-text');
-      const alertBox = document.getElementById('scan-timeout-alert');
-      if (bar) {
-        bar.setAttribute('width', (200 * pct / 100).toFixed(1));
-        bar.setAttribute('fill', timedOut ? '#DC2626' : (pct < 35 ? '#EAB308' : '#F97316'));
-      }
-      if (txt) txt.textContent = timeLeft.toFixed(1) + 's';
-      if (alertBox) alertBox.classList.toggle('show', timedOut);
-    }
-
-    function nextScanWord() {
-      const idx = SCAN_ORDER.indexOf(state.scan.word);
-      state.scan.word = SCAN_ORDER[(idx + 1) % SCAN_ORDER.length];
-      resetScanTimer(false);
-    }
-
-    function renderScanTab() {
-      const { round, word, revealed, stubborn } = state.scan;
-      const w = SCAN_WORDS[word];
-
-      // Overview highlight
-      [1, 2, 3].forEach(r => {
-        const el = document.getElementById('scan-ov-' + r);
-        if (el) el.classList.toggle('active-round', r === round);
-      });
-
-      // Controls active state
-      document.querySelectorAll('#scan-round-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', Number(b.dataset.round) === round);
-      });
-      document.querySelectorAll('#scan-word-btns .chip-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.word === word);
-      });
-
-      // Status badge
-      const roundLabels = {
-        1: '第一輪｜音形掃描與分流（上限 5 秒）',
-        2: '第二輪｜結構串聯與語境掛鉤（上限 8 秒）',
-        3: '第三輪｜遮蔽推導與驗證（上限 5 秒）'
-      };
-      document.getElementById('scan-round-badge').textContent = roundLabels[round];
-      renderScanTimerOnly();
-
-      // Zones styling
-      const z1 = document.getElementById('scan-zone-1');
-      const z2 = document.getElementById('scan-zone-2');
-      const z3 = document.getElementById('scan-zone-3');
-
-      z1.classList.toggle('focus-active', round === 1);
-      z2.classList.toggle('focus-active', round === 2);
-      z3.classList.toggle('focus-active', round === 3);
-
-      z2.classList.toggle('scan-blur', round === 1 || (round === 3 && !revealed));
-      z3.classList.toggle('scan-blur', round === 1);
-
-      const z3MaskTxt = document.getElementById('scan-zone-3-mask-txt');
-      if (z3MaskTxt) z3MaskTxt.textContent = '第一輪眼睛先略過長例句';
-
-      // Zone 1 Content
-      if (round === 3 && !revealed) {
-        document.getElementById('scan-zone-1-content').innerHTML = `
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-            <div class="masked-word-box">🔒 英文拼法已遮蔽（請在腦中推導）</div>
-            <span class="word-meaning" style="font-size:1.25rem; color:var(--text-main);">核心中文義：${w.meaning}</span>
-          </div>
-        `;
-      } else {
-        document.getElementById('scan-zone-1-content').innerHTML = `
-          <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px;">
-            <div class="scan-word-display">${w.specialHtml}</div>
-            <span class="word-meaning" style="font-size:1.15rem;">${w.meaning}</span>
-          </div>
-          <div style="margin-top:6px; font-size:0.88rem; color:var(--text-sub);">
-            <strong>音節切分：</strong>${w.syllables} ｜ <strong>特例備註：</strong>${w.specialNote}
-          </div>
-        `;
-      }
-
-      // Zone 2 Content
-      document.getElementById('scan-zone-2-content').innerHTML = `
-        <div style="font-size:0.84rem; font-weight:800; color:var(--accent); margin-bottom:4px;">${w.structureTitle}</div>
-        <div style="font-size:0.94rem; margin-bottom:6px;">${w.structureBody}</div>
-        <div style="font-size:0.9rem; color:var(--text-sub);">${w.collocation}</div>
-      `;
-
-      // Zone 3 Content
-      let r3Actions = '';
-      if (round === 3) {
-        if (!revealed) {
-          r3Actions = `<div style="margin-top:12px;"><button type="button" class="primary-btn" id="scan-reveal-btn">👁️ 揭曉拼法驗證</button></div>`;
-        } else {
-          r3Actions = `
-            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
-              <button type="button" class="primary-btn" style="background:var(--success);" id="scan-pass-btn">✅ 3秒內推出（過關）</button>
-              <button type="button" class="secondary-btn" style="border-color:var(--accent); color:var(--accent);" id="scan-mark-btn">📌 卡住了（打勾 ✓ 列入頑固詞）</button>
-            </div>
-          `;
-        }
-      }
-
-      document.getElementById('scan-zone-3-content').innerHTML = `
-        <div style="font-size:0.84rem; font-weight:800; color:var(--text-sub); margin-bottom:4px;">情境挖空提取驗證</div>
-        <div style="font-size:0.94rem; font-weight:700; margin-bottom:4px;">${w.clozeZh}</div>
-        <div style="font-size:1rem; font-family:var(--font-mono); color:var(--text-main);">${w.clozeEn}</div>
-        ${r3Actions}
-      `;
-
-      // Bind dynamic Round 3 buttons
-      const revBtn = document.getElementById('scan-reveal-btn');
-      if (revBtn) {
-        revBtn.addEventListener('click', () => {
-          stopScanTimer();
-          state.scan.revealed = true;
-          render();
-        });
-      }
-      const passBtn = document.getElementById('scan-pass-btn');
-      if (passBtn) {
-        passBtn.addEventListener('click', () => {
-          state.scan.stubborn = state.scan.stubborn.filter(item => item !== word);
-          nextScanWord();
-        });
-      }
-      const markBtn = document.getElementById('scan-mark-btn');
-      if (markBtn) {
-        markBtn.addEventListener('click', () => {
-          if (!state.scan.stubborn.includes(word)) {
-            state.scan.stubborn.push(word);
-          }
-          nextScanWord();
-        });
-      }
-
-      // Brain Directive
-      const tipKey = round === 1 ? 'r1Tip' : (round === 2 ? 'r2Tip' : 'r3Tip');
-      document.getElementById('scan-brain-directive').textContent = w[tipKey];
-
-      // Stubborn List
-      const stubWrap = document.getElementById('scan-stubborn-list');
-      if (stubborn.length === 0) {
-        stubWrap.innerHTML = `<span style="font-size:0.88rem; color:var(--text-sub);">目前尚無打勾頑固詞（切換至「第三輪」測試並標記卡住的單字）</span>`;
-      } else {
-        stubWrap.innerHTML = stubborn.map(sw => `
-          <button type="button" class="stubborn-chip" data-stub="${sw}">✓ ${sw}</button>
-        `).join('');
-        stubWrap.querySelectorAll('.stubborn-chip').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.scan.word = btn.dataset.stub;
-            state.scan.round = 3;
-            resetScanTimer(false);
-          });
-        });
-      }
-    }
-
-    // Hook Tab 4 into main render pipeline
-    renderHooks.push(renderScanTab);
-
-    // Tab 4 Static Event Bindings
-    document.querySelectorAll('#scan-round-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.scan.round = Number(btn.dataset.round);
-        resetScanTimer(false);
-      });
-    });
-
-    document.querySelectorAll('#scan-word-btns .chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.scan.word = btn.dataset.word;
-        resetScanTimer(false);
-      });
-    });
-
-    document.getElementById('scan-start-btn').addEventListener('click', () => startScanTimer());
-    document.getElementById('scan-pause-btn').addEventListener('click', () => {
-      stopScanTimer();
-      render();
-    });
-    document.getElementById('scan-next-btn').addEventListener('click', () => nextScanWord());
-    document.getElementById('scan-force-next-btn').addEventListener('click', () => nextScanWord());
-
-    // Initial Tab 4 Render
-    renderScanTab();
   </script>
-  <!-- === [補丁：回到教材總目錄懸浮按鈕] === -->
-<style>
-  .dishan-back-home {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    z-index: 9999;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background: rgba(27, 31, 38, 0.92);
-    color: #FAF8F5;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-    transition: all 0.2s ease;
-  }
-  .dishan-back-home:hover {
-    border-color: #F97316;
-    color: #FEF08A;
-    transform: translateY(-2px);
-  }
-</style>
-<a href="./index.html" class="dishan-back-home">← 回到教材總目錄</a>
 </body>
 </html>
