@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜別把「導航指令」當成「真地圖」</title>
+  <meta name="lesson-title" content="別把「導航指令」當成「真地圖」">
+  <meta name="lesson-category" content="底層理論">
+  <meta name="lesson-summary" content="透過路況沙盒與圓滾動幾何實戰，破解看懂詳解卻解不出變形題的學習盲點，學會用策略卡檢視步驟銜接。">
+  <meta name="lesson-tags" content="導航與地圖,一鍵巨集,策略卡系統">
+  <meta name="lesson-type" content="互動沙盒">
+  <style>
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --bg-panel-soft: #222731;
+      --card-bg: #FAF8F5;
+      --card-surface: #FFFFFF;
+      --card-border: #E5E2DC;
+      --dark-border: rgba(255, 255, 255, 0.1);
+      --text-main: #18181B;
+      --text-muted: #4B5563;
+      --text-light: #F4F4F5;
+      --text-subtle-dark: #A1A1AA;
+
+      --accent-orange: #F97316;
+      --accent-orange-dark: #EA580C;
+      --accent-orange-soft: #FFF7ED;
+      --highlight-yellow: #FEF08A;
+      --highlight-yellow-border: #EAB308;
+
+      --status-green: #10B981;
+      --status-green-bg: #ECFDF5;
+      --status-amber: #F59E0B;
+      --status-amber-bg: #FFFBEB;
+      --status-red: #EF4444;
+      --status-red-bg: #FEF2F2;
+      --status-indigo: #6366F1;
+      --status-indigo-bg: #EEF2FF;
+
+      --radius-card: 18px;
+      --radius-inner: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.14);
+      --shadow-soft: 0 4px 14px rgba(24, 24, 27, 0.06);
+      --transition-smooth: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 16% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 86% 10%, rgba(249, 115, 22, 0.12) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 84px;
+    }
+
+    /* ==================== 頂部 Hero 區 ==================== */
+    .hero {
+      padding: 12px 4px 28px;
+      color: var(--text-light);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(249, 115, 22, 0.42);
+      color: #FDBA74;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 10px var(--accent-orange);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.55rem, 3.8vw, 2.25rem);
+      line-height: 1.32;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+    }
+
+    .hero h1 .accent-text {
+      color: #FB923C;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.96rem, 2vw, 1.06rem);
+      color: #D4D4D8;
+      max-width: 800px;
+      line-height: 1.75;
+    }
+
+    .mark-yellow {
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* ==================== 分頁導覽列 ==================== */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(27, 31, 38, 0.88);
+      border: 1px solid var(--dark-border);
+      padding: 10px;
+      border-radius: 16px;
+      margin-bottom: 28px;
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn {
+      min-height: 50px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #D4D4D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.35;
+      transition: all var(--transition-smooth);
+      border: 1px solid transparent;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.34);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFadeIn 0.28s ease-out;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== 通用卡片與高留白排版 ==================== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+    }
+
+    .dark-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+      color: var(--text-light);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange);
+      border: 1px solid #FED7AA;
+    }
+
+    .dark-stage-card .section-icon {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.35);
+      color: #FB923C;
+    }
+
+    .section-head h2 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .section-head p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .dark-stage-card .section-head p {
+      color: var(--text-subtle-dark);
+    }
+
+    .svg-icon {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .control-link-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--highlight-yellow-border);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .model-footnote {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      text-align: right;
+    }
+
+    .dark-stage-card .model-footnote {
+      color: var(--text-subtle-dark);
+    }
+
+    /* ==================== 分頁 1：實景沙盒與控制台 ==================== */
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stage-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F4F4F5;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--status-green);
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-dark {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-smooth);
+    }
+
+    .btn-dark:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-accent {
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-smooth);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-orange-dark);
+    }
+
+    .svg-scroll-shell {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      background: #13171D;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .svg-scroll-shell svg {
+      display: block;
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--text-subtle-dark);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .mode-btn-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      transition: all var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .choice-btn:hover {
+      border-color: #CBD5E1;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn.is-active {
+      background: var(--accent-orange-soft);
+      border-color: var(--accent-orange);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.14);
+    }
+
+    .choice-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .choice-sub {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .scenario-btn {
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      transition: all var(--transition-smooth);
+    }
+
+    .scenario-btn:hover {
+      border-color: #CBD5E1;
+    }
+
+    .scenario-btn.is-active {
+      background: #18181B;
+      border-color: #18181B;
+      color: #FFFFFF;
+    }
+
+    .scenario-btn .sc-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent-orange);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .scenario-btn.is-active .sc-tag {
+      color: #FDBA74;
+    }
+
+    .scenario-btn .sc-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+      display: block;
+    }
+
+    /* 儀表板 */
+    .meter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .meter-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: #E4E4E7;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .diag-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      border-left: 5px solid var(--accent-orange);
+    }
+
+    /* ==================== CSS Grid 防裁切手風琴 ==================== */
+    .accordion-item {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color var(--transition-smooth);
+    }
+
+    .accordion-item.is-open {
+      border-color: var(--accent-orange);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      padding: 16px 18px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .accordion-chevron {
+      width: 18px;
+      height: 18px;
+      transition: transform var(--transition-smooth);
+      flex-shrink: 0;
+    }
+
+    .accordion-item.is-open .accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--accent-orange);
+    }
+
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+
+    .accordion-item.is-open .accordion-body {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-content {
+      padding: 0 18px 18px;
+      border-top: 1px dashed #E4E4E7;
+      padding-top: 14px;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ==================== 分頁 2：巨集與對比卡 ==================== */
+    .macro-banner {
+      background: #18181B;
+      color: #F4F4F5;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .macro-keys {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .key-cap {
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #E4E4E7;
+    }
+
+    .key-cap.is-macro {
+      background: var(--accent-orange);
+      border-color: #FDBA74;
+      color: #FFFFFF;
+      padding: 5px 12px;
+    }
+
+    .vs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .vs-box {
+      border-radius: 14px;
+      padding: 20px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-surface);
+    }
+
+    .vs-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+
+    .vs-tag.explicit { background: #FEF2F2; color: #991B1B; }
+    .vs-tag.implicit { background: #EEF2FF; color: #3730A3; }
+
+    .vs-box h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .vs-box p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .common-alert {
+      background: var(--highlight-yellow);
+      border: 1.5px solid var(--highlight-yellow-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      line-height: 1.7;
+    }
+
+    .concept-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 比較表 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.9rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      background: #F4F2EE;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .compare-table tbody tr {
+      background: var(--card-surface);
+      cursor: pointer;
+      transition: background-color var(--transition-smooth);
+    }
+
+    .compare-table tbody tr:hover {
+      background: #FFF7ED;
+    }
+
+    .compare-table tbody tr.is-focus {
+      background: #FFF7ED;
+      box-shadow: inset 4px 0 0 var(--accent-orange);
+    }
+
+    /* ==================== 分頁 3：策略卡系統與圓滾動幾何 ==================== */
+    .dual-usage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .usage-card {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .usage-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange-dark);
+      margin-bottom: 8px;
+    }
+
+    .usage-card h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .usage-card p {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .zoom-demo-box {
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1.5px dashed #FDBA74;
+      background: #FFFBF5;
+      padding: 12px 14px;
+    }
+
+    .geo-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .geo-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .geo-slider-wrap label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #E4E4E7;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+    }
+
+    .strategy-step-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .strategy-step-btn {
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      color: #F4F4F5;
+      transition: all var(--transition-smooth);
+    }
+
+    .strategy-step-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    .strategy-step-btn.is-active {
+      background: rgba(249, 115, 22, 0.18);
+      border-color: var(--accent-orange);
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.18);
+    }
+
+    .step-zone-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #FDBA74;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 0.86rem;
+      color: #D4D4D8;
+      line-height: 1.55;
+      display: block;
+    }
+
+    .geo-detail-panel {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.93rem;
+      color: #F4F4F5;
+      line-height: 1.72;
+    }
+
+    .geo-detail-panel strong {
+      color: #FDBA74;
+    }
+
+    /* ==================== 分頁 4：檢核測驗 ==================== */
+    .quiz-progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: #E4E4E7;
+      overflow: hidden;
+      margin: 10px 0 22px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-orange);
+      transition: width 0.3s ease;
+    }
+
+    .quiz-card {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-q {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #FAF8F5;
+      border: 1.5px solid var(--card-border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all var(--transition-smooth);
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--accent-orange);
+      background: var(--accent-orange-soft);
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--status-green-bg);
+      border-color: var(--status-green);
+      color: #065F46;
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--status-red-bg);
+      border-color: var(--status-red);
+      color: #991B1B;
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .quiz-feedback.is-show {
+      display: block;
+      animation: panelFadeIn 0.22s ease;
+    }
+
+    .jump-sandbox-btn {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .jump-sandbox-btn:hover {
+      background: var(--accent-orange-dark);
+    }
+
+    /* ==================== 左下角懸浮返回鈕與頁尾 ==================== */
+    .floating-home-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 24, 27, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: all var(--transition-smooth);
+    }
+
+    .floating-home-btn:hover {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      transform: translateY(-2px);
+    }
+
+    .site-footer {
+      margin-top: 32px;
+      padding: 20px 12px 8px;
+      text-align: center;
+      color: #A1A1AA;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .site-footer strong {
+      color: #F4F4F5;
+    }
+
+    @media (max-width: 860px) {
+      .tab-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sandbox-grid,
+      .vs-grid,
+      .dual-usage-grid,
+      .strategy-step-grid {
+        grid-template-columns: 1fr;
+      }
+      .mobile-scroll-hint {
+        display: block;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-container {
+        padding: 16px 14px 80px;
+      }
+      .card, .dark-stage-card {
+        padding: 18px 16px;
+      }
+      .scenario-grid {
+        grid-template-columns: 1fr;
+      }
+      .control-link-hint {
+        margin-left: 0;
+        margin-top: 6px;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜互動概念沙盒</span>
+      </div>
+      <h1>別把「<span class="accent-text">導航指令</span>」當成「真地圖」：破解看懂詳解卻解不出變形題的學習盲點</h1>
+      <p class="hero-lead">
+        真正的理解不是把步驟打包硬記，而是看清每一步的「<span class="mark-yellow">條件線索、岔路選擇與限制條件</span>」，讓解題銜接不再出現斷層。
+      </p>
+    </header>
+
+    <nav class="tab-nav" role="tablist" aria-label="導航指令與真地圖互動分頁">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-1" id="tab-1" data-tab="panel-1">
+        1. 三種地圖路況沙盒
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2" data-tab="panel-2">
+        2. 一鍵巨集與卡關原因
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-3" id="tab-3" data-tab="panel-3">
+        3. 策略卡與圓滾動實戰
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-4" id="tab-4" data-tab="panel-4">
+        4. 學習盲點診斷檢核
+      </button>
+      <!-- === [NAV_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <!-- ======================================================================
+           分頁 1：實景互動沙盒（3 學習模式 × 4 考場情境變因）
+           ====================================================================== -->
+      <section class="tab-panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+        <div class="dark-stage-card">
+          <div class="stage-topbar">
+            <div class="stage-status-pill" id="stage-status-pill">
+              <span class="status-dot" id="stage-status-dot"></span>
+              <span id="stage-status-text">模式一：單線語音導航 × 常規原題</span>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn-dark" id="btn-toggle-play">⏸ 暫停動畫</button>
+              <button type="button" class="btn-dark" id="btn-restart-car">↺ 重新發車</button>
+            </div>
+          </div>
+
+          <div class="svg-scroll-shell">
+            <svg id="road-sandbox-svg" viewBox="0 0 1040 420" role="img" aria-label="三種學習模式對應考場路況之向量動畫沙盒">
+              <defs>
+                <pattern id="roadGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+                </pattern>
+                <filter id="glowOrange" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                </filter>
+              </defs>
+
+              <rect width="1040" height="420" fill="#13171D"/>
+              <rect width="1040" height="420" fill="url(#roadGrid)"/>
+
+              <!-- 起點與終點地標 -->
+              <g id="landmark-start" transform="translate(86, 220)">
+                <circle r="30" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5"/>
+                <text y="-3" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">起點</text>
+                <text y="14" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700">題目條件</text>
+              </g>
+              <g id="landmark-end" transform="translate(954, 220)">
+                <circle r="32" fill="#1E293B" stroke="#10B981" stroke-width="2.5"/>
+                <text y="-3" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">終點</text>
+                <text y="14" text-anchor="middle" fill="#A7F3D0" font-size="11" font-weight="700">正確答案</text>
+              </g>
+
+              <!-- 道路層：上方新高架橋（僅情境 C 啟用） -->
+              <g id="layer-expressway" opacity="0.12">
+                <path id="path-expressway" d="M 116 220 L 290 220 C 350 220, 370 96, 450 96 L 680 96 C 750 96, 780 220, 845 220 L 922 220"
+                      fill="none" stroke="#10B981" stroke-width="14" stroke-linecap="round"/>
+                <path d="M 116 220 L 290 220 C 350 220, 370 96, 450 96 L 680 96 C 750 96, 780 220, 845 220 L 922 220"
+                      fill="none" stroke="#ECFDF5" stroke-width="2" stroke-dasharray="10 10" opacity="0.7"/>
+                <g transform="translate(565, 68)">
+                  <rect x="-82" y="-15" width="164" height="26" rx="13" fill="#064E3B" stroke="#10B981" stroke-width="1.5"/>
+                  <text y="2" text-anchor="middle" fill="#A7F3D0" font-size="12" font-weight="800">新高架橋（更優解法）</text>
+                </g>
+              </g>
+
+              <!-- 道路層：下方替代道路（模式二、模式三可見） -->
+              <g id="layer-alt-road" opacity="0.14">
+                <path id="path-alt" d="M 116 220 L 290 220 C 355 220, 375 338, 450 338 L 690 338 C 760 338, 780 220, 845 220 L 922 220"
+                      fill="none" stroke="#64748B" stroke-width="14" stroke-linecap="round"/>
+                <path d="M 116 220 L 290 220 C 355 220, 375 338, 450 338 L 690 338 C 760 338, 780 220, 845 220 L 922 220"
+                      fill="none" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="8 10" opacity="0.55"/>
+                <g transform="translate(570, 370)">
+                  <rect x="-78" y="-14" width="156" height="24" rx="12" fill="#1E293B" stroke="#64748B" stroke-width="1.2"/>
+                  <text y="2" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="700">替代岔路（備用解法）</text>
+                </g>
+              </g>
+
+              <!-- 道路層：中央主幹道 -->
+              <g id="layer-main-road">
+                <path id="path-main" d="M 116 220 L 922 220" fill="none" stroke="#475569" stroke-width="18" stroke-linecap="round"/>
+                <path id="path-main-dash" d="M 116 220 L 922 220" fill="none" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="12 12" opacity="0.45"/>
+                <text x="520" y="252" text-anchor="middle" fill="#94A3B8" font-size="12" font-weight="700">主幹道（原本熟悉的解題步驟）</text>
+              </g>
+
+              <!-- 決策岔路口標記 -->
+              <g id="junction-marker" transform="translate(290, 220)">
+                <circle r="11" fill="#18181B" stroke="#F97316" stroke-width="2.5"/>
+                <text y="-20" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="800">關鍵岔路口</text>
+              </g>
+
+              <!-- 情境 A：原路段移除蓋新大樓（死胡同） -->
+              <g id="scene-deadend" style="display:none">
+                <rect x="495" y="162" width="136" height="94" rx="8" fill="#334155" stroke="#F87171" stroke-width="2"/>
+                <rect x="513" y="178" width="20" height="16" rx="2" fill="#94A3B8" opacity="0.6"/>
+                <rect x="543" y="178" width="20" height="16" rx="2" fill="#94A3B8" opacity="0.6"/>
+                <rect x="573" y="178" width="20" height="16" rx="2" fill="#94A3B8" opacity="0.6"/>
+                <rect x="513" y="204" width="20" height="16" rx="2" fill="#94A3B8" opacity="0.6"/>
+                <rect x="543" y="204" width="20" height="16" rx="2" fill="#94A3B8" opacity="0.6"/>
+                <rect x="573" y="204" width="20" height="16" rx="2" fill="#94A3B8" opacity="0.6"/>
+                <rect x="545" y="232" width="36" height="24" rx="2" fill="#1E293B"/>
+                <g transform="translate(563, 142)">
+                  <rect x="-86" y="-14" width="172" height="24" rx="12" fill="#7F1D1D" stroke="#FCA5A5" stroke-width="1.2"/>
+                  <text y="2" text-anchor="middle" fill="#FEF2F2" font-size="11.5" font-weight="800">原路段移除・蓋起新大樓</text>
+                </g>
+              </g>
+
+              <!-- 情境 B：主幹道嚴重壅塞 -->
+              <g id="scene-jam" style="display:none">
+                <rect x="425" y="210" width="250" height="20" rx="10" fill="rgba(239,68,68,0.28)" stroke="#EF4444" stroke-width="1.5"/>
+                <rect x="445" y="214" width="26" height="12" rx="4" fill="#94A3B8"/>
+                <rect x="488" y="214" width="26" height="12" rx="4" fill="#64748B"/>
+                <rect x="532" y="214" width="26" height="12" rx="4" fill="#94A3B8"/>
+                <rect x="576" y="214" width="26" height="12" rx="4" fill="#64748B"/>
+                <rect x="620" y="214" width="26" height="12" rx="4" fill="#94A3B8"/>
+                <g transform="translate(550, 184)">
+                  <rect x="-78" y="-14" width="156" height="24" rx="12" fill="#78350F" stroke="#FBBF24" stroke-width="1.2"/>
+                  <text y="2" text-anchor="middle" fill="#FEF3C7" font-size="11.5" font-weight="800">主幹道嚴重壅塞（費時費力）</text>
+                </g>
+              </g>
+
+              <!-- 模式三即時路況雷達提示牌 -->
+              <g id="scene-radar-badge" style="display:none" transform="translate(290, 145)">
+                <rect x="-92" y="-16" width="184" height="30" rx="15" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+                <text id="radar-badge-text" y="3" text-anchor="middle" fill="#7DD3FC" font-size="11.5" font-weight="800">即時偵測：切入最佳路徑</text>
+              </g>
+
+              <!-- 主角車輛 -->
+              <g id="hero-car" transform="translate(116, 220)">
+                <rect x="-22" y="-12" width="44" height="24" rx="8" fill="#F97316" stroke="#FFFFFF" stroke-width="2" filter="url(#glowOrange)"/>
+                <rect x="4" y="-8" width="11" height="16" rx="3" fill="#FFEDD5"/>
+                <circle cx="24" cy="0" r="3" fill="#FEF08A"/>
+              </g>
+
+              <!-- 車輛上方即時氣泡 -->
+              <g id="car-bubble" transform="translate(116, 184)">
+                <rect x="-76" y="-15" width="152" height="24" rx="12" fill="#18181B" stroke="#F97316" stroke-width="1.4"/>
+                <text id="car-bubble-text" y="1" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">依固定步驟前進</text>
+              </g>
+            </svg>
+          </div>
+          <div class="mobile-scroll-hint">← 可左右滑動檢視完整路況沙盒 →</div>
+        </div>
+
+        <div class="sandbox-grid">
+          <!-- 左欄：實驗控制台 -->
+          <div class="card" style="margin-bottom:0">
+            <div class="section-head">
+              <div class="section-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+              </div>
+              <div>
+                <h2>
+                  實驗控制台
+                  <span class="control-link-hint">↑ 調整這裡的選項，會即時改變上方的路況動畫！</span>
+                </h2>
+                <p>交叉切換「學習模式」與「考場情境變因」，測試 12 種真實表現。</p>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">1. 選擇學習模式（你腦中的地圖長什麼樣？）</span>
+              <div class="mode-btn-list" role="radiogroup" aria-label="學習模式選擇">
+                <button type="button" class="choice-btn is-active" data-mode="mode1">
+                  <span>
+                    <span class="choice-title">模式一：單線語音導航</span>
+                    <span class="choice-sub">只記固定步驟序列，看不見其他岔路與路況。</span>
+                  </span>
+                  <span style="font-weight:800;color:var(--accent-orange)">單線</span>
+                </button>
+                <button type="button" class="choice-btn" data-mode="mode2">
+                  <span>
+                    <span class="choice-title">模式二：靜態平面地圖</span>
+                    <span class="choice-sub">看得到整張路網，但沒有標示哪條路塞車或最省力。</span>
+                  </span>
+                  <span style="font-weight:800;color:var(--status-indigo)">靜態</span>
+                </button>
+                <button type="button" class="choice-btn" data-mode="mode3">
+                  <span>
+                    <span class="choice-title">模式三：即時路況導航</span>
+                    <span class="choice-sub">同時掌握條件線索、岔路運算代價與更優新路線。</span>
+                  </span>
+                  <span style="font-weight:800;color:var(--status-green)">動態</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">2. 選擇考場情境變因（這張考卷出了什麼狀況？）</span>
+              <div class="scenario-grid" role="radiogroup" aria-label="考場情境變因選擇">
+                <button type="button" class="scenario-btn is-active" data-scenario="normal">
+                  <span class="sc-tag">基準情境</span>
+                  <span class="sc-name">常規原題（路況完全照舊）</span>
+                </button>
+                <button type="button" class="scenario-btn" data-scenario="deadend">
+                  <span class="sc-tag">情境 A｜題型變形</span>
+                  <span class="sc-name">原路段移除蓋新大樓（死胡同）</span>
+                </button>
+                <button type="button" class="scenario-btn" data-scenario="jam">
+                  <span class="sc-tag">情境 B｜計算繁瑣</span>
+                  <span class="sc-name">主幹道嚴重壅塞（費時費力）</span>
+                </button>
+                <button type="button" class="scenario-btn" data-scenario="express">
+                  <span class="sc-tag">情境 C｜條件巧解</span>
+                  <span class="sc-name">開通新高架橋（有更優路徑）</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右欄：即時連動儀表板 -->
+          <div class="card" style="margin-bottom:0">
+            <div class="section-head">
+              <div class="section-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+              </div>
+              <div>
+                <h2>考場即時效能儀表板</h2>
+                <p>隨左側控制台與上方動畫同步更新。</p>
+              </div>
+            </div>
+
+            <div class="meter-list">
+              <div>
+                <div class="meter-row-top">
+                  <span>變形題應變力</span>
+                  <span id="val-adapt">20%</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-adapt" style="width:20%;background:var(--status-red)"></div></div>
+              </div>
+              <div>
+                <div class="meter-row-top">
+                  <span>解題流暢度（時間效率）</span>
+                  <span id="val-flow">85%</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-flow" style="width:85%;background:var(--status-green)"></div></div>
+              </div>
+              <div>
+                <div class="meter-row-top">
+                  <span>考場腦力負擔（越低越穩）</span>
+                  <span id="val-load">35%</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-load" style="width:35%;background:var(--status-amber)"></div></div>
+              </div>
+            </div>
+
+            <div class="diag-box" id="sandbox-diagnosis"></div>
+            <div class="model-footnote">※ 此為示意模型</div>
+          </div>
+        </div>
+
+        <!-- 底部 Easy Read 解說卡 -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:14px">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            </div>
+            <div>
+              <h2 id="easy-read-title">目前狀態白話解讀</h2>
+              <p id="easy-read-summary"></p>
+            </div>
+          </div>
+
+          <div class="accordion-item" id="drawer-depth">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span class="accordion-left">
+                <span>展開深入說明：為什麼「看懂靜態地圖」還不夠？</span>
+              </span>
+              <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-body">
+              <div class="accordion-inner">
+                <div class="accordion-content">
+                  以三峽到墾丁的長途交通為例，就算打開電子地圖看見所有道路連線，這仍只是「靜態資訊」。真正要順利抵達，必須評估該走山線還是海線、哪裡正在塞車、有沒有更省時的高架道路，以及原路封閉時怎麼繞道。學科解題完全一樣：背下公式清單與重點整理只是靜態地圖，考場上真正決定成敗的，是能不能看懂題目條件、評估哪條解法代價最低，以及避開公式不適用的陷阱。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 2：為何「聽懂卻不會寫」？一鍵巨集與兩大卡關原因
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+            </div>
+            <div>
+              <h2>什麼是「巨集」？為什麼會害人聽懂卻不會寫？</h2>
+              <p>用電玩遊戲的概念，30 秒看懂「把解題步驟打包硬記」的真正風險。</p>
+            </div>
+          </div>
+
+          <div class="macro-banner">
+            <div style="flex:1;min-width:260px">
+              <strong style="color:#FDBA74;font-size:0.98rem;display:block;margin-bottom:6px">電玩裡的「一鍵巨集」是什麼？</strong>
+              <p style="font-size:0.92rem;color:#E4E4E7;line-height:1.68">
+                在電玩遊戲中，原本要輪番按下 10 個按鍵才能使出連招；設定「巨集」就是把這 10 個按鍵打包成一顆按鈕，按一下就照順序自動跑完。套在學習上，就是把一整段解題步驟打包成單一反射動作，跳過了中間每一步「為什麼這樣接」的思考。
+              </p>
+              <div class="macro-keys" aria-label="十個步驟打包成一顆巨集按鍵示意">
+                <span class="key-cap">鍵1</span>
+                <span class="key-cap">鍵2</span>
+                <span class="key-cap">鍵3</span>
+                <span class="key-cap">…</span>
+                <span class="key-cap">鍵10</span>
+                <span style="color:#FB923C;font-weight:900;padding:0 4px">➔ 打包成</span>
+                <span class="key-cap is-macro">一鍵連招（巨集）</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <div class="vs-box">
+              <span class="vs-tag explicit">顯性巨集</span>
+              <h3>把題型與口訣直接綁成反射動作</h3>
+              <p>將複雜觀念直接壓縮成速成口訣與固定套路，要求看到特定關鍵字就直接套用固定解法，省略了公式成立的前提與推導依據。</p>
+            </div>
+            <div class="vs-box">
+              <span class="vs-tag implicit">隱性巨集</span>
+              <h3>省略「怎麼從條件想到這一步」</h3>
+              <p>講解範例時直接寫出關鍵步驟，卻省略了「這一步是從題目哪個條件推導出來的」，讓學生看不出轉折依據，最後只能把整段範例原封不動硬記下來。</p>
+            </div>
+          </div>
+
+          <div class="common-alert">
+            <strong>共通影響比想像中更深遠：</strong>這兩種模式不只會讓中後段學生一遇變形題就卡關；<strong>就連吸收能力很強的前段學生</strong>，也可能因為在中學階段靠高效率記憶就能拿高分，直到進入大學或研究所、需要<strong>獨立完成推演與學習全新知識</strong>時，才突然發現自己缺乏拆解與銜接問題的能力。
+          </div>
+        </div>
+
+        <!-- 三層級互動對照表 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </div>
+            <div>
+              <h2>三種學習模式完整對照（點擊任一列高亮對焦）</h2>
+              <p>看出「背步驟」、「看靜態重點」與「動態決策地圖」在考場上的真實落差。</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table" id="mode-compare-table">
+              <thead>
+                <tr>
+                  <th>學習模式</th>
+                  <th>腦中儲存的東西</th>
+                  <th>看詳解／上課常見特徵</th>
+                  <th>遇到考題變形時的表現</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-focus" data-row="1">
+                  <td><strong>模式一：單線語音導航</strong></td>
+                  <td>單一路線的固定步驟序列</td>
+                  <td>只記「第一步做什麼、第二步做什麼」，略過選擇理由</td>
+                  <td>原路走不通時直接停在死胡同，無法自行繞路</td>
+                </tr>
+                <tr data-row="2">
+                  <td><strong>模式二：靜態平面地圖</strong></td>
+                  <td>完整的章節重點與公式清單</td>
+                  <td>背得出來定義與公式，但沒練過「什麼條件配哪個工具」</td>
+                  <td>想得到觀念卻容易挑到計算最繁瑣的路，費時費力</td>
+                </tr>
+                <tr data-row="3">
+                  <td><strong>模式三：即時路況導航</strong></td>
+                  <td>條件線索 ＋ 岔路代價比較 ＋ 限制條件</td>
+                  <td>每一步都能交代從哪個條件來、為何選這條不選另一條</td>
+                  <td>能主動避開死路與塞車，一眼挑出更省力的新高架橋</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2 張折疊概念卡 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <h2>另外兩個常被忽略的卡關來源（點擊展開舉例）</h2>
+              <p>除了步驟跳步，這兩件事也會讓初學者覺得題目像天書。</p>
+            </div>
+          </div>
+
+          <div class="concept-stack">
+            <div class="accordion-item is-open">
+              <button type="button" class="accordion-trigger" aria-expanded="true">
+                <span class="accordion-left">
+                  <svg class="svg-icon" style="color:var(--accent-orange)" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+                  <span>1. 符號還沒懂意思，就直接把數字塞進公式</span>
+                </span>
+                <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="accordion-body">
+                <div class="accordion-inner">
+                  <div class="accordion-content">
+                    例如物理的 <strong>F = ma</strong> 或三角函數 <strong>sin θ</strong>：如果還沒搞懂每個代號代表什麼實際意義與比例關係，就直接把題目數字往空格裡硬塞，公式就只是沒有意義的填空題。只要題目換個問法或少給一個已知數，整題就完全無從下手。
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span class="accordion-left">
+                  <svg class="svg-icon" style="color:var(--status-indigo)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                  <span>2. 多餘的腦內想像負擔，反而遮蔽直觀規律</span>
+                </span>
+                <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="accordion-body">
+                <div class="accordion-inner">
+                  <div class="accordion-content">
+                    例如學習「二次函數圖形平移（左加右減）」時，如果強迫學生在腦中憑空想像「把整個座標平面往反方向移動」來硬轉觀念，反而會耗費大量腦力、越想越暈。<strong>其實直接代入兩個具體數字點算一遍、重新畫新的圖，一眼就能看懂圖形為何會往右移。</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 3：《策略卡系統》與高中數學圓滾動相切實戰
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+        <!-- 策略卡系統兩種用法與概念縮放 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>
+            </div>
+            <div>
+              <h2>《策略卡系統》：專為檢視「步驟斷層與銜接度」設計的工具</h2>
+              <p>把原本藏在腦中的解題轉折攤在桌面上，支援兩種靈活的師生互動用法。</p>
+            </div>
+          </div>
+
+          <div class="dual-usage-grid">
+            <div class="usage-card">
+              <span class="usage-kicker">用法一｜學生展示 ➔ 老師精準調整銜接</span>
+              <h3>抓出「觀念貌似正確，答案卻錯」的斷點</h3>
+              <p>由學生先用卡片攤開自己的做題步驟，老師從旁觀察每個思考節點之間的銜接方式，直接針對卡住或跳步的地方做調整。面對「觀念好像都對，但最後算出來總是錯」的情境特別有效。</p>
+            </div>
+
+            <div class="usage-card">
+              <span class="usage-kicker">用法二｜老師演示 ➔ 指定卡牌「概念縮放」</span>
+              <h3>隨問題點自由展開，白板不雜亂</h3>
+              <p>老師演示做法時，學生可隨時指定某張卡牌展開說明，老師也能即時補上額外卡牌補充。沒問題的步驟保持收合，不讓草稿紙或黑白板因為過度補充而顯得雜亂。</p>
+
+              <div class="zoom-demo-box">
+                <div class="accordion-item" id="zoom-demo-card">
+                  <button type="button" class="accordion-trigger" aria-expanded="false" style="padding:11px 14px;font-size:0.9rem">
+                    <span class="accordion-left">
+                      <span style="background:var(--accent-orange);color:#FFF;font-size:0.74rem;padding:2px 8px;border-radius:999px">點擊縮放</span>
+                      <span>策略卡節點：移項變號</span>
+                    </span>
+                    <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="accordion-body">
+                    <div class="accordion-inner">
+                      <div class="accordion-content" style="font-size:0.87rem;padding:10px 14px 12px">
+                        <strong>展開補充卡：等號兩旁同步進行四則運算</strong><br>
+                        例如 <code>x + 3 = 10</code>，並非把 +3 憑空搬過等號，而是等號兩邊同時減 3，得到 <code>x = 10 - 3</code>。若學生這步沒問題就直接收合略過，整張解題版面始終保持乾淨清晰！
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 圓滾動相切幾何實戰畫布 -->
+        <div class="dark-stage-card">
+          <div class="geo-header-row">
+            <div>
+              <h2 style="font-size:1.2rem;font-weight:800;color:#FFFFFF">高中數學實戰：圓沿水平軸滾動相切，求直線截距</h2>
+              <p style="font-size:0.9rem;color:#A1A1AA;margin-top:4px">拖拉滾動進度或重播動畫，觀察圓心水平位移與 100% 精準相切的斜切線 L。</p>
+            </div>
+            <div class="geo-slider-wrap">
+              <label for="geo-roll-slider">滾動進度</label>
+              <input type="range" id="geo-roll-slider" min="0" max="100" value="100" aria-label="圓滾動進度滑桿">
+              <button type="button" class="btn-dark" id="btn-replay-roll">↺ 播放滾動</button>
+            </div>
+          </div>
+
+          <div class="svg-scroll-shell">
+            <svg id="geo-svg" viewBox="0 0 920 340" role="img" aria-label="圓沿水平軸滾動與斜切線精準相切之幾何示意圖">
+              <rect width="920" height="340" fill="#13171D"/>
+
+              <!-- 鉛直線檢查輔助線（過定點 P） -->
+              <g id="geo-vertical-check" opacity="0.35">
+                <line id="geo-vert-line" x1="660" y1="36" x2="660" y2="275" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5"/>
+                <text x="670" y="62" fill="#94A3B8" font-size="12" font-weight="700">鉛直線檢查（x = xₚ）</text>
+              </g>
+
+              <!-- 水平軸（m = 0 切線） -->
+              <line id="geo-axis" x1="80" y1="260" x2="840" y2="260" stroke="#64748B" stroke-width="2.5"/>
+              <text id="geo-axis-label" x="748" y="284" fill="#94A3B8" font-size="12.5" font-weight="700">水平軸（m = 0 切線）</text>
+
+              <!-- 原圓（虛線） -->
+              <circle id="geo-circle-orig" cx="210" cy="198" r="62" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="6 6"/>
+              <circle cx="210" cy="198" r="4" fill="#94A3B8"/>
+              <text x="210" y="182" text-anchor="middle" fill="#94A3B8" font-size="12.5" font-weight="700">原圓心 C</text>
+
+              <!-- 圓心水平位移虛線 -->
+              <line id="geo-center-shift" x1="210" y1="198" x2="470" y2="198" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 5"/>
+
+              <!-- 地面滾動距離高亮段 L = rθ -->
+              <line id="geo-ground-arc" x1="210" y1="260" x2="470" y2="260" stroke="#F97316" stroke-width="4.5" stroke-linecap="round"/>
+              <text id="geo-ground-label" x="340" y="286" text-anchor="middle" fill="#FDBA74" font-size="13" font-weight="800">滾動距離 ＝ 弧長 L = rθ</text>
+
+              <!-- 滾動後的新圓 C' -->
+              <circle id="geo-circle-new" cx="470" cy="198" r="62" fill="rgba(16,185,129,0.1)" stroke="#10B981" stroke-width="3"/>
+              <!-- 圓周上的追蹤輻條（視覺化無滑動滾動旋轉） -->
+              <line id="geo-spoke" x1="470" y1="198" x2="470" y2="260" stroke="#34D399" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle id="geo-center-new" cx="470" cy="198" r="4.5" fill="#10B981"/>
+              <text id="geo-center-new-label" x="470" y="182" text-anchor="middle" fill="#A7F3D0" font-size="13" font-weight="800">新圓心 C'</text>
+
+              <!-- 垂直半徑 d(C', L) = r 與直角符號（由 JS 精準計算座標） -->
+              <g id="geo-dist-group">
+                <line id="geo-dist-line" x1="470" y1="198" x2="505" y2="147" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <path id="geo-right-angle" d="" fill="none" stroke="#38BDF8" stroke-width="1.8"/>
+                <circle id="geo-tangent-pt" cx="505" cy="147" r="4.5" fill="#FEF08A" stroke="#18181B" stroke-width="1.5"/>
+                <text id="geo-dist-label" x="516" y="138" fill="#7DD3FC" font-size="12.5" font-weight="800">d(C', L) = r（垂直相切）</text>
+              </g>
+
+              <!-- 精準斜切線 L（由 JS 精準計算切點 T 並延伸） -->
+              <line id="geo-tangent-line" x1="330" y1="45" x2="710" y2="292" stroke="#FEF08A" stroke-width="3" stroke-linecap="round"/>
+              <text id="geo-tangent-label" x="395" y="76" fill="#FEF08A" font-size="13.5" font-weight="800">斜切線 L（負斜率）</text>
+
+              <!-- 水平軸上的定點 P -->
+              <circle id="geo-point-p" cx="660" cy="260" r="6" fill="#F97316" stroke="#FFFFFF" stroke-width="2"/>
+              <text x="660" y="286" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">定點 P</text>
+            </svg>
+          </div>
+          <div class="mobile-scroll-hint">← 可左右滑動檢視完整幾何圖形 →</div>
+
+          <div style="margin-top:20px;display:flex;align-items:center;flex-wrap:wrap;gap:8px">
+            <strong style="font-size:1rem;color:#FFFFFF">策略卡步驟控制台</strong>
+            <span class="control-link-hint">↑ 點擊下方 4 張策略卡，同步高亮上方幾何圖形與對應算式！</span>
+          </div>
+
+          <div class="strategy-step-grid" role="tablist" aria-label="圓滾動問題策略卡四步驟">
+            <button type="button" class="strategy-step-btn is-active" data-geostep="1">
+              <span class="step-zone-tag">【左側｜條件與推理線索】</span>
+              <span class="step-title">1. 定義確認與新圓心 C'</span>
+              <span class="step-desc">確認 θ（角度）與 rad（弧度單位）定義，由無滑動滾動推出水平位移 L = rθ。</span>
+            </button>
+            <button type="button" class="strategy-step-btn" data-geostep="2">
+              <span class="step-zone-tag">【右側｜目標倒推】</span>
+              <span class="step-title">2. 確認每一步都不是白算</span>
+              <span class="step-desc">求 y 截距 ➔ 需直線方程式 ➔ 已知定點 P，只缺斜率 m ➔ 所以才需要新圓心 C'。</span>
+            </button>
+            <button type="button" class="strategy-step-btn" data-geostep="3">
+              <span class="step-zone-tag">【中央｜分支岔路選擇】</span>
+              <span class="step-title">3. 兩條相切路徑的代價權衡</span>
+              <span class="step-desc">比較路徑 A（點到直線距離 d = r）與路徑 B（聯立判別式 Δ = 0），看懂為何選 A。</span>
+            </button>
+            <button type="button" class="strategy-step-btn" data-geostep="4">
+              <span class="step-zone-tag">【中央｜條件限制與雙解核對】</span>
+              <span class="step-title">4. 鉛直線檢查與 m = 0 圖形核對</span>
+              <span class="step-desc">檢查點斜式漏掉鉛直線的風險，並直接在圖上指認 m = 0 就是水平軸本身。</span>
+            </button>
+          </div>
+
+          <div class="geo-detail-panel" id="geo-detail-panel" aria-live="polite"></div>
+        </div>
+        <!-- === [PANEL_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 4：學習盲點診斷檢核（可一鍵跳回沙盒驗證）
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <h2>學習盲點診斷檢核（為什麼還是學不會？）</h2>
+              <p>完成下方 3 題情境診斷，作答後可點擊按鈕直接跳回分頁 1 沙盒親自驗證。</p>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:800">
+            <span>檢核完成進度</span>
+            <span id="quiz-progress-text">0 / 3 題</span>
+          </div>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+
+          <!-- 題目 1 -->
+          <div class="quiz-card" data-q="1">
+            <div class="quiz-q">1. 為什麼許多學生看詳解時覺得「每一步都合理」，自己遇到微調條件的變形題卻立刻卡住？</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" data-correct="false">A. 因為題目刷得還不夠多，只要把詳解再抄寫十遍就能解決。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="true">B. 因為只把步驟打包成「一鍵巨集」硬記，缺少每一步從條件推導出來的銜接依據，原路一變就走進死胡同。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">C. 因為考卷文字太長，只需要背更多速成口訣即可。</button>
+            </div>
+            <div class="quiz-feedback" id="q-fb-1">
+              <p><strong>診斷解析：</strong>看懂詳解只代表「順著單線導航走得通」，但若沒有看清每一步是從哪個題目條件觸發的，一旦原路段被移除（題目變形），就會立刻停在死胡同。</p>
+              <button type="button" class="jump-sandbox-btn" data-jump-mode="mode1" data-jump-scenario="deadend">回到沙盒親自驗證（模式一 × 死胡同）→</button>
+            </div>
+          </div>
+
+          <!-- 題目 2 -->
+          <div class="quiz-card" data-q="2">
+            <div class="quiz-q">2. 已經把整章重點與公式都整理成筆記了，為什麼考場上遇到綜合題還是容易算到一半卡住或寫不完？</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" data-correct="true">A. 因為筆記只是「靜態平面地圖」，缺少「什麼條件該挑哪條最省力解法」的岔路評估，容易走進嚴重壅塞的繁瑣算式。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">B. 因為靜態筆記本身毫無用處，應該完全不要整理重點。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">C. 因為計算速度天生比較慢，跟選哪一條解法無關。</button>
+            </div>
+            <div class="quiz-feedback" id="q-fb-2">
+              <p><strong>診斷解析：</strong>擁有公式清單代表你有「靜態地圖」，但考場上有時間壓力；若沒練過比較「距離公式 d = r」與「聯立判別式 Δ = 0」的計算代價，就會在塞車路段耗盡時間。</p>
+              <button type="button" class="jump-sandbox-btn" data-jump-mode="mode2" data-jump-scenario="jam">回到沙盒親自驗證（模式二 × 嚴重壅塞）→</button>
+            </div>
+          </div>
+
+          <!-- 題目 3 -->
+          <div class="quiz-card" data-q="3">
+            <div class="quiz-q">3. 面對圓與直線相切問題，用點斜式只算出一組斜率 m，或算出兩組斜率（如 m = 0 與負斜率）時，現行學習模式最常漏掉哪個動作？</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" data-correct="false">A. 直接憑感覺挑看起來比較順眼的數字當答案就好。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">B. 立刻把算式全部擦掉重寫一遍。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="true">C. 漏掉檢查「點斜式是否遺漏鉛直線」，以及在圖形上核對「m = 0 正好對應原本的水平軸」——這正是策略卡要補上的銜接檢查點。</button>
+            </div>
+            <div class="quiz-feedback" id="q-fb-3">
+              <p><strong>診斷解析：</strong>真正的「即時路況導航」不只會走通主幹道，還會標出公式的適用限制與更優路徑，讓每一個數學解都與幾何圖形精準對應。</p>
+              <button type="button" class="jump-sandbox-btn" data-jump-mode="mode3" data-jump-scenario="express">回到沙盒親自驗證（模式三 × 新高架橋）→</button>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_APPEND_HERE] === -->
+    </main>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         單一狀態來源與外部擴充插座（renderHooks）
+         ====================================================================== */
+      const state = {
+        activeTab: 'panel-1',
+        mode: 'mode1',         // mode1 | mode2 | mode3
+        scenario: 'normal',    // normal | deadend | jam | express
+        playing: true,
+        carProgress: 0,        // 0..1
+        geoProgress: 1,        // 0..1 (滾動進度)
+        geoPlaying: false,
+        geoStep: 1
+      };
+
+      window.appState = state;
+      const renderHooks = [];
+      window.renderHooks = renderHooks;
+
+      /* ======================================================================
+         12 組交叉情境資料（3 模式 × 4 考場情境）
+         ====================================================================== */
+      const MATRIX_DATA = {
+        mode1: {
+          name: '模式一：單線語音導航',
+          normal: {
+            route: 'main', stopAt: 1, speed: 0.24,
+            adapt: 20, flow: 85, load: 35,
+            bubble: '照背好的步驟直走',
+            statusColor: '#10B981',
+            diag: '題目與課本例題完全相同時，單線步驟跑起來非常順暢，容易讓人產生「我已經徹底懂了」的錯覺。',
+            summary: '只背固定步驟在常規原題可以順利抵達終點，但並未真正驗證是否具備應變能力。'
+          },
+          deadend: {
+            route: 'main', stopAt: 0.44, speed: 0.24,
+            adapt: 5, flow: 10, load: 92,
+            bubble: '原路變大樓…走不通了！',
+            statusColor: '#EF4444',
+            diag: '原路段被移除蓋起新大樓（考題條件變形），單線導航沒有其他岔路資訊，車輛直接停在死胡同，無法推進。',
+            summary: '當背死的步驟不再適用時，因為不清楚每一步的條件依據，在考場上只能原地卡住。'
+          },
+          jam: {
+            route: 'main', stopAt: 1, speed: 0.08,
+            adapt: 15, flow: 28, load: 85,
+            bubble: '硬擠在塞車路段硬算…',
+            statusColor: '#F59E0B',
+            diag: '主幹道嚴重壅塞（解法繁瑣），但因為只會這一招，只能硬著頭皮慢慢展開計算，既耗時又容易算錯。',
+            summary: '即使勉強算得出來，也會把整張考卷的作答時間全部耗在這一題上。'
+          },
+          express: {
+            route: 'main', stopAt: 1, speed: 0.22,
+            adapt: 25, flow: 65, load: 55,
+            bubble: '沒看到上方有新高架橋',
+            statusColor: '#F59E0B',
+            diag: '上方其實開通了更省力的新高架橋（幾何巧解），但單線語音只盯著原本那條路，完全錯過更優選擇。',
+            summary: '原路雖然走得通，但因為缺乏全局視野，每次都得花比別人多一倍的計算量。'
+          }
+        },
+        mode2: {
+          name: '模式二：靜態平面地圖',
+          normal: {
+            route: 'main', stopAt: 1, speed: 0.24,
+            adapt: 60, flow: 82, load: 40,
+            bubble: '看圖走主幹道前進',
+            statusColor: '#10B981',
+            diag: '腦中存有完整的重點與公式清單，遇到常規題能順利對照並抵達終點。',
+            summary: '具備基本概念架構，但還沒在真實壓力下測試「選路能力」。'
+          },
+          deadend: {
+            route: 'alt', stopAt: 1, speed: 0.17,
+            adapt: 68, flow: 55, load: 68,
+            bubble: '路口看圖停頓 ➔ 改走下方岔路',
+            statusColor: '#F59E0B',
+            diag: '發現主幹道蓋起新大樓後，能翻找腦中的靜態地圖改走下方替代道路；但因缺乏事前權衡，在岔路口會多花時間摸索。',
+            summary: '比單線步驟更有韌性，能靠觀念繞路解題，但臨場切換速度仍偏慢。'
+          },
+          jam: {
+            route: 'main', stopAt: 1, speed: 0.09,
+            adapt: 45, flow: 32, load: 80,
+            bubble: '地圖沒標塞車，堅持走原路',
+            statusColor: '#F59E0B',
+            diag: '靜態地圖看得到路，卻看不到「哪條路正在大塞車」。結果選了運算量極大的聯立展開，算得費時費力。',
+            summary: '這是許多「筆記做得很完整，考卷卻寫不完」的學生最常遇到的真實瓶頸。'
+          },
+          express: {
+            route: 'main', stopAt: 1, speed: 0.22,
+            adapt: 55, flow: 68, load: 50,
+            bubble: '沿熟悉舊路走，錯過高架橋',
+            statusColor: '#6366F1',
+            diag: '雖然知道多種公式，但沒建立「何時優先切換最優工具」的判斷習慣，因此仍照舊路行駛，未能善用新高架橋。',
+            summary: '觀念都懂，但還沒把「條件線索」跟「最佳解法」精準連起來。'
+          }
+        },
+        mode3: {
+          name: '模式三：即時路況導航',
+          normal: {
+            route: 'main', stopAt: 1, speed: 0.26,
+            adapt: 94, flow: 92, load: 22,
+            bubble: '條件明確，穩定高速推進',
+            statusColor: '#10B981',
+            diag: '清楚知道每一步從哪個線索來、前往哪個目標，作答節奏穩健且幾乎不耗費多餘腦力。',
+            summary: '常規題穩拿基本分，同時保留充裕心力應付後面的進階題。'
+          },
+          deadend: {
+            route: 'alt', stopAt: 1, speed: 0.25,
+            adapt: 96, flow: 88, load: 28,
+            bubble: '提前偵測死胡同 ➔ 順暢切換岔路',
+            statusColor: '#10B981',
+            diag: '在抵達岔路口前就看清原條件已變形（原路蓋大樓），立刻依據線索平滑切入下方替代解法，穩定抵達終點。',
+            summary: '這就是面對變形題不會慌的關鍵：你能立刻辨認原公式的限制並改走替代路徑。'
+          },
+          jam: {
+            route: 'alt', stopAt: 1, speed: 0.26,
+            adapt: 92, flow: 90, load: 25,
+            bubble: '避開塞車主幹道 ➔ 改走省力岔路',
+            statusColor: '#10B981',
+            diag: '一眼看出直接聯立展開會陷入計算大塞車，果斷在岔路口轉向運算代價更低的替代解法，省下大量時間。',
+            summary: '真正厲害的不是算得比別人快，而是懂得避開塞車路段、挑對工具。'
+          },
+          express: {
+            route: 'express', stopAt: 1, speed: 0.34,
+            adapt: 98, flow: 98, load: 18,
+            bubble: '切上翠綠新高架橋・極速抵達！',
+            statusColor: '#10B981',
+            diag: '原路雖然走得通，但即時路況一眼鎖定更快的新高架橋（例如幾何性質或距離公式），直接切上最優路線高速通關。',
+            summary: '不只走得通，還能在多種可行解法中精準挑選最乾淨、最不容易算錯的一條。'
+          }
+        }
+      };
+
+      const SCENARIO_LABELS = {
+        normal: '常規原題',
+        deadend: '情境 A｜原路段蓋新大樓',
+        jam: '情境 B｜主幹道嚴重壅塞',
+        express: '情境 C｜開通新高架橋'
+      };
+
+      /* ======================================================================
+         分頁 3：圓滾動相切 4 步驟詳細說明
+         ====================================================================== */
+      const GEO_STEP_INFO = {
+        1: '<strong>【左側｜條件與推理線索】</strong>先把符號的意思站穩：θ 代表滾動轉過的角度，弧度單位 rad 是以半徑長度來定義弧長。因為圓沿水平軸無滑動滾動，攤平在地面的長度正好等於弧長 <code>L = rθ</code>；又因原圓心 C 與新圓心 C\' 都在高度 r 的水平線上，構成長方形對邊相等，所以圓心水平位移必然等於 <code>rθ</code>。',
+        2: '<strong>【右側｜目標倒推】</strong>動筆前先看終點：題目要問直線 L 的 y 截距 ➔ 必須先寫出直線 L 的方程式 ➔ 題目已經給定直線通過水平軸上的定點 P，所以唯一缺口只剩下「斜率 m」。為了用幾何條件把 m 算出來，我們才需要先定位滾動後的新圓心 C\'。每一步都有明確目的，不是背招式。',
+        3: '<strong>【中央｜分支岔路選擇】</strong>走到「圓與直線相切」這個關鍵岔路口時，策略卡會同時攤開兩條可行道路：<br>• <strong>路徑 A（推薦・高架橋）</strong>：利用「圓心到直線的垂直距離等於半徑 <code>d(C\', L) = r</code>」，計算量小、最不容易出錯。<br>• <strong>路徑 B（塞車路段）</strong>：將直線與圓方程式聯立，展開二次式並令判別式 <code>Δ = 0</code>，代數計算繁瑣。看懂代價差異，就能做出最省力的決定。',
+        4: '<strong>【中央｜條件限制與雙解核對】</strong>假設直線使用「點斜式」時，必須掛上條件提醒：點斜式無法表示斜率不存在的鉛直線（圖中虛線 <code>x = xₚ</code>），若最後只算出一組斜率，要回頭檢查鉛直線是否為漏網切線。此外，當算出兩組斜率（<code>m = 0</code> 與一組負斜率）時，不靠猜測，直接在圖上確認 <code>m = 0</code> 就是圓原本踩著滾動的水平軸本身，因此題目要求的斜切線 L 必然是另一組負斜率。'
+      };
+
+      /* ======================================================================
+         DOM 元素快取
+         ====================================================================== */
+      const elStatusText = document.getElementById('stage-status-text');
+      const elStatusDot = document.getElementById('stage-status-dot');
+      const elLayerExpress = document.getElementById('layer-expressway');
+      const elLayerAlt = document.getElementById('layer-alt-road');
+      const elSceneDeadend = document.getElementById('scene-deadend');
+      const elSceneJam = document.getElementById('scene-jam');
+      const elRadarBadge = document.getElementById('scene-radar-badge');
+      const elRadarText = document.getElementById('radar-badge-text');
+      const elHeroCar = document.getElementById('hero-car');
+      const elCarBubble = document.getElementById('car-bubble');
+      const elCarBubbleText = document.getElementById('car-bubble-text');
+
+      const pathMain = document.getElementById('path-main');
+      const pathAlt = document.getElementById('path-alt');
+      const pathExpress = document.getElementById('path-expressway');
+
+      /* ======================================================================
+         集中渲染主函式（Single Source of Truth）
+         ====================================================================== */
+      function render() {
+        const cfg = MATRIX_DATA[state.mode][state.scenario];
+
+        // 1. 更新狀態膠囊
+        elStatusText.textContent = cfg.name + ' × ' + SCENARIO_LABELS[state.scenario];
+        elStatusDot.style.backgroundColor = cfg.statusColor;
+
+        // 2. 更新控制台按鈕高亮
+        document.querySelectorAll('.choice-btn[data-mode]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-mode') === state.mode);
+        });
+        document.querySelectorAll('.scenario-btn[data-scenario]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-scenario') === state.scenario);
+        });
+
+        // 3. 更新 SVG 路況圖層可見度
+        elSceneDeadend.style.display = state.scenario === 'deadend' ? 'block' : 'none';
+        elSceneJam.style.display = state.scenario === 'jam' ? 'block' : 'none';
+        elLayerExpress.setAttribute('opacity', state.scenario === 'express' ? (state.mode === 'mode3' ? '1' : '0.45') : '0.08');
+        elLayerAlt.setAttribute('opacity', state.mode === 'mode1' ? '0.1' : (cfg.route === 'alt' ? '1' : '0.45'));
+
+        if (state.mode === 'mode3' && state.scenario !== 'normal') {
+          elRadarBadge.style.display = 'block';
+          elRadarText.textContent = state.scenario === 'express'
+            ? '即時偵測：切入翠綠新高架橋'
+            : (state.scenario === 'deadend' ? '即時偵測：原路封閉，提早繞道' : '即時偵測：避開壅塞，改走岔路');
+        } else {
+          elRadarBadge.style.display = 'none';
+        }
+
+        elCarBubbleText.textContent = cfg.bubble;
+
+        // 4. 更新儀表板柱狀圖與評語
+        updateMeter('adapt', cfg.adapt, cfg.adapt >= 75 ? '#10B981' : (cfg.adapt >= 45 ? '#F59E0B' : '#EF4444'));
+        updateMeter('flow', cfg.flow, cfg.flow >= 75 ? '#10B981' : (cfg.flow >= 45 ? '#F59E0B' : '#EF4444'));
+        updateMeter('load', cfg.load, cfg.load <= 35 ? '#10B981' : (cfg.load <= 68 ? '#F59E0B' : '#EF4444'));
+
+        document.getElementById('sandbox-diagnosis').innerHTML = '<strong>即時路況診斷：</strong>' + cfg.diag;
+        document.getElementById('easy-read-title').textContent = cfg.name + '｜' + SCENARIO_LABELS[state.scenario];
+        document.getElementById('easy-read-summary').textContent = cfg.summary;
+
+        // 5. 更新分頁 3 幾何畫布與步驟詳解
+        renderGeometry();
+
+        // 6. 觸發所有外部擴充掛鉤
+        renderHooks.forEach(fn => {
+          try { fn(state); } catch (e) { console.error(e); }
+        });
+      }
+
+      function updateMeter(id, val, color) {
+        document.getElementById('val-' + id).textContent = val + '%';
+        const bar = document.getElementById('bar-' + id);
+        bar.style.width = val + '%';
+        bar.style.backgroundColor = color;
+      }
+
+      /* ======================================================================
+         分頁 1：requestAnimationFrame 連續動畫迴圈
+         ====================================================================== */
+      let lastTs = null;
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        const cfg = MATRIX_DATA[state.mode][state.scenario];
+
+        if (state.playing && state.activeTab === 'panel-1') {
+          if (state.carProgress < cfg.stopAt) {
+            // 模式二遇到死胡同時在岔路口短暫停頓看圖
+            let speedFactor = 1;
+            if (state.mode === 'mode2' && state.scenario === 'deadend' && state.carProgress > 0.19 && state.carProgress < 0.25) {
+              speedFactor = 0.28;
+            }
+            state.carProgress += cfg.speed * speedFactor * dt;
+            if (state.carProgress >= cfg.stopAt) {
+              state.carProgress = cfg.stopAt;
+            }
+          } else if (cfg.stopAt === 1) {
+            // 抵達終點後停留一下再循環
+            state.carProgress += 0.25 * dt;
+            if (state.carProgress > 1.35) {
+              state.carProgress = 0;
+            }
+          }
+        }
+
+        // 更新主角車輛座標
+        const activePath = cfg.route === 'express' ? pathExpress : (cfg.route === 'alt' ? pathAlt : pathMain);
+        const totalLen = activePath.getTotalLength();
+        const clamped = Math.min(state.carProgress, cfg.stopAt);
+        const pt = activePath.getPointAtLength(totalLen * clamped);
+        const ptAhead = activePath.getPointAtLength(Math.min(totalLen, totalLen * clamped + 2));
+        const angleDeg = Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * (180 / Math.PI);
+
+        elHeroCar.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ') rotate(' + angleDeg.toFixed(1) + ')');
+        elCarBubble.setAttribute('transform', 'translate(' + Math.max(96, Math.min(944, pt.x)).toFixed(1) + ',' + (pt.y - 34).toFixed(1) + ')');
+
+        // 分頁 3 圓滾動自動播放
+        if (state.geoPlaying && state.activeTab === 'panel-3') {
+          state.geoProgress += 0.45 * dt;
+          if (state.geoProgress >= 1) {
+            state.geoProgress = 1;
+            state.geoPlaying = false;
+          }
+          document.getElementById('geo-roll-slider').value = Math.round(state.geoProgress * 100);
+          renderGeometry();
+        }
+
+        window.requestAnimationFrame(tick);
+      }
+
+      /* ======================================================================
+         分頁 3：100% 數學精準相切之圓滾動幾何繪製
+         ====================================================================== */
+      function renderGeometry() {
+        const yAxis = 260;
+        const r = 62;
+        const x0 = 210;
+        const yc = yAxis - r; // 198
+        const maxShift = 260; // 滾動終點 xc = 470
+        const xp = 660;       // 水平軸上的定點 P(660, 260)
+
+        const shift = state.geoProgress * maxShift;
+        const xc = x0 + shift;
+
+        // 1. 新圓與圓心、地面弧長與輻條旋轉（無滑動滾動：θ = shift / r）
+        const theta = shift / r;
+        const spokeX = xc + r * Math.sin(-theta);
+        const spokeY = yc + r * Math.cos(-theta);
+
+        document.getElementById('geo-circle-new').setAttribute('cx', xc.toFixed(2));
+        document.getElementById('geo-center-new').setAttribute('cx', xc.toFixed(2));
+        document.getElementById('geo-center-new-label').setAttribute('x', xc.toFixed(2));
+        document.getElementById('geo-center-shift').setAttribute('x2', xc.toFixed(2));
+        document.getElementById('geo-ground-arc').setAttribute('x2', xc.toFixed(2));
+        document.getElementById('geo-ground-label').setAttribute('x', ((x0 + xc) / 2).toFixed(2));
+
+        const spoke = document.getElementById('geo-spoke');
+        spoke.setAttribute('x1', xc.toFixed(2));
+        spoke.setAttribute('y1', yc.toFixed(2));
+        spoke.setAttribute('x2', spokeX.toFixed(2));
+        spoke.setAttribute('y2', spokeY.toFixed(2));
+
+        // 2. 精確計算過水平軸定點 P(xp, yAxis) 且與新圓 C'(xc, yc, r) 相切的切點 T
+        const D = xp - xc; // D >= 190 > r = 62，保證 P 恆在圓外
+        const alpha = Math.atan2(r, D);
+        const xt = xc + r * Math.sin(2 * alpha);
+        const yt = yc - r * Math.cos(2 * alpha);
+
+        // 單位切線方向向量（由 P 指向 T）與單位半徑向量（由 T 指向 C'）
+        const dxPT = xt - xp;
+        const dyPT = yt - yAxis;
+        const lenPT = Math.hypot(dxPT, dyPT);
+        const ux = dxPT / lenPT;
+        const uy = dyPT / lenPT;
+
+        const vx = (xc - xt) / r;
+        const vy = (yc - yt) / r;
+
+        // 延伸切線 L：從 T 往左上延伸 210px，從 P 往右下延伸 50px
+        const lx1 = xt + ux * 210;
+        const ly1 = yt + uy * 210;
+        const lx2 = xp - ux * 50;
+        const ly2 = yAxis - uy * 50;
+
+        const tanLine = document.getElementById('geo-tangent-line');
+        tanLine.setAttribute('x1', lx1.toFixed(2));
+        tanLine.setAttribute('y1', ly1.toFixed(2));
+        tanLine.setAttribute('x2', lx2.toFixed(2));
+        tanLine.setAttribute('y2', ly2.toFixed(2));
+
+        const tanLabel = document.getElementById('geo-tangent-label');
+        tanLabel.setAttribute('x', (xt + ux * 115 + 16).toFixed(2));
+        tanLabel.setAttribute('y', (yt + uy * 115 - 12).toFixed(2));
+
+        // 垂直半徑 d(C', L) = r 與切點 T
+        const distLine = document.getElementById('geo-dist-line');
+        distLine.setAttribute('x1', xc.toFixed(2));
+        distLine.setAttribute('y1', yc.toFixed(2));
+        distLine.setAttribute('x2', xt.toFixed(2));
+        distLine.setAttribute('y2', yt.toFixed(2));
+
+        const tanPt = document.getElementById('geo-tangent-pt');
+        tanPt.setAttribute('cx', xt.toFixed(2));
+        tanPt.setAttribute('cy', yt.toFixed(2));
+
+        // 精準直角符號（邊長 11px）
+        const sq = 11;
+        const p1x = xt - ux * sq;
+        const p1y = yt - uy * sq;
+        const p2x = p1x + vx * sq;
+        const p2y = p1y + vy * sq;
+        const p3x = xt + vx * sq;
+        const p3y = yt + vy * sq;
+        document.getElementById('geo-right-angle').setAttribute(
+          'd',
+          'M ' + p1x.toFixed(2) + ' ' + p1y.toFixed(2) +
+          ' L ' + p2x.toFixed(2) + ' ' + p2y.toFixed(2) +
+          ' L ' + p3x.toFixed(2) + ' ' + p3y.toFixed(2)
+        );
+
+        const distLabel = document.getElementById('geo-dist-label');
+        distLabel.setAttribute('x', (xt + 14).toFixed(2));
+        distLabel.setAttribute('y', (yt - 10).toFixed(2));
+
+        // 3. 依所選策略卡步驟高亮對應幾何元素
+        const step = state.geoStep;
+        document.querySelectorAll('.strategy-step-btn').forEach(btn => {
+          btn.classList.toggle('is-active', Number(btn.getAttribute('data-geostep')) === step);
+        });
+
+        document.getElementById('geo-ground-arc').setAttribute('opacity', step === 1 ? '1' : '0.45');
+        document.getElementById('geo-dist-group').setAttribute('opacity', step === 3 ? '1' : '0.45');
+        document.getElementById('geo-tangent-line').setAttribute('opacity', (step === 2 || step === 3 || step === 4) ? '1' : '0.4');
+        document.getElementById('geo-vertical-check').setAttribute('opacity', step === 4 ? '0.95' : '0.28');
+        document.getElementById('geo-axis').setAttribute('stroke', step === 4 ? '#38BDF8' : '#64748B');
+        document.getElementById('geo-axis-label').setAttribute('fill', step === 4 ? '#7DD3FC' : '#94A3B8');
+
+        document.getElementById('geo-detail-panel').innerHTML = GEO_STEP_INFO[step];
+      }
+
+      /* ======================================================================
+         事件綁定初始化
+         ====================================================================== */
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tabId;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('is-active', panel.id === tabId);
+        });
+        render();
+      }
+
+      function initEvents() {
+        // 分頁切換
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        // 分頁 1：學習模式與考場情境變因
+        document.querySelectorAll('.choice-btn[data-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.getAttribute('data-mode');
+            state.carProgress = 0;
+            state.playing = true;
+            document.getElementById('btn-toggle-play').textContent = '⏸ 暫停動畫';
+            render();
+          });
+        });
+
+        document.querySelectorAll('.scenario-btn[data-scenario]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.scenario = btn.getAttribute('data-scenario');
+            state.carProgress = 0;
+            state.playing = true;
+            document.getElementById('btn-toggle-play').textContent = '⏸ 暫停動畫';
+            render();
+          });
+        });
+
+        document.getElementById('btn-toggle-play').addEventListener('click', function () {
+          state.playing = !state.playing;
+          this.textContent = state.playing ? '⏸ 暫停動畫' : '▶ 繼續播放';
+        });
+
+        document.getElementById('btn-restart-car').addEventListener('click', function () {
+          state.carProgress = 0;
+          state.playing = true;
+          document.getElementById('btn-toggle-play').textContent = '⏸ 暫停動畫';
+        });
+
+        // 所有 CSS Grid 手風琴
+        document.querySelectorAll('.accordion-item').forEach(item => {
+          const trigger = item.querySelector('.accordion-trigger');
+          if (!trigger) return;
+          trigger.addEventListener('click', () => {
+            const willOpen = !item.classList.contains('is-open');
+            item.classList.toggle('is-open', willOpen);
+            trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+        });
+
+        // 分頁 2：比較表點擊高亮
+        document.querySelectorAll('#mode-compare-table tbody tr').forEach(row => {
+          row.addEventListener('click', () => {
+            document.querySelectorAll('#mode-compare-table tbody tr').forEach(r => r.classList.remove('is-focus'));
+            row.classList.add('is-focus');
+          });
+        });
+
+        // 分頁 3：圓滾動滑桿、重播鈕、策略卡步驟
+        document.getElementById('geo-roll-slider').addEventListener('input', function () {
+          state.geoPlaying = false;
+          state.geoProgress = Number(this.value) / 100;
+          renderGeometry();
+        });
+
+        document.getElementById('btn-replay-roll').addEventListener('click', () => {
+          state.geoProgress = 0;
+          state.geoPlaying = true;
+          document.getElementById('geo-roll-slider').value = 0;
+          renderGeometry();
+        });
+
+        document.querySelectorAll('.strategy-step-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.geoStep = Number(btn.getAttribute('data-geostep'));
+            renderGeometry();
+          });
+        });
+
+        // 分頁 4：檢核測驗與跳回沙盒驗證
+        const answered = new Set();
+        document.querySelectorAll('.quiz-card').forEach(card => {
+          const qid = card.getAttribute('data-q');
+          const fb = document.getElementById('q-fb-' + qid);
+          card.querySelectorAll('.quiz-opt-btn').forEach(opt => {
+            opt.addEventListener('click', () => {
+              card.querySelectorAll('.quiz-opt-btn').forEach(o => o.classList.remove('is-correct', 'is-wrong'));
+              const ok = opt.getAttribute('data-correct') === 'true';
+              opt.classList.add(ok ? 'is-correct' : 'is-wrong');
+              fb.classList.add('is-show');
+              answered.add(qid);
+              document.getElementById('quiz-progress-text').textContent = answered.size + ' / 3 題';
+              document.getElementById('quiz-progress-fill').style.width = Math.round((answered.size / 3) * 100) + '%';
+            });
+          });
+        });
+
+        document.querySelectorAll('.jump-sandbox-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.getAttribute('data-jump-mode');
+            state.scenario = btn.getAttribute('data-jump-scenario');
+            state.carProgress = 0;
+            state.playing = true;
+            document.getElementById('btn-toggle-play').textContent = '⏸ 暫停動畫';
+            switchTab('panel-1');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        render();
+        window.requestAnimationFrame(tick);
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
