@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜從知識灌輸到認知除錯：四大視角教學體系總覽</title>
+  <meta name="lesson-title" content="從知識灌輸到認知除錯：四大視角教學體系總覽">
+  <meta name="lesson-category" content="底層理論">
+  <meta name="lesson-summary" content="以學生、家長、老師與專家四大視角拆解認知教練教學體系，涵蓋可控度矩陣、五大模組、理論辯證與可證偽邊界。">
+  <meta name="lesson-tags" content="認知教練,歷程除錯,後設認知">
+  <meta name="lesson-type" content="圖解導覽">
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數（Design Tokens × 高留白 Breathing Room）
+       ========================================================================== */
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --card-bg: #FAF8F5;
+      --card-surface: #FFFFFF;
+      --card-border: #E5E2DC;
+      --dark-border: rgba(255, 255, 255, 0.1);
+      --text-main: #18181B;
+      --text-muted: #4B5563;
+      --text-light: #F4F4F5;
+      --text-subtle-dark: #A1A1AA;
+
+      --accent-orange: #F97316;
+      --accent-orange-dark: #EA580C;
+      --accent-orange-soft: #FFF7ED;
+      --highlight-yellow: #FEF08A;
+      --highlight-yellow-border: #EAB308;
+
+      --tone-student: #0EA5E9;
+      --tone-student-bg: #F0F9FF;
+      --tone-parent: #10B981;
+      --tone-parent-bg: #ECFDF5;
+      --tone-teacher: #F97316;
+      --tone-teacher-bg: #FFF7ED;
+      --tone-expert: #6366F1;
+      --tone-expert-bg: #EEF2FF;
+
+      --status-green: #10B981;
+      --status-green-bg: #ECFDF5;
+      --status-amber: #F59E0B;
+      --status-amber-bg: #FFFBEB;
+      --status-red: #EF4444;
+      --status-red-bg: #FEF2F2;
+      --status-indigo: #4F46E5;
+      --status-indigo-bg: #EEF2FF;
+
+      --radius-card: 18px;
+      --radius-inner: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.14);
+      --shadow-soft: 0 4px 14px rgba(24, 24, 27, 0.05);
+      --transition-smooth: 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 16% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 86% 10%, rgba(249, 115, 22, 0.12) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.72;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 92px;
+    }
+
+    /* ==========================================================================
+       2. Hero 頂部區（副標題不設窄寬限制，預設 text-wrap: pretty）
+       ========================================================================== */
+    .hero {
+      padding: 8px 4px 28px;
+      color: var(--text-light);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(249, 115, 22, 0.15);
+      border: 1px solid rgba(249, 115, 22, 0.38);
+      color: #FDBA74;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 10px var(--accent-orange);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.58rem, 3.6vw, 2.25rem);
+      line-height: 1.34;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+    }
+
+    .hero h1 .accent-text {
+      color: #FB923C;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.96rem, 2vw, 1.06rem);
+      color: #D4D4D8;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    .mark-yellow {
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .mark-underline {
+      box-shadow: inset 0 -7px 0 var(--highlight-yellow);
+      padding: 0 2px;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. 四大身分視角切換分頁列（Role Perspective Tab Bar）
+       ========================================================================== */
+    .perspective-switcher-wrap {
+      background: rgba(27, 31, 38, 0.9);
+      border: 1px solid var(--dark-border);
+      padding: 12px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .switcher-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 2px 6px 10px;
+      font-size: 0.84rem;
+      color: #D4D4D8;
+      font-weight: 700;
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tab-btn {
+      padding: 12px 14px;
+      border-radius: 13px;
+      color: #D4D4D8;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.07);
+      transition: all var(--transition-smooth);
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .tab-role-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      color: #E4E4E7;
+    }
+
+    .tab-main-label {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .tab-sub-label {
+      font-size: 0.8rem;
+      color: #A1A1AA;
+      line-height: 1.4;
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.34);
+    }
+
+    .tab-btn.is-active .tab-role-tag {
+      background: rgba(24, 24, 27, 0.26);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.is-active .tab-sub-label {
+      color: #FFEDD5;
+    }
+
+    /* 當前視角高亮橫幅 */
+    .role-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--dark-border);
+      border-left: 5px solid var(--accent-orange);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      color: var(--text-light);
+    }
+
+    .role-banner-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 3px;
+    }
+
+    .role-banner-desc {
+      font-size: 0.88rem;
+      color: #D4D4D8;
+      text-wrap: pretty;
+    }
+
+    .role-focus-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .focus-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(254, 240, 138, 0.14);
+      border: 1px solid rgba(254, 240, 138, 0.38);
+      color: #FEF08A;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFadeIn 0.28s ease-out;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. 通用卡片、連動標示與雙碼排版元件
+       ========================================================================== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 30px;
+    }
+
+    .dark-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-card);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 30px;
+      color: var(--text-light);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .section-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange);
+      border: 1px solid #FED7AA;
+    }
+
+    .dark-card .section-icon {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.35);
+      color: #FB923C;
+    }
+
+    .section-head h2 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.38;
+    }
+
+    .section-head p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .dark-card .section-head p {
+      color: var(--text-subtle-dark);
+    }
+
+    .svg-icon {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .control-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .linkage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      border: 1px solid var(--highlight-yellow-border);
+      font-size: 0.83rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      line-height: 1.35;
+    }
+
+    .model-footnote {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 10px;
+    }
+
+    .dark-card .model-footnote {
+      color: var(--text-subtle-dark);
+    }
+
+    /* ==========================================================================
+       5. VS 雙欄對比卡與 CSS Grid 防裁切手風琴
+       ========================================================================== */
+    .vs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .vs-box {
+      border-radius: 14px;
+      padding: 20px 22px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-surface);
+    }
+
+    .vs-box.is-old {
+      background: #F6F3F2;
+      border-color: #E5DCDC;
+    }
+
+    .vs-box.is-new {
+      background: #FFFBF7;
+      border-color: #FDBA74;
+    }
+
+    .vs-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+
+    .vs-tag.old { background: #FEE2E2; color: #991B1B; }
+    .vs-tag.new { background: var(--accent-orange); color: #FFFFFF; }
+
+    .vs-box h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .vs-box p, .vs-box li {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .vs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .vs-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    /* CSS Grid 0fr -> 1fr 防裁切手風琴 */
+    .accordion-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .accordion-item {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color var(--transition-smooth);
+    }
+
+    .accordion-item.is-open {
+      border-color: var(--accent-orange);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      padding: 16px 20px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .acc-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange-dark);
+      flex-shrink: 0;
+    }
+
+    .accordion-chevron {
+      width: 18px;
+      height: 18px;
+      transition: transform var(--transition-smooth);
+      flex-shrink: 0;
+    }
+
+    .accordion-item.is-open .accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--accent-orange);
+    }
+
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accordion-item.is-open .accordion-body {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-content {
+      padding: 14px 20px 18px;
+      border-top: 1px dashed #E4E4E7;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ==========================================================================
+       6. 分頁 1（學生視角）：可控度 2×2 互動矩陣 ＋ 閱後實作路徑切換
+       ========================================================================== */
+    .matrix-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .matrix-grid-shell {
+      background: var(--card-surface);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .matrix-axis-top {
+      display: grid;
+      grid-template-columns: 64px 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .matrix-axis-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: #F4F4F5;
+      border-radius: 10px;
+      padding: 6px;
+      line-height: 1.35;
+    }
+
+    .quad-btn {
+      text-align: left;
+      padding: 16px;
+      border-radius: 14px;
+      border: 2px solid var(--card-border);
+      background: #FAF8F5;
+      transition: all var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quad-btn:hover {
+      transform: translateY(-2px);
+      border-color: #CBD5E1;
+    }
+
+    .quad-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      align-self: flex-start;
+    }
+
+    .quad-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .quad-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .quad-btn[data-quad="false-pos"] .quad-tag { background: var(--highlight-yellow); color: #854D0E; }
+    .quad-btn[data-quad="blind-fail"] .quad-tag { background: var(--status-red-bg); color: #991B1B; }
+    .quad-btn[data-quad="solid-win"] .quad-tag { background: var(--status-green-bg); color: #065F46; }
+    .quad-btn[data-quad="boundary-fail"] .quad-tag { background: var(--status-indigo-bg); color: #3730A3; }
+
+    .quad-btn.is-active {
+      border-color: var(--accent-orange);
+      background: #FFF7ED;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.18);
+    }
+
+    .matrix-detail-card {
+      background: #18181B;
+      color: #F4F4F5;
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 5px solid var(--accent-orange);
+    }
+
+    .matrix-detail-kicker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #FDBA74;
+      letter-spacing: 0.04em;
+    }
+
+    .matrix-detail-card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    .matrix-detail-block {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.91rem;
+      color: #E4E4E7;
+      line-height: 1.65;
+    }
+
+    .matrix-detail-block strong {
+      display: block;
+      font-size: 0.8rem;
+      color: #FDBA74;
+      margin-bottom: 4px;
+    }
+
+    /* 閱後實作路徑互動切換 */
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pill-choice {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      background: var(--card-surface);
+      border: 1.5px solid #CBD5E1;
+      color: var(--text-main);
+      transition: all var(--transition-smooth);
+    }
+
+    .pill-choice:hover {
+      border-color: var(--accent-orange);
+      background: var(--accent-orange-soft);
+    }
+
+    .pill-choice.is-active {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+    }
+
+    .dark-card .pill-choice {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #E4E4E7;
+    }
+
+    .dark-card .pill-choice.is-active {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      color: #FFFFFF;
+    }
+
+    .flow-diagram-box {
+      background: var(--card-surface);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .flow-diagram-box svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+    }
+
+    .cta-spoke-bar {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: #FFF7ED;
+      border: 1.5px dashed #FB923C;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .cta-spoke-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+      transition: all var(--transition-smooth);
+    }
+
+    .cta-spoke-link:hover {
+      background: var(--accent-orange-dark);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       7. 分頁 2（家長視角）：雙重閉環與三域動態微調模擬器
+       ========================================================================== */
+    .loop-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .zone-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .zone-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-surface);
+      text-align: left;
+      transition: all var(--transition-smooth);
+    }
+
+    .zone-btn:hover { transform: translateY(-1px); }
+    .zone-btn strong { display: block; font-size: 0.94rem; margin-bottom: 3px; }
+    .zone-btn span { font-size: 0.8rem; color: var(--text-muted); display: block; line-height: 1.4; }
+
+    .zone-btn.is-active[data-zone="easy"] { background: var(--status-green-bg); border-color: var(--status-green); }
+    .zone-btn.is-active[data-zone="challenge"] { background: var(--accent-orange-soft); border-color: var(--accent-orange); }
+    .zone-btn.is-active[data-zone="overload"] { background: var(--status-red-bg); border-color: var(--status-red); }
+
+    .loop-diagnosis {
+      background: #18181B;
+      color: #F4F4F5;
+      border-radius: 14px;
+      padding: 20px;
+      border-left: 5px solid var(--accent-orange);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .loop-diagnosis h3 {
+      font-size: 1.06rem;
+      color: #FFFFFF;
+    }
+
+    .loop-diagnosis p {
+      font-size: 0.9rem;
+      color: #D4D4D8;
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       8. 分頁 3（老師視角）：正八邊形補角動態變焦 ＋ 五大模組矩陣
+       ========================================================================== */
+    .zoom-sandbox-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .zoom-control-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #F4F4F5;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+    }
+
+    .zoom-svg-stage {
+      background: #13171D;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .zoom-svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .meter-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .module-card {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .module-card.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .module-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .module-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange-dark);
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .module-card h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .module-mech {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--status-indigo);
+      background: var(--status-indigo-bg);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      align-self: flex-start;
+    }
+
+    .module-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+
+    /* ==========================================================================
+       9. 分頁 4（專家視角）：理論辯證表、可證偽邊界雷達、20 學術名詞庫
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .debate-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+      font-size: 0.9rem;
+    }
+
+    .debate-table th,
+    .debate-table td {
+      text-align: left;
+      padding: 14px 15px;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+
+    .debate-table th {
+      background: #F4F1EC;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .debate-table tbody tr {
+      background: var(--card-surface);
+      cursor: pointer;
+      transition: background-color var(--transition-smooth);
+    }
+
+    .debate-table tbody tr:hover {
+      background: #FFF7ED;
+    }
+
+    .debate-table tbody tr.is-focus {
+      background: #FFF7ED;
+      box-shadow: inset 4px 0 0 var(--accent-orange);
+    }
+
+    .debate-detail-box {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      border-left: 5px solid var(--tone-expert);
+    }
+
+    .debate-detail-box strong {
+      color: #C7D2FE;
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .risk-card {
+      border-radius: 14px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .risk-card.is-highlight-safe {
+      border-color: var(--status-green);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .risk-card.is-highlight-danger {
+      border-color: var(--status-red);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .risk-card h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #FFFFFF;
+    }
+
+    .risk-card p {
+      font-size: 0.9rem;
+      color: #D4D4D8;
+      line-height: 1.65;
+    }
+
+    .defense-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .defense-item {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .defense-item h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 6px 0 8px;
+    }
+
+    .defense-item p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .falsify-box {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--highlight-yellow);
+      border: 1.5px solid var(--highlight-yellow-border);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      line-height: 1.68;
+    }
+
+    .glossary-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .glossary-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: var(--card-surface);
+      border: 1.5px solid #D4D4D8;
+      color: var(--text-muted);
+      transition: all var(--transition-smooth);
+    }
+
+    .glossary-chip:hover {
+      border-color: var(--accent-orange);
+      color: var(--text-main);
+    }
+
+    .glossary-chip.is-active {
+      background: #18181B;
+      border-color: #18181B;
+      color: #FFFFFF;
+    }
+
+    .glossary-count {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .term-en {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       10. 左下角返回總目錄鈕與頁尾署名
+       ========================================================================== */
+    .floating-home-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 24, 27, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: all var(--transition-smooth);
+    }
+
+    .floating-home-btn:hover {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      transform: translateY(-2px);
+    }
+
+    .site-footer {
+      margin-top: 36px;
+      padding: 22px 12px 8px;
+      text-align: center;
+      color: #A1A1AA;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .site-footer strong {
+      color: #F4F4F5;
+    }
+
+    /* ==========================================================================
+       11. 響應式斷點
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .tab-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .matrix-layout,
+      .loop-layout,
+      .zoom-sandbox-grid,
+      .vs-grid,
+      .module-grid,
+      .risk-grid,
+      .defense-grid,
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-container {
+        padding: 18px 14px 86px;
+      }
+      .card, .dark-card {
+        padding: 20px 16px;
+      }
+      .zone-card-grid {
+        grid-template-columns: 1fr;
+      }
+      .matrix-axis-top,
+      .matrix-row {
+        grid-template-columns: 48px 1fr 1fr;
+        gap: 6px;
+      }
+      .quad-btn {
+        padding: 12px 10px;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <!-- ==================== 頂部 Hero 區 ==================== -->
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜底層教學體系總綱</span>
+      </div>
+      <h1>從「<span class="accent-text">知識灌輸</span>」到「<span class="accent-text">認知除錯</span>」：一套可驗證、可除錯的認知教練教學體系</h1>
+      <p class="hero-lead">
+        學習卡關往往不是不夠努力，而是忽略了大腦工作記憶的生理上限。請切換下方四種<span class="mark-yellow">身分視角</span>，直接對焦你最在意的學習痛點、教學邊界、操作系統與學術論證。
+      </p>
+    </header>
+
+    <!-- ==================== 四大身分視角切換分頁列 ==================== -->
+    <div class="perspective-switcher-wrap">
+      <div class="switcher-caption">
+        <span>身分視角切換器（切換不同身分，高亮各自最在意的重點模組）</span>
+        <span style="color:#FDBA74">共 4 種視角：學生・家長・老師・專家</span>
+      </div>
+      <nav class="tab-nav" role="tablist" aria-label="身分視角切換分頁">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-1" id="tab-1" data-tab="panel-1">
+          <span class="tab-role-tag">視角 1｜學生</span>
+          <span class="tab-main-label">破解假懂與粗心</span>
+          <span class="tab-sub-label">可控度矩陣・流暢性錯覺・高效自學</span>
+        </button>
+
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2" data-tab="panel-2">
+          <span class="tab-role-tag">視角 2｜家長</span>
+          <span class="tab-main-label">透明邊界與真增值</span>
+          <span class="tab-sub-label">選拔 vs. 增值・不代勞原則・保密契約</span>
+        </button>
+
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-3" id="tab-3" data-tab="panel-3">
+          <span class="tab-role-tag">視角 3｜老師</span>
+          <span class="tab-main-label">教練作業系統</span>
+          <span class="tab-sub-label">五大標準模組・意圖宣告・動態變焦</span>
+        </button>
+
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-4" id="tab-4" data-tab="panel-4">
+          <span class="tab-role-tag">視角 4｜專家</span>
+          <span class="tab-main-label">理論論證與可證偽性</span>
+          <span class="tab-sub-label">四大理論交鋒・風險解剖・20 名詞庫</span>
+        </button>
+        <!-- === [NAV_TAB_APPEND_HERE] === -->
+      </nav>
+    </div>
+
+    <!-- 當前身分視角摘要高亮條（由 JS 同步切換） -->
+    <div class="role-banner" id="role-banner" aria-live="polite">
+      <div>
+        <div class="role-banner-title" id="role-banner-title">目前視角：學生視角（把「背不起來、一直粗心」還原成可修復的認知問題）</div>
+        <div class="role-banner-desc" id="role-banner-desc">聚焦你能立刻上手的自我診斷法，分清真懂與假懂、省下無效刷題與抄寫時間。</div>
+      </div>
+      <div class="role-focus-pills" id="role-focus-pills"></div>
+    </div>
+
+    <main>
+      <!-- ======================================================================
+           分頁 1｜學生視角：破解假懂、粗心與低效讀書法
+           ====================================================================== -->
+      <section class="tab-panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+        <!-- 互動模組 1：可控度 2×2 矩陣 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <h2>答對不代表真懂，答錯也不一定白費：「可控度 2×2 矩陣」</h2>
+              <p>只看分數對錯會讓你漏掉地雷。真正決定進步速度的，是「結果」與「變數掌控度」的交叉位置。</p>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <span class="control-title">四象限互動診斷器</span>
+            <span class="linkage-badge">↓（點擊左側任一象限，即時切換右側診斷與行動處方！）</span>
+          </div>
+
+          <div class="matrix-layout">
+            <div class="matrix-grid-shell">
+              <div class="matrix-axis-top">
+                <span></span>
+                <span>結果：答對（成功）</span>
+                <span>結果：答錯（失敗）</span>
+              </div>
+
+              <div class="matrix-row">
+                <div class="matrix-axis-side">高變數<br>掌控度</div>
+                <button type="button" class="quad-btn" data-quad="solid-win">
+                  <span class="quad-tag">穩固內化</span>
+                  <span class="quad-title">高掌控度的成功</span>
+                  <span class="quad-sub">明確知道前提、步驟與適用範圍，放心放行。</span>
+                </button>
+                <button type="button" class="quad-btn is-active" data-quad="boundary-fail">
+                  <span class="quad-tag">最有價值燃料</span>
+                  <span class="quad-title">高掌控度的失敗</span>
+                  <span class="quad-sub">有明確假設卻報錯，精準測出規則適用上限！</span>
+                </button>
+              </div>
+
+              <div class="matrix-row">
+                <div class="matrix-axis-side">低變數<br>掌控度</div>
+                <button type="button" class="quad-btn" data-quad="false-pos">
+                  <span class="quad-tag">危險偽陽性</span>
+                  <span class="quad-title">低掌控度的成功</span>
+                  <span class="quad-sub">靠運氣猜對或死套口訣，遇變形題立刻崩盤。</span>
+                </button>
+                <button type="button" class="quad-btn" data-quad="blind-fail">
+                  <span class="quad-tag">高耗能空轉</span>
+                  <span class="quad-title">低掌控度的失敗</span>
+                  <span class="quad-sub">毫無假設盲目亂試，消耗腦力卻找不到錯因。</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="matrix-detail-card" id="matrix-detail-card" aria-live="polite">
+              <div>
+                <div class="matrix-detail-kicker" id="md-kicker">高掌控度 × 失敗｜邊界測繪</div>
+                <h3 id="md-title">最具價值的試錯：精準標定模型上限</h3>
+              </div>
+              <div class="matrix-detail-block">
+                <strong>大腦發生了什麼事？</strong>
+                <span id="md-why"></span>
+              </div>
+              <div class="matrix-detail-block">
+                <strong>建議立刻執行的動作</strong>
+                <span id="md-action"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-spoke-bar">
+            <div style="font-size:0.92rem;color:var(--text-main)">
+              <strong>想直接把這套概念用在剛考完的考卷上？</strong><br>
+              <span style="color:var(--text-muted)">打開專為學生設計的 60 秒操作頁，實戰演練「✓ / △ / ✕ / ？」四符號標記法。</span>
+            </div>
+            <a href="./four-symbol-matrix.html" class="cta-spoke-link">前往《四符號矩陣》學生操作頁 →</a>
+          </div>
+        </div>
+
+        <!-- 互動模組 2：破解兩大貼標籤誤解（看懂詳解卻考不好 ＋ 粗心分心） -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/>
+                <circle cx="12" cy="18" r="0.8" fill="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <h2>為什麼「看懂詳解卻寫不出來」？為什麼老是被罵「粗心」？</h2>
+              <p>這不是你態度散漫，而是大腦處理資訊時的兩種生理錯覺與資源排擠。</p>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <div class="vs-box is-old">
+              <span class="vs-tag old">迷思歸因：不夠專心、粗心、練不夠</span>
+              <h3>流暢性錯覺 ＋ 隧道視野</h3>
+              <ul class="vs-list">
+                <li><strong>• 看懂詳解的錯覺：</strong>詳解只秀出整理後的順暢結果，大腦讀起來很順就誤判「我會了」，卻漏掉「第一步怎麼想到」的發起時序。</li>
+                <li><strong>• 粗心的真實成因：</strong>計算步驟太複雜時，有限的工作記憶全部鎖在單一算式上，觸發<span class="mark-underline">隧道視野（Tunnel Vision）</span>，大腦自動屏蔽了負號與單位。</li>
+              </ul>
+            </div>
+
+            <div class="vs-box is-new">
+              <span class="vs-tag new">認知除錯解方：卸載負荷 ＋ 防盲校驗</span>
+              <h3>把腦內黑箱攤到桌面上</h3>
+              <ul class="vs-list">
+                <li><strong>• 逆向邏輯鏈追蹤：</strong>不盲目重抄詳解，改拆回「線索區、邏輯區、目標區」，強迫自己講出每一步從哪來。</li>
+                <li><strong>• 保留物理單位防呆：</strong>算數理時強制寫出單位，利用單位因次不相符立刻抓出公式代錯。</li>
+                <li><strong>• 理解推演 vs. 策略性背誦：</strong>有底層邏輯的（字根、因次）用理解推演；純約定序列才篩選後集中背誦，不無差別死背。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動模組 3：看範例後怎麼練習才有效？（SVG 路徑切換圖） -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+            </div>
+            <div>
+              <h2>看懂範例之後怎麼練？「斷點即時查閱」vs.「邊看邊抄」</h2>
+              <p>合上資料卡關時立刻查閱沒關係，但查完一定要「合上再寫」，大腦才會真正組裝記憶。</p>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <span class="control-title">自學流程對照開關</span>
+            <span class="linkage-badge">↓（切換下方兩種練習習慣，即時對照下方的路徑圖與記憶效果！）</span>
+          </div>
+
+          <div class="toggle-row" role="group" aria-label="練習習慣模式切換">
+            <button type="button" class="pill-choice is-active" data-study-mode="breakpoint">✅ 推薦：閉書實作 ＋ 斷點即時查閱（合上再寫）</button>
+            <button type="button" class="pill-choice" data-study-mode="copy">❌ 陷阱：邊看詳解邊抄寫（視覺謄抄）</button>
+          </div>
+
+          <div class="flow-diagram-box">
+            <svg id="study-flow-svg" viewBox="0 0 880 170" role="img" aria-label="閉書實作斷點查閱與邊看邊抄之大腦歷程對照流程圖"></svg>
+          </div>
+          <div class="model-footnote">※ 此為概念歷程示意圖</div>
+        </div>
+        <!-- === [TAB_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 2｜家長視角：透明邊界、不代勞原則與真實增值
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
+        <!-- 1. 選拔效應 vs 師資增值 ＋ 不代勞原則 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <div>
+              <h2>怎麼判斷教學真的有效？看懂「選拔效應」與「不代勞原則」</h2>
+              <p>家長花錢請老師，最容易踩到的兩個盲點：把好榜單當成好教法，以及期待老師直接代寫示範。</p>
+            </div>
+          </div>
+
+          <div class="vs-grid" style="margin-bottom:20px">
+            <div class="vs-box is-old">
+              <span class="vs-tag old">常見盲點 1｜選拔效應（Selection Effect）</span>
+              <h3>前端篩選出好學生，掩蓋了專家盲點</h3>
+              <p>許多明星升學班榜單亮眼，很大程度源自嚴格入學門檻挑出了自律且先備基模極強的資優生。高熟練度老師講課時常省略關鍵轉折（專家盲點），資優生能自行補幀，但中段與基礎薄弱的孩子只會陷入「永遠跟不上」的挫折。</p>
+            </div>
+            <div class="vs-box is-new">
+              <span class="vs-tag new">本體系追求｜師資增值（Value-Added）</span>
+              <h3>把省略掉的步驟攤平，幫不同起點的孩子建系統</h3>
+              <p>我們不依賴篩選好學生來堆砌榜單，而是用《策略卡》與「意圖宣告」把專家的隱性跳步重新展開成線性、可追蹤的視覺節點，讓孩子從「看懂答案」真正跨越到「自己會拆解新題」。</p>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <div class="vs-box is-old">
+              <span class="vs-tag old">常見盲點 2｜代勞依賴（直接示範完整成品）</span>
+              <h3>老師直接寫給孩子模仿，看似快其實沒長出神經連結</h3>
+              <p>在短期分數焦慮下，常會希望老師直接代寫範文或從頭算完給孩子背。但「觀看他人展示高階能力」只啟動低耗能的辨識歷程，孩子考場上依然無從下筆。</p>
+            </div>
+            <div class="vs-box is-new">
+              <span class="vs-tag new">本體系堅持｜不代勞、只給鷹架</span>
+              <h3>降維提問 ＋ 半成品示範，把主導權留給孩子</h3>
+              <p>孩子卡關時，我們不直接給答案，而是把開放式申論題降至有限選項的選擇題或是非題（降低啟動阻力），搭配僅示範開頭意圖的「半成品示範」，讓孩子親手完成推演。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 雙重教學閉環與課後三域評量模擬器 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                <path d="M21 3v5h-5"/>
+              </svg>
+            </div>
+            <div>
+              <h2>如何確保每堂課都精準對症？「問題矩陣 ↔ 三域評量」雙重閉環</h2>
+              <p>傳統補習等到段考考砸才知道聽不懂；本體系在每堂 90 分鐘內透過極低阻力的三域標籤，即時校準下堂課難度。</p>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <span class="control-title">課後三域回饋模擬器</span>
+            <span class="linkage-badge">↓（點擊切換孩子課後回報的狀態，即時查看雙閉環路徑與下堂課微調方案！）</span>
+          </div>
+
+          <div class="zone-card-grid" role="radiogroup" aria-label="課後三域狀態切換">
+            <button type="button" class="zone-btn" data-zone="easy">
+              <strong style="color:var(--status-green)">🟢 游刃有餘</strong>
+              <span>理解順暢、操作無卡頓，工作記憶尚有餘裕。</span>
+            </button>
+            <button type="button" class="zone-btn is-active" data-zone="challenge">
+              <strong style="color:var(--accent-orange-dark)">🟠 適度挑戰（黃金區）</strong>
+              <span>需思考但跟得上，正位於近側發展區（ZPD）邊界。</span>
+            </button>
+            <button type="button" class="zone-btn" data-zone="overload">
+              <strong style="color:var(--status-red)">🔴 認知過載</strong>
+              <span>變項過多或基礎自動化不足，思考開始當機。</span>
+            </button>
+          </div>
+
+          <div class="loop-layout">
+            <div class="flow-diagram-box" style="padding:14px">
+              <svg id="loop-flow-svg" viewBox="0 0 540 250" role="img" aria-label="問題矩陣與三域課後評量之教學雙重閉環圖"></svg>
+            </div>
+
+            <div class="loop-diagnosis" id="loop-diagnosis" aria-live="polite">
+              <span style="font-size:0.78rem;font-weight:800;color:#FDBA74">下一次課程動態微調決策</span>
+              <h3 id="loop-diag-title">維持黃金難度 ＋ 啟動費曼承諾</h3>
+              <p id="loop-diag-body"></p>
+              <div style="padding-top:10px;border-top:1px dashed rgba(255,255,255,0.16);font-size:0.86rem;color:#A1A1AA" id="loop-diag-feynman"></div>
+            </div>
+          </div>
+          <div class="model-footnote">※ 此為教學回饋閉環示意模型</div>
+        </div>
+
+        <!-- 3. 四大專業契約與倫理邊界（家長最在乎的透明承諾） -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <h2>課前講清楚的 4 條專業邊界（點擊展開細節）</h2>
+              <p>真正負責任的教學不會宣稱無所不能，而是在開課前就把保密、權限與服務範圍透明寫明。</p>
+            </div>
+          </div>
+
+          <div class="accordion-stack">
+            <article class="accordion-item is-open">
+              <button type="button" class="accordion-trigger" aria-expanded="true">
+                <span class="accordion-left">
+                  <span class="acc-badge">邊界 1</span>
+                  <span>心理安全感：透明授權下的「有邊界保密協定」</span>
+                </span>
+                <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                深度除錯需要孩子敢暴露「我其實不會」。開課初期我們會與家長、學生三方約定：孩子在課堂上分享的情緒困擾或學業挫折受保密原則保護，不作為向家長告狀或懲處的依據（<strong>唯獨涉及自傷、傷人或違法情事除外</strong>）。若課堂採用「角色反轉」（讓孩子當小老師講解以破除防衛心），也會事前與家長對齊教學目的。
+              </div></div></div>
+            </article>
+
+            <article class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span class="accordion-left">
+                  <span class="acc-badge">邊界 2</span>
+                  <span>透明認識論契約：教練不是背書機器，而是思維外骨骼</span>
+                </span>
+                <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                我們不維持「老師無所不知」的虛假人設。知識的最終權威不在個人記憶庫裡，而在權威教科書與嚴格的查核程序裡。當課堂上遇到冷門定義或邊界條件，教練會帶著孩子當場翻閱原典或交叉查證——在 AI 充斥流暢幻覺的時代，親身示範「察覺不知道並現場查證」本身就是最珍貴的核心素養。
+              </div></div></div>
+            </article>
+
+            <article class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span class="accordion-left">
+                  <span class="acc-badge">邊界 3</span>
+                  <span>嚴格收縮教學射程：只接勝率最高、邊界封閉的服務</span>
+                </span>
+                <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                我們拒絕承接高度依賴龐大靜態知識與高階專業推導的新進度講授（如從零講授大學微積分或高階選修專科理論），不硬充學科權威；而是將主力聚焦於<strong>閱讀理解與文本拆解、邏輯思辨（《思辨卡》）、以及國中與封閉範圍內的詳解復盤與考卷除錯（《策略卡》＋除錯筆記）</strong>。
+              </div></div></div>
+            </article>
+
+            <article class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span class="accordion-left">
+                  <span class="acc-badge">邊界 4</span>
+                  <span>臨床權限邊界：教育輔導不能取代醫療與專業諮商</span>
+                </span>
+                <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                本體系專注於認知架構重組與學習策略除錯。若孩子呈現重度臨床情緒障礙、高攻擊性對立反抗或嚴重拒絕互動，且缺乏家庭系統配合時，我們會尊重專業分工，果斷建議轉介醫療或心理諮商，絕不逾越教育專業權限。
+              </div></div></div>
+            </article>
+          </div>
+        </div>
+        <!-- === [TAB_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 3｜老師與教練視角：標準化教學作業系統與五大模組
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+        <!-- 1. 正八邊形補角（按需動態變焦）互動 SVG 演示 -->
+        <div class="dark-card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <polygon points="12 2 19 5 22 12 19 19 12 22 5 19 2 12 5 5 12 2"/>
+              </svg>
+            </div>
+            <div>
+              <h2>破解專家盲點與認知過載：「正八邊形補角」按需動態變焦</h2>
+              <p>專家講解像畫出粗骨架的正八邊形；不要把八條邊全部切碎塞給學生，只在學生指認「接不起來」的那一條邊局部補角！</p>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <span class="control-title" style="color:#FFFFFF">動態鷹架變焦控制台</span>
+            <span class="linkage-badge">→（切換拆解模式並拖動滑桿，即時改變右側幾何圖形與工作記憶負荷！）</span>
+          </div>
+
+          <div class="zoom-sandbox-grid">
+            <div class="zoom-control-box">
+              <div>
+                <span style="font-size:0.84rem;font-weight:800;color:#FDBA74;display:block;margin-bottom:8px">1. 選擇教學展開模式</span>
+                <div class="toggle-row" style="margin-bottom:0">
+                  <button type="button" class="pill-choice is-active" data-zoom-mode="local">局部按需補角（ZPD 精準變焦）</button>
+                  <button type="button" class="pill-choice" data-zoom-mode="uniform">均勻強制細解（全部展開）</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="slider-label-row">
+                  <label for="zoom-slider">2. 步驟解壓縮細粒度（補角層級）</label>
+                  <span id="zoom-level-text" style="color:#FDBA74">層級 1（標準正八邊形骨架）</span>
+                </div>
+                <input type="range" id="zoom-slider" min="0" max="3" step="1" value="1" aria-label="正八邊形補角細粒度滑桿">
+                <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:#A1A1AA;margin-top:4px">
+                  <span>0 粗骨架</span>
+                  <span>1 微補角</span>
+                  <span>2 中補角</span>
+                  <span>3 趨近圓弧</span>
+                </div>
+              </div>
+
+              <div style="background:rgba(255,255,255,0.05);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)">
+                <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:800">
+                  <span>學生當下工作記憶負荷</span>
+                  <span id="zoom-load-label" style="color:#10B981">適中（精準聚焦）</span>
+                </div>
+                <div class="meter-bar-track">
+                  <div class="meter-bar-fill" id="zoom-load-bar" style="width:45%;background:#10B981"></div>
+                </div>
+                <p id="zoom-diag-text" style="font-size:0.86rem;color:#D4D4D8;margin-top:10px;line-height:1.6"></p>
+              </div>
+            </div>
+
+            <div class="zoom-svg-stage">
+              <svg id="octagon-zoom-svg" viewBox="0 0 460 300" role="img" aria-label="正八邊形按需局部補角趨近圓弧之動態示意圖"></svg>
+              <div class="model-footnote">※ 此為示意模型（實證依據：Barbieri et al., 2023 發現均勻疊加自我解釋呈負向調節 β = -0.24）</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 認知教練定位：分散式認知拆解 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>
+                <path d="M10.5 7.5L6.5 16.5M13.5 7.5L17.5 16.5M8 19h8"/>
+              </svg>
+            </div>
+            <div>
+              <h2>教師角色重構：分散式認知下的「認知教練」</h2>
+              <p>將「靜態知識儲備」與「動態歷程除錯」解耦，同時落實「意圖宣告」取代純狀態描述。</p>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <div class="vs-box">
+              <span class="vs-tag old" style="background:#EEF2FF;color:#3730A3">外部知識庫承擔</span>
+              <h3>1. 領域特定陳述性知識</h3>
+              <p>涵蓋學科定義、定理、歷史脈絡、實驗數據與高階修正模型。由權威教科書、實驗文獻與經交叉查核的數位教材承擔，不強求教師肉腦背誦海量冷門百科。</p>
+            </div>
+            <div class="vs-box is-new">
+              <span class="vs-tag new">認知教練核心交付</span>
+              <h3>2. 領域通用探究與歷程除錯</h3>
+              <p>提取前提假設、界定概念邊界、抽換成立條件、追蹤推演斷點與表徵診斷。教學時強制執行<strong>意圖宣告（目的論教學法）</strong>——不只說「此處同除以二（狀態）」，更要宣告「這步是為了把未知數係數歸一，以銜接下一步（意圖）」。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 五大標準化運作模組 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M9 4v16M15 4v16"/>
+              </svg>
+            </div>
+            <div>
+              <h2>五大標準化教學模組（可複製、可遷移的實戰作業標準）</h2>
+              <p>每個模組皆對應明確的認知心理學機制與標準交付形式。</p>
+            </div>
+          </div>
+
+          <div class="module-grid">
+            <article class="module-card">
+              <div class="module-top">
+                <span class="module-num">01</span>
+                <h3>問題矩陣診斷法（四象限學情掃描）</h3>
+              </div>
+              <span class="module-mech">後設認知校準・形成性評量・提取練習</span>
+              <p>將單元知識切分為「簡單熟練（學生講解）、簡單常錯（邏輯與計算套路除錯）、困難搞定（後設審計邊界）、焦躁絕望（降門檻與類比編譯）」，取代低效抄寫的傳統錯題本。</p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-top">
+                <span class="module-num">02</span>
+                <h3>結構化文本檢索（非關鍵字放養閱讀）</h3>
+              </div>
+              <span class="module-mech">文本結構覺察・空間記憶索引・精緻化編碼</span>
+              <p>教導學生運用目錄、標題階層、圖表與論述轉折，主動預判重點位置並記錄知識的空間座標，克服長篇素養題與學術文獻的資訊過載。</p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-top">
+                <span class="module-num">03</span>
+                <h3>「一題多問」教學（結構韌性訓練）</h3>
+              </div>
+              <span class="module-mech">條件化知識・近／遠遷移・邊界測試</span>
+              <p>有別於純練靈活性的「一題多解」，針對單一核心題抽換條件、移除線索、情境變形與極端值推演。實務上可於 90 分鐘內跨科掃描修復多項邏輯斷層，徹底告別題海戰術。</p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-top">
+                <span class="module-num">04</span>
+                <h3>雙核心視覺卡組（《策略卡》／《思辨卡》）</h3>
+              </div>
+              <span class="module-mech">認知卸載・時序隔離・雙重編碼理論</span>
+              <p><strong>《策略卡》</strong>透過線索、邏輯、目標三區定位與 N-1 目標拆解追蹤解題鏈；<strong>《思辨卡》</strong>以規則→共通→相異三階段循環、三區紀錄模板與「公理互斥止損」顯影核心矛盾。</p>
+            </article>
+
+            <article class="module-card is-wide">
+              <div class="module-top">
+                <span class="module-num">05</span>
+                <h3>線上協作與三域評量（FigJam SOP ＋ 課後追蹤）</h3>
+              </div>
+              <span class="module-mech">延遲提取・自我解釋承諾・超日節律控制（單次上限 90 分鐘）</span>
+              <p>課前以非同步上傳緩衝區消除找資料摩擦力；課中由學生主導繪圖渲染以維持主動建構；課後以極低填寫阻力的「三域狀態標籤（游刃有餘／適度挑戰／認知過載）」與「如何教別人」的費曼承諾，直接轉化為下堂課的動態調整輸入參數。</p>
+            </article>
+          </div>
+        </div>
+        <!-- === [TAB_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 4｜專家視角：學術理論辯證、可證偽邊界與 20 個核心名詞庫
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
+        <!-- 1. 四大主流教育理論交鋒對照表 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M12 3v18M3 7l9-4 9 4M5 10l-2 6h4l-2-6zM19 10l-2 6h4l-2-6z"/>
+              </svg>
+            </div>
+            <div>
+              <h2>四大核心理論辯證：與國際主流教學法的正面交鋒</h2>
+              <p>本模式並非憑空自創的獨立學派，而是整合建構主義、認知負荷理論、結構對映理論與波普爾證偽精神的實務框架。</p>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <span class="control-title">理論交鋒審計表</span>
+            <span class="linkage-badge">↓（點擊下表任一列，展開完整認知心理學實證依據與適用邊界！）</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="debate-table" id="debate-table">
+              <thead>
+                <tr>
+                  <th>辯證維度</th>
+                  <th>主流教學理論／實務立場</th>
+                  <th>本認知教練模式之修正立場</th>
+                  <th>關鍵實證依據與邊界</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-focus" data-debate="0">
+                  <td><strong>1. 概念建構時序</strong></td>
+                  <td>變異理論（Ference Marton）／物理對比教學：<strong>先異後同</strong>。</td>
+                  <td><strong>先同後異為主，對比先行為輔</strong>：先完成 0 → 1 原點對齊，再拆差異邊界。</td>
+                  <td>意義學習（Ausubel）、結構對映（Gentner）、同化→調適。</td>
+                </tr>
+                <tr data-debate="1">
+                  <td><strong>2. 導入與容錯機制</strong></td>
+                  <td>POE／生產性失敗（Manu Kapur）：<strong>先盲猜試錯</strong>製造認知失調。</td>
+                  <td><strong>立城牆、攻守易位</strong>：範例先行，學生當紅隊攻擊方；閉書實作＋斷點即時查閱。</td>
+                  <td>逆火效應（Chinn &amp; Brewer, 1993）、防前攝干擾、測驗促發學習。</td>
+                </tr>
+                <tr data-debate="2">
+                  <td><strong>3. 範例與復盤操作</strong></td>
+                  <td>範例疊加均勻自我解釋易過載；可見思維常規（VTR）易淪為開放填空。</td>
+                  <td><strong>正八邊形補角（按需變焦）</strong>＋僅記錄<strong>自身錯誤軌跡</strong>。</td>
+                  <td>Barbieri et al.（2023）後設分析：自我解釋 β = -0.24、純正確範例 β = +0.26。</td>
+                </tr>
+                <tr data-debate="3">
+                  <td><strong>4. 迷思診斷來源</strong></td>
+                  <td>高度仰賴領域專家長期累積的學科教學知識（PCK）庫。</td>
+                  <td>以<strong>歷程層級診斷</strong>即時反推符號接地斷裂，搭配外部權威知識庫。</td>
+                  <td>地瓜球案（Integer 運算 vs. String 配對）；須設防線補領域盲區。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="debate-detail-box" id="debate-detail-box" aria-live="polite"></div>
+          <div class="model-footnote">※ 量化調節數據出自 Barbieri 等人（2023）數學範例效應大型後設分析；異常數據防衛機制出自 Chinn &amp; Brewer（1993）</div>
+        </div>
+
+        <!-- 2. 結構性死穴解剖、可證偽檢核與三道剛性防線 -->
+        <div class="dark-card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <h2>結構死穴解剖與可證偽邊界：為何強推演可能變成「高邏輯幻覺產生器」？</h2>
+              <p>符合波普爾證偽精神的教學理論，必須誠實標定自身在何種條件下會「翻車失效」，並以制度防線鎖死風險。</p>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <span class="control-title" style="color:#FFFFFF">兩類迷思診斷界線切換</span>
+            <span class="linkage-badge">↓（切換下方兩類迷思，對照低先備知識教練的「絕對優勢區」與「高危共謀盲區」！）</span>
+          </div>
+
+          <div class="toggle-row" role="group" aria-label="兩類迷思對比切換">
+            <button type="button" class="pill-choice is-active" data-myth-type="process">一、歷程與表徵斷裂型迷思（優勢區）</button>
+            <button type="button" class="pill-choice" data-myth-type="naive">二、領域特定素樸直覺型迷思（高危死穴）</button>
+          </div>
+
+          <div class="risk-grid">
+            <div class="risk-card is-highlight-safe" id="risk-card-process">
+              <h3>🟢 歷程與表徵斷裂型迷思（絕對優勢區）</h3>
+              <p><strong>認知根源：</strong>符號未接地、偷換語境、跳步黑箱、盲目套腳本、漏看條件。<br>
+              <strong>代表案例：</strong>幼兒買地瓜球把數字當無意義字串（String）配對而非整數運算；把直線標籤 <code>L:</code> 看成比例符號；未宣告未知數就列式。<br>
+              <strong>教練表現：</strong>免疫專家的知識詛咒，能透過觀察外顯反應即時精準定位斷點。</p>
+            </div>
+
+            <div class="risk-card" id="risk-card-naive">
+              <h3>🔴 領域特定素樸直覺型迷思（高危共謀盲區）</h3>
+              <p><strong>認知根源：</strong>人類演化的日常直覺與反直覺科學真實直接衝突（Unknown Unknowns）。<br>
+              <strong>代表案例：</strong>誤認物體須持續受力才等速前進；誤認植物增重來自泥土而非大氣二氧化碳；將純量（密度與體積）誤套向量內積。<br>
+              <strong>結構風險：</strong>當高流體推演（G<sub>f</sub>）搭配有限領域知識（G<sub>c</sub>），若略過「查核稅」即興詮釋，極易將錯誤前提邏輯化鞏固，演變為「高邏輯幻覺產生器」。</p>
+            </div>
+          </div>
+
+          <div class="defense-grid">
+            <div class="defense-item">
+              <span class="acc-badge">第一道防線</span>
+              <h4>收縮射程與劃定禁區</h4>
+              <p>拒絕承接高階專業新進度講授，將服務鎖死在邊界封閉、可事前預審的閱讀拆解、思辨訓練與詳解復盤場域。</p>
+            </div>
+            <div class="defense-item">
+              <span class="acc-badge">第二道防線</span>
+              <h4>「零即興」與強制查核協議</h4>
+              <p>課前執行高階邊界預探與跨源事實查核（嚴禁單信 AI）；課中遇不確定定義強制停機翻閱原典，絕不靠印象硬講。</p>
+            </div>
+            <div class="defense-item">
+              <span class="acc-badge">第三道防線</span>
+              <h4>前置透明的認識論契約</h4>
+              <p>課前明定知識權威在原典與查核程序而非老師腦中，將課堂現場查證轉化為「認識論誠實與警覺」的最佳示範。</p>
+            </div>
+          </div>
+
+          <div class="falsify-box">
+            <strong>⚖️ 本教學體系之可證偽條件（Falsifiability Criteria）：</strong>
+            本模式並非不可反駁的信念，在以下四種可觀測情境下即宣告失效或必須修正：
+            ① 若在封閉範圍內對照「範例＋按需補角」與「直接盲試」，生手在延遲遷移測驗中並未展現更低外在負荷或更少錯誤固化；
+            ② 若教學者脫離已核實教材、略過查核稅而無法攔截領域素樸迷思共謀；
+            ③ 若學習者已達高先備基模（站在「1」以上）卻仍強行壓制開放探索（觸發專業反轉效應）；
+            ④ 若三域評量與費曼承諾無法提升後續課堂的獨立解題命中率。
+          </div>
+        </div>
+
+        <!-- 3. 20 個核心學術名詞互動對照庫 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h2>核心學術名詞與實務對照庫（完整收錄 20 項認知與教育心理學概念）</h2>
+              <p>確保教學溝通、教具開發與影音內容具備一致的學理精準度。</p>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <span class="control-title">名詞分類篩選器</span>
+            <span class="linkage-badge">↓（點擊類別按鈕篩選名詞，點擊任一張卡片展開學術定義與實務對應！）</span>
+          </div>
+
+          <div class="glossary-filters" id="glossary-filters" role="group" aria-label="學術名詞分類篩選">
+            <button type="button" class="glossary-chip is-active" data-cat="all">全部（20）</button>
+            <button type="button" class="glossary-chip" data-cat="clt">認知負荷與基模（6）</button>
+            <button type="button" class="glossary-chip" data-cat="instruction">教學與範例效應（5）</button>
+            <button type="button" class="glossary-chip" data-cat="meta">後設認知與評量（5）</button>
+            <button type="button" class="glossary-chip" data-cat="bias">現場盲點與遷移（4）</button>
+          </div>
+
+          <div class="glossary-count" id="glossary-count">目前顯示：20 / 20 項核心名詞</div>
+          <div class="glossary-grid" id="glossary-grid"></div>
+        </div>
+        <!-- === [TAB_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [HTML_TAB_APPEND_HERE] === -->
+    </main>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       全域單一狀態來源（Single Source of Truth）與擴充連動插座（renderHooks）
+       ========================================================================== */
+    const state = {
+      activeTab: 'panel-1',
+      selectedQuad: 'boundary-fail',
+      studyMode: 'breakpoint',
+      selectedZone: 'challenge',
+      zoomMode: 'local',
+      zoomLevel: 1,
+      selectedDebate: 0,
+      selectedMyth: 'process',
+      glossaryCat: 'all'
+    };
+
+    window.appState = state;
+    const renderHooks = [];
+    window.renderHooks = renderHooks;
+
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function svgEl(tag, attrs, text) {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs || {}).forEach(k => el.setAttribute(k, attrs[k]));
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      /* ========================================================================
+         視角橫幅資料（4 種身分視角高亮重點）
+         ======================================================================== */
+      const ROLE_BANNERS = {
+        'panel-1': {
+          title: '目前視角：學生視角（破解「看懂詳解卻考不好」與「一直粗心」的真相）',
+          desc: '直接看清哪種答對是危險地雷、哪種答錯最有價值，學會把腦中黑箱搬到桌面省力除錯。',
+          pills: ['可控度 2×2 矩陣', '流暢性錯覺', '隧道視野解方', '斷點即時查閱']
+        },
+        'panel-2': {
+          title: '目前視角：家長視角（看得見的透明契約、不代勞原則與每堂課動態微調）',
+          desc: '區分明星班的「選拔效應」與真正幫孩子長出能力的「師資增值」，並確認安全保密與權限邊界。',
+          pills: ['選拔 vs. 師資增值', '不代勞只給鷹架', '三域課後閉環', '四大專業契約']
+        },
+        'panel-3': {
+          title: '目前視角：老師與教練視角（可複製、低負荷的五大標準化教學模組）',
+          desc: '從「肉腦百科全書」轉型為「認知教練」，用按需動態變焦與意圖宣告消除專家盲點。',
+          pills: ['正八邊形按需補角', '分散式認知定位', '意圖宣告', '五大標準模組']
+        },
+        'panel-4': {
+          title: '目前視角：專家視角（國際理論交鋒、結構死穴解剖與可證偽邊界）',
+          desc: '檢視本體系如何回應變異理論、POE、範例效應後設分析（Barbieri, 2023），並以三道防線控管知識盲區。',
+          pills: ['四大理論辯證', '高邏輯幻覺風險', '可證偽檢核標準', '20 項學術名詞庫']
+        }
+      };
+
+      /* ========================================================================
+         分頁 1 資料：可控度 2×2 矩陣
+         ======================================================================== */
+      const QUAD_DATA = {
+        'solid-win': {
+          kicker: '高變數掌控度 × 答對｜穩固內化',
+          title: '真正的安全區：前提、步驟與邊界皆已掌握',
+          why: '你不只寫對答案，還清楚知道為何用這條公式、哪些條件改了就不能用。這代表知識已形成穩固的長期記憶基模。',
+          action: '不需要反覆重做同類型簡單題！只要定期做少量延遲提取，把時間省下來進攻高槓桿卡點。'
+        },
+        'boundary-fail': {
+          kicker: '高變數掌控度 × 答錯｜邊界測繪（最具價值）',
+          title: '最有價值的試錯：精準標定規則的適用上限',
+          why: '你是帶著明確假設與嚴密推演去寫，卻遭遇反例或報錯。這種失敗能立刻告訴大腦「舊模型在哪個條件下會失效」，是認知升級最珍貴的燃料。',
+          action: '把這個反例收進「自身錯誤日誌」，補上一條條件限制（IF–THEN），一次修補就能永久升級你的概念邊界。'
+        },
+        'false-pos': {
+          kicker: '低變數掌控度 × 答對｜危險偽陽性',
+          title: '最容易被忽略的考場地雷：偽陽性假懂',
+          why: '靠運氣猜中、看題目眼熟或硬套淺層口訣得到正確答案，會誘發錯誤的自信；因為你不知道口訣什麼時候會失靈，大考稍微變形就會瞬間崩盤。',
+          action: '對答對題抽做「蓋書重講」與「條件微調」檢驗，把講不出原因的題目拉出來拆解邏輯鏈。'
+        },
+        'blind-fail': {
+          kicker: '低變數掌控度 × 答錯｜高耗能空轉',
+          title: '無效的盲目試錯：消耗腦力卻抓不到錯因',
+          why: '缺乏先備基模與假設前提就硬猜硬寫，不只浪費工作記憶，更可能把錯誤路徑寫進長期記憶（錯誤固化），增加後續反學習的代價。',
+          action: '立刻停止硬想！先看正確範例理解結構，再進入「閉書實作＋斷點即時查閱」循環。'
+        }
+      };
+
+      /* ========================================================================
+         分頁 2 資料：三域回饋閉環
+         ======================================================================== */
+      const ZONE_DATA = {
+        easy: {
+          title: '游刃有餘 ➔ 撤除部分鷹架，升級「一題多問」變形測試',
+          body: '學生在當前難度已具備充裕的工作記憶餘裕。下堂課不需再重複低難度演練，直接抽換題目條件、移除線索或導入跨科遠遷移，測試概念結構的韌性。',
+          feynman: '💡 搭配費曼承諾：請學生於下次上課前 3 分鐘擔任講解者，不看筆記教會老師這題的核心轉折。',
+          color: '#10B981'
+        },
+        challenge: {
+          title: '適度挑戰（黃金區）➔ 維持現有鷹架，聚焦精準復盤',
+          body: '孩子正處於近側發展區（ZPD）的黃金成長帶。下堂課延續目前的《策略卡》逆向追蹤節奏，針對少數卡頓節點做局部「正八邊形補角」，穩定累積條件化知識。',
+          feynman: '💡 搭配費曼承諾：請學生寫下一句「如果同學卡在第二步，我會怎麼提醒他」，強化自我解釋效應。',
+          color: '#F97316'
+        },
+        overload: {
+          title: '認知過載 ➔ 立刻降維減量，掃描基礎自動化斷點',
+          body: '代表輸入變項超出工作記憶負荷，或潛藏基礎計算／符號接地缺口。下堂課果斷縮減單次變項數，將開放題降維成選擇／是非題，並先修復底層基礎斷層，絕不硬推新進度。',
+          feynman: '💡 搭配心理安全保護：課後簡化回報僅需勾選標籤，不加重寫作業壓力，先恢復可控感與專注力。',
+          color: '#EF4444'
+        }
+      };
+
+      /* ========================================================================
+         分頁 4 資料：四大理論辯證詳細解說
+         ======================================================================== */
+      const DEBATE_DETAILS = [
+        '<strong>為什麼「先同後異」是 0 → 1 的預設主序？</strong><br>變異理論（Ference Marton）主張極端對比先行，前提是物理系大學生已站在「1」（共享光線直線傳播基模）。但國高中生常處於「0」，缺乏生活體感直接對比只會認知脫節。依奧蘇貝爾意義學習理論與 Gentner 結構對映理論，必先激活先備基模建立共同上位框架（如先確立鯨魚與狗同屬哺乳類），差異才具備「可對齊意義」；唯有當學生已站在「1」且抱持頑固迷思時，才彈性切回「對比先行」。',
+        '<strong>為什麼用「立城牆、攻守易位」取代常態盲試（POE／生產性失敗）？</strong><br>生手在無先備結構下苦思出的錯誤路徑易引發「錯誤固化」與「前攝干擾」；且 Chinn &amp; Brewer（1993）證實，當個人公開押注預測遭反證時，自尊敏感者常啟動忽略、排斥或強辯的「逆火效應」。改由教材先立起標準理論「城牆」、讓學生當紅隊攻擊方挑漏洞，能將錯誤與自尊徹底解耦；若城牆攻不破，反而建立深層的認識論信任（Epistemic Trust）。',
+        '<strong>如何回應 Barbieri et al.（2023）的範例效應調節警訊與 VTR 形式化風險？</strong><br>Barbieri 等人的大型後設分析顯示：在完整範例上均勻疊加自我解釋反而呈顯著負向調節（β = -0.24，因撐爆工作記憶），且純正確範例顯著優於外部錯誤或混合範例（β = +0.26）。因此《策略卡》不強制步步解釋，而是採「正八邊形局部按需補角」精準投遞動態鷹架；且除錯筆記絕不塞他人的錯題，僅記錄學生自己真實觸發的錯誤軌跡以執行即時校正回饋。',
+        '<strong>歷程層級診斷如何補足傳統 PCK 的專家盲點？（地瓜球案例）</strong><br>幼稚園女童能答出「30元付50找20」，但漲價變 35 元仍答 20 且隨後亂喊數字。從「符號接地（Symbol Grounding）」分析，大人操作的是具數量關係的整數（Integer），幼兒卻只是把數字當作無數量意義的字串（String）腳本配對。這類反推大腦表徵失靈的能力免疫「專家的知識詛咒」，但同時也必須靠三道防線防範領域特定素樸迷思的盲區。'
+      ];
+
+      /* ========================================================================
+         分頁 4 資料：完整 20 項核心學術名詞對照庫
+         ======================================================================== */
+      const GLOSSARY_TERMS = [
+        { zh: '工作記憶', en: 'Working Memory', cat: 'clt', def: '大腦負責暫時儲存並即時操作處理資訊的認知系統，其容量與維持時間皆有嚴格生理上限。', prac: '教學時長以 90 分鐘為上限，並嚴格控制單次輸入的變項數量，防止大腦過載。' },
+        { zh: '認知負荷理論', en: 'Cognitive Load Theory (CLT)', cat: 'clt', def: '探討學習任務對工作記憶造成的負擔，分為知識本身複雜度（內在負荷）與呈現方式造成的干擾（外在負荷）。', prac: '透過極簡雙層卡面設計與視覺化白板，大幅壓低外在負荷，保留算力處理核心邏輯。' },
+        { zh: '認知卸載', en: 'Cognitive Offloading', cat: 'clt', def: '透過外部物理工具（紙筆、圖表、卡牌）承載記憶與空間運算任務，藉以減輕大腦內部負荷的行為。', prac: '《策略卡》與《思辨卡》的核心設計原理，將思考黑箱攤平於桌面進行操作。' },
+        { zh: '基模建構與重組', en: 'Schema Construction & Reconfiguration', cat: 'clt', def: '大腦將零散資訊組織成結構化知識網路（基模），並隨新經驗或反例修正既有網路的歷程。', prac: '透過《思辨卡》從零到一建立基礎概念模型，或對既有錯誤直覺進行除錯重組。' },
+        { zh: '文本結構覺察', en: 'Text Structure Awareness', cat: 'clt', def: '讀者辨識並運用文章或書籍的組織架構（目錄、標題、圖表、因果與轉折脈絡）來高效擷取資訊的能力。', prac: '教導學生策略性翻閱課本與論文，預判重點分佈位置而非盲目畫線。' },
+        { zh: '空間記憶索引', en: 'Spatial Memory Indexing', cat: 'clt', def: '利用資訊在實體頁面或二維畫布上的相對空間位置，作為輔助大腦檢索抽象概念的記憶線索。', prac: '透過紙本課本檢索定位與 FigJam 白板固定分區，強化知識的提取穩定度。' },
+
+        { zh: '鷹架支持', en: 'Scaffolding', cat: 'instruction', def: '教學者在學習者尚未具備獨立能力時提供的暫時性結構輔助，隨能力成長而逐步撤除。', prac: '降維提問（從開放題轉選擇題）、《策略卡》三區槽位，以及熟練後的卡牌退場。' },
+        { zh: '範例效應', en: 'Worked-Example Effect', cat: 'instruction', def: '認知負荷理論實證現象：生手透過研究與拆解已解答的範例，其學習成效顯著優於從零開始盲目試錯解題。', prac: '《策略卡》轉向「逆向審查與追蹤既有詳解邏輯鏈」，藉此高效累積審題所需的先備基模。' },
+        { zh: '自我解釋效應', en: 'Self-Explanation Effect', cat: 'instruction', def: '學習者在閱讀教材或範例時，主動向自己闡述「為何這一步成立」與「概念間如何連結」，能大幅提升理解深度。', prac: '要求學生在問題矩陣中親自講解題目細節，並在課後問卷預先宣告「要如何教會別人」。' },
+        { zh: '認知示範', en: 'Cognitive Modeling', cat: 'instruction', def: '教學者將自身處理問題時的內在思考歷程、猶豫、策略選擇與除錯步驟，以口語外顯化呈現給學習者。', prac: '本體系中的「意圖宣告（目的論教學法）」，區分「做了什麼（狀態）」與「為何這樣做（意圖）」。' },
+        { zh: '提取練習', en: 'Retrieval Practice', cat: 'instruction', def: '不仰賴反覆重讀，而是主動從長期記憶中提取資訊以強化神經連結與自動化反應的學習策略。', prac: '搭配問題矩陣使用：在釐清邏輯斷層或計算套路後，輔以少量精準演練以提升考場流暢度。' },
+
+        { zh: '自主規範學習', en: 'Self-Regulated Learning (SRL)', cat: 'meta', def: '學習者主動設定學習目標，並在過程中持續監控、調節與評估自身認知、動機與行為的能力。', prac: '教學的最終目標；透過工具退場機制，使學生具備獨立除錯與自我規劃能力。' },
+        { zh: '後設認知', en: 'Metacognition', cat: 'meta', def: '「對思考的思考」，包含對自身認知狀態的覺察監控（Monitoring）與策略調整控制（Control）。', prac: '課後三域狀態標籤、問題矩陣第三象限審計，以及單位防呆校驗機制。' },
+        { zh: '條件化知識', en: 'Conditional Knowledge', cat: 'meta', def: '清楚知道某項概念、公式或策略「在何種情境與前提下適用、何時會失效」的高階知識型態。', prac: '「一題多問」的邊界測試，以及《思辨卡》相異期與條件分流（IF–THEN）機制。' },
+        { zh: '形成性評量', en: 'Formative Assessment', cat: 'meta', def: '在教學進行過程中所執行的即時診斷與回饋，目的在於動態調整教學策略，而非僅在期末打分數。', prac: '課堂中運用卡牌停頓點抓出學生迷思，以及課後萬用三域問卷的即時回饋機制。' },
+        { zh: '流暢性錯覺', en: 'Illusion of Fluency', cat: 'meta', def: '因閱讀文字或觀看詳解過程順暢無阻，導致大腦誤判自己已充分理解並能獨立提取該知識的後設認知偏誤。', prac: '傳統學生「一看就懂、一考就錯」的主因；透過強迫主動輸出與條件抽換予以破除。' },
+
+        { zh: '專家盲點', en: 'Expert Blind Spot', cat: 'bias', def: '領域專家因知識高度自動化壓縮，難以察覺生手在理解過程中所面臨的隱性跳步與基礎認知障礙。', prac: '補教名師講解「神來一筆」卻讓中段生聽不懂的主因；透過「意圖宣告」與按需補角予以克服。' },
+        { zh: '隧道視野／過度專注', en: 'Tunnel Vision / Hyperfocus', cat: 'bias', def: '在高認知負荷下將全部注意力集中於單一局部目標，導致周邊關鍵條件與環境線索被大腦自動屏蔽。', prac: '解釋許多非關態度的「粗心」成因；透過外部檢核清單與單位校驗強制拉回全局視角。' },
+        { zh: '選拔效應 vs. 師資增值', en: 'Selection Effect vs. Value-Added', cat: 'bias', def: '區分學習成果究竟源於入學前篩選出的學生原有素質（選拔效應），抑或源於教學介入所帶來的實質進步（師資增值）。', prac: '檢視教育成效的客觀基準，強調本體系追求的是為不同起點學習者創造實質認知增值。' },
+        { zh: '結構同構與遷移', en: 'Structural Isomorphism & Transfer', cat: 'bias', def: '辨識兩個表面特徵截然不同的領域在底層運作機制上的一致性，進而將舊經驗有效應用至新情境的能力。', prac: '透過跨學科類比（如地瓜球案資料型別、字根跨語系推演）實現高效率的遠遷移學習。' }
+      ];
+
+      /* ========================================================================
+         1. 渲染分頁與當前身分視角橫幅
+         ======================================================================== */
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('is-active', panel.id === state.activeTab);
+        });
+
+        const info = ROLE_BANNERS[state.activeTab];
+        if (info) {
+          document.getElementById('role-banner-title').textContent = info.title;
+          document.getElementById('role-banner-desc').textContent = info.desc;
+          const pillsEl = document.getElementById('role-focus-pills');
+          pillsEl.innerHTML = info.pills.map(p => `<span class="focus-pill">${p}</span>`).join('');
+        }
+      }
+
+      /* ========================================================================
+         2. 渲染分頁 1：可控度矩陣 ＋ 自學流程 SVG 圖
+         ======================================================================== */
+      function renderStudentTab() {
+        document.querySelectorAll('.quad-btn').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.quad === state.selectedQuad);
+        });
+        const q = QUAD_DATA[state.selectedQuad];
+        document.getElementById('md-kicker').textContent = q.kicker;
+        document.getElementById('md-title').textContent = q.title;
+        document.getElementById('md-why').textContent = q.why;
+        document.getElementById('md-action').textContent = q.action;
+
+        document.querySelectorAll('[data-study-mode]').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.studyMode === state.studyMode);
+        });
+
+        const svg = document.getElementById('study-flow-svg');
+        svg.innerHTML = '';
+        const isGood = state.studyMode === 'breakpoint';
+
+        const steps = isGood
+          ? [
+              { x: 16,  w: 175, title: '1. 讀懂正確範例', sub: '建立初步結構骨架', bg: '#ECFDF5', bd: '#10B981', col: '#065F46' },
+              { x: 236, w: 175, title: '2. 獨立閉書實作', sub: '強迫大腦主動提取', bg: '#FFF7ED', bd: '#F97316', col: '#9A3412' },
+              { x: 456, w: 175, title: '3. 斷點即時查閱', sub: '測驗促發高效吸收', bg: '#FEF08A', bd: '#EAB308', col: '#854D0E' },
+              { x: 676, w: 188, title: '4. 合上資料續寫', sub: '完成真實記憶組裝', bg: '#ECFDF5', bd: '#10B981', col: '#065F46' }
+            ]
+          : [
+              { x: 16,  w: 175, title: '1. 打開標準詳解', sub: '感覺每步都很順', bg: '#F4F4F5', bd: '#A1A1AA', col: '#3F3F46' },
+              { x: 236, w: 175, title: '2. 邊看邊抄步驟', sub: '淪為純視覺謄抄', bg: '#FEF2F2', bd: '#EF4444', col: '#991B1B' },
+              { x: 456, w: 175, title: '3. 跳過記憶組裝', sub: '工作記憶並未運作', bg: '#FEF2F2', bd: '#EF4444', col: '#991B1B' },
+              { x: 676, w: 188, title: '4. 考場流暢性破滅', sub: '一蓋書就腦袋空白', bg: '#FEE2E2', bd: '#DC2626', col: '#7F1D1D' }
+            ];
+
+        steps.forEach((st, i) => {
+          svg.appendChild(svgEl('rect', { x: st.x, y: 26, width: st.w, height: 82, rx: 14, fill: st.bg, stroke: st.bd, 'stroke-width': 2 }));
+          svg.appendChild(svgEl('text', { x: st.x + st.w / 2, y: 58, 'text-anchor': 'middle', fill: st.col, 'font-size': 14.5, 'font-weight': 800 }, st.title));
+          svg.appendChild(svgEl('text', { x: st.x + st.w / 2, y: 82, 'text-anchor': 'middle', fill: '#4B5563', 'font-size': 12, 'font-weight': 700 }, st.sub));
+          if (i < steps.length - 1) {
+            const ax1 = st.x + st.w + 6;
+            const ax2 = steps[i + 1].x - 8;
+            const col = isGood ? '#F97316' : '#EF4444';
+            svg.appendChild(svgEl('line', { x1: ax1, y1: 67, x2: ax2, y2: 67, stroke: col, 'stroke-width': 2.5 }));
+            svg.appendChild(svgEl('polygon', { points: `${ax2 - 6},61 ${ax2 + 2},67 ${ax2 - 6},73`, fill: col }));
+          }
+        });
+
+        const barCol = isGood ? '#065F46' : '#991B1B';
+        const barBg = isGood ? '#ECFDF5' : '#FEF2F2';
+        svg.appendChild(svgEl('rect', { x: 16, y: 126, width: 848, height: 32, rx: 10, fill: barBg }));
+        svg.appendChild(svgEl('text', { x: 440, y: 147, 'text-anchor': 'middle', fill: barCol, 'font-size': 13, 'font-weight': 800 },
+          isGood
+            ? '結論：卡關時立刻查閱能精準修補斷點，但「查完合上再寫」才是建立長期神經連結的關鍵。'
+            : '警訊：邊看邊抄只啟動手眼複製，會製造強烈的流暢性錯覺，耗時最久卻保留率最低。'
+        ));
+      }
+
+      /* ========================================================================
+         3. 渲染分頁 2：家長視角雙閉環 SVG 圖
+         ======================================================================== */
+      function renderParentTab() {
+        document.querySelectorAll('.zone-btn').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.zone === state.selectedZone);
+        });
+        const z = ZONE_DATA[state.selectedZone];
+        document.getElementById('loop-diag-title').textContent = z.title;
+        document.getElementById('loop-diag-body').textContent = z.body;
+        document.getElementById('loop-diag-feynman').textContent = z.feynman;
+        document.getElementById('loop-diagnosis').style.borderLeftColor = z.color;
+
+        const svg = document.getElementById('loop-flow-svg');
+        svg.innerHTML = '';
+
+        // Nodes of the dual loop
+        const nodes = [
+          { x: 25,  y: 26,  w: 215, h: 64, t: '課前／課中：問題矩陣', s: '四象限掃描真實斷點', bg: '#FFF7ED', bd: '#F97316' },
+          { x: 295, y: 26,  w: 220, h: 64, t: '課堂執行（上限 90 分鐘）', s: '策略卡卸載 ＋ 意圖宣告', bg: '#FAF8F5', bd: '#CBD5E1' },
+          { x: 295, y: 150, w: 220, h: 64, t: '課後三域標籤 ＋ 費曼承諾', s: state.selectedZone === 'easy' ? '回報：🟢 游刃有餘' : (state.selectedZone === 'challenge' ? '回報：🟠 適度挑戰' : '回報：🔴 認知過載'), bg: '#18181B', bd: z.color, dark: true },
+          { x: 25,  y: 150, w: 215, h: 64, t: '下堂課動態微調參數', s: state.selectedZone === 'easy' ? '撤鷹架 ＋ 一題多問變形' : (state.selectedZone === 'challenge' ? '維持 ZPD 局部補角' : '降維減量 ＋ 修復基礎'), bg: '#FFFFFF', bd: z.color }
+        ];
+
+        // Arrows
+        const arrowCol = z.color;
+        // Top left -> Top right
+        svg.appendChild(svgEl('line', { x1: 240, y1: 58, x2: 288, y2: 58, stroke: '#94A3B8', 'stroke-width': 2.5 }));
+        svg.appendChild(svgEl('polygon', { points: '283,52 293,58 283,64', fill: '#94A3B8' }));
+        // Top right -> Bottom right
+        svg.appendChild(svgEl('line', { x1: 405, y1: 90, x2: 405, y2: 142, stroke: arrowCol, 'stroke-width': 3 }));
+        svg.appendChild(svgEl('polygon', { points: '399,137 405,147 411,137', fill: arrowCol }));
+        // Bottom right -> Bottom left
+        svg.appendChild(svgEl('line', { x1: 295, y1: 182, x2: 247, y2: 182, stroke: arrowCol, 'stroke-width': 3 }));
+        svg.appendChild(svgEl('polygon', { points: '252,176 242,182 252,188', fill: arrowCol }));
+        // Bottom left -> Top left
+        svg.appendChild(svgEl('line', { x1: 132, y1: 150, x2: 132, y2: 98, stroke: arrowCol, 'stroke-width': 3, 'stroke-dasharray': '5 4' }));
+        svg.appendChild(svgEl('polygon', { points: '126,103 132,93 138,103', fill: arrowCol }));
+
+        nodes.forEach(n => {
+          svg.appendChild(svgEl('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 12, fill: n.bg, stroke: n.bd, 'stroke-width': 2.2 }));
+          svg.appendChild(svgEl('text', { x: n.x + n.w / 2, y: n.y + 27, 'text-anchor': 'middle', fill: n.dark ? '#FFFFFF' : '#18181B', 'font-size': 13, 'font-weight': 800 }, n.t));
+          svg.appendChild(svgEl('text', { x: n.x + n.w / 2, y: n.y + 48, 'text-anchor': 'middle', fill: n.dark ? '#FDBA74' : '#4B5563', 'font-size': 11.5, 'font-weight': 700 }, n.s));
+        });
+
+        svg.appendChild(svgEl('text', { x: 270, y: 125, 'text-anchor': 'middle', fill: '#6B7280', 'font-size': 11.5, 'font-weight': 800 }, '零延遲雙重教學閉環'));
+      }
+
+      /* ========================================================================
+         4. 渲染分頁 3：正八邊形補角動態變焦 SVG 圖
+         ======================================================================== */
+      function renderTeacherTab() {
+        document.querySelectorAll('[data-zoom-mode]').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.zoomMode === state.zoomMode);
+        });
+        const lvl = state.zoomLevel;
+        document.getElementById('zoom-slider').value = lvl;
+
+        const levelLabels = ['層級 0（專家粗骨架：正 8 邊形）', '層級 1（基礎補角）', '層級 2（細部展開）', '層級 3（極致平滑趨近圓弧）'];
+        document.getElementById('zoom-level-text').textContent = levelLabels[lvl];
+
+        const svg = document.getElementById('octagon-zoom-svg');
+        svg.innerHTML = '';
+
+        const cx = 230, cy = 148, R = 104;
+
+        // Reference ideal smooth understanding circle
+        svg.appendChild(svgEl('circle', { cx, cy, r: R, fill: 'none', stroke: 'rgba(255,255,255,0.16)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
+
+        const isLocal = state.zoomMode === 'local';
+        const subDivs = Math.pow(2, lvl); // 1, 2, 4, 8 segments per edge
+        const pts = [];
+        const localHighlightPts = [];
+        let totalNodes = 0;
+
+        for (let i = 0; i < 8; i++) {
+          const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / 8;
+          const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / 8;
+          // Target breakpoint edge is edge index 0 (top-right edge)
+          const segs = isLocal ? (i === 0 ? subDivs : 1) : subDivs;
+          for (let s = 0; s < segs; s++) {
+            const ang = a0 + ((a1 - a0) * s) / segs;
+            const px = cx + R * Math.cos(ang);
+            const py = cy + R * Math.sin(ang);
+            pts.push([px, py, i === 0]);
+            if (i === 0) localHighlightPts.push([px, py]);
+          }
+          if (i === 0) {
+            localHighlightPts.push([cx + R * Math.cos(a1), cy + R * Math.sin(a1)]);
+          }
+        }
+        totalNodes = pts.length;
+
+        // Polygon body
+        const polyPoints = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        svg.appendChild(svgEl('polygon', {
+          points: polyPoints,
+          fill: isLocal ? 'rgba(249, 115, 22, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+          stroke: isLocal ? '#94A3B8' : (lvl >= 2 ? '#EF4444' : '#F59E0B'),
+          'stroke-width': 2.5,
+          'stroke-linejoin': 'round'
+        }));
+
+        // Highlight the breakpoint edge in local mode
+        if (isLocal) {
+          const dStr = localHighlightPts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+          svg.appendChild(svgEl('path', { d: dStr, fill: 'none', stroke: '#F97316', 'stroke-width': 4, 'stroke-linecap': 'round' }));
+        }
+
+        // Draw step vertices
+        pts.forEach(p => {
+          const isHot = isLocal && p[2];
+          svg.appendChild(svgEl('circle', {
+            cx: p[0].toFixed(1),
+            cy: p[1].toFixed(1),
+            r: isHot ? 4.5 : (totalNodes > 24 ? 2.8 : 3.8),
+            fill: isHot ? '#FEF08A' : (isLocal ? '#CBD5E1' : '#FCA5A5'),
+            stroke: '#13171D',
+            'stroke-width': 1
+          }));
+        });
+
+        // Center text
+        svg.appendChild(svgEl('text', { x: cx, y: cy - 6, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-size': 15, 'font-weight': 800 }, `總展示步驟節點：${totalNodes} 步`));
+        svg.appendChild(svgEl('text', { x: cx, y: cy + 16, 'text-anchor': 'middle', fill: isLocal ? '#FDBA74' : '#FCA5A5', 'font-size': 12, 'font-weight': 700 },
+          isLocal ? '僅在學生卡關邊（橘色）動態補角' : '8 條邊全部強制拆碎展開'
+        ));
+
+        // Annotation badge on top right
+        svg.appendChild(svgEl('text', { x: 355, y: 58, 'text-anchor': 'middle', fill: '#FEF08A', 'font-size': 12, 'font-weight': 800 }, '← 學生指認斷層邊'));
+        svg.appendChild(svgEl('text', { x: 230, y: 286, 'text-anchor': 'middle', fill: '#94A3B8', 'font-size': 11.5, 'font-weight': 700 }, '虛線圓＝理想平滑理解｜多邊形＝教學展示的步驟顆粒度'));
+
+        // Update cognitive load gauge
+        const loadBar = document.getElementById('zoom-load-bar');
+        const loadLbl = document.getElementById('zoom-load-label');
+        const diagTxt = document.getElementById('zoom-diag-text');
+
+        if (isLocal) {
+          const pct = 32 + lvl * 11;
+          loadBar.style.width = pct + '%';
+          loadBar.style.backgroundColor = '#10B981';
+          loadLbl.style.color = '#10B981';
+          loadLbl.textContent = lvl === 0 ? '偏低（仍有跳步斷層）' : '黃金適中（不超載）';
+          diagTxt.textContent = lvl === 0
+            ? '目前為專家預設的正 8 邊形粗骨架，若學生在橘色邊卡住，請向右拖動滑桿局部解壓縮。'
+            : `只在學生卡住的那一條邊補上 ${subDivs} 段細部步驟，其餘順暢處保持收合（共 ${totalNodes} 步），精準落在近側發展區（ZPD）且不撐爆工作記憶。`;
+        } else {
+          const pct = Math.min(98, 35 + lvl * 22);
+          const overloaded = lvl >= 2;
+          loadBar.style.width = pct + '%';
+          loadBar.style.backgroundColor = overloaded ? '#EF4444' : '#F59E0B';
+          loadLbl.style.color = overloaded ? '#FCA5A5' : '#FBBF24';
+          loadLbl.textContent = overloaded ? `嚴重認知超載（${totalNodes} 步資訊轟炸）` : '負荷快速上升';
+          diagTxt.textContent = overloaded
+            ? `強制要求學生對全部 8 條邊做細部解釋（暴增至 ${totalNodes} 步），會嚴重撐爆工作記憶，這正是 Barbieri 等人（2023）警告均勻疊加自我解釋呈負向調節（β = -0.24）的原因。`
+            : '一旦全面均勻展開，連學生本來就懂的步驟都塞滿文字，外在認知負荷將急劇攀升。';
+        }
+      }
+
+      /* ========================================================================
+         5. 渲染分頁 4：理論辯證表、兩類迷思高亮、20 名詞篩選
+         ======================================================================== */
+      function renderExpertTab() {
+        document.querySelectorAll('#debate-table tbody tr').forEach(tr => {
+          tr.classList.toggle('is-focus', Number(tr.dataset.debate) === state.selectedDebate);
+        });
+        document.getElementById('debate-detail-box').innerHTML = DEBATE_DETAILS[state.selectedDebate];
+
+        document.querySelectorAll('[data-myth-type]').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.mythType === state.selectedMyth);
+        });
+        document.getElementById('risk-card-process').classList.toggle('is-highlight-safe', state.selectedMyth === 'process');
+        document.getElementById('risk-card-naive').classList.toggle('is-highlight-danger', state.selectedMyth === 'naive');
+
+        document.querySelectorAll('.glossary-chip').forEach(c => {
+          c.classList.toggle('is-active', c.dataset.cat === state.glossaryCat);
+        });
+
+        const filtered = state.glossaryCat === 'all'
+          ? GLOSSARY_TERMS
+          : GLOSSARY_TERMS.filter(t => t.cat === state.glossaryCat);
+
+        document.getElementById('glossary-count').textContent = `目前顯示：${filtered.length} / ${GLOSSARY_TERMS.length} 項核心名詞`;
+
+        const grid = document.getElementById('glossary-grid');
+        grid.innerHTML = filtered.map((t, idx) => `
+          <article class="accordion-item${idx === 0 ? ' is-open' : ''}">
+            <button type="button" class="accordion-trigger" aria-expanded="${idx === 0 ? 'true' : 'false'}" style="padding:14px 16px;font-size:0.94rem">
+              <span class="accordion-left" style="flex-direction:column;align-items:flex-start;gap:0">
+                <span>${t.zh}</span>
+                <span class="term-en">${t.en}</span>
+              </span>
+              <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-body">
+              <div class="accordion-inner">
+                <div class="accordion-content" style="font-size:0.88rem;padding:12px 16px 15px">
+                  <p style="margin-bottom:8px"><strong style="color:var(--text-main)">簡明定義：</strong>${t.def}</p>
+                  <p><strong style="color:var(--accent-orange-dark)">本體系實務：</strong>${t.prac}</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      /* ========================================================================
+         6. 集中渲染主函式 ＋ renderHooks
+         ======================================================================== */
+      function render() {
+        renderTabs();
+        renderStudentTab();
+        renderParentTab();
+        renderTeacherTab();
+        renderExpertTab();
+        renderHooks.forEach(fn => {
+          try { fn(state); } catch (err) { console.error('renderHook error:', err); }
+        });
+      }
+      window.render = render;
+
+      /* ========================================================================
+         7. 統一事件委派初始化
+         ======================================================================== */
+      function initEvents() {
+        document.querySelector('.tab-nav').addEventListener('click', e => {
+          const btn = e.target.closest('.tab-btn');
+          if (!btn) return;
+          state.activeTab = btn.dataset.tab;
+          render();
+        });
+
+        document.querySelectorAll('.quad-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedQuad = btn.dataset.quad;
+            renderStudentTab();
+          });
+        });
+
+        document.querySelectorAll('[data-study-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.studyMode = btn.dataset.studyMode;
+            renderStudentTab();
+          });
+        });
+
+        document.querySelectorAll('.zone-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedZone = btn.dataset.zone;
+            renderParentTab();
+          });
+        });
+
+        document.querySelectorAll('[data-zoom-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.zoomMode = btn.dataset.zoomMode;
+            renderTeacherTab();
+          });
+        });
+
+        document.getElementById('zoom-slider').addEventListener('input', e => {
+          state.zoomLevel = Number(e.target.value);
+          renderTeacherTab();
+        });
+
+        document.querySelectorAll('#debate-table tbody tr').forEach(tr => {
+          tr.addEventListener('click', () => {
+            state.selectedDebate = Number(tr.dataset.debate);
+            renderExpertTab();
+          });
+        });
+
+        document.querySelectorAll('[data-myth-type]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedMyth = btn.dataset.mythType;
+            renderExpertTab();
+          });
+        });
+
+        document.getElementById('glossary-filters').addEventListener('click', e => {
+          const chip = e.target.closest('.glossary-chip');
+          if (!chip) return;
+          state.glossaryCat = chip.dataset.cat;
+          renderExpertTab();
+        });
+
+        // 全域委派所有手風琴（含動態重建的 20 名詞卡）
+        document.addEventListener('click', e => {
+          const trig = e.target.closest('.accordion-trigger');
+          if (!trig) return;
+          const item = trig.closest('.accordion-item');
+          if (!item) return;
+          const willOpen = !item.classList.contains('is-open');
+          item.classList.toggle('is-open', willOpen);
+          trig.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        render();
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
