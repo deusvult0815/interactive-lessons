@@ -12,148 +12,389 @@
       --text: #FAF8F5;
       --muted: #9CA3AF;
       --accent: #F97316;
+      --accent-hover: #EA580C;
       --highlight: #FEF08A;
-      --border: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --radius-card: 18px;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 16% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 86% 10%, rgba(249, 115, 22, 0.12) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       line-height: 1.7;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .container {
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 56px 24px 72px;
+      padding: 52px 24px 72px;
       flex: 1;
     }
-    header { margin-bottom: 40px; }
+
+    /* Header */
+    header {
+      margin-bottom: 36px;
+    }
+
     .brand-tag {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       color: var(--highlight);
       background: rgba(254, 240, 138, 0.1);
-      border: 1px solid rgba(254, 240, 138, 0.25);
-      padding: 4px 12px;
+      border: 1px solid rgba(254, 240, 138, 0.28);
+      padding: 5px 14px;
       border-radius: 999px;
       margin-bottom: 16px;
     }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
     h1 {
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 800;
       letter-spacing: -0.02em;
+      line-height: 1.3;
       margin-bottom: 12px;
+      color: #FFFFFF;
     }
+
     .subtitle {
-      color: var(--muted);
-      font-size: 16px;
-      max-width: 640px;
+      color: #D4D4D8;
+      font-size: clamp(15px, 2vw, 17px);
+      line-height: 1.75;
+      text-wrap: pretty;
     }
+
+    /* Toolbar: Filters + Search */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 36px;
+      gap: 10px;
     }
+
     .filter-btn {
       background: var(--surface);
-      color: var(--muted);
+      color: #D4D4D8;
       border: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all var(--transition);
       display: inline-flex;
       align-items: center;
       gap: 8px;
     }
+
     .filter-btn:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
     }
+
     .filter-btn.active {
       background: var(--accent);
       color: #121417;
       border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
     }
+
     .count {
       font-size: 12px;
+      font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.1);
     }
+
     .filter-btn.active .count {
-      background: rgba(18, 20, 23, 0.2);
+      background: rgba(18, 20, 23, 0.18);
       color: #121417;
     }
+
+    /* Search Input */
+    .search-wrap {
+      position: relative;
+      flex: 0 1 300px;
+      min-width: 220px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #F4F4F5;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Active Status Bar */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      min-height: 28px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .active-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(254, 240, 138, 0.14);
+      border: 1px solid rgba(254, 240, 138, 0.4);
+      color: var(--highlight);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .active-tag-chip:hover {
+      background: rgba(254, 240, 138, 0.22);
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: #FDBA74;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .reset-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Cards Grid (mobile-safe minmax) */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: 26px;
     }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: var(--radius-card);
       padding: 26px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      gap: 15px;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
     }
+
     .card:hover {
       transform: translateY(-4px);
-      border-color: rgba(249, 115, 22, 0.5);
+      border-color: rgba(249, 115, 22, 0.52);
       background: var(--surface-hover);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
     }
+
     .card-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 12.5px;
     }
+
     .cat-pill {
       color: var(--highlight);
-      font-weight: 600;
+      font-weight: 700;
     }
+
     .type-pill {
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.06);
+      color: #D4D4D8;
+      background: rgba(255, 255, 255, 0.07);
       padding: 3px 10px;
       border-radius: 999px;
+      font-weight: 600;
     }
+
     .card h2 {
       font-size: 20px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.4;
     }
+
+    .card-title-link {
+      color: #FFFFFF;
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    .card:hover .card-title-link {
+      color: #FDBA74;
+    }
+
     .card p {
-      color: var(--muted);
-      font-size: 14px;
+      color: #B4BAC4;
+      font-size: 14.5px;
+      line-height: 1.68;
       flex: 1;
     }
+
     .tags {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
-    .tag {
+
+    .tag-btn {
       font-size: 12px;
+      font-weight: 600;
       color: #D1D5DB;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 3px 10px;
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all var(--transition);
     }
+
+    .tag-btn:hover {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.4);
+      color: #FFEDD5;
+    }
+
+    .tag-btn.is-selected {
+      background: var(--highlight);
+      color: #121417;
+      border-color: #EAB308;
+      font-weight: 800;
+    }
+
     .open-btn {
       margin-top: 4px;
       display: inline-flex;
@@ -163,110 +404,345 @@
       padding: 12px 16px;
       background: var(--accent);
       color: #121417;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
       text-decoration: none;
-      border-radius: 10px;
-      transition: opacity 0.2s ease;
+      border-radius: 11px;
+      transition: background var(--transition), transform var(--transition);
     }
-    .open-btn:hover { opacity: 0.9; }
+
+    .open-btn:hover {
+      background: #FB923C;
+    }
+
     .empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 64px 24px;
+      padding: 56px 24px;
       background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 18px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-card);
       color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
     }
+
+    .empty-reset-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #121417;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     footer {
       text-align: center;
-      padding: 28px 24px;
+      padding: 26px 24px;
       color: var(--muted);
       font-size: 14px;
       border-top: 1px solid var(--border);
     }
+
+    footer strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 34px 16px 56px;
+      }
+      .search-wrap {
+        flex: 1 1 100%;
+      }
+      .card {
+        padding: 22px 20px;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
   </style>
 </head>
 <body>
   <main class="container">
     <header>
-      <span class="brand-tag">INTERACTIVE LAB</span>
+      <span class="brand-tag">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜INTERACTIVE LAB</span>
+      </span>
       <h1>互動教材總目錄</h1>
-      <p class="subtitle">將抽象思考歷程與認知機制轉譯為可操作的視覺模型，請依主題篩選並點擊進入體驗。</p>
+      <p class="subtitle">將抽象思考歷程與認知機制轉譯為可操作的視覺模型，請依分類、關鍵字或標籤篩選並點擊進入體驗。</p>
     </header>
 
-    <nav class="filters" id="filters" aria-label="教材分類篩選"></nav>
-    <section class="grid" id="grid"></section>
+    <section class="toolbar" aria-label="教材篩選與搜尋工具列">
+      <div class="toolbar-row">
+        <nav class="filters" id="filters" aria-label="教材分類篩選"></nav>
+
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="搜尋標題、簡介或標籤..."
+            aria-label="搜尋教材關鍵字"
+            autocomplete="off"
+          />
+          <button type="button" id="search-clear" class="search-clear" aria-label="清除搜尋文字">×</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="status-bar" aria-live="polite">
+      <span id="result-summary"></span>
+      <div class="active-chips" id="active-chips"></div>
+    </div>
+
+    <section class="grid" id="grid" aria-label="教材清單"></section>
   </main>
 
-  <footer>地山教育</footer>
+  <footer><strong>地山教育</strong></footer>
 
   <script src="./lessons.js"></script>
   <script>
-    const CATEGORIES = ['全部', '底層理論', '工具實作', '跨科實戰', '情境思辨'];
-    const lessons = Array.isArray(window.LESSONS) ? window.LESSONS : [];
-    let currentCat = '全部';
+    (function () {
+      'use strict';
 
-    function esc(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+      const BASE_CATEGORIES = ['全部', '底層理論', '工具實作', '跨科實戰', '情境思辨'];
+      const lessons = Array.isArray(window.LESSONS) ? window.LESSONS : [];
 
-    function renderFilters() {
-      const el = document.getElementById('filters');
-      el.innerHTML = CATEGORIES.map(cat => {
-        const count = cat === '全部'
-          ? lessons.length
-          : lessons.filter(item => item.category === cat).length;
-        const active = cat === currentCat ? 'active' : '';
-        return `<button class="filter-btn ${active}" data-cat="${esc(cat)}">${esc(cat)}<span class="count">${count}</span></button>`;
-      }).join('');
-
-      el.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentCat = btn.dataset.cat;
-          render();
-        });
+      // 動態納入任何出現在 lessons.js 中但不在預設清單內的新分類
+      const categories = BASE_CATEGORIES.slice();
+      lessons.forEach(item => {
+        if (item && item.category && !categories.includes(item.category)) {
+          categories.push(item.category);
+        }
       });
-    }
 
-    function renderGrid() {
-      const grid = document.getElementById('grid');
-      const filtered = currentCat === '全部'
-        ? lessons
-        : lessons.filter(item => item.category === currentCat);
+      const state = {
+        cat: '全部',
+        query: '',
+        tag: ''
+      };
 
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty">「${esc(currentCat)}」分類教材建置中，敬請期待。</div>`;
-        return;
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
-      grid.innerHTML = filtered.map(item => `
-        <article class="card">
-          <div class="card-meta">
-            <span class="cat-pill">${esc(item.category)}</span>
-            <span class="type-pill">${esc(item.type)}</span>
-          </div>
-          <h2>${esc(item.title)}</h2>
-          <p>${esc(item.summary)}</p>
-          <div class="tags">
-            ${(item.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join('')}
-          </div>
-          <a class="open-btn" href="${esc(item.href)}">進入互動網頁 →</a>
-        </article>
-      `).join('');
-    }
+      // 讀取網址參數（支援 ?cat=工具實作&tag=四符號矩陣&q=關鍵字）
+      function initFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlCat = params.get('cat');
+          const urlTag = params.get('tag');
+          const urlQ = params.get('q');
 
-    function render() {
-      renderFilters();
-      renderGrid();
-    }
+          if (urlCat && categories.includes(urlCat)) {
+            state.cat = urlCat;
+          }
+          if (urlTag) {
+            state.tag = urlTag.trim();
+          }
+          if (urlQ) {
+            state.query = urlQ.trim();
+          }
+        } catch (err) {
+          // 忽略不支援 URLSearchParams 的極舊環境
+        }
+      }
 
-    render();
+      // 同步網址參數，方便直接複製網址分享特定分類或標籤視圖
+      function syncUrl() {
+        try {
+          const params = new URLSearchParams();
+          if (state.cat && state.cat !== '全部') params.set('cat', state.cat);
+          if (state.tag) params.set('tag', state.tag);
+          if (state.query.trim()) params.set('q', state.query.trim());
+
+          const qs = params.toString();
+          const newUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+          window.history.replaceState(null, '', newUrl);
+        } catch (err) {
+          // 本機 file:// 模式下部分瀏覽器限制 replaceState，靜默略過
+        }
+      }
+
+      function getFilteredLessons() {
+        const kw = state.query.trim().toLowerCase();
+        return lessons.filter(item => {
+          if (state.cat !== '全部' && item.category !== state.cat) return false;
+          if (state.tag && !(item.tags || []).includes(state.tag)) return false;
+          if (kw) {
+            const haystack = [
+              item.title,
+              item.summary,
+              item.category,
+              item.type,
+              (item.tags || []).join(' ')
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(kw)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderFilters() {
+        const el = document.getElementById('filters');
+        el.innerHTML = categories.map(cat => {
+          const count = cat === '全部'
+            ? lessons.length
+            : lessons.filter(item => item.category === cat).length;
+          const isActive = cat === state.cat;
+          return `<button type="button" class="filter-btn ${isActive ? 'active' : ''}" data-cat="${esc(cat)}" aria-pressed="${isActive ? 'true' : 'false'}">${esc(cat)}<span class="count">${count}</span></button>`;
+        }).join('');
+      }
+
+      function renderStatusBar(filteredCount) {
+        const summaryEl = document.getElementById('result-summary');
+        const chipsEl = document.getElementById('active-chips');
+
+        summaryEl.textContent = `顯示 ${filteredCount} / ${lessons.length} 份互動教材`;
+
+        const chips = [];
+        if (state.tag) {
+          chips.push(`<button type="button" class="active-tag-chip" data-clear-tag="1" aria-label="移除標籤篩選">標籤：#${esc(state.tag)} ×</button>`);
+        }
+        if (state.cat !== '全部' || state.tag || state.query.trim()) {
+          chips.push(`<button type="button" class="reset-link" data-reset-all="1">重設所有篩選</button>`);
+        }
+        chipsEl.innerHTML = chips.join('');
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById('grid');
+        const filtered = getFilteredLessons();
+        renderStatusBar(filtered.length);
+
+        if (!filtered.length) {
+          const reason = state.query.trim()
+            ? `找不到符合「${esc(state.query.trim())}」的教材。`
+            : state.tag
+              ? `「${esc(state.cat)}」分類中沒有包含 #${esc(state.tag)} 的教材。`
+              : `「${esc(state.cat)}」分類教材建置中，敬請期待。`;
+
+          const showReset = state.cat !== '全部' || state.tag || state.query.trim();
+          grid.innerHTML = `
+            <div class="empty">
+              <p>${reason}</p>
+              ${showReset ? '<button type="button" class="empty-reset-btn" data-reset-all="1">顯示全部教材</button>' : ''}
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(item => `
+          <article class="card" data-href="${esc(item.href)}">
+            <div class="card-meta">
+              <span class="cat-pill">${esc(item.category)}</span>
+              <span class="type-pill">${esc(item.type)}</span>
+            </div>
+            <h2><a class="card-title-link" href="${esc(item.href)}">${esc(item.title)}</a></h2>
+            <p>${esc(item.summary)}</p>
+            <div class="tags">
+              ${(item.tags || []).map(t => {
+                const selected = t === state.tag ? 'is-selected' : '';
+                return `<button type="button" class="tag-btn ${selected}" data-tag="${esc(t)}" aria-pressed="${selected ? 'true' : 'false'}">#${esc(t)}</button>`;
+              }).join('')}
+            </div>
+            <a class="open-btn" href="${esc(item.href)}">進入互動網頁 →</a>
+          </article>
+        `).join('');
+      }
+
+      function render() {
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        if (searchInput.value !== state.query) searchInput.value = state.query;
+        searchClear.classList.toggle('visible', state.query.length > 0);
+
+        renderFilters();
+        renderGrid();
+        syncUrl();
+      }
+
+      function resetAll() {
+        state.cat = '全部';
+        state.query = '';
+        state.tag = '';
+        render();
+      }
+
+      function initEvents() {
+        document.getElementById('filters').addEventListener('click', e => {
+          const btn = e.target.closest('.filter-btn');
+          if (!btn) return;
+          state.cat = btn.dataset.cat;
+          render();
+        });
+
+        const searchInput = document.getElementById('search-input');
+        searchInput.addEventListener('input', e => {
+          state.query = e.target.value;
+          render();
+        });
+
+        document.getElementById('search-clear').addEventListener('click', () => {
+          state.query = '';
+          searchInput.focus();
+          render();
+        });
+
+        document.getElementById('status-bar').addEventListener('click', e => {
+          if (e.target.closest('[data-clear-tag]')) {
+            state.tag = '';
+            render();
+          } else if (e.target.closest('[data-reset-all]')) {
+            resetAll();
+          }
+        });
+
+        document.getElementById('grid').addEventListener('click', e => {
+          if (e.target.closest('[data-reset-all]')) {
+            resetAll();
+            return;
+          }
+
+          const tagBtn = e.target.closest('.tag-btn');
+          if (tagBtn) {
+            const clickedTag = tagBtn.dataset.tag;
+            state.tag = state.tag === clickedTag ? '' : clickedTag;
+            render();
+            return;
+          }
+
+          // 若點到連結或正在反白選取文字，交由瀏覽器預設行為處理
+          if (e.target.closest('a') || e.target.closest('button')) return;
+          if (window.getSelection && window.getSelection().toString().length > 0) return;
+
+          const card = e.target.closest('.card');
+          if (card && card.dataset.href) {
+            window.location.href = card.dataset.href;
+          }
+        });
+      }
+
+      initFromUrl();
+      initEvents();
+      render();
+
+      // === [JS_APPEND_HERE] ===
+    })();
   </script>
 </body>
 </html>
