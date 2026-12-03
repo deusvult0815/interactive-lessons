@@ -23,13 +23,15 @@ window.LESSONS = [
     "href": "./four-symbol-matrix.html"
   },
   {
-    "title": "英文單字編碼決策樹與三輪快速掃描系統（可擴充字庫版）",
-    "category": "底層理論",
-    "summary": "點擊進入互動教學網頁，透過視覺模型與動態操作掌握核心概念。",
+    "title": "英文單字編碼決策樹與三輪快速掃描系統",
+    "category": "工具實作",
+    "summary": "將高階語感外顯化為可操作的單字編碼決策樹，結合防幻覺 AI 備課指令與可擴充 JSON 字庫，告別低效抄寫。",
     "tags": [
-      "互動教材"
+      "單字記憶",
+      "編碼決策樹",
+      "三輪快速掃描"
     ],
-    "type": "互動教材",
+    "type": "圖解導覽",
     "href": "./mnemonic-vocabulary.html"
   },
   {
