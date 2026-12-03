@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英文單字編碼決策樹與三輪快速掃描系統（可擴充字庫版）</title>
+  <title>地山教育｜英文單字編碼決策樹與三輪快速掃描系統</title>
+  <meta name="lesson-title" content="英文單字編碼決策樹與三輪快速掃描系統">
+  <meta name="lesson-category" content="工具實作">
+  <meta name="lesson-summary" content="將高階語感外顯化為可操作的單字編碼決策樹，結合防幻覺 AI 備課指令與可擴充 JSON 字庫，告別低效抄寫。">
+  <meta name="lesson-tags" content="單字記憶,編碼決策樹,三輪快速掃描">
+  <meta name="lesson-type" content="圖解導覽">
   <style>
     :root {
       --bg-canvas: #121417;
@@ -46,7 +51,7 @@
       font-family: var(--font-sans);
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 72px;
+      padding-bottom: 88px;
     }
 
     .container {
@@ -86,8 +91,8 @@
     .app-subtitle {
       font-size: 1rem;
       color: var(--text-muted);
-      max-width: 740px;
       margin: 0 auto;
+      text-wrap: pretty;
     }
 
     /* Navigation Tabs */
@@ -1087,10 +1092,59 @@
       }
     }
 
+    /* Floating Home Button & Footer */
+    .floating-home-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(24, 24, 27, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .floating-home-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .floating-home-btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .site-footer {
+      margin-top: 36px;
+      padding: 20px 12px 8px;
+      text-align: center;
+      color: #94A3B8;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .site-footer strong {
+      color: #F8FAFC;
+    }
+
     /* === [CSS_APPEND_HERE] === */
   </style>
 </head>
 <body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
   <div class="container">
     <!-- Header -->
     <header class="app-header">
@@ -1715,6 +1769,10 @@
 
       <!-- === [MAIN_APPEND_HERE] === -->
     </main>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
   </div>
 
   <script>
