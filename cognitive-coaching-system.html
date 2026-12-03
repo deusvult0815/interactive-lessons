@@ -775,13 +775,18 @@
       border-radius: 16px;
       padding: 20px;
       overflow-x: auto;
+      min-width: 0;
     }
 
     .flow-diagram-box svg {
       width: 100%;
-      min-width: 640px;
+      min-width: 0;
       height: auto;
       display: block;
+    }
+
+    .flow-diagram-box.is-wide-scroll svg {
+      min-width: 620px;
     }
 
     .cta-spoke-bar {
@@ -817,13 +822,17 @@
     }
 
     /* ==========================================================================
-       7. 分頁 2（家長視角）：雙重閉環與三域動態微調模擬器
+       7. 分頁 2（家長視角）：雙重回饋循環與三域動態微調模擬器
        ========================================================================== */
     .loop-layout {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.18fr 0.82fr;
       gap: 22px;
       align-items: start;
+    }
+
+    .loop-layout > * {
+      min-width: 0;
     }
 
     .zone-card-grid {
@@ -1313,7 +1322,7 @@
         <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-4" id="tab-4" data-tab="panel-4">
           <span class="tab-role-tag">視角 4｜專家</span>
           <span class="tab-main-label">理論論證與可證偽性</span>
-          <span class="tab-sub-label">四大理論交鋒・風險解剖・20 名詞庫</span>
+          <span class="tab-sub-label">四大理論對話・限制檢視・20 名詞庫</span>
         </button>
         <!-- === [NAV_TAB_APPEND_HERE] === -->
       </nav>
@@ -1346,7 +1355,7 @@
             </div>
             <div>
               <h2>答對不代表真懂，答錯也不一定白費：「可控度 2×2 矩陣」</h2>
-              <p>只看分數對錯會讓你漏掉地雷。真正決定進步速度的，是「結果」與「變數掌控度」的交叉位置。</p>
+              <p>只看分數對錯容易漏掉隱藏的觀念缺口。真正決定進步速度的，是「結果」與「掌握程度」的交叉位置。</p>
             </div>
           </div>
 
@@ -1371,7 +1380,7 @@
                   <span class="quad-sub">明確知道前提、步驟與適用範圍，放心放行。</span>
                 </button>
                 <button type="button" class="quad-btn is-active" data-quad="boundary-fail">
-                  <span class="quad-tag">最有價值燃料</span>
+                  <span class="quad-tag">最有價值的錯誤</span>
                   <span class="quad-title">高掌控度的失敗</span>
                   <span class="quad-sub">有明確假設卻報錯，精準測出規則適用上限！</span>
                 </button>
@@ -1380,12 +1389,12 @@
               <div class="matrix-row">
                 <div class="matrix-axis-side">低變數<br>掌控度</div>
                 <button type="button" class="quad-btn" data-quad="false-pos">
-                  <span class="quad-tag">危險偽陽性</span>
+                  <span class="quad-tag">不小心猜對（假懂）</span>
                   <span class="quad-title">低掌控度的成功</span>
-                  <span class="quad-sub">靠運氣猜對或死套口訣，遇變形題立刻崩盤。</span>
+                  <span class="quad-sub">靠運氣猜對或死套口訣，遇變形題就容易卡住。</span>
                 </button>
                 <button type="button" class="quad-btn" data-quad="blind-fail">
-                  <span class="quad-tag">高耗能空轉</span>
+                  <span class="quad-tag">盲目試錯</span>
                   <span class="quad-title">低掌控度的失敗</span>
                   <span class="quad-sub">毫無假設盲目亂試，消耗腦力卻找不到錯因。</span>
                 </button>
@@ -1444,7 +1453,7 @@
             </div>
 
             <div class="vs-box is-new">
-              <span class="vs-tag new">認知除錯解方：卸載負荷 ＋ 防盲校驗</span>
+              <span class="vs-tag new">認知除錯解方：減輕大腦負擔 ＋ 防錯檢查</span>
               <h3>把腦內黑箱攤到桌面上</h3>
               <ul class="vs-list">
                 <li><strong>• 逆向邏輯鏈追蹤：</strong>不盲目重抄詳解，改拆回「線索區、邏輯區、目標區」，強迫自己講出每一步從哪來。</li>
@@ -1480,7 +1489,7 @@
             <button type="button" class="pill-choice" data-study-mode="copy">❌ 陷阱：邊看詳解邊抄寫（視覺謄抄）</button>
           </div>
 
-          <div class="flow-diagram-box">
+          <div class="flow-diagram-box is-wide-scroll">
             <svg id="study-flow-svg" viewBox="0 0 880 170" role="img" aria-label="閉書實作斷點查閱與邊看邊抄之大腦歷程對照流程圖"></svg>
           </div>
           <div class="model-footnote">※ 此為概念歷程示意圖</div>
@@ -1509,14 +1518,14 @@
 
           <div class="vs-grid" style="margin-bottom:20px">
             <div class="vs-box is-old">
-              <span class="vs-tag old">常見盲點 1｜選拔效應（Selection Effect）</span>
-              <h3>前端篩選出好學生，掩蓋了專家盲點</h3>
-              <p>許多明星升學班榜單亮眼，很大程度源自嚴格入學門檻挑出了自律且先備基模極強的資優生。高熟練度老師講課時常省略關鍵轉折（專家盲點），資優生能自行補幀，但中段與基礎薄弱的孩子只會陷入「永遠跟不上」的挫折。</p>
+              <span class="vs-tag old">常見盲點 1｜把「挑到好學生」誤認成「教法對誰都有效」（選拔效應）</span>
+              <h3>亮眼榜單背後，往往先經過入學篩選</h3>
+              <p>許多明星升學班榜單亮眼，是因為前端已透過入學考挑出原本基礎就好、自律性高的前段學生（或對外只宣傳頂尖班的成果）。這類學生本來就擅長自己推想出老師省略掉的中間步驟；但當一般家長看到榜單，把基礎還在建立中的孩子送去套用同一套快節奏教法（大班課、相同教材或線上課）時，孩子往往會因接不上被跳過的步驟而越來越挫折。</p>
             </div>
             <div class="vs-box is-new">
-              <span class="vs-tag new">本體系追求｜師資增值（Value-Added）</span>
-              <h3>把省略掉的步驟攤平，幫不同起點的孩子建系統</h3>
-              <p>我們不依賴篩選好學生來堆砌榜單，而是用《策略卡》與「意圖宣告」把專家的隱性跳步重新展開成線性、可追蹤的視覺節點，讓孩子從「看懂答案」真正跨越到「自己會拆解新題」。</p>
+              <span class="vs-tag new">本體系追求｜讓不同起點的孩子真的進步（師資增值）</span>
+              <h3>把省略掉的中間步驟攤平，孩子才學得起來</h3>
+              <p>教學好壞不該只看「收了多少原本就很強的學生」，而要看「孩子進來後進步了多少」。我們用《策略卡》與「講明每一步的目的」，把老師容易跳過的思考轉折拆成清楚、可追蹤的步驟，幫助孩子從「聽懂老師講解」真正跨到「自己會解新題目」。</p>
             </div>
           </div>
 
@@ -1534,7 +1543,7 @@
           </div>
         </div>
 
-        <!-- 2. 雙重教學閉環與課後三域評量模擬器 -->
+        <!-- 2. 雙重回饋循環與課後三域評量模擬器 -->
         <div class="card">
           <div class="section-head">
             <div class="section-icon" aria-hidden="true">
@@ -1544,14 +1553,14 @@
               </svg>
             </div>
             <div>
-              <h2>如何確保每堂課都精準對症？「問題矩陣 ↔ 三域評量」雙重閉環</h2>
+              <h2>如何確保每堂課都精準對症？「問題矩陣 ↔ 三域評量」雙重回饋循環</h2>
               <p>傳統補習等到段考考砸才知道聽不懂；本體系在每堂 90 分鐘內透過極低阻力的三域標籤，即時校準下堂課難度。</p>
             </div>
           </div>
 
           <div class="control-bar">
             <span class="control-title">課後三域回饋模擬器</span>
-            <span class="linkage-badge">↓（點擊切換孩子課後回報的狀態，即時查看雙閉環路徑與下堂課微調方案！）</span>
+            <span class="linkage-badge">↓（點擊切換孩子課後回報的狀態，即時查看回饋循環與下堂課調整方案！）</span>
           </div>
 
           <div class="zone-card-grid" role="radiogroup" aria-label="課後三域狀態切換">
@@ -1571,7 +1580,7 @@
 
           <div class="loop-layout">
             <div class="flow-diagram-box" style="padding:14px">
-              <svg id="loop-flow-svg" viewBox="0 0 540 250" role="img" aria-label="問題矩陣與三域課後評量之教學雙重閉環圖"></svg>
+              <svg id="loop-flow-svg" viewBox="0 0 560 254" role="img" aria-label="問題矩陣與三域課後評量之教學雙重回饋循環圖"></svg>
             </div>
 
             <div class="loop-diagnosis" id="loop-diagnosis" aria-live="polite">
@@ -1581,7 +1590,7 @@
               <div style="padding-top:10px;border-top:1px dashed rgba(255,255,255,0.16);font-size:0.86rem;color:#A1A1AA" id="loop-diag-feynman"></div>
             </div>
           </div>
-          <div class="model-footnote">※ 此為教學回饋閉環示意模型</div>
+          <div class="model-footnote">※ 此為教學回饋循環示意模型</div>
         </div>
 
         <!-- 3. 四大專業契約與倫理邊界（家長最在乎的透明承諾） -->
@@ -1619,7 +1628,7 @@
               <button type="button" class="accordion-trigger" aria-expanded="false">
                 <span class="accordion-left">
                   <span class="acc-badge">邊界 2</span>
-                  <span>透明認識論契約：教練不是背書機器，而是思維外骨骼</span>
+                  <span>透明學習約定：教練不是活字典，而是帶孩子拆題與查證的引導者</span>
                 </span>
                 <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
               </button>
@@ -1632,7 +1641,7 @@
               <button type="button" class="accordion-trigger" aria-expanded="false">
                 <span class="accordion-left">
                   <span class="acc-badge">邊界 3</span>
-                  <span>嚴格收縮教學射程：只接勝率最高、邊界封閉的服務</span>
+                  <span>明確界定教學範圍：只承接有把握、範圍清楚的課程</span>
                 </span>
                 <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
               </button>
@@ -1743,7 +1752,7 @@
             <div class="vs-box">
               <span class="vs-tag old" style="background:#EEF2FF;color:#3730A3">外部知識庫承擔</span>
               <h3>1. 領域特定陳述性知識</h3>
-              <p>涵蓋學科定義、定理、歷史脈絡、實驗數據與高階修正模型。由權威教科書、實驗文獻與經交叉查核的數位教材承擔，不強求教師肉腦背誦海量冷門百科。</p>
+              <p>涵蓋學科定義、定理、歷史脈絡、實驗數據與高階修正模型。由權威教科書、實驗文獻與經交叉查核的數位教材承擔，不必強求老師單靠記憶背下所有冷門細節。</p>
             </div>
             <div class="vs-box is-new">
               <span class="vs-tag new">認知教練核心交付</span>
@@ -1861,7 +1870,7 @@
                 <tr data-debate="1">
                   <td><strong>2. 導入與容錯機制</strong></td>
                   <td>POE／生產性失敗（Manu Kapur）：<strong>先盲猜試錯</strong>製造認知失調。</td>
-                  <td><strong>立城牆、攻守易位</strong>：範例先行，學生當紅隊攻擊方；閉書實作＋斷點即時查閱。</td>
+                  <td><strong>立城牆、攻守易位</strong>：先給標準範例，讓學生當挑錯的測試者；閉書實作＋斷點即時查閱。</td>
                   <td>逆火效應（Chinn &amp; Brewer, 1993）、防前攝干擾、測驗促發學習。</td>
                 </tr>
                 <tr data-debate="2">
@@ -1884,7 +1893,7 @@
           <div class="model-footnote">※ 量化調節數據出自 Barbieri 等人（2023）數學範例效應大型後設分析；異常數據防衛機制出自 Chinn &amp; Brewer（1993）</div>
         </div>
 
-        <!-- 2. 結構性死穴解剖、可證偽檢核與三道剛性防線 -->
+        <!-- 2. 核心限制檢視、可證偽檢核與三道把關機制 -->
         <div class="dark-card">
           <div class="section-head">
             <div class="section-icon" aria-hidden="true">
@@ -1894,52 +1903,52 @@
               </svg>
             </div>
             <div>
-              <h2>結構死穴解剖與可證偽邊界：為何強推演可能變成「高邏輯幻覺產生器」？</h2>
-              <p>符合波普爾證偽精神的教學理論，必須誠實標定自身在何種條件下會「翻車失效」，並以制度防線鎖死風險。</p>
+              <h2>核心限制與可證偽邊界：為何「很會推理」反而可能把錯的講得很合理？</h2>
+              <p>符合波普爾證偽精神的教學理論，必須誠實標定自己在哪些條件下會失效或出錯，並以制度設計把關風險。</p>
             </div>
           </div>
 
           <div class="control-bar">
             <span class="control-title" style="color:#FFFFFF">兩類迷思診斷界線切換</span>
-            <span class="linkage-badge">↓（切換下方兩類迷思，對照低先備知識教練的「絕對優勢區」與「高危共謀盲區」！）</span>
+            <span class="linkage-badge">↓（切換下方兩類迷思，對照認知教練「最擅長的診斷範圍」與「容易一起誤判的風險區」！）</span>
           </div>
 
           <div class="toggle-row" role="group" aria-label="兩類迷思對比切換">
-            <button type="button" class="pill-choice is-active" data-myth-type="process">一、歷程與表徵斷裂型迷思（優勢區）</button>
-            <button type="button" class="pill-choice" data-myth-type="naive">二、領域特定素樸直覺型迷思（高危死穴）</button>
+            <button type="button" class="pill-choice is-active" data-myth-type="process">一、歷程與表徵斷裂型迷思（擅長範圍）</button>
+            <button type="button" class="pill-choice" data-myth-type="naive">二、學科反直覺型迷思（容易誤判的風險區）</button>
           </div>
 
           <div class="risk-grid">
             <div class="risk-card is-highlight-safe" id="risk-card-process">
-              <h3>🟢 歷程與表徵斷裂型迷思（絕對優勢區）</h3>
-              <p><strong>認知根源：</strong>符號未接地、偷換語境、跳步黑箱、盲目套腳本、漏看條件。<br>
+              <h3>🟢 歷程與表徵斷裂型迷思（核心擅長範圍）</h3>
+              <p><strong>認知根源：</strong>符號未接地、偷換語境、跳步省略、盲目套腳本、漏看條件。<br>
               <strong>代表案例：</strong>幼兒買地瓜球把數字當無意義字串（String）配對而非整數運算；把直線標籤 <code>L:</code> 看成比例符號；未宣告未知數就列式。<br>
-              <strong>教練表現：</strong>免疫專家的知識詛咒，能透過觀察外顯反應即時精準定位斷點。</p>
+              <strong>教練表現：</strong>較不容易落入「覺得這很簡單而跳步」的專家盲點，能透過觀察外顯反應精準找出卡點。</p>
             </div>
 
             <div class="risk-card" id="risk-card-naive">
-              <h3>🔴 領域特定素樸直覺型迷思（高危共謀盲區）</h3>
-              <p><strong>認知根源：</strong>人類演化的日常直覺與反直覺科學真實直接衝突（Unknown Unknowns）。<br>
+              <h3>🔴 學科反直覺型迷思（容易一起誤判的風險區）</h3>
+              <p><strong>認知根源：</strong>日常直覺與反直覺的科學事實直接衝突（沒意識到自己不知道的盲點）。<br>
               <strong>代表案例：</strong>誤認物體須持續受力才等速前進；誤認植物增重來自泥土而非大氣二氧化碳；將純量（密度與體積）誤套向量內積。<br>
-              <strong>結構風險：</strong>當高流體推演（G<sub>f</sub>）搭配有限領域知識（G<sub>c</sub>），若略過「查核稅」即興詮釋，極易將錯誤前提邏輯化鞏固，演變為「高邏輯幻覺產生器」。</p>
+              <strong>結構風險：</strong>當很強的邏輯推演能力（G<sub>f</sub>）搭配有限的學科知識儲備（G<sub>c</sub>），若略過事前查證就即興推論，反而會把錯誤前提講得頭頭是道、連帶讓學生一起相信。</p>
             </div>
           </div>
 
           <div class="defense-grid">
             <div class="defense-item">
-              <span class="acc-badge">第一道防線</span>
-              <h4>收縮射程與劃定禁區</h4>
-              <p>拒絕承接高階專業新進度講授，將服務鎖死在邊界封閉、可事前預審的閱讀拆解、思辨訓練與詳解復盤場域。</p>
+              <span class="acc-badge">第一道把關</span>
+              <h4>明確界定教學範圍</h4>
+              <p>拒絕承接高階專業新進度講授，將服務集中在範圍清楚、可事前核對的閱讀拆解、思辨訓練與詳解復盤場域。</p>
             </div>
             <div class="defense-item">
-              <span class="acc-badge">第二道防線</span>
-              <h4>「零即興」與強制查核協議</h4>
-              <p>課前執行高階邊界預探與跨源事實查核（嚴禁單信 AI）；課中遇不確定定義強制停機翻閱原典，絕不靠印象硬講。</p>
+              <span class="acc-badge">第二道把關</span>
+              <h4>「零即興」與跨源查證原則</h4>
+              <p>課前先查明該單元的常見反直覺迷思並比對權威教科書（不單信 AI）；課中遇不確定定義立刻暫停翻閱原典，絕不靠印象硬講。</p>
             </div>
             <div class="defense-item">
-              <span class="acc-badge">第三道防線</span>
-              <h4>前置透明的認識論契約</h4>
-              <p>課前明定知識權威在原典與查核程序而非老師腦中，將課堂現場查證轉化為「認識論誠實與警覺」的最佳示範。</p>
+              <span class="acc-badge">第三道把關</span>
+              <h4>前置透明的認識論約定</h4>
+              <p>課前明定知識權威在原典與查證程序而非老師腦中，將課堂現場查證轉化為「認識論誠實與警覺」的最佳示範。</p>
             </div>
           </div>
 
@@ -1947,8 +1956,8 @@
             <strong>⚖️ 本教學體系之可證偽條件（Falsifiability Criteria）：</strong>
             本模式並非不可反駁的信念，在以下四種可觀測情境下即宣告失效或必須修正：
             ① 若在封閉範圍內對照「範例＋按需補角」與「直接盲試」，生手在延遲遷移測驗中並未展現更低外在負荷或更少錯誤固化；
-            ② 若教學者脫離已核實教材、略過查核稅而無法攔截領域素樸迷思共謀；
-            ③ 若學習者已達高先備基模（站在「1」以上）卻仍強行壓制開放探索（觸發專業反轉效應）；
+            ② 若教學者脫離已核實教材、略過查證程序，導致無法攔截學科反直覺迷思；
+            ③ 若學習者已具備高先備知識（站在「1」以上）卻仍強行壓制開放探索（觸發專業反轉效應）；
             ④ 若三域評量與費曼承諾無法提升後續課堂的獨立解題命中率。
           </div>
         </div>
@@ -2032,23 +2041,23 @@
       const ROLE_BANNERS = {
         'panel-1': {
           title: '目前視角：學生視角（破解「看懂詳解卻考不好」與「一直粗心」的真相）',
-          desc: '直接看清哪種答對是危險地雷、哪種答錯最有價值，學會把腦中黑箱搬到桌面省力除錯。',
+          desc: '直接看清哪種答對藏著陷阱、哪種答錯最有價值，學會把腦中的思考步驟攤到桌面省力除錯。',
           pills: ['可控度 2×2 矩陣', '流暢性錯覺', '隧道視野解方', '斷點即時查閱']
         },
         'panel-2': {
           title: '目前視角：家長視角（看得見的透明契約、不代勞原則與每堂課動態微調）',
           desc: '區分明星班的「選拔效應」與真正幫孩子長出能力的「師資增值」，並確認安全保密與權限邊界。',
-          pills: ['選拔 vs. 師資增值', '不代勞只給鷹架', '三域課後閉環', '四大專業契約']
+          pills: ['選拔 vs. 師資增值', '不代勞只給鷹架', '課後三域回饋循環', '四大專業約定']
         },
         'panel-3': {
           title: '目前視角：老師與教練視角（可複製、低負荷的五大標準化教學模組）',
-          desc: '從「肉腦百科全書」轉型為「認知教練」，用按需動態變焦與意圖宣告消除專家盲點。',
+          desc: '從「單向講解的知識庫」轉型為「認知教練」，用按需動態變焦與意圖宣告消除專家盲點。',
           pills: ['正八邊形按需補角', '分散式認知定位', '意圖宣告', '五大標準模組']
         },
         'panel-4': {
-          title: '目前視角：專家視角（國際理論交鋒、結構死穴解剖與可證偽邊界）',
-          desc: '檢視本體系如何回應變異理論、POE、範例效應後設分析（Barbieri, 2023），並以三道防線控管知識盲區。',
-          pills: ['四大理論辯證', '高邏輯幻覺風險', '可證偽檢核標準', '20 項學術名詞庫']
+          title: '目前視角：專家視角（國際理論對話、核心限制檢視與可證偽邊界）',
+          desc: '檢視本體系如何回應變異理論、POE、範例效應後設分析（Barbieri, 2023），並以三道把關控管知識盲區。',
+          pills: ['四大理論辯證', '學科知識盲區把關', '可證偽檢核標準', '20 項學術名詞庫']
         }
       };
 
@@ -2063,27 +2072,27 @@
           action: '不需要反覆重做同類型簡單題！只要定期做少量延遲提取，把時間省下來進攻高槓桿卡點。'
         },
         'boundary-fail': {
-          kicker: '高變數掌控度 × 答錯｜邊界測繪（最具價值）',
+          kicker: '高變數掌控度 × 答錯｜測出適用邊界（最有價值）',
           title: '最有價值的試錯：精準標定規則的適用上限',
-          why: '你是帶著明確假設與嚴密推演去寫，卻遭遇反例或報錯。這種失敗能立刻告訴大腦「舊模型在哪個條件下會失效」，是認知升級最珍貴的燃料。',
+          why: '你是帶著明確假設與步驟去寫，卻遭遇反例或算錯。這種失敗能立刻告訴大腦「原本的做法在哪個條件下會失效」，是修正觀念最珍貴的線索。',
           action: '把這個反例收進「自身錯誤日誌」，補上一條條件限制（IF–THEN），一次修補就能永久升級你的概念邊界。'
         },
         'false-pos': {
-          kicker: '低變數掌控度 × 答對｜危險偽陽性',
-          title: '最容易被忽略的考場地雷：偽陽性假懂',
-          why: '靠運氣猜中、看題目眼熟或硬套淺層口訣得到正確答案，會誘發錯誤的自信；因為你不知道口訣什麼時候會失靈，大考稍微變形就會瞬間崩盤。',
+          kicker: '低變數掌控度 × 答對｜不小心猜對（假懂）',
+          title: '最容易被忽略的考場陷阱：看起來答對其實沒懂（偽陽性）',
+          why: '靠運氣猜中、看題目眼熟或硬套口訣得到正確答案，容易產生「我已經會了」的錯覺；因為不知道口訣何時失靈，大考題目稍微變形就會寫不出來。',
           action: '對答對題抽做「蓋書重講」與「條件微調」檢驗，把講不出原因的題目拉出來拆解邏輯鏈。'
         },
         'blind-fail': {
-          kicker: '低變數掌控度 × 答錯｜高耗能空轉',
+          kicker: '低變數掌控度 × 答錯｜盲目試錯（白費力氣）',
           title: '無效的盲目試錯：消耗腦力卻抓不到錯因',
-          why: '缺乏先備基模與假設前提就硬猜硬寫，不只浪費工作記憶，更可能把錯誤路徑寫進長期記憶（錯誤固化），增加後續反學習的代價。',
+          why: '在沒有基礎觀念與假設前提下硬猜硬寫，不只浪費時間與精力，更可能把錯誤做法記進大腦，增加日後改掉錯誤習慣的代價。',
           action: '立刻停止硬想！先看正確範例理解結構，再進入「閉書實作＋斷點即時查閱」循環。'
         }
       };
 
       /* ========================================================================
-         分頁 2 資料：三域回饋閉環
+         分頁 2 資料：三域回饋循環
          ======================================================================== */
       const ZONE_DATA = {
         easy: {
@@ -2111,9 +2120,9 @@
          ======================================================================== */
       const DEBATE_DETAILS = [
         '<strong>為什麼「先同後異」是 0 → 1 的預設主序？</strong><br>變異理論（Ference Marton）主張極端對比先行，前提是物理系大學生已站在「1」（共享光線直線傳播基模）。但國高中生常處於「0」，缺乏生活體感直接對比只會認知脫節。依奧蘇貝爾意義學習理論與 Gentner 結構對映理論，必先激活先備基模建立共同上位框架（如先確立鯨魚與狗同屬哺乳類），差異才具備「可對齊意義」；唯有當學生已站在「1」且抱持頑固迷思時，才彈性切回「對比先行」。',
-        '<strong>為什麼用「立城牆、攻守易位」取代常態盲試（POE／生產性失敗）？</strong><br>生手在無先備結構下苦思出的錯誤路徑易引發「錯誤固化」與「前攝干擾」；且 Chinn &amp; Brewer（1993）證實，當個人公開押注預測遭反證時，自尊敏感者常啟動忽略、排斥或強辯的「逆火效應」。改由教材先立起標準理論「城牆」、讓學生當紅隊攻擊方挑漏洞，能將錯誤與自尊徹底解耦；若城牆攻不破，反而建立深層的認識論信任（Epistemic Trust）。',
-        '<strong>如何回應 Barbieri et al.（2023）的範例效應調節警訊與 VTR 形式化風險？</strong><br>Barbieri 等人的大型後設分析顯示：在完整範例上均勻疊加自我解釋反而呈顯著負向調節（β = -0.24，因撐爆工作記憶），且純正確範例顯著優於外部錯誤或混合範例（β = +0.26）。因此《策略卡》不強制步步解釋，而是採「正八邊形局部按需補角」精準投遞動態鷹架；且除錯筆記絕不塞他人的錯題，僅記錄學生自己真實觸發的錯誤軌跡以執行即時校正回饋。',
-        '<strong>歷程層級診斷如何補足傳統 PCK 的專家盲點？（地瓜球案例）</strong><br>幼稚園女童能答出「30元付50找20」，但漲價變 35 元仍答 20 且隨後亂喊數字。從「符號接地（Symbol Grounding）」分析，大人操作的是具數量關係的整數（Integer），幼兒卻只是把數字當作無數量意義的字串（String）腳本配對。這類反推大腦表徵失靈的能力免疫「專家的知識詛咒」，但同時也必須靠三道防線防範領域特定素樸迷思的盲區。'
+        '<strong>為什麼用「立城牆、攻守易位」取代常態盲試（POE／生產性失敗）？</strong><br>生手在無先備結構下苦思出的錯誤路徑易引發「錯誤固化」與「前攝干擾」；且 Chinn &amp; Brewer（1993）證實，當個人公開押注預測遭反證時，自尊敏感者常啟動忽略、排斥或強辯的「逆火效應」。改由教材先立起標準理論「城牆」、讓學生擔任挑錯的測試者，能將錯誤與自尊徹底分開；若城牆攻不破，反而建立深層的認識論信任（Epistemic Trust）。',
+        '<strong>如何回應 Barbieri et al.（2023）的範例效應調節警訊與 VTR 形式化風險？</strong><br>Barbieri 等人的大型後設分析顯示：在完整範例上均勻疊加自我解釋反而呈顯著負向調節（β = -0.24，因超出工作記憶負荷），且純正確範例顯著優於外部錯誤或混合範例（β = +0.26）。因此《策略卡》不強制步步解釋，而是採「正八邊形局部按需補角」精準投遞動態鷹架；且除錯筆記絕不塞他人的錯題，僅記錄學生自己真實觸發的錯誤軌跡以執行即時校正回饋。',
+        '<strong>歷程層級診斷如何補足傳統 PCK 的專家盲點？（地瓜球案例）</strong><br>幼稚園女童能答出「30元付50找20」，但漲價變 35 元仍答 20 且隨後亂喊數字。從「符號接地（Symbol Grounding）」分析，大人操作的是具數量關係的整數（Integer），幼兒卻只是把數字當作無數量意義的字串（String）腳本配對。這類反推大腦表徵失靈的能力，較不容易落入專家的知識盲點，但同時也必須靠三道把關防範學科反直覺迷思的風險。'
       ];
 
       /* ========================================================================
@@ -2139,7 +2148,7 @@
         { zh: '形成性評量', en: 'Formative Assessment', cat: 'meta', def: '在教學進行過程中所執行的即時診斷與回饋，目的在於動態調整教學策略，而非僅在期末打分數。', prac: '課堂中運用卡牌停頓點抓出學生迷思，以及課後萬用三域問卷的即時回饋機制。' },
         { zh: '流暢性錯覺', en: 'Illusion of Fluency', cat: 'meta', def: '因閱讀文字或觀看詳解過程順暢無阻，導致大腦誤判自己已充分理解並能獨立提取該知識的後設認知偏誤。', prac: '傳統學生「一看就懂、一考就錯」的主因；透過強迫主動輸出與條件抽換予以破除。' },
 
-        { zh: '專家盲點', en: 'Expert Blind Spot', cat: 'bias', def: '領域專家因知識高度自動化壓縮，難以察覺生手在理解過程中所面臨的隱性跳步與基礎認知障礙。', prac: '補教名師講解「神來一筆」卻讓中段生聽不懂的主因；透過「意圖宣告」與按需補角予以克服。' },
+        { zh: '專家盲點', en: 'Expert Blind Spot', cat: 'bias', def: '領域專家因知識高度自動化壓縮，難以察覺生手在理解過程中所面臨的隱性跳步與基礎認知障礙。', prac: '高熟練度老師講解時突然跳出關鍵步驟，導致中段生跟不上的主因；透過「意圖宣告」與按需補角予以克服。' },
         { zh: '隧道視野／過度專注', en: 'Tunnel Vision / Hyperfocus', cat: 'bias', def: '在高認知負荷下將全部注意力集中於單一局部目標，導致周邊關鍵條件與環境線索被大腦自動屏蔽。', prac: '解釋許多非關態度的「粗心」成因；透過外部檢核清單與單位校驗強制拉回全局視角。' },
         { zh: '選拔效應 vs. 師資增值', en: 'Selection Effect vs. Value-Added', cat: 'bias', def: '區分學習成果究竟源於入學前篩選出的學生原有素質（選拔效應），抑或源於教學介入所帶來的實質進步（師資增值）。', prac: '檢視教育成效的客觀基準，強調本體系追求的是為不同起點學習者創造實質認知增值。' },
         { zh: '結構同構與遷移', en: 'Structural Isomorphism & Transfer', cat: 'bias', def: '辨識兩個表面特徵截然不同的領域在底層運作機制上的一致性，進而將舊經驗有效應用至新情境的能力。', prac: '透過跨學科類比（如地瓜球案資料型別、字根跨語系推演）實現高效率的遠遷移學習。' }
@@ -2226,7 +2235,7 @@
       }
 
       /* ========================================================================
-         3. 渲染分頁 2：家長視角雙閉環 SVG 圖
+         3. 渲染分頁 2：家長視角雙重回饋循環 SVG 圖
          ======================================================================== */
       function renderParentTab() {
         document.querySelectorAll('.zone-btn').forEach(b => {
@@ -2241,36 +2250,36 @@
         const svg = document.getElementById('loop-flow-svg');
         svg.innerHTML = '';
 
-        // Nodes of the dual loop
+        // Nodes of the dual feedback cycle (symmetric inside 560x254)
         const nodes = [
-          { x: 25,  y: 26,  w: 215, h: 64, t: '課前／課中：問題矩陣', s: '四象限掃描真實斷點', bg: '#FFF7ED', bd: '#F97316' },
-          { x: 295, y: 26,  w: 220, h: 64, t: '課堂執行（上限 90 分鐘）', s: '策略卡卸載 ＋ 意圖宣告', bg: '#FAF8F5', bd: '#CBD5E1' },
-          { x: 295, y: 150, w: 220, h: 64, t: '課後三域標籤 ＋ 費曼承諾', s: state.selectedZone === 'easy' ? '回報：🟢 游刃有餘' : (state.selectedZone === 'challenge' ? '回報：🟠 適度挑戰' : '回報：🔴 認知過載'), bg: '#18181B', bd: z.color, dark: true },
-          { x: 25,  y: 150, w: 215, h: 64, t: '下堂課動態微調參數', s: state.selectedZone === 'easy' ? '撤鷹架 ＋ 一題多問變形' : (state.selectedZone === 'challenge' ? '維持 ZPD 局部補角' : '降維減量 ＋ 修復基礎'), bg: '#FFFFFF', bd: z.color }
+          { x: 16,  y: 24,  w: 238, h: 68, t: '課前／課中：問題矩陣', s: '四象限找出真正卡點', bg: '#FFF7ED', bd: '#F97316' },
+          { x: 306, y: 24,  w: 238, h: 68, t: '課堂執行（上限 90 分鐘）', s: '策略卡拆解 ＋ 說明步驟目的', bg: '#FAF8F5', bd: '#CBD5E1' },
+          { x: 306, y: 156, w: 238, h: 68, t: '課後三域標籤 ＋ 費曼承諾', s: state.selectedZone === 'easy' ? '回報：🟢 游刃有餘' : (state.selectedZone === 'challenge' ? '回報：🟠 適度挑戰' : '回報：🔴 認知過載'), bg: '#18181B', bd: z.color, dark: true },
+          { x: 16,  y: 156, w: 238, h: 68, t: '下堂課動態調整方案', s: state.selectedZone === 'easy' ? '減少提示 ＋ 一題多問變形' : (state.selectedZone === 'challenge' ? '維持黃金難度 ＋ 局部展開' : '降低難度 ＋ 先補基礎觀念'), bg: '#FFFFFF', bd: z.color }
         ];
 
         // Arrows
         const arrowCol = z.color;
         // Top left -> Top right
-        svg.appendChild(svgEl('line', { x1: 240, y1: 58, x2: 288, y2: 58, stroke: '#94A3B8', 'stroke-width': 2.5 }));
-        svg.appendChild(svgEl('polygon', { points: '283,52 293,58 283,64', fill: '#94A3B8' }));
+        svg.appendChild(svgEl('line', { x1: 254, y1: 58, x2: 298, y2: 58, stroke: '#94A3B8', 'stroke-width': 2.5 }));
+        svg.appendChild(svgEl('polygon', { points: '293,52 303,58 293,64', fill: '#94A3B8' }));
         // Top right -> Bottom right
-        svg.appendChild(svgEl('line', { x1: 405, y1: 90, x2: 405, y2: 142, stroke: arrowCol, 'stroke-width': 3 }));
-        svg.appendChild(svgEl('polygon', { points: '399,137 405,147 411,137', fill: arrowCol }));
+        svg.appendChild(svgEl('line', { x1: 425, y1: 92, x2: 425, y2: 148, stroke: arrowCol, 'stroke-width': 3 }));
+        svg.appendChild(svgEl('polygon', { points: '419,143 425,153 431,143', fill: arrowCol }));
         // Bottom right -> Bottom left
-        svg.appendChild(svgEl('line', { x1: 295, y1: 182, x2: 247, y2: 182, stroke: arrowCol, 'stroke-width': 3 }));
-        svg.appendChild(svgEl('polygon', { points: '252,176 242,182 252,188', fill: arrowCol }));
+        svg.appendChild(svgEl('line', { x1: 306, y1: 190, x2: 262, y2: 190, stroke: arrowCol, 'stroke-width': 3 }));
+        svg.appendChild(svgEl('polygon', { points: '267,184 257,190 267,196', fill: arrowCol }));
         // Bottom left -> Top left
-        svg.appendChild(svgEl('line', { x1: 132, y1: 150, x2: 132, y2: 98, stroke: arrowCol, 'stroke-width': 3, 'stroke-dasharray': '5 4' }));
-        svg.appendChild(svgEl('polygon', { points: '126,103 132,93 138,103', fill: arrowCol }));
+        svg.appendChild(svgEl('line', { x1: 135, y1: 156, x2: 135, y2: 100, stroke: arrowCol, 'stroke-width': 3, 'stroke-dasharray': '5 4' }));
+        svg.appendChild(svgEl('polygon', { points: '129,105 135,95 141,105', fill: arrowCol }));
 
         nodes.forEach(n => {
           svg.appendChild(svgEl('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 12, fill: n.bg, stroke: n.bd, 'stroke-width': 2.2 }));
-          svg.appendChild(svgEl('text', { x: n.x + n.w / 2, y: n.y + 27, 'text-anchor': 'middle', fill: n.dark ? '#FFFFFF' : '#18181B', 'font-size': 13, 'font-weight': 800 }, n.t));
-          svg.appendChild(svgEl('text', { x: n.x + n.w / 2, y: n.y + 48, 'text-anchor': 'middle', fill: n.dark ? '#FDBA74' : '#4B5563', 'font-size': 11.5, 'font-weight': 700 }, n.s));
+          svg.appendChild(svgEl('text', { x: n.x + n.w / 2, y: n.y + 29, 'text-anchor': 'middle', fill: n.dark ? '#FFFFFF' : '#18181B', 'font-size': 13.5, 'font-weight': 800 }, n.t));
+          svg.appendChild(svgEl('text', { x: n.x + n.w / 2, y: n.y + 51, 'text-anchor': 'middle', fill: n.dark ? '#FDBA74' : '#4B5563', 'font-size': 11.5, 'font-weight': 700 }, n.s));
         });
 
-        svg.appendChild(svgEl('text', { x: 270, y: 125, 'text-anchor': 'middle', fill: '#6B7280', 'font-size': 11.5, 'font-weight': 800 }, '零延遲雙重教學閉環'));
+        svg.appendChild(svgEl('text', { x: 280, y: 129, 'text-anchor': 'middle', fill: '#6B7280', 'font-size': 12, 'font-weight': 800 }, '即時回饋的雙重教學循環'));
       }
 
       /* ========================================================================
@@ -2370,16 +2379,16 @@
           loadLbl.textContent = lvl === 0 ? '偏低（仍有跳步斷層）' : '黃金適中（不超載）';
           diagTxt.textContent = lvl === 0
             ? '目前為專家預設的正 8 邊形粗骨架，若學生在橘色邊卡住，請向右拖動滑桿局部解壓縮。'
-            : `只在學生卡住的那一條邊補上 ${subDivs} 段細部步驟，其餘順暢處保持收合（共 ${totalNodes} 步），精準落在近側發展區（ZPD）且不撐爆工作記憶。`;
+            : `只在學生卡住的那一條邊補上 ${subDivs} 段細部步驟，其餘順暢處保持收合（共 ${totalNodes} 步），精準落在近側發展區（ZPD）且不超出工作記憶負荷。`;
         } else {
           const pct = Math.min(98, 35 + lvl * 22);
           const overloaded = lvl >= 2;
           loadBar.style.width = pct + '%';
           loadBar.style.backgroundColor = overloaded ? '#EF4444' : '#F59E0B';
           loadLbl.style.color = overloaded ? '#FCA5A5' : '#FBBF24';
-          loadLbl.textContent = overloaded ? `嚴重認知超載（${totalNodes} 步資訊轟炸）` : '負荷快速上升';
+          loadLbl.textContent = overloaded ? `嚴重認知超載（一次塞入 ${totalNodes} 個細節）` : '負荷快速上升';
           diagTxt.textContent = overloaded
-            ? `強制要求學生對全部 8 條邊做細部解釋（暴增至 ${totalNodes} 步），會嚴重撐爆工作記憶，這正是 Barbieri 等人（2023）警告均勻疊加自我解釋呈負向調節（β = -0.24）的原因。`
+            ? `強制要求學生對全部 8 條邊做細部解釋（暴增至 ${totalNodes} 步），會嚴重超出工作記憶負荷，這正是 Barbieri 等人（2023）警告均勻疊加自我解釋呈負向調節（β = -0.24）的原因。`
             : '一旦全面均勻展開，連學生本來就懂的步驟都塞滿文字，外在認知負荷將急劇攀升。';
         }
       }
