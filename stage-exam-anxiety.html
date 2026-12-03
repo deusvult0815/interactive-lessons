@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜破解舞台恐懼與考場焦慮</title>
+  <meta name="lesson-title" content="破解舞台恐懼與考場焦慮">
+  <meta name="lesson-category" content="工具實作">
+  <meta name="lesson-summary" content="用大腦容量紅藍對比沙盒與失誤稀釋模擬器，破解緊張失常的真正原因，學會四種可立即上手的臨場應對法。">
+  <meta name="lesson-tags" content="舞台恐懼,考場焦慮,專注力分配">
+  <meta name="lesson-type" content="互動沙盒">
+  <style>
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --bg-panel-soft: #222731;
+      --card-bg: #FAF8F5;
+      --card-surface: #FFFFFF;
+      --card-border: #E5E2DC;
+      --dark-border: rgba(255, 255, 255, 0.1);
+      --text-main: #18181B;
+      --text-muted: #4B5563;
+      --text-light: #F4F4F5;
+      --text-subtle-dark: #A1A1AA;
+
+      --accent-orange: #F97316;
+      --accent-orange-dark: #EA580C;
+      --accent-orange-soft: #FFF7ED;
+      --highlight-yellow: #FEF08A;
+      --highlight-yellow-border: #EAB308;
+
+      --energy-red: #EF4444;
+      --energy-red-dark: #991B1B;
+      --energy-red-bg: #FEF2F2;
+      --energy-blue: #3B82F6;
+      --energy-blue-bright: #38BDF8;
+      --energy-blue-bg: #EFF6FF;
+
+      --status-green: #10B981;
+      --status-green-bg: #ECFDF5;
+      --status-amber: #F59E0B;
+      --status-amber-bg: #FFFBEB;
+
+      --radius-card: 18px;
+      --radius-inner: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.14);
+      --transition-smooth: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 86% 10%, rgba(249, 115, 22, 0.12) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.72;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 88px;
+    }
+
+    /* ==================== 頂部 Hero ==================== */
+    .hero {
+      padding: 12px 4px 28px;
+      color: var(--text-light);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(249, 115, 22, 0.42);
+      color: #FDBA74;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 10px var(--accent-orange);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.55rem, 3.8vw, 2.25rem);
+      line-height: 1.32;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #FFFFFF;
+    }
+
+    .hero h1 .accent-text {
+      color: #FB923C;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.96rem, 2vw, 1.06rem);
+      color: #D4D4D8;
+      max-width: 800px;
+      line-height: 1.75;
+    }
+
+    .mark-yellow {
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* ==================== 分頁導覽列 ==================== */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(27, 31, 38, 0.88);
+      border: 1px solid var(--dark-border);
+      padding: 10px;
+      border-radius: 16px;
+      margin-bottom: 28px;
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn {
+      min-height: 50px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #D4D4D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.35;
+      transition: all var(--transition-smooth);
+      border: 1px solid transparent;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.34);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFadeIn 0.28s ease-out;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== 通用卡片 ==================== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+    }
+
+    .dark-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+      color: var(--text-light);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-orange-soft);
+      color: var(--accent-orange);
+      border: 1px solid #FED7AA;
+    }
+
+    .dark-stage-card .section-icon {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.35);
+      color: #FB923C;
+    }
+
+    .section-head h2 {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .section-head p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .dark-stage-card .section-head p {
+      color: var(--text-subtle-dark);
+    }
+
+    .svg-icon {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .control-link-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--highlight-yellow-border);
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .model-footnote {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      text-align: right;
+    }
+
+    .dark-stage-card .model-footnote {
+      color: var(--text-subtle-dark);
+    }
+
+    /* ==================== 分頁 1：實景沙盒 ==================== */
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stage-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F4F4F5;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--energy-red);
+    }
+
+    .scene-switch-bar {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .scene-pill-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #D4D4D8;
+      transition: all var(--transition-smooth);
+    }
+
+    .scene-pill-btn.is-active {
+      background: var(--energy-blue);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-dark {
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      transition: all var(--transition-smooth);
+    }
+
+    .btn-dark:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .svg-scroll-shell {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      background: #13171D;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .svg-scroll-shell svg {
+      display: block;
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      font-size: 0.8rem;
+      color: var(--text-subtle-dark);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .choice-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      transition: all var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .choice-btn:hover {
+      border-color: #CBD5E1;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn.is-active {
+      background: var(--accent-orange-soft);
+      border-color: var(--accent-orange);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.14);
+    }
+
+    .choice-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .choice-sub {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .method-subgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .method-chip {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      transition: all var(--transition-smooth);
+    }
+
+    .method-chip:hover {
+      border-color: var(--energy-blue);
+    }
+
+    .method-chip.is-active {
+      background: #18181B;
+      border-color: #18181B;
+      color: #FFFFFF;
+    }
+
+    .method-chip .m-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--energy-blue);
+      display: block;
+    }
+
+    .method-chip.is-active .m-kicker {
+      color: #7DD3FC;
+    }
+
+    .method-chip .m-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* 定性儀表板（不編造精確百分比） */
+    .meter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .meter-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: #E4E4E7;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .diag-box {
+      margin-top: 18px;
+      padding: 15px 16px;
+      border-radius: 12px;
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 0.9rem;
+      line-height: 1.68;
+      border-left: 5px solid var(--accent-orange);
+    }
+
+    .formula-box {
+      background: #18181B;
+      color: #F4F4F5;
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .formula-box .hl-red { color: #FCA5A5; }
+    .formula-box .hl-orange { color: #FDBA74; }
+
+    /* ==================== CSS Grid 防裁切手風琴 ==================== */
+    .accordion-item {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color var(--transition-smooth);
+    }
+
+    .accordion-item.is-open {
+      border-color: var(--accent-orange);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      padding: 15px 18px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .accordion-chevron {
+      width: 18px;
+      height: 18px;
+      transition: transform var(--transition-smooth);
+      flex-shrink: 0;
+    }
+
+    .accordion-item.is-open .accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--accent-orange);
+    }
+
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+
+    .accordion-item.is-open .accordion-body {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-content {
+      padding: 14px 18px 18px;
+      border-top: 1px dashed #E4E4E7;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.72;
+    }
+
+    /* ==================== 分頁 2：兩大誤區與別想大象互動 ==================== */
+    .elephant-stage {
+      background: #13171D;
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .elephant-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-danger {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--energy-red);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 800;
+      transition: all var(--transition-smooth);
+    }
+
+    .btn-danger:hover {
+      background: #DC2626;
+      transform: translateY(-1px);
+    }
+
+    .btn-blue {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--energy-blue);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 800;
+      transition: all var(--transition-smooth);
+    }
+
+    .btn-blue:hover {
+      background: #2563EB;
+      transform: translateY(-1px);
+    }
+
+    .vs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .vs-box {
+      border-radius: 14px;
+      padding: 20px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-surface);
+    }
+
+    .vs-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+
+    .vs-tag.wrong { background: var(--energy-red-bg); color: var(--energy-red-dark); }
+    .vs-tag.right { background: var(--energy-blue-bg); color: #1D4ED8; }
+
+    .vs-box h3 {
+      font-size: 1.03rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .vs-box p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.68;
+    }
+
+    .quote-bad {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--energy-red-bg);
+      color: #7F1D1D;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .quote-good {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--status-green-bg);
+      color: #065F46;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* ==================== 分頁 3：失誤稀釋模擬器與速查表 ==================== */
+    .dilution-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .slider-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .strategy-heading {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent-orange-dark);
+      margin-bottom: 10px;
+      display: inline-block;
+      background: var(--accent-orange-soft);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.9rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      background: #F4F2EE;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .compare-table tbody tr {
+      background: var(--card-surface);
+      cursor: pointer;
+      transition: background-color var(--transition-smooth);
+    }
+
+    .compare-table tbody tr:hover {
+      background: #FFF7ED;
+    }
+
+    .compare-table tbody tr.is-focus {
+      background: #FFF7ED;
+      box-shadow: inset 4px 0 0 var(--accent-orange);
+    }
+
+    /* ==================== 分頁 4：臨場情境快測 ==================== */
+    .quiz-progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: #E4E4E7;
+      overflow: hidden;
+      margin: 10px 0 22px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-orange);
+      transition: width 0.3s ease;
+    }
+
+    .quiz-card {
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-q {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #FAF8F5;
+      border: 1.5px solid var(--card-border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all var(--transition-smooth);
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--accent-orange);
+      background: var(--accent-orange-soft);
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--status-green-bg);
+      border-color: var(--status-green);
+      color: #065F46;
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--energy-red-bg);
+      border-color: var(--energy-red);
+      color: #991B1B;
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .quiz-feedback.is-show {
+      display: block;
+      animation: panelFadeIn 0.22s ease;
+    }
+
+    .jump-sandbox-btn {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .jump-sandbox-btn:hover {
+      background: var(--accent-orange-dark);
+    }
+
+    /* ==================== 左下角返回鈕與頁尾 ==================== */
+    .floating-home-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 24, 27, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: all var(--transition-smooth);
+    }
+
+    .floating-home-btn:hover {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      transform: translateY(-2px);
+    }
+
+    .site-footer {
+      margin-top: 32px;
+      padding: 20px 12px 8px;
+      text-align: center;
+      color: #A1A1AA;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .site-footer strong {
+      color: #F4F4F5;
+    }
+
+    @media (max-width: 860px) {
+      .tab-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sandbox-grid,
+      .vs-grid,
+      .tech-grid {
+        grid-template-columns: 1fr;
+      }
+      .mobile-scroll-hint {
+        display: block;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-container {
+        padding: 16px 14px 82px;
+      }
+      .card, .dark-stage-card {
+        padding: 18px 16px;
+      }
+      .method-subgrid {
+        grid-template-columns: 1fr;
+      }
+      .control-link-hint {
+        margin-left: 0;
+        margin-top: 6px;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜臨場表現互動沙盒</span>
+      </div>
+      <h1>破解<span class="accent-text">舞台恐懼</span>與<span class="accent-text">考場焦慮</span>：搶回大腦專注力空間的實戰指南</h1>
+      <p class="hero-lead">
+        心跳加速本身不會害你忘譜或算錯，真正導致失常的，是<span class="mark-yellow">負面念頭把有限的大腦容量全部佔滿了</span>，讓真正該做的動作只剩下角落一點點空間。
+      </p>
+    </header>
+
+    <nav class="tab-nav" role="tablist" aria-label="破解舞台恐懼與考場焦慮互動分頁">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-1" id="tab-1" data-tab="panel-1">
+        1. 大腦容量紅藍沙盒
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2" data-tab="panel-2">
+        2. 兩大臨場常見誤區
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-3" id="tab-3" data-tab="panel-3">
+        3. 四大技術與失誤稀釋
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-4" id="tab-4" data-tab="panel-4">
+        4. 臨場情境快測
+      </button>
+      <!-- === [NAV_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <!-- ======================================================================
+           分頁 1：大腦容量紅藍對比沙盒（雙情境同介面純換字）
+           ====================================================================== -->
+      <section class="tab-panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+        <div class="dark-stage-card">
+          <div class="stage-topbar">
+            <div class="stage-status-pill">
+              <span class="status-dot" id="stage-status-dot"></span>
+              <span id="stage-status-text">舞台演奏｜放任焦慮（紅色雜訊塞滿容量）</span>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="scene-switch-bar" role="radiogroup" aria-label="切換現場情境">
+                <button type="button" class="scene-pill-btn is-active" data-scene="stage">🎻 舞台演奏</button>
+                <button type="button" class="scene-pill-btn" data-scene="exam">📝 考場作答</button>
+              </div>
+              <button type="button" class="btn-dark" id="btn-toggle-anim">⏸ 暫停動態</button>
+            </div>
+          </div>
+
+          <div class="svg-scroll-shell">
+            <svg id="brain-sandbox-svg" viewBox="0 0 1040 390" role="img" aria-label="大腦容量紅藍能量對比互動示意沙盒">
+              <defs>
+                <pattern id="brainGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                </pattern>
+                <linearGradient id="gradRedZone" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#991B1B"/>
+                  <stop offset="100%" stop-color="#EF4444"/>
+                </linearGradient>
+                <linearGradient id="gradBlueZone" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1D4ED8"/>
+                  <stop offset="100%" stop-color="#38BDF8"/>
+                </linearGradient>
+                <clipPath id="clipRedZone">
+                  <rect id="clip-red-rect" x="50" y="96" width="846" height="224" rx="16"/>
+                </clipPath>
+                <clipPath id="clipBlueZone">
+                  <rect id="clip-blue-rect" x="900" y="96" width="90" height="224" rx="16"/>
+                </clipPath>
+              </defs>
+
+              <rect width="1040" height="390" fill="#13171D"/>
+              <rect width="1040" height="390" fill="url(#brainGrid)"/>
+
+              <!-- 頂部：情境標題與生理心跳波動線（說明心跳加速本身不是敵人） -->
+              <text id="svg-scene-title" x="50" y="44" fill="#FFFFFF" font-size="16" font-weight="800">當前現場：舞台演奏（大腦當下可用容量示意）</text>
+              <g transform="translate(650, 22)">
+                <rect x="0" y="0" width="340" height="34" rx="17" fill="#1E293B" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+                <circle id="heart-dot" cx="20" cy="17" r="5" fill="#F97316"/>
+                <path id="ecg-path" d="M 34 17 L 54 17 L 60 8 L 66 26 L 72 17 L 94 17" fill="none" stroke="#FB923C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <text id="svg-heart-label" x="108" y="21" fill="#FDBA74" font-size="12" font-weight="700">心跳加速・身體已進入預備狀態</text>
+              </g>
+
+              <!-- 紅藍區域上方標籤 -->
+              <text id="label-red-zone" x="54" y="82" fill="#FCA5A5" font-size="13.5" font-weight="800">紅色能量：負面雜訊與擔憂</text>
+              <text id="label-blue-zone" x="986" y="82" text-anchor="end" fill="#7DD3FC" font-size="13.5" font-weight="800">藍色能量：當下專注執行</text>
+
+              <!-- 大腦容量外框 -->
+              <rect x="46" y="92" width="948" height="232" rx="20" fill="#0F172A" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+
+              <!-- 紅色能量主色塊 -->
+              <rect id="bar-red-zone" x="50" y="96" width="846" height="224" rx="16" fill="url(#gradRedZone)" opacity="0.88"/>
+              <!-- 藍色能量主色塊 -->
+              <rect id="bar-blue-zone" x="900" y="96" width="90" height="224" rx="16" fill="url(#gradBlueZone)" opacity="0.92"/>
+
+              <!-- 紅色雜訊氣泡群（由 JS 依情境與狀態動態渲染與漂浮） -->
+              <g id="red-bubbles-layer" clip-path="url(#clipRedZone)"></g>
+
+              <!-- 藍色專注氣泡群（由 JS 依情境與狀態動態渲染與漂浮） -->
+              <g id="blue-bubbles-layer" clip-path="url(#clipBlueZone)"></g>
+
+              <!-- 底部狀態提示條 -->
+              <rect x="50" y="340" width="940" height="34" rx="10" fill="rgba(255,255,255,0.05)"/>
+              <text id="svg-bottom-caption" x="520" y="362" text-anchor="middle" fill="#E4E4E7" font-size="13" font-weight="700">
+                負面雜訊把大腦容量幾乎塞滿，真正該專注的操作空間被壓扁到只剩角落一點點。
+              </text>
+            </svg>
+          </div>
+          <div class="mobile-scroll-hint">← 可左右滑動檢視完整紅藍大腦容量條 →</div>
+          <div class="model-footnote">※ 此為示意模型（紅藍區塊僅呈現相對佔比趨勢，非特定實驗百分比）</div>
+        </div>
+
+        <div class="sandbox-grid">
+          <!-- 左欄：實驗控制台 -->
+          <div class="card" style="margin-bottom:0">
+            <div class="section-head">
+              <div class="section-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+              </div>
+              <div>
+                <h2>
+                  實驗控制台
+                  <span class="control-link-hint">↑ 調整這裡的選項，會即時改變上方的紅藍大腦容量畫面！</span>
+                </h2>
+                <p>切換大腦應對方式，觀察紅色雜訊與藍色專注空間如何互相排擠。</p>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">選擇大腦當下的應對模式</span>
+              <div class="choice-list" role="radiogroup" aria-label="大腦應對模式選擇">
+                <button type="button" class="choice-btn is-active" data-mode="anxious">
+                  <span>
+                    <span class="choice-title">狀態 A｜放任焦慮（怕犯錯 ＋ 怕被評價）</span>
+                    <span class="choice-sub">紅色雜訊塞滿絕大部分容量，藍色專注空間被壓扁。</span>
+                  </span>
+                  <span style="font-weight:800;color:var(--energy-red)">紅多藍少</span>
+                </button>
+
+                <button type="button" class="choice-btn" data-mode="suppress">
+                  <span>
+                    <span class="choice-title">狀態 B｜強迫自己「不要緊張」</span>
+                    <span class="choice-sub">觸發「別想大象」反彈，大腦反覆檢查自己有沒有緊張，紅色更膨脹。</span>
+                  </span>
+                  <span style="font-weight:800;color:var(--energy-red-dark)">反彈放大</span>
+                </button>
+
+                <button type="button" class="choice-btn" data-mode="cope">
+                  <span>
+                    <span class="choice-title">狀態 C｜啟動破解策略（四種實戰做法）</span>
+                    <span class="choice-sub">藍色專注力奪回絕大部分空間，紅色雜訊被擠退到角落。</span>
+                  </span>
+                  <span style="font-weight:800;color:var(--energy-blue)">藍多紅少</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 選擇狀態 C 時可點選查看四種方法的具體做法（統一示意比例，不編假數據） -->
+            <div class="control-group" id="method-picker-wrap">
+              <span class="control-label">查看四種破解法的現場動作（點擊自動切換至「狀態 C」並更新下方說明）</span>
+              <div class="method-subgrid" role="radiogroup" aria-label="四種破解策略選擇">
+                <button type="button" class="method-chip is-active" data-method="occupy">
+                  <span class="m-kicker">策略一｜操作導向</span>
+                  <span class="m-name">1. 外部任務佔滿法</span>
+                </button>
+                <button type="button" class="method-chip" data-method="immerse">
+                  <span class="m-kicker">策略一｜詮釋與傳達</span>
+                  <span class="m-name">2. 目標沉浸法</span>
+                </button>
+                <button type="button" class="method-chip" data-method="scale">
+                  <span class="m-kicker">策略二｜稀釋單點失誤</span>
+                  <span class="m-name">3. 樣本尺度拉長法</span>
+                </button>
+                <button type="button" class="method-chip" data-method="reframe">
+                  <span class="m-kicker">策略二｜純正向重貼標籤</span>
+                  <span class="m-name">4. 生理訊號重貼標籤法</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右欄：臨場狀態定性儀表板 -->
+          <div class="card" style="margin-bottom:0">
+            <div class="section-head">
+              <div class="section-icon" aria-hidden="true">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+              </div>
+              <div>
+                <h2>臨場狀態定性觀察</h2>
+                <p>隨左側控制台與上方情境同步更新。</p>
+              </div>
+            </div>
+
+            <div class="meter-list">
+              <div>
+                <div class="meter-row-top">
+                  <span>藍色可用專注空間</span>
+                  <span id="qual-focus">嚴重被壓縮</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-focus" style="width:14%;background:var(--energy-red)"></div></div>
+              </div>
+              <div>
+                <div class="meter-row-top">
+                  <span>紅色雜訊干擾程度</span>
+                  <span id="qual-noise">極高</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-noise" style="width:88%;background:var(--energy-red)"></div></div>
+              </div>
+              <div>
+                <div class="meter-row-top">
+                  <span>臨場穩定流暢度</span>
+                  <span id="qual-flow">容易卡頓失常</span>
+                </div>
+                <div class="meter-track"><div class="meter-fill" id="bar-flow" style="width:18%;background:var(--energy-red)"></div></div>
+              </div>
+            </div>
+
+            <div class="diag-box" id="sandbox-diagnosis"></div>
+            <div class="model-footnote">※ 此為示意模型</div>
+          </div>
+        </div>
+
+        <!-- 底部 Easy Read 核心公式與雙源拆解 -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:14px">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            </div>
+            <div>
+              <h2>為什麼會緊張失常？一條公式看懂真正原因</h2>
+              <p>所有「怕人群、怕場地、怕準備不夠」的焦慮，拆開來看其實只剩兩件事。</p>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <span class="hl-orange">專注力分配不當</span> ＋ <span class="hl-red">負面自動念頭</span> ＝ 表現焦慮 ＋ 高失誤率
+          </div>
+
+          <div class="accordion-item" id="drawer-two-roots">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span class="accordion-left">
+                <span>展開查看：紅色雜訊背後的兩個真正來源</span>
+              </span>
+              <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-body">
+              <div class="accordion-inner">
+                <div class="accordion-content">
+                  <p style="margin-bottom:8px"><strong>1. 怕犯錯（預期性擔憂）：</strong>把大腦容量消耗在反覆空想「萬一等下拉錯音／寫錯題怎麼辦」的假設情境裡。</p>
+                  <p><strong>2. 怕被評價（外界目光壓力）：</strong>把注意力死鎖在可能出錯的地方，預設台下觀眾、評審或閱卷老師一定會放大檢視並嘲笑自己。當這兩種念頭把大腦容量填滿，原本練得很熟的動作就沒空間正常發揮了。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 2：兩大常見誤區（為什麼越想控制越容易失常？）
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
+        <!-- 互動微演示：別想大象 -->
+        <div class="dark-stage-card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            </div>
+            <div>
+              <h2>
+                誤區一：為什麼「強迫自己不要緊張」一定失敗？
+                <span class="control-link-hint">↓ 點擊下方按鈕，親自測試大腦的「別想大象」反彈！</span>
+              </h2>
+              <p>想靠壓抑把負面念頭趕出腦袋，反而會把負面念頭釘在畫面正中央。</p>
+            </div>
+          </div>
+
+          <div class="elephant-stage">
+            <div class="elephant-controls">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="button" class="btn-danger" id="btn-no-elephant">對大腦下令：「絕對不要想大象！」</button>
+                <button type="button" class="btn-blue" id="btn-think-task">改下正向任務：「現在立刻專注數 4 拍！」</button>
+              </div>
+              <span id="elephant-status" style="font-size:0.86rem;font-weight:700;color:#A1A1AA">請點擊左側按鈕測試</span>
+            </div>
+
+            <div class="svg-scroll-shell">
+              <svg id="elephant-svg" viewBox="0 0 880 220" role="img" aria-label="別想大象反彈機制示意圖">
+                <rect width="880" height="220" fill="#13171D"/>
+
+                <!-- 左側：指令輸入 -->
+                <g transform="translate(36, 46)">
+                  <rect width="230" height="128" rx="14" fill="#1E293B" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+                  <text x="115" y="34" text-anchor="middle" fill="#94A3B8" font-size="12.5" font-weight="800">你對大腦下的指令</text>
+                  <text id="el-cmd-text" x="115" y="76" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">（等待測試）</text>
+                  <text id="el-cmd-sub" x="115" y="102" text-anchor="middle" fill="#A1A1AA" font-size="12">點擊上方按鈕觀察大腦反應</text>
+                </g>
+
+                <!-- 箭頭 1 -->
+                <path d="M 278 110 L 326 110" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+                <polygon points="324,104 336,110 324,116" fill="#64748B"/>
+
+                <!-- 中央：大腦背景掃描器 -->
+                <g transform="translate(346, 46)">
+                  <rect id="el-scan-box" width="210" height="128" rx="14" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+                  <text x="105" y="34" text-anchor="middle" fill="#CBD5E1" font-size="12.5" font-weight="800">大腦背景檢查程序</text>
+                  <text id="el-scan-text" x="105" y="76" text-anchor="middle" fill="#E4E4E7" font-size="13.5" font-weight="700">待命中</text>
+                  <text id="el-scan-sub" x="105" y="102" text-anchor="middle" fill="#94A3B8" font-size="11.5">監控當前念頭</text>
+                </g>
+
+                <!-- 箭頭 2 -->
+                <path d="M 568 110 L 616 110" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+                <polygon points="614,104 626,110 614,116" fill="#64748B"/>
+
+                <!-- 右側：最終佔據畫面的結果 -->
+                <g transform="translate(636, 34)">
+                  <rect id="el-res-box" width="210" height="152" rx="16" fill="#1E293B" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+                  <!-- 極簡向量大象輪廓（壓抑時發亮顯示） -->
+                  <g id="el-elephant-icon" opacity="0.15" transform="translate(105, 68)">
+                    <ellipse cx="0" cy="4" rx="34" ry="24" fill="#EF4444"/>
+                    <circle cx="-26" cy="-4" r="16" fill="#EF4444"/>
+                    <path d="M -38 4 Q -46 22 -34 26" fill="none" stroke="#FCA5A5" stroke-width="6" stroke-linecap="round"/>
+                    <ellipse cx="-16" cy="-6" rx="10" ry="14" fill="#FCA5A5" opacity="0.65"/>
+                    <circle cx="-30" cy="-7" r="2.2" fill="#FFFFFF"/>
+                  </g>
+                  <!-- 藍色任務勾選圖示（轉向任務時顯示） -->
+                  <g id="el-task-icon" style="display:none" transform="translate(105, 68)">
+                    <circle r="28" fill="#1D4ED8" stroke="#7DD3FC" stroke-width="2.5"/>
+                    <path d="M -12 2 L -3 11 L 14 -10" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                  <text id="el-res-text" x="105" y="132" text-anchor="middle" fill="#E4E4E7" font-size="13.5" font-weight="800">尚未觸發</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p style="font-size:0.93rem;color:#D4D4D8;line-height:1.72">
+            <strong style="color:#FDBA74">核心結論：</strong>當大腦收到「不要想大象」或「不要緊張」的指令，為了檢查自己有沒有做到，反而必須<strong>先在腦中點亮「大象／緊張」的畫面</strong>。想趕走焦慮，不能靠壓抑，只能靠「用具體任務佔滿空間」或「用純正向說法直接覆寫」。
+          </p>
+        </div>
+
+        <!-- VS 雙欄對比卡 1：熟練者的安全護欄 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <h2>誤區二：熟練者最常踩的「過度盯緊身體動作」陷阱</h2>
+              <p>用「外部任務佔滿法」時，專注力投向哪裡非常重要。</p>
+            </div>
+          </div>
+
+          <div class="vs-grid">
+            <div class="vs-box">
+              <span class="vs-tag wrong">錯誤焦點（容易卡住失常）</span>
+              <h3>刻意盯著已經練熟的細微肢體動作</h3>
+              <p>平常已經練到順手的動作，上台時若突然把注意力全部收回體內，刻意盯著「左手手指怎麼按弦、手腕角度怎麼運弓」，反而會打斷原本流暢的肌肉節奏，越盯越僵硬。</p>
+            </div>
+            <div class="vs-box">
+              <span class="vs-tag right">正確焦點（穩定流暢輸出）</span>
+              <h3>把專注力全部丟向「外部具體線索」</h3>
+              <p><strong>舞台演奏：</strong>專注在旋律線表達、數節拍、看指揮指示、瞄合奏對象與伴奏協同。<br><strong>考場作答：</strong>一拿到考卷立刻動筆畫圈關鍵字、標註單位、把已知條件條列出來。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- VS 雙欄對比卡 2：純正向喊話鐵律 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <h2>喊話安全守則：內心對話的「純正向鐵律」</h2>
+              <p>焦慮與興奮在身體上的反應幾乎一模一樣（心跳加速、手心出汗）。硬壓成冷靜阻力很大，順勢重貼為「興奮」最有效——但絕對不能夾帶任何負面詞彙！</p>
+            </div>
+          </div>
+
+          <div class="vs-grid" style="margin-bottom:0">
+            <div class="vs-box">
+              <span class="vs-tag wrong">錯誤示範（踩中反彈地雷）</span>
+              <h3>後半句又把負面開關點亮了</h3>
+              <div class="quote-bad">「我是為了展現自己而興奮，而不是因為怕失誤而緊張。」</div>
+              <p style="margin-top:10px">一旦出現「怕失誤、緊張」這幾個字，大腦立刻重新啟動掃描，注意力又被拉回紅色雜訊區。</p>
+            </div>
+            <div class="vs-box">
+              <span class="vs-tag right">正確示範（100% 純正向覆寫）</span>
+              <h3>順勢把高能量狀態貼上興奮標籤</h3>
+              <div class="quote-good">「心跳這麼快，是因為我準備好要展現這首曲子／把這份考卷寫透了，我很興奮！」</div>
+              <p style="margin-top:10px">全程不提任何負面字眼，大腦接受度高，能直接把心跳加速轉化為臨場專注動力。</p>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 3：四大實戰技術 ＋「失誤稀釋」互動模擬器
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+        <!-- 失誤稀釋互動模擬器 -->
+        <div class="dark-stage-card">
+          <div class="dilution-bar">
+            <div>
+              <h2 style="font-size:1.2rem;font-weight:800;color:#FFFFFF">
+                失誤稀釋互動模擬器（樣本尺度拉長法）
+                <span class="control-link-hint">↓ 拖拉下方滑桿，觀察單點失誤如何被稀釋！</span>
+              </h2>
+              <p style="font-size:0.9rem;color:#A1A1AA;margin-top:4px">經歷總量越少，單一失誤看起來就越像天塌下來；拉長總量分母，立刻阻斷連鎖崩潰。</p>
+            </div>
+            <div class="scene-switch-bar" role="radiogroup" aria-label="稀釋模擬器情境切換">
+              <button type="button" class="scene-pill-btn is-active" data-dilute-mode="music">🎻 音符尺度（1 → 3,000 音）</button>
+              <button type="button" class="scene-pill-btn" data-dilute-mode="exam">📝 考卷尺度（1 → 25 題）</button>
+            </div>
+          </div>
+
+          <div class="slider-panel" style="margin-bottom:16px">
+            <label for="dilute-slider" style="font-size:0.88rem;font-weight:800;color:#F4F4F5">拉長整場總量：</label>
+            <input type="range" id="dilute-slider" min="0" max="100" value="0" style="flex:1;min-width:180px" aria-label="整場事件總量滑桿">
+            <span id="dilute-readout" style="font-size:0.94rem;font-weight:800;color:#FDBA74;min-width:190px;text-align:right">1 個音符（單點佔 100%）</span>
+          </div>
+
+          <div class="svg-scroll-shell">
+            <svg id="dilute-svg" viewBox="0 0 920 210" role="img" aria-label="失誤稀釋尺度視覺化圖表">
+              <rect width="920" height="210" fill="#13171D"/>
+              <g id="dilute-dots-group"></g>
+              <rect x="40" y="164" width="840" height="32" rx="10" fill="rgba(255,255,255,0.05)"/>
+              <text id="dilute-caption" x="460" y="185" text-anchor="middle" fill="#FCA5A5" font-size="13" font-weight="800">
+                如果整場只有這 1 個音，拉錯就像天塌下來（佔比 100%）。試著向右拉動滑桿！
+              </text>
+            </svg>
+          </div>
+          <div class="model-footnote">※ 此為示意模型</div>
+        </div>
+
+        <!-- 四大技術展開卡 -->
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <h2>兩大策略 × 四種實戰技術（點擊展開具體做法）</h2>
+              <p>臨場任選最順手的一到兩招，就能迅速把大腦容量從紅色切回藍色。</p>
+            </div>
+          </div>
+
+          <div class="tech-grid">
+            <div>
+              <span class="strategy-heading">策略一｜搶回大腦專注力空間</span>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div class="accordion-item is-open">
+                  <button type="button" class="accordion-trigger" aria-expanded="true">
+                    <span class="accordion-left"><span>1. 外部任務佔滿法（聚焦操作）</span></span>
+                    <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                    用高密度的外部具體任務把大腦容量填滿，不留空隙給焦慮。切記避開盯緊熟練的肢體動作，改為看譜、數節拍、看指揮指示、瞄合奏對象，或一拿到考卷立刻動筆圈關鍵字與標單位。
+                  </div></div></div>
+                </div>
+
+                <div class="accordion-item">
+                  <button type="button" class="accordion-trigger" aria-expanded="false">
+                    <span class="accordion-left"><span>2. 目標沉浸法（聚焦詮釋與傳達）</span></span>
+                    <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                    把焦點從「評審覺得我表現如何」，完全轉換成「我想把這段旋律線與情感傳達出去／我想把這套邏輯清楚講給對方聽懂」。當心念放在溝通與詮釋，自我監控的壓力會自然退場。
+                  </div></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <span class="strategy-heading">策略二｜換個角度重新解讀</span>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div class="accordion-item is-open">
+                  <button type="button" class="accordion-trigger" aria-expanded="true">
+                    <span class="accordion-left"><span>3. 樣本尺度拉長法（稀釋單點失誤）</span></span>
+                    <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                    默念「錯了就錯了」。一場演出有數千個音符，拉錯一音只是極微小比例；考場卡住一題立刻標記跳過，保住後面絕大部分的分數與節奏，絕不在單點失誤引發連鎖崩潰。
+                  </div></div></div>
+                </div>
+
+                <div class="accordion-item">
+                  <button type="button" class="accordion-trigger" aria-expanded="false">
+                    <span class="accordion-left"><span>4. 生理訊號重貼標籤法（純正向喊話）</span></span>
+                    <svg class="svg-icon accordion-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="accordion-body"><div class="accordion-inner"><div class="accordion-content">
+                    焦慮與興奮都是心跳加速、手心冒汗。不要硬逼自己冷靜，直接用 100% 純正向語句告訴自己：「心跳這麼快，代表我準備好上場展現了，我很興奮！」嚴禁夾帶任何負面字眼。
+                  </div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 跨場景速查對照表 -->
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:12px">跨場景速查對照表（點擊任一列高亮對焦）</h3>
+          <div class="table-wrap">
+            <table class="compare-table" id="quick-ref-table">
+              <thead>
+                <tr>
+                  <th>實戰技術</th>
+                  <th>核心運作方式</th>
+                  <th>舞台演奏應用</th>
+                  <th>考場／面試應用</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-focus">
+                  <td><strong>外部任務佔滿法</strong></td>
+                  <td>用外部具體線索佔滿容量，不盯熟練肢體</td>
+                  <td>數節拍、看指揮指示、瞄合奏對象、伴奏協同</td>
+                  <td>畫圈關鍵字、標註單位、條列已知條件</td>
+                </tr>
+                <tr>
+                  <td><strong>目標沉浸法</strong></td>
+                  <td>由自我監控轉為溝通與詮釋導向</td>
+                  <td>專注旋律線表達、情感表達、與團員音樂對話</td>
+                  <td>專注把核心邏輯講清楚給對方聽懂</td>
+                </tr>
+                <tr>
+                  <td><strong>樣本尺度拉長法</strong></td>
+                  <td>拉長總量分母，阻斷單點失誤擴大</td>
+                  <td>錯一音只佔極小比例，立刻接下一拍稀釋</td>
+                  <td>卡一題立刻標記跳過，穩穩拿下其餘題目</td>
+                </tr>
+                <tr>
+                  <td><strong>生理訊號重貼標籤法</strong></td>
+                  <td>將心跳加速重貼為興奮，禁提負面詞</td>
+                  <td>「心跳加速＝準備好展現作品的興奮！」</td>
+                  <td>「手心冒汗＝大腦充血進入高速解題狀態！」</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- === [PANEL_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- ======================================================================
+           分頁 4：臨場情境快測（可一鍵跳回沙盒驗證）
+           ====================================================================== -->
+      <section class="tab-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
+        <div class="card">
+          <div class="section-head">
+            <div class="section-icon" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <h2>臨場情境快測（作答後可一鍵跳回沙盒驗證）</h2>
+              <p>用三個真實臨場狀況，確認你已經能避開反彈地雷並迅速切換專注力。</p>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:800">
+            <span>快測完成進度</span>
+            <span id="quiz-progress-text">0 / 3 題</span>
+          </div>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+
+          <!-- 題目 1 -->
+          <div class="quiz-card" data-q="1">
+            <div class="quiz-q">1. 上台前對自己默念：「我今天一定可以拉好，絕對不要緊張、千萬別拉錯音！」為什麼念完反而更慌？</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" data-correct="false">A. 因為念得不夠大聲，多念十次就會冷靜下來。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="true">B. 因為夾帶了「不要緊張、別拉錯」等負面詞彙，觸發了「別想大象」反彈，反而把紅色雜訊放得更大。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">C. 因為上台前不該跟自己說話，只能放空等上場。</button>
+            </div>
+            <div class="quiz-feedback" id="q-fb-1">
+              <p><strong>解析：</strong>壓抑負面念頭會逼大腦反覆檢查「我有沒有緊張／出錯」，結果把紅色能量越放越大。正確做法是改用 100% 純正向語句重貼標籤。</p>
+              <button type="button" class="jump-sandbox-btn" data-jump-scene="stage" data-jump-mode="suppress" data-jump-method="reframe">回到沙盒親自驗證（舞台演奏 × 強迫不要緊張）→</button>
+            </div>
+          </div>
+
+          <!-- 題目 2 -->
+          <div class="quiz-card" data-q="2">
+            <div class="quiz-q">2. 這首曲子平常在家拉得很順，上台合奏時為了求穩，刻意緊盯著自己的手指與手腕動作，結果反而卡住了。此時最該怎麼立刻修正？</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" data-correct="true">A. 馬上把專注力移出體內，改投向外部具體線索——例如看指揮指示、數節拍、瞄合奏對象與專注旋律線表達。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">B. 更用力地盯著每一根手指的按法，一個音一個音硬控到底。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">C. 心裡開始擔心「觀眾是不是覺得很難聽」，提醒自己要小心。</button>
+            </div>
+            <div class="quiz-feedback" id="q-fb-2">
+              <p><strong>解析：</strong>對熟練者來說，過度盯緊細微肢體動作會干擾原本流暢的節奏。立刻把焦點丟向外部線索與音樂表達，就能讓藍色專注空間重新主導全場。</p>
+              <button type="button" class="jump-sandbox-btn" data-jump-scene="stage" data-jump-mode="cope" data-jump-method="occupy">回到沙盒親自驗證（舞台演奏 × 外部任務佔滿法）→</button>
+            </div>
+          </div>
+
+          <!-- 題目 3 -->
+          <div class="quiz-card" data-q="3">
+            <div class="quiz-q">3. 考卷寫到第 3 題突然卡住，腦中瞬間湧出「完蛋了，這張考卷低分、沒考上了」的紅色雜訊，下一步最有效的止損動作是什麼？</div>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" data-correct="false">A. 死磕第 3 題直到算出來為止，哪怕後面二十題都寫不完。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="false">B. 停下筆告訴自己「絕對不要想低分、不要緊張」。</button>
+              <button type="button" class="quiz-opt-btn" data-correct="true">C. 啟動「樣本尺度拉長法」先標記跳過第 3 題，立刻進第 4 題動筆畫圈關鍵字與標註單位，保住後面絕大部分的分數。</button>
+            </div>
+            <div class="quiz-feedback" id="q-fb-3">
+              <p><strong>解析：</strong>單一題卡住只是整張考卷的一小部分。先跳過止損、並立刻用「畫圈關鍵字、列已知條件」的具體動作填滿大腦容量，紅色雜訊就無法引發連鎖崩潰。</p>
+              <button type="button" class="jump-sandbox-btn" data-jump-scene="exam" data-jump-mode="cope" data-jump-method="scale">回到沙盒親自驗證（考場作答 × 啟動破解策略）→</button>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_APPEND_HERE] === -->
+    </main>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         單一狀態來源與外部擴充插座（renderHooks）
+         ====================================================================== */
+      const state = {
+        activeTab: 'panel-1',
+        scene: 'stage',        // 'stage' | 'exam'
+        mode: 'anxious',       // 'anxious' | 'suppress' | 'cope'
+        method: 'occupy',      // 'occupy' | 'immerse' | 'scale' | 'reframe'
+        animPlaying: true,
+        diluteMode: 'music',   // 'music' | 'exam'
+        diluteVal: 0           // 0..100
+      };
+
+      window.appState = state;
+      const renderHooks = [];
+      window.renderHooks = renderHooks;
+
+      /* ======================================================================
+         雙情境文字與氣泡資料（同介面純換字，絕不混在一起）
+         ====================================================================== */
+      const SCENE_DATA = {
+        stage: {
+          label: '舞台演奏',
+          svgTitle: '當前現場：舞台演奏（大腦當下可用容量示意）',
+          redBubbles: [
+            '演奏失誤',
+            '拍子亂了',
+            '觀眾嘲笑',
+            '觀眾嫌難聽怎麼辦'
+          ],
+          blueBubbles: [
+            '旋律線表達',
+            '情感表達',
+            '伴奏協同',
+            '數節拍',
+            '合奏的肢體動作提示',
+            '瞄合奏對象',
+            '看指揮指示'
+          ],
+          methodTips: {
+            occupy: '【舞台・外部任務佔滿法】把注意力全部丟向外部具體線索：看指揮指示、數節拍、瞄合奏對象、留意合奏的肢體動作提示與伴奏協同，絕不死盯自己的手指。',
+            immerse: '【舞台・目標沉浸法】把焦點從「怕觀眾嫌難聽」，轉為專注在旋律線表達與情感表達，享受與團員用音樂對話的樂趣。',
+            scale: '【舞台・樣本尺度拉長法】整場演出有數千個音符，拉錯一個音只是極微小比例。默念「錯了就錯了」，立刻接上下一拍穩定輸出。',
+            reframe: '【舞台・生理訊號重貼標籤法】直接告訴自己：「心跳這麼快，是因為我準備好要展現這首曲子了，我很興奮！」（全程不提任何負面字眼）'
+          },
+          anxiousDiag: '【舞台放任焦慮】「演奏失誤、拍子亂了、觀眾嘲笑、觀眾嫌難聽怎麼辦」等紅色雜訊塞滿了大腦容量，導致原本該用來「看指揮指示、數節拍、旋律線表達」的藍色空間被壓扁，非常容易忘譜或搶拍。',
+          suppressDiag: '【舞台強迫不要緊張】一直默念「別拉錯、別緊張」會觸發「別想大象」反彈，大腦反覆掃描自己有沒有出錯，紅色雜訊反而佔據更多容量。'
+        },
+        exam: {
+          label: '考場作答',
+          svgTitle: '當前現場：考場作答（大腦當下可用容量示意）',
+          redBubbles: [
+            '寫不完',
+            '算錯',
+            '低分',
+            '沒考上'
+          ],
+          blueBubbles: [
+            '畫圈關鍵字',
+            '標註單位',
+            '列已知條件',
+            '拆解步驟'
+          ],
+          methodTips: {
+            occupy: '【考場・外部任務佔滿法】一拿到考卷立刻啟動具體動作：畫圈關鍵字、標註單位、把已知條件條列出來，用操作任務直接塞滿大腦容量。',
+            immerse: '【考場・目標沉浸法】把焦點從「這張考卷考不好怎麼辦」，轉為專注拆解眼前這道題的條件與步驟，像解謎一樣把邏輯一步步寫清楚。',
+            scale: '【考場・樣本尺度拉長法】遇到卡題立刻標記跳過，絕不在單一題目陷入焦慮，優先穩穩拿下後面絕大部分會寫的分數。',
+            reframe: '【考場・生理訊號重貼標籤法】直接告訴自己：「手心冒汗、心跳加速，代表大腦已充血進入高速解題狀態，我很興奮！」（全程不提任何負面字眼）'
+          },
+          anxiousDiag: '【考場放任焦慮】「寫不完、算錯、低分、沒考上」等紅色雜訊佔滿了大腦容量，導致「畫圈關鍵字、標註單位、列已知條件、拆解步驟」的藍色空間被嚴重壓縮，容易看漏條件或腦袋一片空白。',
+          suppressDiag: '【考場強迫不要緊張】反覆對自己說「不要慌、不要算錯」會觸發反彈，反而讓負面念頭更頑固地卡在意識中央，壓縮解題算力。'
+        }
+      };
+
+      // 統一示意狀態設定（四種破解法共用同一組紅藍視覺比例，絕不編造假數據）
+      const MODE_VISUAL = {
+        anxious: {
+          redRatio: 0.88,
+          dotColor: '#EF4444',
+          statusSuffix: '放任焦慮（紅色雜訊塞滿容量）',
+          heartLabel: '心跳加速・被解讀成恐慌威脅',
+          caption: '紅色雜訊幾乎塞滿大腦容量，藍色專注空間被壓扁到只剩角落一點點。',
+          qualFocus: '嚴重被壓縮', barFocus: 14, colorFocus: '#EF4444',
+          qualNoise: '極高', barNoise: 88, colorNoise: '#EF4444',
+          qualFlow: '容易卡頓失常', barFlow: 18, colorFlow: '#EF4444'
+        },
+        suppress: {
+          redRatio: 0.93,
+          dotColor: '#DC2626',
+          statusSuffix: '強迫「不要緊張」（觸發反彈放大）',
+          heartLabel: '心跳加速・反覆檢查是否緊張',
+          caption: '強迫壓抑反而啟動「別想大象」背景檢查，紅色雜訊更加膨脹！',
+          qualFocus: '幾乎歸零', barFocus: 8, colorFocus: '#DC2626',
+          qualNoise: '反彈暴增', barNoise: 94, colorNoise: '#DC2626',
+          qualFlow: '極度緊繃卡死', barFlow: 10, colorFlow: '#DC2626'
+        },
+        cope: {
+          redRatio: 0.12,
+          dotColor: '#3B82F6',
+          statusSuffix: '啟動破解策略（藍色奪回主導權）',
+          heartLabel: '心跳加速・轉化為臨場專注動力',
+          caption: '藍色專注任務奪回絕大部分大腦容量，紅色雜訊被擠退到角落無法干擾表現！',
+          qualFocus: '充裕主導', barFocus: 88, colorFocus: '#3B82F6',
+          qualNoise: '大幅退場', barNoise: 14, colorNoise: '#10B981',
+          qualFlow: '穩定流暢發揮', barFlow: 88, colorFlow: '#10B981'
+        }
+      };
+
+      /* ======================================================================
+         SVG 氣泡物件陣列（由 requestAnimationFrame 驅動微幅漂浮）
+         ====================================================================== */
+      let activeBubbleNodes = [];
+      let currentRedW = 846;
+      let targetRedW = 846;
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        Object.keys(attrs).forEach(k => el.setAttribute(k, attrs[k]));
+        return el;
+      }
+
+      function rebuildBubbles() {
+        const redLayer = document.getElementById('red-bubbles-layer');
+        const blueLayer = document.getElementById('blue-bubbles-layer');
+        redLayer.innerHTML = '';
+        blueLayer.innerHTML = '';
+        activeBubbleNodes = [];
+
+        const sData = SCENE_DATA[state.scene];
+        const totalW = 940;
+        const gap = 8;
+        const rRatio = MODE_VISUAL[state.mode].redRatio;
+        const redW = Math.round((totalW - gap) * rRatio);
+        const blueW = totalW - gap - redW;
+        const blueX = 50 + redW + gap;
+
+        // 1. 建置紅色雜訊氣泡
+        const redPositions = state.mode === 'cope'
+          ? [
+              { rx: 0.5, ry: 0.30 }, { rx: 0.5, ry: 0.50 },
+              { rx: 0.5, ry: 0.70 }, { rx: 0.5, ry: 0.86 }
+            ]
+          : [
+              { rx: 0.24, ry: 0.32 }, { rx: 0.68, ry: 0.28 },
+              { rx: 0.34, ry: 0.68 }, { rx: 0.74, ry: 0.66 }
+            ];
+
+        sData.redBubbles.forEach((txt, idx) => {
+          const pos = redPositions[idx % redPositions.length];
+          const fontSize = state.mode === 'cope' ? 11.5 : 15;
+          const padX = state.mode === 'cope' ? 10 : 18;
+          const bw = Math.max(78, txt.length * fontSize + padX * 2);
+          const bh = state.mode === 'cope' ? 28 : 42;
+          const baseX = 50 + redW * pos.rx;
+          const baseY = 96 + 224 * pos.ry;
+
+          const g = createSvgEl('g', { transform: `translate(${baseX.toFixed(1)}, ${baseY.toFixed(1)})` });
+          const rect = createSvgEl('rect', {
+            x: (-bw / 2).toFixed(1),
+            y: (-bh / 2).toFixed(1),
+            width: bw.toFixed(1),
+            height: bh.toFixed(1),
+            rx: (bh / 2).toFixed(1),
+            fill: 'rgba(127, 29, 29, 0.86)',
+            stroke: '#FCA5A5',
+            'stroke-width': state.mode === 'cope' ? '1' : '1.6'
+          });
+          const text = createSvgEl('text', {
+            y: (fontSize * 0.36).toFixed(1),
+            'text-anchor': 'middle',
+            fill: '#FEF2F2',
+            'font-size': fontSize,
+            'font-weight': '800'
+          });
+          text.textContent = txt;
+          g.appendChild(rect);
+          g.appendChild(text);
+          redLayer.appendChild(g);
+
+          activeBubbleNodes.push({
+            el: g, baseX, baseY,
+            ampX: state.mode === 'cope' ? 2 : 8,
+            ampY: state.mode === 'cope' ? 2 : 6,
+            phase: idx * 1.4,
+            speed: 1.4 + (idx % 3) * 0.35
+          });
+        });
+
+        // 2. 建置藍色專注氣泡（舞台 7 個／考場 4 個，依寬度自動排成整齊多列）
+        const blueCount = sData.blueBubbles.length;
+        const blueCoordsStage = [
+          { rx: 0.20, ry: 0.24 }, { rx: 0.50, ry: 0.22 }, { rx: 0.80, ry: 0.24 },
+          { rx: 0.18, ry: 0.54 }, { rx: 0.50, ry: 0.54 }, { rx: 0.82, ry: 0.54 },
+          { rx: 0.50, ry: 0.82 }
+        ];
+        const blueCoordsExam = [
+          { rx: 0.28, ry: 0.32 }, { rx: 0.72, ry: 0.32 },
+          { rx: 0.28, ry: 0.70 }, { rx: 0.72, ry: 0.70 }
+        ];
+        const blueCoords = blueCount > 4 ? blueCoordsStage : blueCoordsExam;
+
+        sData.blueBubbles.forEach((txt, idx) => {
+          const isSqueezed = state.mode !== 'cope';
+          const pos = isSqueezed
+            ? { rx: 0.5, ry: (idx + 1) / (blueCount + 1) }
+            : blueCoords[idx % blueCoords.length];
+          const fontSize = isSqueezed ? 10.5 : 14;
+          const padX = isSqueezed ? 8 : 16;
+          const bw = Math.max(76, txt.length * fontSize + padX * 2);
+          const bh = isSqueezed ? 24 : 38;
+          const baseX = blueX + blueW * pos.rx;
+          const baseY = 96 + 224 * pos.ry;
+
+          const g = createSvgEl('g', {
+            transform: `translate(${baseX.toFixed(1)}, ${baseY.toFixed(1)})`,
+            opacity: isSqueezed ? '0.78' : '1'
+          });
+          const rect = createSvgEl('rect', {
+            x: (-bw / 2).toFixed(1),
+            y: (-bh / 2).toFixed(1),
+            width: bw.toFixed(1),
+            height: bh.toFixed(1),
+            rx: (bh / 2).toFixed(1),
+            fill: 'rgba(15, 23, 42, 0.78)',
+            stroke: '#7DD3FC',
+            'stroke-width': isSqueezed ? '1' : '1.6'
+          });
+          const text = createSvgEl('text', {
+            y: (fontSize * 0.36).toFixed(1),
+            'text-anchor': 'middle',
+            fill: '#E0F2FE',
+            'font-size': fontSize,
+            'font-weight': '800'
+          });
+          text.textContent = txt;
+          g.appendChild(rect);
+          g.appendChild(text);
+          blueLayer.appendChild(g);
+
+          activeBubbleNodes.push({
+            el: g, baseX, baseY,
+            ampX: isSqueezed ? 1.5 : 6,
+            ampY: isSqueezed ? 1.5 : 5,
+            phase: idx * 1.1 + 0.7,
+            speed: 1.25 + (idx % 3) * 0.3
+          });
+        });
+      }
+
+      /* ======================================================================
+         集中渲染主函式（Single Source of Truth）
+         ====================================================================== */
+      function render() {
+        const sData = SCENE_DATA[state.scene];
+        const mVis = MODE_VISUAL[state.mode];
+
+        // 1. 狀態膠囊與標題
+        document.getElementById('stage-status-text').textContent = sData.label + '｜' + mVis.statusSuffix;
+        document.getElementById('stage-status-dot').style.backgroundColor = mVis.dotColor;
+        document.getElementById('svg-scene-title').textContent = sData.svgTitle;
+        document.getElementById('svg-heart-label').textContent = mVis.heartLabel;
+        document.getElementById('svg-bottom-caption').textContent = mVis.caption;
+
+        // 2. 更新按鈕高亮
+        document.querySelectorAll('.scene-pill-btn[data-scene]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-scene') === state.scene);
+        });
+        document.querySelectorAll('.choice-btn[data-mode]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-mode') === state.mode);
+        });
+        document.querySelectorAll('.method-chip[data-method]').forEach(btn => {
+          btn.classList.toggle('is-active', state.mode === 'cope' && btn.getAttribute('data-method') === state.method);
+        });
+
+        // 3. 目標紅藍寬度
+        const totalW = 940;
+        const gap = 8;
+        targetRedW = Math.round((totalW - gap) * mVis.redRatio);
+        rebuildBubbles();
+
+        // 4. 右側定性儀表板
+        updateQualMeter('focus', mVis.qualFocus, mVis.barFocus, mVis.colorFocus);
+        updateQualMeter('noise', mVis.qualNoise, mVis.barNoise, mVis.colorNoise);
+        updateQualMeter('flow', mVis.qualFlow, mVis.barFlow, mVis.colorFlow);
+
+        let diagHtml = '';
+        if (state.mode === 'anxious') {
+          diagHtml = '<strong>現場診斷：</strong>' + sData.anxiousDiag;
+        } else if (state.mode === 'suppress') {
+          diagHtml = '<strong>現場診斷：</strong>' + sData.suppressDiag;
+        } else {
+          diagHtml = '<strong>現場動作示範：</strong>' + sData.methodTips[state.method];
+        }
+        document.getElementById('sandbox-diagnosis').innerHTML = diagHtml;
+
+        // 5. 更新分頁 3 稀釋模擬器
+        renderDilution();
+
+        // 6. 呼叫外部擴充掛鉤
+        renderHooks.forEach(fn => {
+          try { fn(state); } catch (e) { console.error(e); }
+        });
+      }
+
+      function updateQualMeter(id, label, pct, color) {
+        document.getElementById('qual-' + id).textContent = label;
+        const bar = document.getElementById('bar-' + id);
+        bar.style.width = pct + '%';
+        bar.style.backgroundColor = color;
+      }
+
+      /* ======================================================================
+         連續動畫迴圈（平滑過渡紅藍寬度、氣泡漂浮、心跳脈動）
+         ====================================================================== */
+      let animTime = 0;
+      let lastTs = null;
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        // 平滑插值紅藍容量條寬度
+        currentRedW += (targetRedW - currentRedW) * Math.min(1, dt * 9);
+        const totalW = 940;
+        const gap = 8;
+        const blueW = Math.max(20, totalW - gap - currentRedW);
+        const blueX = 50 + currentRedW + gap;
+
+        document.getElementById('bar-red-zone').setAttribute('width', currentRedW.toFixed(1));
+        document.getElementById('clip-red-rect').setAttribute('width', currentRedW.toFixed(1));
+        document.getElementById('bar-blue-zone').setAttribute('x', blueX.toFixed(1));
+        document.getElementById('bar-blue-zone').setAttribute('width', blueW.toFixed(1));
+        document.getElementById('clip-blue-rect').setAttribute('x', blueX.toFixed(1));
+        document.getElementById('clip-blue-rect').setAttribute('width', blueW.toFixed(1));
+
+        if (state.animPlaying && state.activeTab === 'panel-1') {
+          animTime += dt;
+          // 心跳點呼吸閃動
+          const pulseR = 4.2 + Math.abs(Math.sin(animTime * 4.5)) * 2.4;
+          document.getElementById('heart-dot').setAttribute('r', pulseR.toFixed(2));
+
+          // 氣泡輕微漂浮
+          for (let i = 0; i < activeBubbleNodes.length; i++) {
+            const b = activeBubbleNodes[i];
+            const dx = Math.sin(animTime * b.speed + b.phase) * b.ampX;
+            const dy = Math.cos(animTime * (b.speed * 0.85) + b.phase) * b.ampY;
+            b.el.setAttribute('transform', `translate(${(b.baseX + dx).toFixed(1)}, ${(b.baseY + dy).toFixed(1)})`);
+          }
+        }
+
+        window.requestAnimationFrame(tick);
+      }
+
+      /* ======================================================================
+         分頁 3：失誤稀釋互動模擬器
+         ====================================================================== */
+      function renderDilution() {
+        const group = document.getElementById('dilute-dots-group');
+        group.innerHTML = '';
+
+        const isMusic = state.diluteMode === 'music';
+        const sliderVal = state.diluteVal; // 0..100
+
+        // 計算總量分母（對數尺度讓滑桿前段與後段都好觀察）
+        let totalCount = 1;
+        if (isMusic) {
+          totalCount = sliderVal === 0 ? 1 : Math.round(Math.pow(3000, sliderVal / 100));
+        } else {
+          totalCount = Math.max(1, Math.round(1 + (24 * sliderVal) / 100));
+        }
+
+        const pctText = totalCount === 1
+          ? '100%'
+          : ((100 / totalCount) < 0.1 ? '< 0.1%' : (100 / totalCount).toFixed(1) + '%');
+
+        const unitName = isMusic ? '個音符' : '題考卷';
+        document.getElementById('dilute-readout').textContent = `${totalCount.toLocaleString()} ${unitName}（1 次失誤佔 ${pctText}）`;
+
+        // 視覺化：最多畫出 240 顆代表點，第 1 顆為紅色失誤，其餘為藍色穩定輸出
+        const visualDots = Math.min(totalCount, 240);
+        if (visualDots === 1) {
+          const bigDot = createSvgEl('circle', {
+            cx: '460', cy: '84', r: '56',
+            fill: '#EF4444', stroke: '#FCA5A5', 'stroke-width': '4'
+          });
+          const bigTxt = createSvgEl('text', {
+            x: '460', y: '90', 'text-anchor': 'middle',
+            fill: '#FFFFFF', 'font-size': '16', 'font-weight': '800'
+          });
+          bigTxt.textContent = isMusic ? '1 次拉錯' : '1 題卡住';
+          group.appendChild(bigDot);
+          group.appendChild(bigTxt);
+        } else {
+          const cols = Math.min(visualDots, isMusic ? 30 : 13);
+          const rows = Math.ceil(visualDots / cols);
+          const areaW = 800;
+          const areaH = 128;
+          const stepX = areaW / Math.max(1, cols);
+          const stepY = areaH / Math.max(1, rows);
+          const radius = Math.max(3.2, Math.min(18, Math.min(stepX, stepY) * 0.36));
+          const startX = 60 + stepX / 2;
+          const startY = 22 + stepY / 2;
+
+          for (let i = 0; i < visualDots; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const cx = startX + col * stepX;
+            const cy = startY + row * stepY;
+            const isErr = i === 0;
+            const dot = createSvgEl('circle', {
+              cx: cx.toFixed(1),
+              cy: cy.toFixed(1),
+              r: (isErr ? Math.max(radius, 5) : radius).toFixed(1),
+              fill: isErr ? '#EF4444' : '#38BDF8',
+              opacity: isErr ? '1' : '0.82'
+            });
+            group.appendChild(dot);
+          }
+        }
+
+        const cap = document.getElementById('dilute-caption');
+        if (totalCount === 1) {
+          cap.setAttribute('fill', '#FCA5A5');
+          cap.textContent = isMusic
+            ? '如果整場只有這 1 個音，拉錯就像天塌下來（佔比 100%）。試著向右拉動滑桿！'
+            : '如果整張考卷只有這 1 題，卡住就等於全滅（佔比 100%）。試著向右拉動滑桿！';
+        } else if (sliderVal < 55) {
+          cap.setAttribute('fill', '#FDBA74');
+          cap.textContent = `總量拉長到 ${totalCount} ${unitName}，原本刺眼的紅點已經開始縮小，繼續拉長看看！`;
+        } else {
+          cap.setAttribute('fill', '#A7F3D0');
+          cap.textContent = isMusic
+            ? `在 ${totalCount.toLocaleString()} 個音符裡，1 個錯音只佔 ${pctText}！默念「錯了就錯了」，穩穩接下一拍就能徹底稀釋。`
+            : `在 ${totalCount} 題考卷裡，卡住 1 題只佔 ${pctText}！立刻標記跳過，保住後面絕大部分的穩定得分。`;
+        }
+
+        document.querySelectorAll('.scene-pill-btn[data-dilute-mode]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-dilute-mode') === state.diluteMode);
+        });
+      }
+
+      /* ======================================================================
+         事件綁定初始化
+         ====================================================================== */
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tabId;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('is-active', panel.id === tabId);
+        });
+        render();
+      }
+
+      function initEvents() {
+        // 分頁切換
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        // 分頁 1：現場情境切換
+        document.querySelectorAll('.scene-pill-btn[data-scene]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.scene = btn.getAttribute('data-scene');
+            render();
+          });
+        });
+
+        // 分頁 1：大腦應對模式
+        document.querySelectorAll('.choice-btn[data-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.getAttribute('data-mode');
+            render();
+          });
+        });
+
+        // 分頁 1：四種方法子選單（點擊自動切至狀態 C）
+        document.querySelectorAll('.method-chip[data-method]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = 'cope';
+            state.method = btn.getAttribute('data-method');
+            render();
+          });
+        });
+
+        document.getElementById('btn-toggle-anim').addEventListener('click', function () {
+          state.animPlaying = !state.animPlaying;
+          this.textContent = state.animPlaying ? '⏸ 暫停動態' : '▶ 繼續動態';
+        });
+
+        // 分頁 2：別想大象互動測試
+        document.getElementById('btn-no-elephant').addEventListener('click', () => {
+          document.getElementById('elephant-status').textContent = '反彈啟動：大象反而更清晰！';
+          document.getElementById('elephant-status').style.color = '#FCA5A5';
+          document.getElementById('el-cmd-text').textContent = '「絕對不要想大象！」';
+          document.getElementById('el-cmd-sub').textContent = '試圖壓抑負面念頭';
+          document.getElementById('el-scan-box').setAttribute('stroke', '#EF4444');
+          document.getElementById('el-scan-text').textContent = '掃描：我有想到大象嗎？';
+          document.getElementById('el-scan-sub').textContent = '必須先點亮大象才能檢查！';
+          document.getElementById('el-res-box').setAttribute('stroke', '#EF4444');
+          document.getElementById('el-elephant-icon').style.display = 'block';
+          document.getElementById('el-elephant-icon').setAttribute('opacity', '1');
+          document.getElementById('el-task-icon').style.display = 'none';
+          document.getElementById('el-res-text').textContent = '滿腦子都是大象！';
+          document.getElementById('el-res-text').setAttribute('fill', '#FCA5A5');
+        });
+
+        document.getElementById('btn-think-task').addEventListener('click', () => {
+          document.getElementById('elephant-status').textContent = '成功覆寫：大腦轉向具體動作！';
+          document.getElementById('elephant-status').style.color = '#7DD3FC';
+          document.getElementById('el-cmd-text').textContent = '「現在專注數 4 拍！」';
+          document.getElementById('el-cmd-sub').textContent = '給予明確的藍色操作任務';
+          document.getElementById('el-scan-box').setAttribute('stroke', '#3B82F6');
+          document.getElementById('el-scan-text').textContent = '執行：1、2、3、4 拍';
+          document.getElementById('el-scan-sub').textContent = '空間被具體動作佔滿';
+          document.getElementById('el-res-box').setAttribute('stroke', '#3B82F6');
+          document.getElementById('el-elephant-icon').style.display = 'none';
+          document.getElementById('el-task-icon').style.display = 'block';
+          document.getElementById('el-res-text').textContent = '大象自然退場！';
+          document.getElementById('el-res-text').setAttribute('fill', '#7DD3FC');
+        });
+
+        // 分頁 3：稀釋模擬器
+        document.getElementById('dilute-slider').addEventListener('input', function () {
+          state.diluteVal = Number(this.value);
+          renderDilution();
+        });
+
+        document.querySelectorAll('.scene-pill-btn[data-dilute-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.diluteMode = btn.getAttribute('data-dilute-mode');
+            renderDilution();
+          });
+        });
+
+        // 分頁 3：速查表點擊高亮
+        document.querySelectorAll('#quick-ref-table tbody tr').forEach(row => {
+          row.addEventListener('click', () => {
+            document.querySelectorAll('#quick-ref-table tbody tr').forEach(r => r.classList.remove('is-focus'));
+            row.classList.add('is-focus');
+          });
+        });
+
+        // 所有 CSS Grid 手風琴
+        document.querySelectorAll('.accordion-item').forEach(item => {
+          const trigger = item.querySelector('.accordion-trigger');
+          if (!trigger) return;
+          trigger.addEventListener('click', () => {
+            const willOpen = !item.classList.contains('is-open');
+            item.classList.toggle('is-open', willOpen);
+            trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+        });
+
+        // 分頁 4：快測與跳回沙盒
+        const answered = new Set();
+        document.querySelectorAll('.quiz-card').forEach(card => {
+          const qid = card.getAttribute('data-q');
+          const fb = document.getElementById('q-fb-' + qid);
+          card.querySelectorAll('.quiz-opt-btn').forEach(opt => {
+            opt.addEventListener('click', () => {
+              card.querySelectorAll('.quiz-opt-btn').forEach(o => o.classList.remove('is-correct', 'is-wrong'));
+              const ok = opt.getAttribute('data-correct') === 'true';
+              opt.classList.add(ok ? 'is-correct' : 'is-wrong');
+              fb.classList.add('is-show');
+              answered.add(qid);
+              document.getElementById('quiz-progress-text').textContent = answered.size + ' / 3 題';
+              document.getElementById('quiz-progress-fill').style.width = Math.round((answered.size / 3) * 100) + '%';
+            });
+          });
+        });
+
+        document.querySelectorAll('.jump-sandbox-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.scene = btn.getAttribute('data-jump-scene');
+            state.mode = btn.getAttribute('data-jump-mode');
+            state.method = btn.getAttribute('data-jump-method');
+            switchTab('panel-1');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        render();
+        window.requestAnimationFrame(tick);
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
