@@ -43,6 +43,18 @@ window.LESSONS = [
     "href": "./navigation_vs_map.html"
   },
   {
+    "title": "破解舞台恐懼與考場焦慮",
+    "category": "工具實作",
+    "summary": "用大腦容量紅藍對比沙盒與失誤稀釋模擬器，破解緊張失常的真正原因，學會四種可立即上手的臨場應對法。",
+    "tags": [
+      "舞台恐懼",
+      "考場焦慮",
+      "專注力分配"
+    ],
+    "type": "互動沙盒",
+    "href": "./stage-exam-anxiety.html"
+  },
+  {
     "title": "地瓜球攤的 10 分鐘認知除錯",
     "category": "底層理論",
     "summary": "拆解符號接地問題、社會線索猜測與偽陽性評量，看懂為何孩子答對卻沒真懂。",
