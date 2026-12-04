@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "update-lessons-and-pages"
   cancel-in-progress: false
 
 jobs:
@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Scan HTML files and generate lessons.js
         run: |
@@ -91,6 +93,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore: auto-update lessons.js"
+            git pull --rebase origin main
             git push
           fi
 
