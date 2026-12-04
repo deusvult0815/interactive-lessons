@@ -71,18 +71,6 @@ window.LESSONS = [
     "href": "./stage-exam-anxiety.html"
   },
   {
-    "title": "西洋棋實戰復盤：長易位遇 Nd4 的誤判除錯",
-    "category": "跨科實戰",
-    "summary": "以真實對局為例，用策略卡 5.0 拆解「以為前面有兵就安全」的思考跳步，並建立防呆檢查指令。",
-    "tags": [
-      "策略卡5.0",
-      "西洋棋復盤",
-      "防呆除錯"
-    ],
-    "type": "互動沙盒",
-    "href": "./strategy-card-chess-nd4.html"
-  },
-  {
     "title": "地瓜球攤的 10 分鐘認知除錯",
     "category": "底層理論",
     "summary": "拆解符號接地問題、社會線索猜測與偽陽性評量，看懂為何孩子答對卻沒真懂。",
