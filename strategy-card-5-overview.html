@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜《策略卡系統 5.0》完整操作指南與規則總覽</title>
+  <meta name="lesson-title" content="《策略卡系統 5.0》完整操作指南與規則總覽">
+  <meta name="lesson-category" content="工具實作">
+  <meta name="lesson-summary" content="完整圖解 4＋2 張卡牌分工、搭配方法、接龍疊牌、A–F 溯源標記與 N-0 逆推規則，3 分鐘上手思考可視化。">
+  <meta name="lesson-tags" content="策略卡5.0,操作指南,逆推與疊牌">
+  <meta name="lesson-type" content="圖解導覽">
+  <style>
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --bg-stage: #13171D;
+      --card-bg: #FAF8F5;
+      --card-surface: #FFFFFF;
+      --card-border: #E5E2DC;
+      --dark-border: rgba(255, 255, 255, 0.11);
+      --text-main: #18181B;
+      --text-muted: #4B5563;
+      --text-light: #F4F4F5;
+      --text-subtle-dark: #A1A1AA;
+
+      --accent-orange: #F97316;
+      --accent-orange-dark: #EA580C;
+      --highlight-yellow: #FEF08A;
+      --highlight-yellow-border: #EAB308;
+
+      --sc-paper: #F3F0E8;
+      --sc-indigo: #082038;
+      --sc-slate: #4C5E73;
+      --sc-graphite: #3C4245;
+      --sc-dot: #A7B2BE;
+      --sc-goal: #E9AE58;
+      --sc-cond: #2E74B5;
+      --sc-infer: #1F9B82;
+      --sc-debug: #DF4F48;
+      --sc-op: #E26A30;
+
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.14);
+      --transition-smooth: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(46, 116, 181, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 86% 10%, rgba(233, 174, 88, 0.14) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.74;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 88px;
+    }
+
+    /* 頁首區 */
+    .hero {
+      padding: 12px 4px 24px;
+      color: var(--text-light);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(233, 174, 88, 0.16);
+      border: 1px solid rgba(233, 174, 88, 0.42);
+      color: #FCD34D;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sc-goal);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3.8vw, 2.35rem);
+      line-height: 1.3;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #FFFFFF;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.96rem, 2vw, 1.06rem);
+      color: #D4D4D8;
+      line-height: 1.8;
+      text-wrap: pretty;
+    }
+
+    .mark-yellow {
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #E4E4E7;
+    }
+
+    .hero-pill strong {
+      color: #FCD34D;
+    }
+
+    /* 四分頁導覽 */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(27, 31, 38, 0.9);
+      border: 1px solid var(--dark-border);
+      padding: 10px;
+      border-radius: 16px;
+      margin-bottom: 26px;
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.91rem;
+      font-weight: 800;
+      color: #D4D4D8;
+      transition: all var(--transition-smooth);
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.34);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    /* 淺色閱讀卡片與深色互動工作台 */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+    }
+
+    .dark-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+      color: var(--text-light);
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(46, 116, 181, 0.14);
+      color: var(--sc-cond);
+      margin-bottom: 8px;
+    }
+
+    .dark-stage-card .section-kicker {
+      background: rgba(233, 174, 88, 0.18);
+      color: #FCD34D;
+    }
+
+    .section-title {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--sc-indigo);
+      margin-bottom: 8px;
+      line-height: 1.38;
+    }
+
+    .dark-stage-card .section-title {
+      color: #FFFFFF;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .dark-stage-card .section-desc {
+      color: #D4D4D8;
+    }
+
+    /* 醒目聲明框 */
+    .notice-box {
+      padding: 15px 18px;
+      border-radius: 13px;
+      background: #FFFBEB;
+      border: 1.5px solid #F59E0B;
+      color: #78350F;
+      font-size: 0.93rem;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    .notice-box strong {
+      color: #92400E;
+    }
+
+    /* 6 卡互動圖鑑網格 */
+    .deck-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .deck-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.11);
+      color: #E4E4E7;
+      transition: all var(--transition-smooth);
+    }
+
+    .deck-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .deck-chip.is-active {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.24);
+    }
+
+    .deck-chip-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .deck-chip-sub {
+      font-size: 0.72rem;
+      color: #A1A1AA;
+      text-align: center;
+    }
+
+    .deck-detail-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 24px;
+      align-items: start;
+      background: rgba(19, 23, 29, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .deck-preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      min-height: 292px;
+    }
+
+    .deck-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .detail-mini-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .detail-mini-box.is-warn {
+      background: rgba(223, 79, 72, 0.14);
+      border-color: rgba(223, 79, 72, 0.4);
+    }
+
+    .detail-mini-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #FCD34D;
+      margin-bottom: 5px;
+    }
+
+    .detail-mini-box.is-warn .detail-mini-label {
+      color: #FCA5A5;
+    }
+
+    .detail-mini-text {
+      font-size: 0.9rem;
+      color: #F4F4F5;
+      line-height: 1.66;
+    }
+
+    /* 通用互動切換列與 SVG 畫布殼層 */
+    .switcher-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .switch-pill-btn {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #E4E4E7;
+      transition: all var(--transition-smooth);
+    }
+
+    .switch-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .switch-pill-btn.is-active {
+      background: var(--sc-cond);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+    }
+
+    .switch-pill-btn.is-toggled {
+      background: rgba(31, 155, 130, 0.28);
+      border-color: #1F9B82;
+      color: #6EE7B7;
+    }
+
+    .svg-stage-shell {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      background: var(--bg-stage);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 16px;
+    }
+
+    .svg-stage-shell svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .stage-caption-box {
+      margin-top: 14px;
+      padding: 15px 18px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      font-size: 0.92rem;
+      color: #E4E4E7;
+      line-height: 1.72;
+    }
+
+    .stage-caption-box strong {
+      color: #FCD34D;
+    }
+
+    /* 規則清單與重點卡片 */
+    .rule-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rule-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .sub-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .sub-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--sc-indigo);
+      margin-bottom: 6px;
+    }
+
+    .sub-card p, .sub-card li {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      line-height: 1.68;
+    }
+
+    .sub-card ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .sub-card li {
+      margin-bottom: 4px;
+    }
+
+    .highlight-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--highlight-yellow-border);
+      margin-left: 8px;
+    }
+
+    /* 問題矩陣互動鈕 */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .matrix-btn {
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2px solid var(--card-border);
+      text-align: center;
+      transition: all var(--transition-smooth);
+    }
+
+    .matrix-btn:hover {
+      border-color: var(--sc-cond);
+      transform: translateY(-2px);
+    }
+
+    .matrix-btn.is-active {
+      border-color: var(--accent-orange);
+      background: #FFF7ED;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.16);
+    }
+
+    .matrix-symbol {
+      font-size: 1.65rem;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .matrix-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--sc-indigo);
+    }
+
+    .matrix-detail {
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1.5px solid #D6D3CE;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      line-height: 1.75;
+    }
+
+    /* 4 步驟時間軸 */
+    .sop-steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .sop-step {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      position: relative;
+    }
+
+    .sop-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--sc-indigo);
+      color: #FCD34D;
+      font-size: 0.85rem;
+      font-weight: 900;
+      margin-right: 8px;
+    }
+
+    /* 站內雙向導流區 */
+    .bridge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .bridge-card {
+      display: block;
+      text-decoration: none;
+      padding: 15px 17px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      transition: all var(--transition-smooth);
+    }
+
+    .bridge-card:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--sc-goal);
+      transform: translateY(-2px);
+    }
+
+    .bridge-card.is-featured {
+      background: rgba(249, 115, 22, 0.15);
+      border-color: rgba(249, 115, 22, 0.55);
+    }
+
+    .bridge-tag {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(46, 116, 181, 0.3);
+      color: #93C5FD;
+      margin-bottom: 6px;
+    }
+
+    .bridge-card.is-featured .bridge-tag {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+    }
+
+    .bridge-card strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .bridge-card span {
+      display: block;
+      font-size: 0.83rem;
+      color: #D4D4D8;
+      line-height: 1.54;
+    }
+
+    .floating-home-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 24, 27, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .site-footer {
+      margin-top: 32px;
+      padding: 20px 12px 8px;
+      text-align: center;
+      color: #A1A1AA;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 920px) {
+      .deck-selector-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .deck-detail-layout {
+        grid-template-columns: 1fr;
+      }
+      .tab-nav, .matrix-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rule-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .deck-selector-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .deck-detail-grid, .rule-grid-2, .sop-steps, .tab-nav, .matrix-grid {
+        grid-template-columns: 1fr;
+      }
+      .card, .dark-stage-card {
+        padding: 18px 16px;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜《策略卡系統 5.0》對外介紹與完整操作總覽</span>
+      </div>
+      <h1 id="page-title">把看不見的思考過程，攤在桌面上</h1>
+      <p class="hero-lead" id="page-subtitle">
+        《策略卡系統 5.0》是一套跨數理、社會與實戰決策的<span class="mark-yellow">實體思考分解工具</span>——它就像運動場上的「分解動作」，專門用來做<strong>事後錯題復盤、長時間深度思考與思路展演</strong>（不適用於限時考場或追求解題速度），幫助師生把「只會抄詳解、說不出哪裡卡關、口頭鑽牛角尖」轉化成一眼看清的桌面圖譜。
+      </p>
+      <div class="hero-pills">
+        <span class="hero-pill"><strong>4＋2 牌組：</strong>4 種書寫主卡 ＋ 2 種操作小卡</span>
+        <span class="hero-pill"><strong>桌面紀律：</strong>接龍式階梯疊牌，零箭頭也能看清歸屬</span>
+        <span class="hero-pill"><strong>最終目的：</strong>把秩序內化後撤除卡牌，空手上考場</span>
+      </div>
+    </header>
+
+    <nav class="tab-nav" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="panel-1">1. 4＋2 張卡牌與搭配方法</button>
+      <button type="button" class="tab-btn" data-tab="panel-2">2. 疊牌與 A–F 標記規則</button>
+      <button type="button" class="tab-btn" data-tab="panel-3">3. N-0 逆推規則與動態縮放</button>
+      <button type="button" class="tab-btn" data-tab="panel-4">4. 十分鐘 SOP 與實戰入口</button>
+      <!-- === [NAV_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <!-- ====================================================================
+           分頁 1：認識 4+2 張卡牌與搭配方法
+           ==================================================================== -->
+      <section class="tab-panel is-active" id="panel-1">
+        <div class="card">
+          <div class="section-kicker">為什麼需要策略卡？</div>
+          <h2 class="section-title">解決教學現場最耗神的三個死循環</h2>
+          <div class="rule-grid-3">
+            <div class="sub-card">
+              <h3>1. 把問題都推給「不小心」</h3>
+              <p>抄完紅筆詳解點頭說「懂了」，下次段考換個數字依然錯在同一個地方，卻找不到具體該改哪個動作。</p>
+            </div>
+            <div class="sub-card">
+              <h3>2. 不懂，也說不出哪裡不懂</h3>
+              <p>面對長步驟題目腦袋一片空白；老師習慣直接跳過熟悉步驟，學生在關鍵轉折處完全接不上線。</p>
+            </div>
+            <div class="sub-card">
+              <h3>3. 口頭討論變成鑽牛角尖</h3>
+              <p>學生暗自帶入題目沒說的主觀想法，師生一來一往各說各話，整堂課消耗在情緒拉鋸裡。</p>
+            </div>
+          </div>
+          <div class="notice-box">
+            <strong>核心定位聲明：</strong>就像運動員不會在正式比賽中慢動作做分解動作，策略卡<strong>絕不用於限時考場或趕時間刷題</strong>。它用於事後錯題復盤、長鏈深度推演與教學展演；實際書寫時建議將思考寫在<strong>標準方形便利貼</strong>上貼於空白處，並用<strong>小圓點貼紙</strong>標記 A–F，寫完撕下便利貼即可直接貼進錯題本，卡牌本體可長期重複使用。
+          </div>
+        </div>
+
+        <!-- 互動圖鑑：點擊檢視 6 張卡 ＋ 卡背 -->
+        <div class="dark-stage-card">
+          <div class="section-kicker">核心牌組導覽｜每張牌只負責一件事</div>
+          <h2 class="section-title">
+            點擊認識 4 張書寫主卡 ＋ 2 張操作小卡
+            <span class="highlight-hint">↑ 點下方各張牌切換功能、寫法與避雷提醒</span>
+          </h2>
+          <p class="section-desc">
+            長方形主卡負責記錄「資訊狀態」，正方形小卡負責宣告「邏輯轉折」。透過尺寸與頂部單一識別色，攤在桌面上不到 1 秒就能分辨每張牌的角色。
+          </p>
+
+          <div class="deck-selector-grid" id="deck-selector-grid"></div>
+
+          <div class="deck-detail-layout">
+            <div class="deck-preview-stage" id="deck-preview-stage"></div>
+            <div>
+              <h3 id="deck-detail-title" style="font-size:1.18rem;font-weight:800;color:#FFFFFF;margin-bottom:12px"></h3>
+              <div class="deck-detail-grid" id="deck-detail-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動展示：4 大搭配方法 -->
+        <div class="dark-stage-card">
+          <div class="section-kicker">牌組搭配方法｜4 種標準桌面句型</div>
+          <h2 class="section-title">不同題型怎麼把 4＋2 張牌配在一起？</h2>
+          <p class="section-desc">
+            水平方向（左至右）嚴格代表「同一條邏輯鏈」的前後因果推進；不屬同一條鏈的支線則縱向分開排列。切換以下 4 種標準搭配，直接看懂所有合法接法：
+          </p>
+
+          <div class="switcher-row" id="pairing-switcher">
+            <button type="button" class="switch-pill-btn is-active" data-pair="linear">1. 單線推進（不放小卡）</button>
+            <button type="button" class="switch-pill-btn" data-pair="merge">2. 多線匯流（固定 1 張整合卡）</button>
+            <button type="button" class="switch-pill-btn" data-pair="branch">3. 分支討論與回歸主線</button>
+            <button type="button" class="switch-pill-btn" data-pair="debug">4. 觀察者除錯（不污染主線）</button>
+          </div>
+
+          <div class="svg-stage-shell">
+            <svg id="pairing-svg" viewBox="0 0 980 340" style="min-width:760px" role="img" aria-label="策略卡搭配方法互動圖解"></svg>
+          </div>
+          <div class="stage-caption-box" id="pairing-caption"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-kicker">空間型學科特別原則</div>
+          <h2 class="section-title">西洋棋、幾何與物理受力：採「圖為主、字為輔」</h2>
+          <p class="section-desc" style="margin-bottom:0">
+            碰到高度仰賴空間位置判斷的題目（如西洋棋盤面、幾何輔助線、物理受力箭頭），不要在便利貼上塞滿抽象文字座標——直接在卡牌空白處畫一張<strong>局部簡圖＋關鍵箭頭</strong>，下方只留一句極簡短結論，就能大幅減輕腦中把文字轉譯成畫面的閱讀負擔。
+          </p>
+        </div>
+        <!-- === [PANEL_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- ====================================================================
+           分頁 2：疊牌與 A-F 標記規則
+           ==================================================================== -->
+      <section class="tab-panel" id="panel-2">
+        <!-- 互動沙盒 A：撲克牌接龍式階梯疊牌 -->
+        <div class="dark-stage-card">
+          <div class="section-kicker">實體桌面防呆核心｜零箭頭也能 100% 看清歸屬</div>
+          <h2 class="section-title">
+            互動體驗：撲克牌接龍式階梯疊牌
+            <span class="highlight-hint">↑ 點被蓋住的牌可抽出置頂，點右邊綠卡觀察整疊同時亮起！</span>
+          </h2>
+          <p class="section-desc">
+            真實課桌上沒有灰色輔助線。把參與同一次匯流的多張卡（含無字母的隱性藍卡）與除錯卡，統一像撲克牌接龍一樣<strong>垂直階梯疊合</strong>，每張牌只露出頂部「色帶（花色）＋ A–F 格（數字）＋ 標題」，既省下一半桌面空間，又能直接鎖死歸屬。
+          </p>
+
+          <div class="switcher-row">
+            <button type="button" class="switch-pill-btn" id="btn-demo-stack-toggle">疊牌狀態：接龍收合中（點我攤平展開）</button>
+            <button type="button" class="switch-pill-btn" id="btn-demo-arrow-toggle">輔助箭頭：已隱藏（真實實體手感）</button>
+          </div>
+
+          <div class="svg-stage-shell">
+            <svg id="stack-demo-svg" viewBox="0 0 980 560" style="min-width:780px" role="img" aria-label="接龍式階梯疊牌互動沙盒"></svg>
+          </div>
+
+          <div class="stage-caption-box" id="stack-demo-caption"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-kicker">疊牌四大鐵律</div>
+          <h2 class="section-title">讓桌面始終維持在 10～15 張主卡以內的空間紀律</h2>
+          <div class="rule-grid-2">
+            <div class="sub-card">
+              <h3>1. 單次匯流固定只放 1 張整合卡</h3>
+              <p>無論這一輪要合併 2 張、3 張還是 4 張卡，一律只放 <strong>1 張整合卡</strong>在視覺中央，絕不為了兩兩配對層層疊出多張小卡。</p>
+            </div>
+            <div class="sub-card">
+              <h3>2. 隱性卡「即用即放」並直接疊入群組</h3>
+              <p>自己調用的公式、定理（A–F 留空）不要預先排在第 1 欄枯等；等到派上用場的那一步才拿出來，<strong>直接接龍疊進整合卡左側同一疊</strong>，絕不孤單懸空。</p>
+            </div>
+            <div class="sub-card">
+              <h3>3. 紅卡階梯疊掛，完整保留錯誤軌跡</h3>
+              <p>除錯時不撕掉錯誤便利貼，把紅卡接龍疊在出錯卡下半部、固定露出原卡頂部色帶與標題；要回看原錯細節時隨時抽出來看，且已否定的誤判旁支不連往正確主線。</p>
+            </div>
+            <div class="sub-card">
+              <h3>4. 長鏈題專用：階層摺疊</h3>
+              <p>壓軸長題確認某一段小結論無誤後，可將底層細部過程卡整疊壓在該段結論卡下方收合，讓桌面上始終保持 10～15 張以內的清爽視野，隨時要查也能攤開。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動沙盒 B：A-F 標記規則 -->
+        <div class="dark-stage-card">
+          <div class="section-kicker">A–F 六格溯源矩陣｜防漏看、防位移、抓偷渡前提</div>
+          <h2 class="section-title">標記規則三情境互動圖解</h2>
+          <p class="section-desc">
+            藍卡與綠卡頂部都有 <strong>A–F 六格矩陣</strong>。它不是裝飾編號，而是把每一句推論的來源鎖死在牌面上的防呆系統。點擊下方三個情境查看具體標法：
+          </p>
+
+          <div class="switcher-row" id="marking-switcher">
+            <button type="button" class="switch-pill-btn is-active" data-mark="pack">1. 顯性分組打包（A–F 上限 6 組）</button>
+            <button type="button" class="switch-pill-btn" data-mark="inherit">2. 全鏈繼承（不斷鏈溯源）</button>
+            <button type="button" class="switch-pill-btn" data-mark="float">3. 隱性留空與「浮空鏈」警示</button>
+          </div>
+
+          <div class="svg-stage-shell">
+            <svg id="marking-svg" viewBox="0 0 980 340" style="min-width:760px" role="img" aria-label="A到F標記與溯源規則互動圖解"></svg>
+          </div>
+          <div class="stage-caption-box" id="marking-caption"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-kicker">結案必查的小細節</div>
+          <h2 class="section-title">如果左側有 A–F 藍卡從頭到尾沒被用到怎麼辦？</h2>
+          <p class="section-desc" style="margin-bottom:0">
+            復盤收尾時掃一眼左側藍卡：如果某張標了字母的條件卡，在後續所有綠卡裡都沒出現，只有兩種可能——<strong>① 漏用關鍵條件</strong>（回頭補進推理鏈），或是<strong>② 素養題干擾資訊</strong>。若確認是干擾項，觀察者可在該張藍卡正下方疊掛一張紅卡註記「此為干擾雜訊，不應視為有效條件」，把誤抓雜訊變成下次避雷的具體經驗。
+          </p>
+        </div>
+        <!-- === [PANEL_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- ====================================================================
+           分頁 3：N-0 逆推規則與動態縮放
+           ==================================================================== -->
+      <section class="tab-panel" id="panel-3">
+        <div class="dark-stage-card">
+          <div class="section-kicker">由右向左倒推缺口｜不知如何起手時的破局引擎</div>
+          <h2 class="section-title">
+            N-0 逆推規則互動圖解（基礎單線 ➔ 多階分岔 ➔ 長短腿合流）
+          </h2>
+          <p class="section-desc">
+            左側藍／綠卡負責<strong>由左向右</strong>正向推進；右側黃卡負責<strong>由右向左</strong>從唯一終點 <strong>N-0</strong> 倒推「還缺什麼前置條件」。逆推時把橘色操作卡<strong>左右反轉 180 度（箭頭朝左）</strong>使用即可。點擊切換四種完整規則：
+          </p>
+
+          <div class="switcher-row" id="reverse-switcher">
+            <button type="button" class="switch-pill-btn is-active" data-rev="single">1. 唯一 N-0 與單線逆推</button>
+            <button type="button" class="switch-pill-btn" data-rev="tree">2. 樹狀路徑前綴（多階分岔）</button>
+            <button type="button" class="switch-pill-btn" data-rev="orand">3. OR 止步 vs. AND 共用缺口</button>
+            <button type="button" class="switch-pill-btn" data-rev="merge">4. 合流三鐵律與實務止損線</button>
+          </div>
+
+          <div class="svg-stage-shell">
+            <svg id="reverse-svg" viewBox="0 0 1060 430" style="min-width:860px" role="img" aria-label="N-0 逆推規則與樹狀編號圖解"></svg>
+          </div>
+          <div class="stage-caption-box" id="reverse-caption"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-kicker">逆推規則速查表</div>
+          <h2 class="section-title">五條零撞名鐵律（就算桌面卡牌被打亂也能無損還原）</h2>
+          <div class="rule-grid-2">
+            <div class="sub-card">
+              <h3>1. 唯一終點 N-0 與題組分界</h3>
+              <p>一道題<strong>只會有唯一一張 N-0</strong> 置於最右側。題組各小題原則上分開復盤（左側共用顯性條件卡可留用不重寫）；唯有後一小題必須依賴前一小題答案才能求解時，才濃縮為同一題的單一 N-0。</p>
+            </div>
+            <div class="sub-card">
+              <h3>2. 數字看步數，小寫字母看血統</h3>
+              <p><code>N - 數字</code> 代表距離終點還差幾步（越往左越大）。一旦逆推分岔，該層起不再保留純數字，全面改加小寫字母（如 <code>N-1a / N-1b</code>，二階補第二碼 <code>N-2aa / N-2ab</code>），絕不與左側大寫 <code>A–F</code> 搞混。</p>
+            </div>
+            <div class="sub-card">
+              <h3>3. OR 走不通直接止步，AND 共用才合流</h3>
+              <p>二選一替代方案（方法 a 或方法 b）若往左發現 b 路條件不足，<strong>直接止步放棄</strong>，不放反轉整合卡；唯有兩條路共同依賴同一未知數 X 時，才放反轉整合卡合流。</p>
+            </div>
+            <div class="sub-card">
+              <h3>4. 合流算數字「取最大＋1」，全盤洗白、局部加括號</h3>
+              <p>長短腿合流時（例如 <code>N-1a</code> 與 <code>N-2b</code> 匯合），步數取最大再加 1 變 <code>N-3</code>。全盤支線都收回來就拔掉字母恢復純數字；若只有部分支線先合併，則標為 <code>N-3(a,b)</code> 與二階分岔 <code>N-3ab</code> 區隔。</p>
+            </div>
+          </div>
+          <div class="notice-box">
+            <strong>實務防呆止損線：</strong>一旦右側逆推抓到多條路共用的關鍵缺口 X，逆推的「找缺口」任務就完成了——不要繼續在右側編織複雜網狀圖，立刻切換回左側藍／綠卡正向求出 X，再用正向分支卡餵回右側各支線即可！
+          </div>
+        </div>
+
+        <!-- 動態縮放尺度演示 -->
+        <div class="dark-stage-card">
+          <div class="section-kicker">低地板、高天花板｜彈性調整步驟粗細</div>
+          <h2 class="section-title">動態縮放演示：熟練就合併快走，卡關就慢動作拆細</h2>
+          <p class="section-desc">
+            以國中一元一次方程式 <code>(2x − 1)/3 − (x − 4)/2 = 1</code> 為例：不需要規定每題都要排成一樣長。熟練的地方合併省張數，唯獨在變號卡關處加開卡片放大檢視。
+          </p>
+
+          <div class="switcher-row" id="scale-switcher">
+            <button type="button" class="switch-pill-btn is-active" data-scale="macro">熟練者步調（4 張主卡快速帶過）</button>
+            <button type="button" class="switch-pill-btn" data-scale="micro">卡關局部拆細（放大去括號變號＋紅卡除錯）</button>
+          </div>
+
+          <div class="svg-stage-shell">
+            <svg id="scale-svg" viewBox="0 0 1020 380" style="min-width:820px" role="img" aria-label="步驟動態縮放對照圖"></svg>
+          </div>
+          <div class="stage-caption-box" id="scale-caption"></div>
+        </div>
+        <!-- === [PANEL_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- ====================================================================
+           分頁 4：十分鐘 SOP、適用限制與實戰入口
+           ==================================================================== -->
+      <section class="tab-panel" id="panel-4">
+        <!-- 開牌前分流：四符號問題矩陣 -->
+        <div class="card">
+          <div class="section-kicker">開牌前分流｜絕不逐題開牌耗盡時間</div>
+          <h2 class="section-title">先用《問題矩陣》決定「排哪題、誰來排」</h2>
+          <p class="section-desc">
+            把考卷依作答狀態分成四類，並明確區分<strong>展演者</strong>（親手寫便利貼、擺牌與口述脈絡）與<strong>觀察者</strong>（抓跳步、握有紅卡專用權）。點下方符號看對應處置：
+          </p>
+
+          <div class="matrix-grid" id="matrix-selector">
+            <button type="button" class="matrix-btn" data-mat="check">
+              <div class="matrix-symbol" style="color:#1F9B82">✓</div>
+              <div class="matrix-title">順暢且答對</div>
+            </button>
+            <button type="button" class="matrix-btn is-active" data-mat="cross">
+              <div class="matrix-symbol" style="color:#DF4F48">✕</div>
+              <div class="matrix-title">以為會卻錯（主力）</div>
+            </button>
+            <button type="button" class="matrix-btn" data-mat="tri">
+              <div class="matrix-symbol" style="color:#D97706">△</div>
+              <div class="matrix-title">有依據但不確定（主力）</div>
+            </button>
+            <button type="button" class="matrix-btn" data-mat="quest">
+              <div class="matrix-symbol" style="color:#2E74B5">？</div>
+              <div class="matrix-title">完全不懂／純亂猜</div>
+            </button>
+          </div>
+
+          <div class="matrix-detail" id="matrix-detail"></div>
+        </div>
+
+        <!-- 桌面四步驟 SOP -->
+        <div class="card">
+          <div class="section-kicker">十分鐘上手｜單題實戰節奏</div>
+          <h2 class="section-title">桌面運作四步驟（左進右收，紅卡向下疊掛）</h2>
+          <div class="sop-steps">
+            <div class="sop-step">
+              <h3><span class="sop-num">1</span>右定終點、左排素材</h3>
+              <p>先在最右側立起唯一一張 <strong>N-0</strong> 黃卡（不知如何起手就往左倒推 N-1）；左側將題幹顯性條件打包進 <strong>A–F</strong> 藍卡並貼小圓點標記，隱性公式等到要用時再即用即放。</p>
+            </div>
+            <div class="sop-step">
+              <h3><span class="sop-num">2</span>左至右邏輯接龍與疊牌</h3>
+              <p>順著「因為……所以……」串接綠卡；多卡合併放 <strong>1 張整合卡</strong>並把輸入卡<strong>接龍疊成同一疊</strong>。繁複直式計算一律外包草稿紙，卡關處加卡拆細、確認無誤處可階層摺疊。</p>
+            </div>
+            <div class="sop-step">
+              <h3><span class="sop-num">3</span>排查斷點、降階提問與疊紅卡</h3>
+              <p>依序檢查「黃卡（讀題）➔ 藍卡（條件／干擾項）➔ 綠卡（沿 A–F 抓跳步）」。若學生自己拆不出斷點，老師先代拆細步、改用<strong>選擇題或是非題</strong>定位，再於源頭卡下方階梯疊掛紅卡。</p>
+            </div>
+            <div class="sop-step">
+              <h3><span class="sop-num">4</span>術語還原、蓋牌試跑與歸檔</h3>
+              <p>嚴禁點頭說「懂了」就翻頁！先把口語說法還原回課本專有名詞，接著<strong>蓋住桌上所有綠卡與紅卡</strong>，讓學生在白紙獨立重跑一次確認跨過斷點，再撕下紅卡便利貼貼入錯題本。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 誠實攤開短處 -->
+        <div class="card">
+          <div class="section-kicker">誠實說明適用前提</div>
+          <h2 class="section-title">這套工具的短處與不適用的情境</h2>
+          <div class="rule-grid-3">
+            <div class="sub-card">
+              <h3>不適合追求速度與考場實戰</h3>
+              <p>擺牌、口述加上脫卡重跑，單題通常需要 <strong>3 分鐘以上</strong>（視題目難度與師生書寫溝通節奏而定），完全不適合趕進度、刷題海或限時作答。</p>
+            </div>
+            <div class="sub-card">
+              <h3>高度依賴前端選題紀律</h3>
+              <p>若沒先用《問題矩陣》歸納同類錯因就拿整張考卷逐題排牌，很快會耗乾課堂時間並引發師生疲乏。</p>
+            </div>
+            <div class="sub-card">
+              <h3>無法憑空取代基礎打底</h3>
+              <p>策略卡負責顯影思考骨架與抓斷點；若學生連課本核心觀念都空白（排起來每張卡都要貼紅卡），應立刻回到教師系統講解與基礎建立。</p>
+            </div>
+          </div>
+          <div class="notice-box">
+            <strong>地山教育的原則：</strong>我們堅持「觀念理解」最重要——《策略卡系統 5.0》不能保證特定大考分數，也不販售「過目不忘」或「一招秒殺」的捷徑。我們提供的是一套跨數理與社會科通用的可視化思考與除錯方法，把每一次答錯轉化為清楚、可修補的獨立節點。
+          </div>
+        </div>
+
+        <!-- 站內實戰範例與理念雙向導流 -->
+        <div class="dark-stage-card">
+          <div class="section-kicker">立即實戰 × 延伸理念</div>
+          <h2 class="section-title">看完規則了嗎？直接進沙盒操作，或深入背後教學理念</h2>
+          <p class="section-desc">
+            建議先點進「西洋棋圖解復盤」親手點看看接龍疊牌與紅卡防呆，再搭配站內四符號矩陣與教學體系文章，把整套方法串連起來：
+          </p>
+          <div class="bridge-grid">
+            <a class="bridge-card is-featured" href="./strategy-card-chess-nd4.html">
+              <span class="bridge-tag">跨科實戰｜立即試玩</span>
+              <strong>西洋棋圖解復盤：長易位遇 Nd4 的誤判除錯 →</strong>
+              <span>實際操作 5.0 接龍疊牌、圖解棋盤切換與紅卡除錯，親身體驗無箭頭桌面手感。</span>
+            </a>
+            <a class="bridge-card" href="./four-symbol-matrix.html">
+              <span class="bridge-tag">配套選題工具</span>
+              <strong>四符號矩陣 ＋ ✓ 理解確認 →</strong>
+              <span>考完試花 3 分鐘標記四符號，精準挑出最值得開策略卡的 1～2 題代表母題。</span>
+            </a>
+            <a class="bridge-card" href="./cognitive-coaching-system.html">
+              <span class="bridge-tag">底層教學體系</span>
+              <strong>從知識灌輸到認知除錯：四大視角總覽 →</strong>
+              <span>從學生、家長、老師與專家四個視角，看懂這套歷程除錯系統的完整設計脈絡。</span>
+            </a>
+            <a class="bridge-card" href="./navigation_vs_map.html">
+              <span class="bridge-tag">核心理念文章</span>
+              <strong>別把「導航指令」當成「真地圖」 →</strong>
+              <span>為什麼背完詳解還是解不出變形題？搭配幾何實戰看懂步驟銜接的關鍵。</span>
+            </a>
+            <a class="bridge-card" href="./sweet-potato-subtraction.html">
+              <span class="bridge-tag">生活情境實例</span>
+              <strong>地瓜球攤的 10 分鐘認知除錯 →</strong>
+              <span>看一段日常算術互動，體驗如何不責備、不直接給答案，一步步幫思考接軌。</span>
+            </a>
+          </div>
+        </div>
+        <!-- === [PANEL_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_APPEND_HERE] === -->
+    </main>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>｜讓思考成為透明盒，陪學習者建立自己的藍圖
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         鎖定 5.0 純向量 4+2 卡牌繪製工具
+         ====================================================================== */
+      function renderCardSvg(card, opts) {
+        const w = (opts && opts.w) || 156;
+        const h = (opts && opts.h) || 222;
+        const isSel = !!(opts && opts.selected);
+        const isHl = !!(opts && opts.highlighted);
+        const isDim = !!(opts && opts.dimmed);
+        const headerH = 34;
+        const subBarH = card.type === 'debug' ? 0 : 22;
+
+        const colorMap = {
+          goal:  { band: '#E9AE58', titleColor: '#082038', label: '戰略目標' },
+          cond:  { band: '#2E74B5', titleColor: '#F3F0E8', label: '條件線索' },
+          infer: { band: '#1F9B82', titleColor: '#F3F0E8', label: '推理線索' },
+          debug: { band: '#DF4F48', titleColor: '#F3F0E8', label: '除錯' }
+        };
+        const cfg = colorMap[card.type] || colorMap.infer;
+
+        let iconSvg = '';
+        if (card.type === 'goal') {
+          iconSvg = `
+            <circle cx="20" cy="17" r="8.5" fill="none" stroke="#082038" stroke-width="1.9"/>
+            <polygon points="20,11 22.6,17 20,23 17.4,17" fill="#082038"/>
+            <circle cx="20" cy="17" r="1.7" fill="#E9AE58"/>
+          `;
+        } else if (card.type === 'cond') {
+          iconSvg = `
+            <rect x="11.5" y="8" width="11" height="14" rx="2" fill="none" stroke="#F3F0E8" stroke-width="1.8"/>
+            <circle cx="22" cy="20" r="3.9" fill="#2E74B5" stroke="#F3F0E8" stroke-width="1.8"/>
+            <line x1="24.8" y1="22.8" x2="28" y2="26" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round"/>
+          `;
+        } else if (card.type === 'infer') {
+          iconSvg = `
+            <path d="M16.5 21h7M17.5 23.6h5M20 8a5.6 5.6 0 0 0-3.3 10.2V20h6.6v-1.8A5.6 5.6 0 0 0 20 8z" fill="none" stroke="#F3F0E8" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="20" cy="14" r="1.8" fill="#F3F0E8"/>
+          `;
+        } else if (card.type === 'debug') {
+          iconSvg = `
+            <path d="M14.8 17a5.6 5.6 0 1 1 1.7 3.9" fill="none" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round"/>
+            <polyline points="12.2,17 14.8,19.6 17.4,17" fill="none" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          `;
+        }
+
+        let subBarSvg = '';
+        if (card.type === 'goal') {
+          const code = card.goalCode !== undefined ? String(card.goalCode) : '0';
+          const tag = card.goalTag || (code === '0' ? '唯一終點' : '逆推前置');
+          subBarSvg = `
+            <rect x="2" y="${headerH}" width="${w - 4}" height="${subBarH}" fill="#EAE5D9"/>
+            <line x1="2" y1="${headerH + subBarH}" x2="${w - 2}" y2="${headerH + subBarH}" stroke="#082038" stroke-width="1.1"/>
+            <text x="11" y="${headerH + 15}" fill="#082038" font-size="11.5" font-weight="800">N - ${code}</text>
+            <text x="${w - 9}" y="${headerH + 14.5}" text-anchor="end" fill="#4C5E73" font-size="9" font-weight="700">${tag}</text>
+          `;
+        } else if (card.type === 'cond' || card.type === 'infer') {
+          const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+          const activeSet = new Set(card.letters || []);
+          const cellW = (w - 4) / 6;
+          let cells = `<rect x="2" y="${headerH}" width="${w - 4}" height="${subBarH}" fill="#EAE5D9"/>`;
+          letters.forEach((lt, i) => {
+            const cx = 2 + i * cellW + cellW / 2;
+            const cy = headerH + subBarH / 2;
+            if (i > 0) {
+              cells += `<line x1="${(2 + i * cellW).toFixed(1)}" y1="${headerH}" x2="${(2 + i * cellW).toFixed(1)}" y2="${headerH + subBarH}" stroke="#A7B2BE" stroke-width="0.9"/>`;
+            }
+            if (activeSet.has(lt)) {
+              cells += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7.5" fill="${cfg.band}"/>`;
+              cells += `<text x="${cx.toFixed(1)}" y="${(cy + 3.2).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">${lt}</text>`;
+            } else {
+              cells += `<text x="${cx.toFixed(1)}" y="${(cy + 3.2).toFixed(1)}" text-anchor="middle" fill="#4C5E73" font-size="9.5" font-weight="700">${lt}</text>`;
+            }
+          });
+          cells += `<line x1="2" y1="${headerH + subBarH}" x2="${w - 2}" y2="${headerH + subBarH}" stroke="#082038" stroke-width="1.1"/>`;
+          subBarSvg = cells;
+        }
+
+        const bodyTop = headerH + subBarH;
+        const bodyH = h - bodyTop - 4;
+        let bodySvg = '';
+
+        for (let dx = 14; dx < w - 10; dx += 16) {
+          for (let dy = bodyTop + 12; dy < h - 8; dy += 16) {
+            bodySvg += `<circle cx="${dx}" cy="${dy}" r="0.8" fill="#A7B2BE" opacity="0.55"/>`;
+          }
+        }
+
+        if (card.type === 'debug') {
+          const splitY = bodyTop + Math.round(bodyH * 0.49);
+          bodySvg += `
+            <rect x="8" y="${bodyTop + 6}" width="${w - 16}" height="${bodyH - 12}" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#E2DDD2" stroke-width="1"/>
+            <line x1="10" y1="${splitY}" x2="${w - 10}" y2="${splitY}" stroke="#A7B2BE" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <line x1="2" y1="${splitY}" x2="8" y2="${splitY}" stroke="#DF4F48" stroke-width="2.2"/>
+            <line x1="${w - 8}" y1="${splitY}" x2="${w - 2}" y2="${splitY}" stroke="#DF4F48" stroke-width="2.2"/>
+            <text x="12" y="${bodyTop + 19}" fill="#1F9B82" font-size="9.2" font-weight="800">▲ 修正後示範</text>
+          `;
+          (card.upper || []).forEach((line, idx) => {
+            bodySvg += `<text x="12" y="${bodyTop + 35 + idx * 16.5}" fill="#082038" font-size="9.7" font-weight="700">${line}</text>`;
+          });
+          bodySvg += `<text x="12" y="${splitY + 14}" fill="#DF4F48" font-size="9.2" font-weight="800">▼ 失誤點與防呆</text>`;
+          (card.lower || []).forEach((line, idx) => {
+            bodySvg += `<text x="12" y="${splitY + 30 + idx * 16}" fill="#3C4245" font-size="9.2" font-weight="700">${line}</text>`;
+          });
+        } else {
+          bodySvg += `<rect x="8" y="${bodyTop + 6}" width="${w - 16}" height="${bodyH - 12}" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#E2DDD2" stroke-width="1"/>`;
+          if (card.title) {
+            bodySvg += `<text x="12" y="${bodyTop + 21}" fill="${cfg.band}" font-size="10.2" font-weight="800">${card.title}</text>`;
+          }
+          const startY = card.title ? bodyTop + 40 : bodyTop + 28;
+          (card.lines || []).forEach((line, idx) => {
+            bodySvg += `<text x="12" y="${startY + idx * 19}" fill="#082038" font-size="10" font-weight="700">${line}</text>`;
+          });
+          if (card.badge) {
+            bodySvg += `
+              <rect x="14" y="${h - 32}" width="${w - 28}" height="20" rx="5" fill="${card.badgeBg || '#FEF3C7'}" stroke="${card.badgeStroke || '#F59E0B'}" stroke-width="1"/>
+              <text x="${w / 2}" y="${h - 18.5}" text-anchor="middle" fill="${card.badgeColor || '#92400E'}" font-size="9.2" font-weight="800">${card.badge}</text>
+            `;
+          }
+          if (isDim) {
+            bodySvg += `
+              <rect x="18" y="${bodyTop + 64}" width="${w - 36}" height="24" rx="5" fill="#334155" fill-opacity="0.93" stroke="#94A3B8" stroke-width="1.2"/>
+              <text x="${w / 2}" y="${bodyTop + 80}" text-anchor="middle" fill="#F8FAFC" font-size="9.8" font-weight="800">合法排除（不掛紅卡）</text>
+            `;
+          }
+        }
+
+        const strokeW = isSel ? 3.8 : (isHl ? 3.4 : 2.2);
+        const strokeCol = isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038');
+        const op = isDim ? '0.72' : '1';
+        const filt = isSel ? ' filter="url(#ov-peek-shadow)"' : (opts && opts.inStack ? ' filter="url(#ov-stack-shadow)"' : '');
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="overflow:visible" opacity="${op}"${filt}>
+            <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="11" fill="#F3F0E8" stroke="${strokeCol}" stroke-width="${strokeW}"/>
+            <path d="M 12 2 H ${w - 12} Q ${w - 2} 2 ${w - 2} 12 V ${headerH} H 2 V 12 Q 2 2 12 2 Z" fill="${cfg.band}"/>
+            ${iconSvg}
+            <text x="34" y="22" fill="${cfg.titleColor}" font-size="12" font-weight="800">${cfg.label}</text>
+            ${subBarSvg}
+            ${bodySvg}
+          </svg>
+        `;
+      }
+
+      function renderOpSvg(type, opts) {
+        const size = (opts && opts.size) || 54;
+        const reverse = !!(opts && opts.reverse);
+        const isHl = !!(opts && opts.highlighted);
+        const sym = type === 'integrate'
+          ? `
+            <line x1="14" y1="24" x2="34" y2="24" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/>
+            <line x1="14" y1="40" x2="34" y2="40" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/>
+            <path d="M32 24 L42 32 L32 40" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="40" y1="32" x2="50" y2="32" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="47,26 55,32 47,38" fill="#E26A30"/>
+          `
+          : `
+            <line x1="12" y1="32" x2="26" y2="32" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/>
+            <path d="M26 32 L38 21 L48 21" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M26 32 L38 43 L48 43" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="46,16 54,21 46,26" fill="#E26A30"/>
+            <polygon points="46,38 54,43 46,48" fill="#E26A30"/>
+          `;
+        const tr = reverse ? ' transform="rotate(180 32 32)"' : '';
+        return `
+          <svg viewBox="0 0 64 64" width="${size}" height="${size}">
+            <rect x="2" y="2" width="60" height="60" rx="11" fill="#F3F0E8" stroke="${isHl ? '#FCD34D' : '#082038'}" stroke-width="${isHl ? 4.4 : 3.5}"/>
+            <g${tr}>${sym}</g>
+          </svg>
+        `;
+      }
+
+      function renderCardBackSvg(w, h) {
+        return `
+          <svg viewBox="0 0 160 228" width="${w || 160}" height="${h || 228}">
+            <rect x="2" y="2" width="156" height="224" rx="12" fill="#FAF8F5" stroke="#082038" stroke-width="2.5"/>
+            <rect x="11" y="11" width="138" height="206" rx="7" fill="none" stroke="#CBD5E1" stroke-width="1.1"/>
+            <g transform="translate(80,114)">
+              <circle cx="0" cy="0" r="46" fill="none" stroke="#E2DDD2" stroke-width="1.4"/>
+              <!-- 石板藍灰馬鬃 -->
+              <path d="M-4,-32 C10,-32 21,-18 22,0 C22,12 18,22 14,26 L4,26 C9,14 9,-6 -2,-18 Z" fill="#4C5E73"/>
+              <!-- 深靛藍西洋棋騎士主體 -->
+              <path d="M-20,30 L20,30 L20,23 L13,23 C14,8 12,-14 -4,-26 L-7,-32 L-13,-24 C-20,-18 -24,-8 -25,-1 L-17,2 L-11,-5 C-8,-2 -9,6 -16,14 L-16,23 L-20,23 Z" fill="#082038"/>
+              <circle cx="-13" cy="-12" r="2.2" fill="#FAF8F5"/>
+            </g>
+            <text x="80" y="196" text-anchor="middle" fill="#4C5E73" font-size="9.5" font-weight="800" letter-spacing="1.8">地山教育</text>
+          </svg>
+        `;
+      }
+
+      /* ======================================================================
+         資料定義：1. 六張卡牌＋卡背詳解
+         ====================================================================== */
+      const DECK_ITEMS = [
+        {
+          key: 'goal', name: '戰略目標', sub: '黃｜羅盤',
+          title: '戰略目標卡（黃｜羅盤圖標）',
+          preview: () => renderCardSvg({ type: 'goal', goalCode: '0', lines: ['最終目標：', '算出水餃總金額', '', '（或往左逆推 N-1）'] }, { w: 168, h: 238 }),
+          what: '鎖定全題唯一最終終點（N-0），作為所有推演最終對齊的錨點；一時不知怎麼起手時，也可由右向左倒推前置缺口（N-1、N-2……）。',
+          when: '每題復盤的第一步！先立在桌面最右側，防範寫到一半忘記題目到底在問什麼。',
+          example: 'N-0：算出水餃總金額 ／ N-1：先求出半圓的半徑 R。',
+          pitfall: '黃卡只寫「要找的目標」，不可把中間算式塞進黃卡；同時一道題只會有唯一一張 N-0，絕不並排多個終點。'
+        },
+        {
+          key: 'cond', name: '條件線索', sub: '藍｜文件放大鏡',
+          title: '條件線索卡（藍｜文件＋放大鏡圖標）',
+          preview: () => renderCardSvg({ type: 'cond', letters: ['A'], title: '水餃價格', lines: ['韭菜：8 元／顆', '蝦仁：12 元／顆', '', '（隱性公式則 A–F 留空）'] }, { w: 168, h: 238 }),
+          what: '記錄純靜態的已知輸入。頂部 A–F 六格用來區分來源：題幹明文給定者貼圓點標記 A–F（顯性）；自己腦中調用的公式、定理或常數則保持留空（隱性）。',
+          when: '讀題後將顯性條件分組打包排在桌面最左側；隱性公式卡採「即用即放」，用到那一步才拿出來疊進對應整合群組。',
+          example: '標記 [A]：韭菜 8 元、蝦仁 12 元；留空（隱性）：圓面積 ＝ πr²。',
+          pitfall: '嚴禁「一個數字拆一張卡」，須按同一物件或屬性打包在 6 格內；藍卡只記靜態事實，不可在上面偷算加減或換算單位。'
+        },
+        {
+          key: 'infer', name: '推理線索', sub: '綠｜燈泡齒輪',
+          title: '推理線索卡（綠｜燈泡＋齒輪圖標）',
+          preview: () => renderCardSvg({ type: 'infer', letters: ['A', 'B'], title: '各口味金額', lines: ['韭菜：8×15 = 120', '蝦仁：12×20 = 240', '', '全鏈繼承上游 A, B'] }, { w: 168, h: 238 }),
+          what: '記錄思考與運算過程產出的「階段性結果快照」。凡用到左側顯性條件者一律「全鏈繼承」所有上游字母，純由隱性前提衍生者留空形成「浮空警示」。',
+          when: '由左向右接在藍卡後方，串起「因為……所以……」的思考接龍。',
+          example: '標記 [A, B]：各口味金額 ➔ 下一張仍標 [A, B]：總金額 120＋240＝360。',
+          pitfall: '卡牌是拿來檢視思考骨架，不是計算紙！繁複直式運算一律留給草稿紙，寫不下時自然延續拆成下一張綠卡即可。'
+        },
+        {
+          key: 'debug', name: '除錯卡', sub: '紅｜循環箭頭',
+          title: '除錯卡（紅｜循環箭頭圖標｜觀察者專用）',
+          preview: () => renderCardSvg({ type: 'debug', upper: ['−3 × (−4) = +12', '負負得正先標記'], lower: ['失誤：分配第二項漏負號', '防呆：括號前有負數 ➔', '先圈起來畫分配箭頭'] }, { w: 168, h: 238 }),
+          what: '觀察者專用的正向修正工具。不撕掉原錯誤便利貼，垂直階梯疊掛在出錯卡下方，完整保留錯誤軌跡，牌面中下段虛線嚴格分出「一上一下」書寫區。',
+          when: '僅掛在「錯誤源頭」或「額外產生獨立新錯」的卡片正下方。上段寫正確示範，下段寫具體失誤點＋下次防呆指令（看到 X ➔ 改做 Y）。',
+          example: '上段：8×15 = 4×30 = 120；下段：失誤：誤混成 7×15｜防呆：偶數乘 5 尾數先拆 2 湊 10。',
+          pitfall: '禁用「不小心、看錯、忘記」等空泛歸因；若下游只是沿用上游算錯的數字（步驟本身沒錯），不必重複貼紅卡，改好源頭更新即可。'
+        },
+        {
+          key: 'integrate', name: '整合卡', sub: '橘小卡｜多對一',
+          title: '整合卡（正方形小卡｜雙線匯流單箭頭）',
+          preview: () => `<div style="padding:36px 0">${renderOpSvg('integrate', { size: 112 })}</div><div style="font-size:0.82rem;color:#A1A1AA;margin-top:8px">多對一匯流｜逆推可反轉 180° 朝左</div>`,
+          what: '明確宣告「多對一匯流」。凡兩條以上線索合併、匯入隱性公式卡，或分支討論結束將結論收斂回主線時，置於節點之間防範位移誤判。',
+          when: '多卡合併時使用；右側逆推若多條支線共用同一個前置缺口，也可左右反轉 180 度朝左擺放。',
+          example: '無須寫字，靠實心符號與左側接龍疊牌直接鎖定匯流範圍。',
+          pitfall: '單次匯流無論上游是 2、3 還是 4 張卡，固定只放「1 張」整合卡！把參與整合的牌接龍疊成同一疊緊貼在整合卡左側即可。'
+        },
+        {
+          key: 'branch', name: '分支卡', sub: '橘小卡｜一對多',
+          title: '分支卡（正方形小卡｜雙向分岔箭頭）',
+          preview: () => `<div style="padding:36px 0">${renderOpSvg('branch', { size: 112 })}</div><div style="font-size:0.82rem;color:#A1A1AA;margin-top:8px">一對多拆解｜逆推可反轉 180° 朝左</div>`,
+          what: '與整合卡完全對稱，宣告「一對多拆解」。適用兩大情境：① 維度拆解（如力學拆水平與鉛直）；② 情境分類討論（對多種可能或代數多解平行檢驗）。',
+          when: '同一前提要分頭探討不同面向或驗證多條路線時；右側逆推拆出多種前置需求時亦可反轉 180 度使用。',
+          example: '幾何解出 R=15 與 R=3 後，用分支卡分頭檢驗合理性，再用整合卡收斂留 R=15。',
+          pitfall: '分類討論中被合法淘汰的無效解（如長度為負、半徑不合圖形）屬於正確邏輯篩選，嚴禁對被淘汰的支線掛上紅色除錯卡！'
+        },
+        {
+          key: 'back', name: '統一卡背', sub: '騎士徽章',
+          title: '極簡白底統一卡背（西洋棋騎士徽章）',
+          preview: () => renderCardBackSvg(160, 228),
+          what: '全套卡牌背面 100% 統一採用暖白基底與極簡西洋棋騎士徽章，呈現沉靜專注的儀器質感，避免花俏插畫分散思考注意力。',
+          when: '結案第 4 步「蓋牌脫卡試跑」時，可直接將桌上的推理卡與除錯卡翻面蓋牌，請學習者脫離提示獨立重跑一次完整解法。',
+          example: '翻面蓋牌 ➔ 保留原題目 ➔ 白紙獨立重算跨過斷點 ➔ 確認真正內化。',
+          pitfall: '切記不要在學生看著正面綠卡與紅卡點頭說「懂了」就直接翻頁，務必善用翻面蓋牌做最後一關驗證。'
+        }
+      ];
+
+      /* ======================================================================
+         資料定義：2. 四大搭配方法圖解
+         ====================================================================== */
+      function renderPairingDiagram(mode) {
+        const svg = document.getElementById('pairing-svg');
+        const cap = document.getElementById('pairing-caption');
+        const defs = `
+          <defs>
+            <marker id="p-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#94A3B8"/>
+            </marker>
+            <marker id="p-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#DF4F48"/>
+            </marker>
+            <filter id="ov-stack-shadow" x="-12%" y="-12%" width="124%" height="128%">
+              <feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#000000" flood-opacity="0.4"/>
+            </filter>
+          </defs>
+        `;
+
+        if (mode === 'linear') {
+          svg.setAttribute('viewBox', '0 0 920 270');
+          svg.innerHTML = defs + `
+            <g transform="translate(55,24)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '題幹條件', lines: ['一對一直接轉化', '例如：半徑 r = 5'] })}</g>
+            <line x1="220" y1="135" x2="292" y2="135" stroke="#94A3B8" stroke-width="2.6" marker-end="url(#p-arr)"/>
+            <text x="256" y="122" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="800">免放小卡</text>
+            <g transform="translate(300,24)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '單線推理', lines: ['直接求直徑', 'd = 2 × 5 = 10'] })}</g>
+            <line x1="464" y1="135" x2="536" y2="135" stroke="#94A3B8" stroke-width="2.6" marker-end="url(#p-arr)"/>
+            <g transform="translate(544,24)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['最終目標：', '求出圓的直徑'] })}</g>
+          `;
+          cap.innerHTML = '<strong>規則重點（單線推進）：</strong>一對一的單線轉換不需要在中間夾放任何橘色操作卡，直接由左至右串接即可，保持桌面最精簡。';
+        } else if (mode === 'merge') {
+          svg.setAttribute('viewBox', '0 0 920 350');
+          svg.innerHTML = defs + `
+            <rect x="40" y="14" width="180" height="322" rx="14" fill="rgba(46,116,181,0.12)" stroke="rgba(46,116,181,0.45)" stroke-width="1.4" stroke-dasharray="6 4"/>
+            <g transform="translate(52,24)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '顯性條件 A', lines: ['水餃單價'] }, { inStack: true })}</g>
+            <g transform="translate(52,102)">${renderCardSvg({ type: 'cond', letters: ['B'], title: '顯性條件 B', lines: ['水餃數量'] }, { inStack: true })}</g>
+            <g transform="translate(52,180)">${renderCardSvg({ type: 'cond', letters: [], title: '隱性公式（即用即放）', lines: ['總價＝單價×數量', 'A–F 格留空'] }, { w: 156, h: 146, inStack: true })}</g>
+            <line x1="216" y1="175" x2="262" y2="175" stroke="#94A3B8" stroke-width="2.6" marker-end="url(#p-arr)"/>
+            <g transform="translate(270,148)">${renderOpSvg('integrate', { size: 54 })}</g>
+            <text x="297" y="136" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="800">固定只放 1 張</text>
+            <line x1="330" y1="175" x2="376" y2="175" stroke="#94A3B8" stroke-width="2.6" marker-end="url(#p-arr)"/>
+            <g transform="translate(384,64)">${renderCardSvg({ type: 'infer', letters: ['A', 'B'], title: '匯流後新結論', lines: ['合併 A、B 與公式', '一次產出新推論', '繼承 A, B 字母'] })}</g>
+            <line x1="548" y1="175" x2="600" y2="175" stroke="#94A3B8" stroke-width="2.6" marker-end="url(#p-arr)"/>
+            <g transform="translate(608,64)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['對準唯一終點', '完成目標'] })}</g>
+          `;
+          cap.innerHTML = '<strong>規則重點（多線匯流）：</strong>無論這一步要合併 2、3 還是 4 張卡，<strong>單次匯流一律只放 1 張整合卡</strong>；把顯性條件與即用即放的隱性公式卡接龍疊成同一疊緊貼在整合卡左側，右側綠卡再全鏈繼承所有顯性字母。';
+        } else if (mode === 'branch') {
+          svg.setAttribute('viewBox', '0 0 980 480');
+          svg.innerHTML = defs + `
+            <g transform="translate(24,130)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '解出兩組可能', lines: ['二次方程求得：', 'R = 15 或 R = 3'] })}</g>
+            <line x1="186" y1="241" x2="218" y2="241" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#p-arr)"/>
+            <g transform="translate(224,214)">${renderOpSvg('branch', { size: 54 })}</g>
+            <path d="M282 228 C308 228, 308 124, 336 124" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#p-arr)"/>
+            <path d="M282 254 C308 254, 308 358, 336 358" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#p-arr)"/>
+            <g transform="translate(342,14)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '檢驗分支 1：R = 3', lines: ['半徑 3 小於缺口 6', '幾何圖形不合理'] }, { dimmed: true })}</g>
+            <g transform="translate(342,248)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '檢驗分支 2：R = 15', lines: ['大於所有缺口寬度', '完全符合圖形條件'], badge: '✓ 保留此解', badgeBg: '#DCFCE7', badgeStroke: '#1F9B82', badgeColor: '#065F46' })}</g>
+            <path d="M504 124 C534 124, 534 228, 560 228" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#p-arr)"/>
+            <path d="M504 358 C534 358, 534 254, 560 254" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#p-arr)"/>
+            <g transform="translate(566,214)">${renderOpSvg('integrate', { size: 54 })}</g>
+            <text x="593" y="202" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="800">收斂回歸主線</text>
+            <line x1="624" y1="241" x2="656" y2="241" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#p-arr)"/>
+            <g transform="translate(662,130)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '確認正解', lines: ['捨 R=3，取 R=15', '直徑 = 2×15 = 30'] })}</g>
+          `;
+          cap.innerHTML = '<strong>規則重點（分支與回歸主線）：</strong>先由分支卡拆出多條路線縱向並列檢驗，結論出爐後<strong>務必再用整合卡收斂回主線</strong>交代留誰、捨誰。被合法淘汰的無效解（如 R = 3）屬於正確邏輯篩選，<strong>嚴禁掛上紅色除錯卡</strong>。';
+        } else if (mode === 'debug') {
+          svg.setAttribute('viewBox', '0 0 920 380');
+          svg.innerHTML = defs + `
+            <g transform="translate(36,76)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '條件 A', lines: ['原式：', '−3(x − 4)'] })}</g>
+            <line x1="198" y1="186" x2="248" y2="186" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#p-arr)"/>
+            <rect x="244" y="18" width="180" height="340" rx="14" fill="rgba(223,79,72,0.10)" stroke="rgba(223,79,72,0.45)" stroke-width="1.4" stroke-dasharray="6 4"/>
+            <text x="334" y="34" text-anchor="middle" fill="#FCA5A5" font-size="10.5" font-weight="800">源頭錯：階梯疊掛紅卡</text>
+            <g transform="translate(256,42)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '展開漏變號（原錯）', lines: ['誤寫成 −3x − 12'] }, { inStack: true })}</g>
+            <g transform="translate(256,124)">${renderCardSvg({ type: 'debug', upper: ['−3 × (−4) = +12', '正確：−3x + 12'], lower: ['失誤：第二項漏變號', '防呆：括號前負數 ➔', '先圈起並畫箭頭'] }, { inStack: true })}</g>
+            <line x1="428" y1="186" x2="486" y2="186" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#p-arr)"/>
+            <g transform="translate(494,76)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '下游步驟（邏輯沒錯）', lines: ['源頭修補為 +12 後', '直接更新計算即可', '不重複疊紅卡！'], badge: '純連帶算錯不貼紅卡', badgeBg: '#E0F2FE', badgeStroke: '#2E74B5', badgeColor: '#0C4A6E' })}</g>
+          `;
+          cap.innerHTML = '<strong>規則重點（除錯不氾濫）：</strong>紅卡由觀察者專責使用，採階梯疊掛在<strong>錯誤源頭</strong>正下方（保留上方錯誤標題不撕毀）。下游如果只是沿用錯的數字、步驟邏輯本身無誤，<strong>不必重複貼紅卡</strong>；唯有下游又產生「獨立新錯」才加貼第二張紅卡。';
+        }
+      }
+
+      /* ======================================================================
+         互動沙盒 A：Tab 2 接龍階梯疊牌實操體驗
+         ====================================================================== */
+      const stackDemoState = {
+        expanded: false,
+        showArrows: false,
+        selectedId: null
+      };
+
+      const STACK_DEMO_CARDS = {
+        sA: { id: 'sA', type: 'cond', letters: ['A'], title: '顯性條件 A', lines: ['白王長易位在 c1', 'c2 前方有兵'], note: '已抽出置頂！這是顯性條件 A，標記了字母 A。' },
+        sB: { id: 'sB', type: 'cond', letters: ['B'], title: '顯性條件 B', lines: ['黑馬跳 d4 雙擊', '瞄準白后與 c2'], note: '已抽出置頂！顯性條件 B，與 A、C、隱性卡疊在同一疊。' },
+        sC: { id: 'sC', type: 'cond', letters: ['C'], title: '顯性條件 C', lines: ['b5 白馬擋斜線', '可吃 d4 或 a7'], note: '已抽出置頂！顯性條件 C，清楚標示反制資源。' },
+        sImp: { id: 'sImp', type: 'cond', letters: [], title: '隱性：后馬殺網', lines: ['【A–F 格留空】', '后＋馬打王前 c2', '單兵擋不住將殺'], note: '已抽出置頂！無字母標記的隱性規則卡採「即用即放」直接疊入左側整合疊牌，關掉箭頭也 100% 確定它參與這次整合！' },
+        sOp: { id: 'sOp', type: 'integrate', upstreamIds: ['sA', 'sB', 'sC', 'sImp'], title: '單張整合卡', note: '緊貼左側 4 張接龍疊牌正中央！無論上游幾張，固定只放 1 張整合卡。' },
+        sOut: { id: 'sOut', type: 'infer', letters: ['A', 'B', 'C'], upstreamIds: ['sA', 'sB', 'sC', 'sImp'], title: '匯流結論綠卡', lines: ['合看 A、B、C ＋ 殺網', 'b5 馬不能亂動，', '必須先走 Nxd4 拔馬'], note: '你看左側整疊 4 張牌（包含沒有字母的隱性規則卡）全部一起亮起金黃邊框了！' },
+        sErr: { id: 'sErr', type: 'infer', letters: ['A'], title: '原錯卡（點擊抽出）', lines: ['只看 c2 有兵就判安全', '漏看 d4 黑馬威脅'], note: '已抽出置頂！平時被紅卡階梯覆蓋只露頂部索引，點一下就能完整檢視原錯軌跡，點空白處即收回。' },
+        sRed: { id: 'sRed', type: 'debug', upstreamIds: ['sErr'], title: '觀察者紅卡', upper: ['改走 Nxd4 先拔馬', '拆掉 c2 將殺配合'], lower: ['失誤：見兵判安全', '防呆：遇 Nd4 先查吃馬'], note: '觀察者紅卡階梯疊掛在原錯卡下方，露出原卡頂部綠帶與標題，兼顧留痕與省空間。' }
+      };
+
+      function renderStackDemo() {
+        const svg = document.getElementById('stack-demo-svg');
+        const cap = document.getElementById('stack-demo-caption');
+        const isExp = stackDemoState.expanded;
+        const cw = 156, ch = 222, opS = 54;
+        const stepGap = isExp ? (ch + 12) : 78;
+
+        const leftIds = ['sA', 'sB', 'sC', 'sImp'];
+        const leftTop = 34;
+        const leftBottom = leftTop + (leftIds.length - 1) * stepGap + ch;
+        const midY = Math.round((leftTop + leftBottom) / 2);
+
+        const dbgIds = ['sErr', 'sRed'];
+        const dbgTop = Math.max(34, midY - Math.round(((dbgIds.length - 1) * stepGap + ch) / 2));
+        const dbgBottom = dbgTop + (dbgIds.length - 1) * stepGap + ch;
+
+        const viewH = Math.max(leftBottom + 36, dbgBottom + 36, 460);
+        svg.setAttribute('viewBox', `0 0 980 ${viewH}`);
+
+        const nodes = [];
+        leftIds.forEach((id, idx) => {
+          nodes.push({ ...STACK_DEMO_CARDS[id], x: 34, y: leftTop + idx * stepGap, w: cw, h: ch, z: 10 + idx, inStack: true });
+        });
+        nodes.push({ ...STACK_DEMO_CARDS.sOp, x: 224, y: Math.round(midY - opS / 2), w: opS, h: opS, z: 20 });
+        nodes.push({ ...STACK_DEMO_CARDS.sOut, x: 312, y: Math.round(midY - ch / 2), w: cw, h: ch, z: 21 });
+
+        dbgIds.forEach((id, idx) => {
+          nodes.push({ ...STACK_DEMO_CARDS[id], x: 648, y: dbgTop + idx * stepGap, w: cw, h: ch, z: 30 + idx, inStack: true });
+        });
+
+        const sel = nodes.find(n => n.id === stackDemoState.selectedId) || null;
+        const hlSet = new Set(sel && sel.upstreamIds ? sel.upstreamIds : []);
+
+        let html = `
+          <defs>
+            <marker id="sd-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#94A3B8"/>
+            </marker>
+            <filter id="ov-stack-shadow" x="-12%" y="-12%" width="124%" height="128%">
+              <feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+            </filter>
+            <filter id="ov-peek-shadow" x="-18%" y="-18%" width="136%" height="136%">
+              <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.72"/>
+            </filter>
+          </defs>
+          <!-- 左側整合疊框 -->
+          <rect x="20" y="${leftTop - 22}" width="${cw + 28}" height="${(leftBottom - leftTop) + 34}" rx="14" fill="rgba(46,116,181,0.10)" stroke="rgba(46,116,181,0.45)" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <text x="${34 + cw / 2}" y="${leftTop - 7}" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="800">範例一：4 張整合輸入疊（含隱性卡）</text>
+          <!-- 分隔線 -->
+          <line x1="556" y1="24" x2="556" y2="${viewH - 24}" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <!-- 右側除錯疊框 -->
+          <rect x="634" y="${dbgTop - 22}" width="${cw + 28}" height="${(dbgBottom - dbgTop) + 34}" rx="14" fill="rgba(223,79,72,0.10)" stroke="rgba(223,79,72,0.45)" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <text x="${648 + cw / 2}" y="${dbgTop - 7}" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="800">範例二：紅卡除錯接龍疊</text>
+        `;
+
+        if (stackDemoState.showArrows) {
+          if (isExp) {
+            leftIds.forEach((id, idx) => {
+              const cy = leftTop + idx * stepGap + ch / 2;
+              const ty = midY - 15 + idx * 10;
+              html += `<path d="M ${34 + cw + 2} ${cy} C 206 ${cy}, 206 ${ty}, 220 ${ty}" fill="none" stroke="${id === 'sImp' ? '#64748B' : '#94A3B8'}" stroke-width="2.2"${id === 'sImp' ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#sd-arr)"/>`;
+            });
+          } else {
+            html += `<line x1="${34 + cw + 4}" y1="${midY}" x2="220" y2="${midY}" stroke="#94A3B8" stroke-width="2.6" marker-end="url(#sd-arr)"/>`;
+          }
+          html += `<line x1="${224 + opS + 2}" y1="${midY}" x2="308" y2="${midY}" stroke="#94A3B8" stroke-width="2.6" marker-end="url(#sd-arr)"/>`;
+        }
+
+        svg.innerHTML = html;
+
+        const ordered = [...nodes].sort((a, b) => {
+          const aSel = a.id === stackDemoState.selectedId ? 1 : 0;
+          const bSel = b.id === stackDemoState.selectedId ? 1 : 0;
+          if (aSel !== bSel) return aSel - bSel;
+          return a.z - b.z;
+        });
+
+        ordered.forEach(node => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.style.cursor = 'pointer';
+          g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+          const isSel = node.id === stackDemoState.selectedId;
+          const isHl = hlSet.has(node.id);
+          if (node.type === 'integrate' || node.type === 'branch') {
+            g.innerHTML = renderOpSvg(node.type, { size: opS, highlighted: isSel || isHl });
+          } else {
+            g.innerHTML = renderCardSvg(node, { w: cw, h: ch, selected: isSel, highlighted: isHl, inStack: node.inStack });
+          }
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            stackDemoState.selectedId = (stackDemoState.selectedId === node.id) ? null : node.id;
+            renderStackDemo();
+          });
+          svg.appendChild(g);
+        });
+
+        const stBtn = document.getElementById('btn-demo-stack-toggle');
+        stBtn.classList.toggle('is-toggled', isExp);
+        stBtn.textContent = isExp ? '疊牌狀態：已攤平展開（點我收合接龍）' : '疊牌狀態：接龍收合中（點我攤平展開）';
+
+        const arBtn = document.getElementById('btn-demo-arrow-toggle');
+        arBtn.classList.toggle('is-toggled', stackDemoState.showArrows);
+        arBtn.textContent = stackDemoState.showArrows ? '輔助箭頭：顯示中' : '輔助箭頭：已隱藏（真實實體手感）';
+
+        if (sel) {
+          cap.innerHTML = `<strong>${sel.title}：</strong>${sel.note}（點擊空白處或再點一次可收回原疊）`;
+        } else {
+          cap.innerHTML = '<strong>試試手感：</strong>現在刻意關閉了輔助箭頭！試著點擊左側被蓋住的 <strong>A、B、C</strong> 或右側上方露出的 <strong>原錯卡</strong> 把它抽出來看，再點擊中間的 <strong>匯流結論綠卡</strong>，觀察無字母的隱性卡也會跟著亮起。';
+        }
+      }
+
+      /* ======================================================================
+         互動沙盒 B：A–F 標記規則三情境
+         ====================================================================== */
+      function renderMarkingDiagram(mode) {
+        const svg = document.getElementById('marking-svg');
+        const cap = document.getElementById('marking-caption');
+        const defs = `
+          <defs>
+            <marker id="m-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#94A3B8"/>
+            </marker>
+          </defs>
+        `;
+
+        if (mode === 'pack') {
+          svg.setAttribute('viewBox', '0 0 920 280');
+          svg.innerHTML = defs + `
+            <g transform="translate(36,24)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '✓ 正確：依屬性打包', lines: ['韭菜：8 元／顆', '蝦仁：12 元／顆', '同一類打包進 A'], badge: '6 格上限訓練歸類', badgeBg: '#DCFCE7', badgeStroke: '#1F9B82', badgeColor: '#065F46' })}</g>
+            <g transform="translate(216,24)">${renderCardSvg({ type: 'cond', letters: ['B'], title: '✓ 正確：另一組屬性', lines: ['韭菜：15 顆', '蝦仁：20 顆', '數量獨立打包進 B'], badge: '整潔好對照', badgeBg: '#DCFCE7', badgeStroke: '#1F9B82', badgeColor: '#065F46' })}</g>
+            <line x1="418" y1="26" x2="418" y2="254" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <g transform="translate(464,24)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '✕ 錯誤：過度拆碎', lines: ['只寫「8 元」', '每一個數字拆一卡', '馬上爆掉 6 格！'], badge: '切忌零碎拆卡', badgeBg: '#FEE2E2', badgeStroke: '#DF4F48', badgeColor: '#991B1B' })}</g>
+            <g transform="translate(644,24)">${renderCardSvg({ type: 'cond', letters: ['B'], title: '✕ 錯誤：偷算過程', lines: ['韭菜 8×15 = 120', '把運算結果寫進藍卡', '混淆事實與推理！'], badge: '藍卡只記靜態事實', badgeBg: '#FEE2E2', badgeStroke: '#DF4F48', badgeColor: '#991B1B' })}</g>
+          `;
+          cap.innerHTML = '<strong>顯性分組打包原則：</strong>A–F 六格上限是刻意設計的歸類訓練，讓學習者按「同一物件、同一工況或同一段史料」打包。若真的超過 6 組，代表題目過於龐雜，應拆分成獨立子題處理。';
+        } else if (mode === 'inherit') {
+          svg.setAttribute('viewBox', '0 0 920 290');
+          svg.innerHTML = defs + `
+            <g transform="translate(28,34)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '條件 A', lines: ['價格條件'] })}</g>
+            <g transform="translate(204,34)">${renderCardSvg({ type: 'cond', letters: ['B'], title: '條件 B', lines: ['數量條件'] })}</g>
+            <g transform="translate(380,118)">${renderOpSvg('integrate', { size: 54 })}</g>
+            <line x1="438" y1="145" x2="474" y2="145" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#m-arr)"/>
+            <g transform="translate(480,34)">${renderCardSvg({ type: 'infer', letters: ['A', 'B'], title: '推理 1（繼承 A, B）', lines: ['各口味金額', '標記 A 與 B'] })}</g>
+            <line x1="642" y1="145" x2="684" y2="145" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#m-arr)"/>
+            <g transform="translate(690,34)">${renderCardSvg({ type: 'infer', letters: ['A', 'B'], title: '推理 2（全鏈繼承）', lines: ['總金額 = 360', '仍必須保留 A 與 B！'], badge: '打亂桌面也能還原', badgeBg: '#FEF3C7', badgeStroke: '#EAB308', badgeColor: '#92400E' })}</g>
+          `;
+          cap.innerHTML = '<strong>全鏈繼承制：</strong>凡引用了左側顯性條件的下游推理卡，每一張都必須完整繼承上游所有顯性字母（例如推理 2 雖只用到推理 1，依然要標記 <strong>A、B</strong>）。如此一來，就算桌面不小心撞歪打亂，也能靠頂部字母 100% 還原因果鏈。';
+        } else if (mode === 'float') {
+          svg.setAttribute('viewBox', '0 0 960 300');
+          svg.innerHTML = defs + `
+            <rect x="20" y="18" width="446" height="264" rx="14" fill="rgba(234,179,8,0.09)" stroke="rgba(234,179,8,0.5)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <text x="243" y="34" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="800">▲ 浮空鏈警訊（A–F 全部留空 ＝ 尚未經題幹背書！）</text>
+            <g transform="translate(36,46)">${renderCardSvg({ type: 'cond', letters: [], title: '隱性前提（留空）', lines: ['「課本寫臺灣社會', '增加率有提升」', '（題幹其實沒寫！）'], badge: '無 A–F 標記', badgeBg: '#FEF3C7', badgeStroke: '#F59E0B', badgeColor: '#92400E' })}</g>
+            <line x1="198" y1="156" x2="246" y2="156" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#m-arr)"/>
+            <g transform="translate(254,46)">${renderCardSvg({ type: 'infer', letters: [], title: '浮空推論（仍留空）', lines: ['所以答案選必然提升', '整串未接軌題幹，', '一旦前提錯就全崩！'], badge: '強烈視覺警訊', badgeBg: '#FEE2E2', badgeStroke: '#DF4F48', badgeColor: '#991B1B' })}</g>
+            <g transform="translate(506,130)">${renderOpSvg('integrate', { size: 54 })}</g>
+            <text x="533" y="116" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="800">盡早匯入顯性條件</text>
+            <line x1="566" y1="156" x2="612" y2="156" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#m-arr)"/>
+            <g transform="translate(618,46)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '正式接軌題幹 [A]', lines: ['對照題幹 A ＋ 公式：', '缺「移出率」數據', '➔ 無法判定必然提升'], badge: '接軌後才標字母', badgeBg: '#DCFCE7', badgeStroke: '#1F9B82', badgeColor: '#065F46' })}</g>
+          `;
+          cap.innerHTML = '<strong>隱性留空與「浮空鏈」警示：</strong>純由腦中調用公式或主觀假設推出的綠卡，頂部 A–F 必須保持留空，直到透過整合卡與題幹顯性條件接軌才開始標記。這在社會科與素養題極度好用——能立刻讓偷渡個人經驗的「浮空推論」在桌面上現形！';
+        }
+      }
+
+      /* ======================================================================
+         互動沙盒 C：Tab 3 N-0 逆推規則四情境
+         ====================================================================== */
+      function renderReverseDiagram(mode) {
+        const svg = document.getElementById('reverse-svg');
+        const cap = document.getElementById('reverse-caption');
+        const defs = `
+          <defs>
+            <marker id="r-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#E9AE58"/>
+            </marker>
+            <marker id="r-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#94A3B8"/>
+            </marker>
+          </defs>
+        `;
+
+        if (mode === 'single') {
+          svg.setAttribute('viewBox', '0 0 940 280');
+          svg.innerHTML = defs + `
+            <g transform="translate(76,30)">${renderCardSvg({ type: 'goal', goalCode: '2', lines: ['還差 2 步：', '先找到三角形的', '底邊長與高'] })}</g>
+            <line x1="364" y1="141" x2="244" y2="141" stroke="#E9AE58" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#r-gold)"/>
+            <text x="304" y="126" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="800">往左倒推缺口 ◀</text>
+            <g transform="translate(372,30)">${renderCardSvg({ type: 'goal', goalCode: '1', lines: ['還差 1 步：', '先求出內接三角形', '的面積'] })}</g>
+            <line x1="660" y1="141" x2="540" y2="141" stroke="#E9AE58" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#r-gold)"/>
+            <text x="600" y="126" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="800">往左倒推缺口 ◀</text>
+            <g transform="translate(668,30)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['唯一最終終點：', '求陰影部分面積', '（永遠放最右側）'] })}</g>
+          `;
+          cap.innerHTML = '<strong>基礎單線逆推（N-2 ◀ N-1 ◀ N-0）：</strong>N 後面的數字代表「距離最終目標還差幾步」，所以越往左數字越大。從終點一步步反問「要算出它，我還缺哪一塊？」，直到跟左側條件接上為止。';
+        } else if (mode === 'tree') {
+          svg.setAttribute('viewBox', '0 0 1040 430');
+          svg.innerHTML = defs + `
+            <!-- N-0 -->
+            <g transform="translate(840,126)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['最終終點', '（單線主幹）'] }, { w: 146, h: 176 })}</g>
+            <!-- 反轉分支 1 -->
+            <line x1="836" y1="214" x2="800" y2="214" stroke="#E9AE58" stroke-width="2.6" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(740,187)">${renderOpSvg('branch', { size: 54, reverse: true })}</g>
+            <text x="767" y="176" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-weight="800">180° 反轉分支</text>
+            <!-- 往 N-1a 與 N-1b -->
+            <path d="M736 202 C712 202, 712 118, 686 118" fill="none" stroke="#E9AE58" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <path d="M736 226 C712 226, 712 316, 686 316" fill="none" stroke="#E9AE58" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(534,30)">${renderCardSvg({ type: 'goal', goalCode: '1a', goalTag: '一階分岔 a', lines: ['拆出支線 a', '不再留純數字 N-1'] }, { w: 146, h: 176 })}</g>
+            <g transform="translate(534,228)">${renderCardSvg({ type: 'goal', goalCode: '1b', goalTag: '一階分岔 b', lines: ['拆出支線 b', '獨立往左推演'] }, { w: 146, h: 176 })}</g>
+            <!-- N-1b -> N-2b -->
+            <line x1="530" y1="316" x2="424" y2="316" stroke="#E9AE58" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(272,228)">${renderCardSvg({ type: 'goal', goalCode: '2b', goalTag: '沿襲血統 b', lines: ['支線 b 單線推進', '編為 N-2b'] }, { w: 146, h: 176 })}</g>
+            <!-- N-1a -> 反轉分支 2 -> N-2aa / N-2ab -->
+            <line x1="530" y1="118" x2="494" y2="118" stroke="#E9AE58" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(434,91)">${renderOpSvg('branch', { size: 54, reverse: true })}</g>
+            <path d="M430 106 C410 106, 410 86, 392 86" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <path d="M430 130 C410 130, 410 176, 392 176" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(240,14)">${renderCardSvg({ type: 'goal', goalCode: '2aa', goalTag: '二階分岔', lines: ['a 再分出 aa'] }, { w: 146, h: 102 })}</g>
+            <g transform="translate(240,126)">${renderCardSvg({ type: 'goal', goalCode: '2ab', goalTag: '二階分岔', lines: ['a 再分出 ab'] }, { w: 146, h: 102 })}</g>
+            <!-- N-2aa -> N-3aa -->
+            <line x1="236" y1="65" x2="188" y2="65" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(36,14)">${renderCardSvg({ type: 'goal', goalCode: '3aa', goalTag: '血統不撞名', lines: ['再往左變 N-3aa'] }, { w: 146, h: 102 })}</g>
+          `;
+          cap.innerHTML = '<strong>樹狀路徑前綴編碼：</strong>進入分岔層級起，全面改用<strong>小寫字母前綴</strong>（避免與左側條件大寫 A–F 混淆），該層不再保留純數字；若 <code>N-1a</code> 再往左二次分岔，就在原本前綴後多補一個字母變成 <code>N-2aa / N-2ab</code>，全盤零撞名。';
+        } else if (mode === 'orand') {
+          svg.setAttribute('viewBox', '0 0 1020 390');
+          svg.innerHTML = defs + `
+            <!-- 左側：OR 止步 -->
+            <rect x="16" y="16" width="474" height="358" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)" stroke-width="1.3"/>
+            <text x="253" y="40" text-anchor="middle" fill="#FCD34D" font-size="12" font-weight="800">情境 A：二選一替代方案（OR）➔ 走不通直接止步</text>
+            <g transform="translate(332,126)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['求長度 L'] }, { w: 138, h: 158 })}</g>
+            <g transform="translate(256,178)">${renderOpSvg('branch', { size: 48, reverse: true })}</g>
+            <path d="M252 192 C234 192, 234 128, 212 128" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <path d="M252 212 C234 212, 234 282, 212 282" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#r-gray)"/>
+            <g transform="translate(64,58)">${renderCardSvg({ type: 'goal', goalCode: '1a', goalTag: '可行！繼續往左', lines: ['方法 a：畢氏定理', '條件齊全 ➔ 繼續'], badge: '繼續向左接軌', badgeBg: '#DCFCE7', badgeStroke: '#1F9B82', badgeColor: '#065F46' }, { w: 144, h: 142 })}</g>
+            <g transform="translate(64,214)">${renderCardSvg({ type: 'goal', goalCode: '1b', goalTag: '缺條件直接止步', lines: ['方法 b：相似形', '缺角度 ➔ 直接放棄'] }, { w: 144, h: 142, dimmed: true })}</g>
+
+            <!-- 右側：AND 共用缺口回歸 -->
+            <rect x="514" y="16" width="490" height="358" rx="14" fill="rgba(233,174,88,0.08)" stroke="rgba(233,174,88,0.42)" stroke-width="1.3"/>
+            <text x="759" y="40" text-anchor="middle" fill="#6EE7B7" font-size="12" font-weight="800">情境 B：共用前置缺口（AND）➔ 反轉整合卡合流</text>
+            <g transform="translate(866,126)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['求總功 W'] }, { w: 122, h: 158 })}</g>
+            <g transform="translate(716,58)">${renderCardSvg({ type: 'goal', goalCode: '1a', goalTag: '需要 X', lines: ['支線 a 需先求 X'] }, { w: 128, h: 138 })}</g>
+            <g transform="translate(716,214)">${renderCardSvg({ type: 'goal', goalCode: '1b', goalTag: '也需要 X', lines: ['支線 b 也要用 X'] }, { w: 128, h: 138 })}</g>
+            <path d="M712 128 C692 128, 692 192, 676 192" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <path d="M712 282 C692 282, 692 212, 676 212" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(622,178)">${renderOpSvg('integrate', { size: 48, reverse: true })}</g>
+            <line x1="618" y1="202" x2="594" y2="202" stroke="#E9AE58" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(526,126)">${renderCardSvg({ type: 'goal', goalCode: '2', goalTag: '共用缺口', lines: ['先求出共同缺口 X'] }, { w: 124, h: 158 })}</g>
+          `;
+          cap.innerHTML = '<strong>前提分流鐵律：</strong>替代方案（OR）發現其中一條路條件不夠，直接止步放棄即可，<strong>不需要</strong>再放反轉整合卡合回主線；唯有兩條路共同依賴同一個前置缺口（AND），才用 180° 反轉整合卡合流。';
+        } else if (mode === 'merge') {
+          svg.setAttribute('viewBox', '0 0 1060 410');
+          svg.innerHTML = defs + `
+            <!-- N-0 -->
+            <g transform="translate(904,126)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['唯一終點'] }, { w: 132, h: 158 })}</g>
+            <g transform="translate(836,180)">${renderOpSvg('branch', { size: 50, reverse: true })}</g>
+            <path d="M832 194 C812 194, 812 108, 792 108" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <path d="M832 216 C812 216, 812 302, 792 302" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <!-- 上支線（短腿 N-1a） -->
+            <g transform="translate(648,30)">${renderCardSvg({ type: 'goal', goalCode: '1a', goalTag: '短腿（1 步）', lines: ['步數 = 1'] }, { w: 138, h: 154 })}</g>
+            <!-- 下支線（長腿 N-1b -> N-2b） -->
+            <g transform="translate(648,226)">${renderCardSvg({ type: 'goal', goalCode: '1b', goalTag: '長腿', lines: ['步數 = 1'] }, { w: 138, h: 154 })}</g>
+            <line x1="644" y1="302" x2="606" y2="302" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(462,226)">${renderCardSvg({ type: 'goal', goalCode: '2b', goalTag: '長腿（2 步）', lines: ['步數 = 2'] }, { w: 138, h: 154 })}</g>
+            <!-- 合流進反轉整合卡 -->
+            <path d="M644 108 C430 108, 430 194, 412 194" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <path d="M458 302 C432 302, 432 216, 412 216" fill="none" stroke="#E9AE58" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <g transform="translate(356,180)">${renderOpSvg('integrate', { size: 50, reverse: true })}</g>
+            <line x1="352" y1="205" x2="320" y2="205" stroke="#E9AE58" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#r-gold)"/>
+            <!-- 合流結果 N-3 -->
+            <g transform="translate(174,116)">${renderCardSvg({ type: 'goal', goalCode: '3', goalTag: 'max(1,2)+1 洗白', lines: ['全盤合流變 N-3', '拔除字母恢復純數字', '（若局部合流則寫', 'N-3(a,b)）'], badge: '抓到樞紐 X ➔ 切回左側！', badgeBg: '#DCFCE7', badgeStroke: '#1F9B82', badgeColor: '#065F46' }, { w: 142, h: 180 })}</g>
+            <!-- 止損提示框 -->
+            <rect x="20" y="138" width="132" height="136" rx="12" fill="rgba(46,116,181,0.16)" stroke="#2E74B5" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="86" y="168" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="800">切回左側正向求 X</text>
+            <text x="86" y="192" text-anchor="middle" fill="#E4E4E7" font-size="10" font-weight="700">藍卡＋綠卡算出 X</text>
+            <text x="86" y="212" text-anchor="middle" fill="#E4E4E7" font-size="10" font-weight="700">➔ 再用正向分支卡</text>
+            <text x="86" y="232" text-anchor="middle" fill="#E4E4E7" font-size="10" font-weight="700">餵回右側各支線！</text>
+          `;
+          cap.innerHTML = '<strong>合流三鐵律：</strong>① <strong>數字取最大＋1</strong>（N-1a 與 N-2b 匯合變 N-3）；② <strong>全盤回歸洗白、局部合流加括號</strong>（全收回恢復純數字 N-3，只有 a、b 先合而 c 還在外面就寫 N-3(a,b)）；③ <strong>防呆止損線</strong>：一抓到共用缺口 X 就切回左側正向算出來，絕不在右側織蜘蛛網！';
+        }
+      }
+
+      /* ======================================================================
+         Tab 3：動態縮放演示（一元一次方程式）
+         ====================================================================== */
+      function renderScaleDiagram(mode) {
+        const svg = document.getElementById('scale-svg');
+        const cap = document.getElementById('scale-caption');
+        const defs = `
+          <defs>
+            <marker id="sc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#94A3B8"/>
+            </marker>
+            <filter id="ov-stack-shadow" x="-12%" y="-12%" width="124%" height="128%">
+              <feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#000000" flood-opacity="0.4"/>
+            </filter>
+          </defs>
+        `;
+
+        if (mode === 'macro') {
+          svg.setAttribute('viewBox', '0 0 960 280');
+          svg.innerHTML = defs + `
+            <g transform="translate(36,28)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '原方程式', lines: ['(2x−1)/3 − (x−4)/2', '= 1'] })}</g>
+            <line x1="198" y1="139" x2="254" y2="139" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#sc-arr)"/>
+            <g transform="translate(262,28)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '同乘 6 去分母', lines: ['2(2x−1) − 3(x−4) = 6'] })}</g>
+            <line x1="424" y1="139" x2="480" y2="139" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#sc-arr)"/>
+            <g transform="translate(488,28)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '展開移項求解', lines: ['4x−2 − 3x+12 = 6', 'x + 10 = 6', 'x = −4'] })}</g>
+            <line x1="650" y1="139" x2="706" y2="139" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#sc-arr)"/>
+            <g transform="translate(714,28)">${renderCardSvg({ type: 'goal', goalCode: '0', lines: ['最終目標：', '求出 x 的值'] })}</g>
+          `;
+          cap.innerHTML = '<strong>熟練者步調（宏觀壓縮）：</strong>已熟練的步驟直接合併在少數卡片裡，整題只需 <strong>4 張主卡</strong> 就能俐落過關，絕不為了形式而過度拆細。';
+        } else {
+          svg.setAttribute('viewBox', '0 0 1020 380');
+          svg.innerHTML = defs + `
+            <g transform="translate(20,76)">${renderCardSvg({ type: 'cond', letters: ['A'], title: '原方程式', lines: ['(2x−1)/3 − (x−4)/2', '= 1'] }, { w: 146, h: 206 })}</g>
+            <line x1="170" y1="179" x2="200" y2="179" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#sc-arr)"/>
+            <g transform="translate(204,76)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '微步 1：補保護括號', lines: ['分子先套括號', '避免後續漏負號'] }, { w: 146, h: 206 })}</g>
+            <line x1="354" y1="179" x2="384" y2="179" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#sc-arr)"/>
+            <g transform="translate(388,76)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '微步 2：逐項同乘 6', lines: ['2(2x−1) − 3(x−4)', '= 6（常數別忘乘！）'] }, { w: 146, h: 206 })}</g>
+            <line x1="538" y1="179" x2="568" y2="179" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#sc-arr)"/>
+            <rect x="564" y="18" width="166" height="340" rx="14" fill="rgba(223,79,72,0.1)" stroke="rgba(223,79,72,0.45)" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="647" y="34" text-anchor="middle" fill="#FCA5A5" font-size="10.2" font-weight="800">微步 3：變號斷點抓包！</text>
+            <g transform="translate(574,42)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '分配律變號專卡', lines: ['誤寫：−3x − 12'] }, { w: 146, h: 206, inStack: true })}</g>
+            <g transform="translate(574,122)">${renderCardSvg({ type: 'debug', upper: ['−3×(−4) = +12', '4x−2−3x+12 = 6'], lower: ['失誤：第二項漏負號', '防呆：圈 −3 畫箭頭'] }, { w: 146, h: 222, inStack: true })}</g>
+            <line x1="734" y1="179" x2="770" y2="179" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#sc-arr)"/>
+            <g transform="translate(776,76)">${renderCardSvg({ type: 'infer', letters: ['A'], title: '恢復正常步調', lines: ['修補後順利移項', 'x = −4 接軌 N-0'] }, { w: 146, h: 206 })}</g>
+          `;
+          cap.innerHTML = '<strong>卡關局部拆細（微觀放大）：</strong>一旦發現某步老是出錯或跳步太快，立刻在該處加開 1～3 張微步驟專卡慢動作顯影，用紅卡精準修補斷點後，後面就恢復正常步調！';
+        }
+      }
+
+      /* ======================================================================
+         Tab 4：問題矩陣分流詳解
+         ====================================================================== */
+      const MATRIX_DATA = {
+        check: '<strong>✓ 答題迅速且正確（快速抽驗）：</strong><br>展演者：學生 ｜ 觀察者：老師。<br>不需要整張考卷展開排牌！只需隨機抽 1～2 題請學生口頭或簡短排牌說明步驟，確認是真的懂、不是剛好背過答案或蒙對。',
+        cross: '<strong>✕ 以為會卻錯（核心主力復盤區）：</strong><br>展演者：<strong>學生親手寫牌與口述</strong> ｜ 觀察者：老師抓斷點、握有紅卡專用權。<br>先將同類錯因歸納，每類只挑 <strong>1～2 題代表母題</strong>開牌即可（若連 2～3 題暴露同一老毛病，就抽離做針對性刻意練習）。<br><span style="color:#B91C1C;font-weight:800">【即時降階轉軌機制】</span>若開始擺牌後發現幾乎每一張綠卡都要貼紅卡，代表先備觀念還沒成形，應立刻改歸類為「？」，停止硬撐試錯，改由老師接手示範完整骨架！',
+        tri: '<strong>△ 有依據但不確定（核心主力復盤區）：</strong><br>展演者：<strong>學生親手寫牌與口述</strong> ｜ 觀察者：老師抓斷點。<br>這類題目最容易藏著「半懂不懂」或「隱性跳步」。同類題型歸納後挑 1～2 題代表母題讓學生親手排牌，把猶豫卡住的那個轉折點攤開檢查並補齊。',
+        quest: '<strong>？ 完全不懂或純隨機亂猜，無論對錯（標準骨架示範區）：</strong><br>展演者：<strong>老師先示範完整思考骨架</strong> ｜ 觀察者：學生。<br>學生還沒有足夠的基礎能自己生出步驟，由老師先帶排一次建立輪廓，等學生看懂骨架後再把展演權交給學生。<br><em>（註：若是學生單人課後獨自復盤，請刻意分段切換角色——先純以「展演者」完整排完，再抽離成「自我觀察者」回頭審計貼紅卡，嚴禁邊排邊塗改。）</em>'
+      };
+
+      /* ======================================================================
+         狀態管理與初始化
+         ====================================================================== */
+      const state = {
+        activeTab: 'panel-1',
+        selectedDeckKey: 'goal',
+        pairingMode: 'linear',
+        markingMode: 'pack',
+        reverseMode: 'single',
+        scaleMode: 'macro',
+        matrixKey: 'cross'
+      };
+
+      window.appState = state;
+      const renderHooks = [];
+      window.renderHooks = renderHooks;
+
+      function renderDeckExplorer() {
+        const grid = document.getElementById('deck-selector-grid');
+        grid.innerHTML = DECK_ITEMS.map(item => `
+          <button type="button" class="deck-chip${state.selectedDeckKey === item.key ? ' is-active' : ''}" data-deck="${item.key}">
+            <span class="deck-chip-name">${item.name}</span>
+            <span class="deck-chip-sub">${item.sub}</span>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('.deck-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedDeckKey = btn.getAttribute('data-deck');
+            renderDeckExplorer();
+          });
+        });
+
+        const cur = DECK_ITEMS.find(d => d.key === state.selectedDeckKey) || DECK_ITEMS[0];
+        document.getElementById('deck-preview-stage').innerHTML = cur.preview();
+        document.getElementById('deck-detail-title').textContent = cur.title;
+        document.getElementById('deck-detail-grid').innerHTML = `
+          <div class="detail-mini-box">
+            <div class="detail-mini-label">這張卡負責什麼？</div>
+            <div class="detail-mini-text">${cur.what}</div>
+          </div>
+          <div class="detail-mini-box">
+            <div class="detail-mini-label">什麼時候拿出來？</div>
+            <div class="detail-mini-text">${cur.when}</div>
+          </div>
+          <div class="detail-mini-box">
+            <div class="detail-mini-label">牌面怎麼寫（範例）</div>
+            <div class="detail-mini-text">${cur.example}</div>
+          </div>
+          <div class="detail-mini-box is-warn">
+            <div class="detail-mini-label">最容易用錯的一件事</div>
+            <div class="detail-mini-text">${cur.pitfall}</div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        renderDeckExplorer();
+        renderPairingDiagram(state.pairingMode);
+        renderStackDemo();
+        renderMarkingDiagram(state.markingMode);
+        renderReverseDiagram(state.reverseMode);
+        renderScaleDiagram(state.scaleMode);
+        document.getElementById('matrix-detail').innerHTML = MATRIX_DATA[state.matrixKey];
+
+        renderHooks.forEach(fn => {
+          try { fn(state); } catch (e) { console.error(e); }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // 分頁切換
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            state.activeTab = target;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('is-active', p.id === target));
+          });
+        });
+
+        // 搭配方法切換
+        document.querySelectorAll('#pairing-switcher .switch-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pairingMode = btn.getAttribute('data-pair');
+            document.querySelectorAll('#pairing-switcher .switch-pill-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+            renderPairingDiagram(state.pairingMode);
+          });
+        });
+
+        // 接龍疊牌沙盒控制
+        document.getElementById('stack-demo-svg').addEventListener('click', () => {
+          if (stackDemoState.selectedId !== null) {
+            stackDemoState.selectedId = null;
+            renderStackDemo();
+          }
+        });
+        document.getElementById('btn-demo-stack-toggle').addEventListener('click', () => {
+          stackDemoState.expanded = !stackDemoState.expanded;
+          renderStackDemo();
+        });
+        document.getElementById('btn-demo-arrow-toggle').addEventListener('click', () => {
+          stackDemoState.showArrows = !stackDemoState.showArrows;
+          renderStackDemo();
+        });
+
+        // A-F 標記規則切換
+        document.querySelectorAll('#marking-switcher .switch-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.markingMode = btn.getAttribute('data-mark');
+            document.querySelectorAll('#marking-switcher .switch-pill-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+            renderMarkingDiagram(state.markingMode);
+          });
+        });
+
+        // N-0 逆推規則切換
+        document.querySelectorAll('#reverse-switcher .switch-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.reverseMode = btn.getAttribute('data-rev');
+            document.querySelectorAll('#reverse-switcher .switch-pill-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+            renderReverseDiagram(state.reverseMode);
+          });
+        });
+
+        // 動態縮放切換
+        document.querySelectorAll('#scale-switcher .switch-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.scaleMode = btn.getAttribute('data-scale');
+            document.querySelectorAll('#scale-switcher .switch-pill-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+            renderScaleDiagram(state.scaleMode);
+          });
+        });
+
+        // 問題矩陣分流切換
+        document.querySelectorAll('#matrix-selector .matrix-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.matrixKey = btn.getAttribute('data-mat');
+            document.querySelectorAll('#matrix-selector .matrix-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+            document.getElementById('matrix-detail').innerHTML = MATRIX_DATA[state.matrixKey];
+          });
+        });
+
+        renderAll();
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
