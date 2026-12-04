@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜西洋棋圖解復盤：長易位遇 Nd4 的誤判除錯</title>
+  <meta name="lesson-title" content="西洋棋圖解復盤：長易位遇 Nd4 的誤判除錯">
+  <meta name="lesson-category" content="跨科實戰">
+  <meta name="lesson-summary" content="以真實對局為例，套用策略卡 5.0 接龍式階梯疊牌與局部棋盤圖解，拆解長易位遇 Nd4 的思考跳步。">
+  <meta name="lesson-tags" content="策略卡5.0,西洋棋圖解,階梯疊牌">
+  <meta name="lesson-type" content="互動沙盒">
+  <link rel="stylesheet" href="./assets/strategy-card/sc-core.css">
+  <style>
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜《策略卡系統 5.0》跨科實戰展演</span>
+      </div>
+      <h1 id="page-title">西洋棋圖解復盤：微優局面，為何一步貪吃就被將殺？</h1>
+      <p class="hero-lead" id="page-subtitle">
+        將局部棋盤直接畫進卡牌，並以<span class="mark-yellow">撲克牌接龍式階梯疊牌</span>呈現事後錯題復盤（不適用於限時對局的即時計算），就算關閉所有輔助箭頭，也能一眼看清哪些條件匯流在一起。
+      </p>
+    </header>
+
+    <nav class="tab-nav" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="panel-1">1. 桌面推演沙盒（逐步擺牌）</button>
+      <button type="button" class="tab-btn" data-tab="panel-2">2. 復盤重點與擺牌紀律</button>
+      <!-- === [NAV_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <section class="tab-panel is-active" id="panel-1">
+        <!-- 第一幕：戰場定格 -->
+        <div class="card">
+          <div class="scenario-grid">
+            <div class="mini-board-wrap">
+              <div id="hero-mini-board"></div>
+              <div class="mini-board-caption">影片 00:38 定格（微優）：黑馬跳 d4 同時盯緊 e2 白后與 c2</div>
+              <div class="board-legend">
+                <span style="color:#34D399">● 綠線：正確 Nxd4</span>
+                <span style="color:#FBBF24">● 黃虛線：實戰 Nxa7+</span>
+                <span style="color:#F87171">● 紅線：黑后切入 Qxc2#</span>
+              </div>
+            </div>
+            <div>
+              <div class="case-subject-tag">西洋棋實戰復盤｜真實對局 00:38 – 00:52 還原</div>
+              <div class="timeline-row">
+                <span class="time-pill">00:38 黑馬跳進 d4（白微優）</span>
+                <span class="time-pill is-good">正解：00:42 白馬吃馬 Nxd4</span>
+                <span class="time-pill is-alert">實戰：00:46 白馬貪吃 Nxa7+</span>
+                <span class="time-pill is-alert">00:50 白后退 e3、黑后 Qxa4</span>
+                <span class="time-pill is-alert">00:52 遭 Qxc2# 將殺</span>
+              </div>
+              <p class="case-problem-text">
+                這盤棋白方長易位後原本微占上風。00:38 黑馬跳進 d4 同時威脅白后（e2）並瞄準王前要害（c2），此時白方 b5 騎士不只擋著黑后 d7–a4 的斜線，更能直接走 <strong>Nxd4</strong> 拔掉黑馬；實戰白方卻貪吃邊線小兵（<strong>Nxa7+</strong>，帶將軍逼黑王走 Kb8），結果離開 b5 打開斜線，接著白后躲馬退守 e3 放棄保護 c2，黑后順勢切入 a4 並在 00:52 以 <strong>Qxc2#</strong> 直接將殺。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 第二、三幕：共用工作台容器 -->
+        <div class="dark-stage-card" id="tabletop-stage">
+          <div class="board-toolbar">
+            <div>
+              <strong style="font-size:1.05rem">桌面推演工作台</strong>
+              <span class="control-link-hint" style="margin-left:8px">↑ 點擊疊中被蓋住的牌可「抽出置頂」，點空白處收回！</span>
+            </div>
+            <div class="mode-switch" id="mode-switch-group" role="group" aria-label="步驟模式切換"></div>
+          </div>
+
+          <div class="board-toolbar" style="margin-bottom:12px">
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-prev-step">← 上一步</button>
+              <span id="step-counter" style="font-size:0.88rem;font-weight:800;color:#FCD34D;padding:0 6px">步驟 1 / 6</span>
+              <button type="button" class="btn-accent" id="btn-next-step">下一步 →</button>
+              <button type="button" class="btn-dark" id="btn-show-all">全部展開</button>
+            </div>
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-toggle-stacks">全部疊牌：接龍收合中</button>
+              <button type="button" class="btn-dark is-toggled" id="btn-toggle-visual">牌面：圖解棋盤</button>
+              <button type="button" class="btn-dark" id="btn-toggle-arrows">輔助箭頭：已隱藏（實體手感）</button>
+              <button type="button" class="btn-dark" id="btn-toggle-expand">⛶ 展開大視窗</button>
+            </div>
+          </div>
+
+          <div class="svg-scroll-shell">
+            <svg id="tabletop-svg" role="img" aria-label="策略卡系統 5.0 桌面擺牌畫布"></svg>
+          </div>
+
+          <div class="scroll-tip">
+            <span>預設關閉輔助箭頭以貼近真實實體桌面！點擊「盤面威脅總結」或「路線 B」，可看見左側整疊（含隱性卡）一起亮起。</span>
+            <span>疊牌頂部按鈕可單獨展開／收合該疊</span>
+          </div>
+
+          <div class="inspector-box" id="card-inspector"></div>
+        </div>
+
+        <!-- 第四幕：互動防呆小測驗（由引擎自動渲染） -->
+        <div class="card" id="sc-quiz-card"></div>
+        <!-- === [PANEL_1_APPEND_HERE] === -->
+      </section>
+
+      <section class="tab-panel" id="panel-2">
+        <div class="card" id="principles-container"></div>
+        <!-- === [PANEL_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_APPEND_HERE] === -->
+    </main>
+
+    <!-- 全站共用「工具 ⇄ 理念」導流區（由 sc-engine.js 統一維護） -->
+    <section class="related-bridge-card" id="sc-related-bridge"></section>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script src="./assets/strategy-card/sc-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const CASE_CONFIG = {
+        defaultMode: 'micro',
+        visualButtonLabels: { visual: '牌面：圖解棋盤', text: '牌面：純文字' },
+        scenario: { boardKey: 'hero', boardCell: 40, boardWidth: 216, boardHeight: 296 },
+
+        boards: {
+          hero: {
+            ranks: [7, 6, 5, 4, 3, 2, 1],
+            highlights: { d4: '#FDE68A', c2: '#FCA5A5' },
+            pieces: [
+              { sq: 'a7', side: 'b', label: '兵', ring: '#F59E0B' },
+              { sq: 'd7', side: 'b', label: '后', ring: '#DF4F48' },
+              { sq: 'b5', side: 'w', label: '馬', ring: '#1F9B82' },
+              { sq: 'a4', side: 'w', label: '兵' },
+              { sq: 'd4', side: 'b', label: '馬', ring: '#FCD34D' },
+              { sq: 'b2', side: 'w', label: '兵' },
+              { sq: 'c2', side: 'w', label: '兵', ring: '#DF4F48' },
+              { sq: 'e2', side: 'w', label: '后' },
+              { sq: 'c1', side: 'w', label: '王' },
+              { sq: 'd1', side: 'w', label: '車' }
+            ],
+            arrows: [
+              { from: 'b5', to: 'd4', color: 'green', width: 3 },
+              { from: 'b5', to: 'a7', color: 'amber', dashed: true, width: 2.5 },
+              { from: 'd7', to: 'a4', color: 'red', dashed: true, width: 2.4 },
+              { from: 'a4', to: 'c2', color: 'red', width: 2.8 },
+              { from: 'd4', to: 'c2', color: 'red', dashed: true, width: 2 },
+              { from: 'd4', to: 'e2', color: 'red', dashed: true, width: 2 }
+            ]
+          },
+          cA: {
+            ranks: [4, 3, 2, 1],
+            highlights: { c1: '#BFDBFE', c2: '#DCFCE7' },
+            pieces: [
+              { sq: 'b2', side: 'w', label: '兵' },
+              { sq: 'c2', side: 'w', label: '兵', ring: '#1F9B82' },
+              { sq: 'c1', side: 'w', label: '王', ring: '#2E74B5' },
+              { sq: 'd1', side: 'w', label: '車' }
+            ]
+          },
+          iErr: {
+            ranks: [4, 3, 2, 1],
+            highlights: { c2: '#DCFCE7' },
+            pieces: [
+              { sq: 'b2', side: 'w', label: '兵' },
+              { sq: 'c2', side: 'w', label: '兵', ring: '#1F9B82' },
+              { sq: 'c1', side: 'w', label: '王' },
+              { sq: 'd1', side: 'w', label: '車' }
+            ],
+            badges: [{ sq: 'c2', fill: '#1F9B82', text: '?' }]
+          },
+          dFix: {
+            ranks: [5, 4, 3, 2, 1],
+            highlights: { d4: '#DCFCE7', c2: '#FCA5A5' },
+            pieces: [
+              { sq: 'b5', side: 'w', label: '馬', ring: '#1F9B82' },
+              { sq: 'd4', side: 'b', label: '馬', ring: '#DF4F48' },
+              { sq: 'c2', side: 'w', label: '兵' },
+              { sq: 'e2', side: 'w', label: '后' },
+              { sq: 'c1', side: 'w', label: '王' }
+            ],
+            arrows: [{ from: 'b5', to: 'd4', color: 'green', width: 2.8 }]
+          },
+          cB: {
+            ranks: [7, 6, 5, 4, 3, 2, 1],
+            highlights: { d4: '#FDE68A', c2: '#FCA5A5', e2: '#FCA5A5' },
+            pieces: [
+              { sq: 'd7', side: 'b', label: '后', ring: '#DF4F48' },
+              { sq: 'd4', side: 'b', label: '馬', ring: '#DF4F48' },
+              { sq: 'c2', side: 'w', label: '兵' },
+              { sq: 'e2', side: 'w', label: '后' },
+              { sq: 'c1', side: 'w', label: '王' }
+            ],
+            arrows: [
+              { from: 'd4', to: 'c2', color: 'red', dashed: true, width: 2.2 },
+              { from: 'd4', to: 'e2', color: 'red', dashed: true, width: 2.2 },
+              { from: 'd7', to: 'a4', color: 'red', dashed: true, width: 2.2 }
+            ]
+          },
+          cC: {
+            ranks: [7, 6, 5, 4],
+            highlights: { b5: '#BFDBFE', d4: '#DCFCE7', a7: '#FEF08A' },
+            pieces: [
+              { sq: 'a7', side: 'b', label: '兵', ring: '#F59E0B' },
+              { sq: 'd7', side: 'b', label: '后' },
+              { sq: 'b5', side: 'w', label: '馬', ring: '#2E74B5' },
+              { sq: 'd4', side: 'b', label: '馬', ring: '#1F9B82' }
+            ],
+            arrows: [
+              { from: 'b5', to: 'd4', color: 'green', width: 2.6 },
+              { from: 'b5', to: 'a7', color: 'amber', dashed: true, width: 2.4 }
+            ]
+          },
+          cImp: {
+            ranks: [4, 3, 2, 1],
+            highlights: { c2: '#FCA5A5', c1: '#FEE2E2' },
+            pieces: [
+              { sq: 'd4', side: 'b', label: '馬', ring: '#DF4F48' },
+              { sq: 'c2', side: 'b', label: '后', ring: '#DF4F48' },
+              { sq: 'c1', side: 'w', label: '王', ring: '#DF4F48' },
+              { sq: 'd1', side: 'w', label: '車' }
+            ],
+            arrows: [{ from: 'd4', to: 'c2', color: 'red', width: 2.2 }],
+            badges: [{ sq: 'c1', fill: '#DF4F48', text: '#' }]
+          },
+          iThreat: {
+            ranks: [7, 6, 5, 4, 3, 2, 1],
+            highlights: { b5: '#FEF08A', d4: '#FDE68A', c2: '#FCA5A5' },
+            pieces: [
+              { sq: 'd7', side: 'b', label: '后', ring: '#DF4F48' },
+              { sq: 'b5', side: 'w', label: '馬', ring: '#F59E0B' },
+              { sq: 'd4', side: 'b', label: '馬', ring: '#DF4F48' },
+              { sq: 'c2', side: 'w', label: '兵', ring: '#DF4F48' },
+              { sq: 'c1', side: 'w', label: '王' }
+            ],
+            arrows: [
+              { from: 'd7', to: 'a4', color: 'red', dashed: true, width: 2.2 },
+              { from: 'a4', to: 'c2', color: 'red', width: 2.5 },
+              { from: 'd4', to: 'c2', color: 'red', dashed: true, width: 2.2 }
+            ]
+          },
+          iRouteA: {
+            ranks: [7, 6, 5, 4, 3, 2, 1],
+            highlights: { a7: '#FEF08A', c2: '#FCA5A5', c1: '#FEE2E2' },
+            pieces: [
+              { sq: 'a7', side: 'w', label: '馬', ring: '#F59E0B' },
+              { sq: 'a4', side: 'b', label: '后', ring: '#DF4F48' },
+              { sq: 'd4', side: 'b', label: '馬', ring: '#DF4F48' },
+              { sq: 'e3', side: 'w', label: '后' },
+              { sq: 'c2', side: 'w', label: '兵', ring: '#DF4F48' },
+              { sq: 'c1', side: 'w', label: '王', ring: '#DF4F48' }
+            ],
+            arrows: [
+              { from: 'a4', to: 'c2', color: 'red', width: 2.8 },
+              { from: 'd4', to: 'c2', color: 'red', dashed: true, width: 2.2 }
+            ],
+            badges: [{ sq: 'c1', fill: '#DF4F48', text: '#' }]
+          },
+          iRouteB: {
+            ranks: [5, 4, 3, 2, 1],
+            highlights: { d4: '#DCFCE7', c2: '#DCFCE7' },
+            pieces: [
+              { sq: 'a4', side: 'b', label: '后' },
+              { sq: 'd4', side: 'w', label: '馬', ring: '#1F9B82' },
+              { sq: 'c2', side: 'w', label: '兵', ring: '#1F9B82' },
+              { sq: 'e2', side: 'w', label: '后' },
+              { sq: 'c1', side: 'w', label: '王' },
+              { sq: 'd1', side: 'w', label: '車' }
+            ],
+            badges: [{ sq: 'd4', fill: '#1F9B82', text: '✓' }]
+          }
+        },
+
+        modes: {
+          micro: {
+            label: '把步驟拆細（含紅卡除錯）',
+            maxSteps: 6,
+            stepGuides: {
+              1: '【步驟 1：立起終點 N-0 與條件 A】最右側先放唯一終點 N-0；左側先放實戰當下唯一進入思考的「條件 A（長易位陣型）」。',
+              2: '【步驟 2：還原實戰誤判（僅依賴條件 A）】實戰只看 c2 有兵就判安全，直接在上方旁支記錄「實戰直覺誤判」卡。',
+              3: '【步驟 3：紅卡接龍疊掛除錯＋右側逆推 N-1】紅卡像撲克牌接龍一樣疊在誤判卡下方，露出原卡頂部綠帶與標題（點一下誤判卡即可浮上來看全貌）；右側由 N-0 往左逆推 N-1。',
+              4: '【步驟 4：4 張輸入接龍疊成同一疊 ➔ 單張整合卡 ➔ 威脅總結 ➔ 分支】條件 B、C 與「即用即放的隱性規則卡」全與條件 A 階梯疊成同一疊，緊貼 1 張整合卡左側。',
+              5: '【步驟 5：整合卡回歸主線（合法排除不掛紅卡）】路線 A 與路線 B 匯入右側整合卡：正式排除會遭將殺的路線 A（不掛紅卡），鎖定路線 B（Nxd4）對接 N-1。',
+              6: '【步驟 6：完整全景】試著點「盤面威脅總結」或「路線 B」，觀察左側整疊 4 張卡（含無字母隱性卡）同步亮起；也可點疊牌頂部按鈕一鍵攤平對照！'
+            },
+            columns: [
+              { kind: 'stack', stackKey: 'inputs', tint: '#2E74B5', cardIds: ['cA', 'cB', 'cC', 'cImp'] },
+              { kind: 'op', cardId: 'opInt1' },
+              { kind: 'card', cardId: 'iThreat' },
+              { kind: 'op', cardId: 'opBranch' },
+              { kind: 'branchRows', cardIds: ['iRouteA', 'iRouteB'] },
+              { kind: 'op', cardId: 'opInt2' },
+              { kind: 'goal', cardId: 'gN1' },
+              { kind: 'goal', cardId: 'gN0' }
+            ],
+            sideBranches: [
+              { stackKey: 'debug', anchorColIndex: 2, tint: '#DF4F48', expandLabel: '⊞ 展開對照 (2張)', collapseLabel: '⊟ 收合除錯疊', cardIds: ['iErr', 'dFix'] }
+            ],
+            edges: [
+              { from: 'cA', to: 'iErr', step: 2, fromTop: true, toTop: true },
+              { from: 'iErr', to: 'dFix', step: 3, style: 'debug' },
+              { fromStack: 'inputs', to: 'opInt1', step: 4 },
+              { from: 'opInt1', to: 'iThreat', step: 4 },
+              { from: 'iThreat', to: 'opBranch', step: 4 },
+              { from: 'opBranch', to: 'iRouteA', step: 4 },
+              { from: 'opBranch', to: 'iRouteB', step: 4 },
+              { from: 'iRouteA', to: 'opInt2', step: 5, style: 'dashed' },
+              { from: 'iRouteB', to: 'opInt2', step: 5 },
+              { from: 'opInt2', to: 'gN1', step: 5 },
+              { from: 'gN0', to: 'gN1', step: 3, style: 'reverse' }
+            ],
+            cards: {
+              cA: { id: 'cA', type: 'cond', step: 1, title: '我方長易位陣型', letters: ['A'], boardKey: 'cA', shortLines: ['白王在 c1、c2 有兵'], textLines: ['白王已長易位在 c1', '正前方 c2 格有', '一顆小兵當掩體'], note: '【條件線索 A】實戰當下唯一進入思考的盤面條件。第 4 步與 B、C、隱性規則疊成同一組整合疊牌。' },
+              cB: { id: 'cB', type: 'cond', step: 4, title: '黑馬跳 d4 雙擊', letters: ['B'], boardKey: 'cB', shortLines: ['黑馬盯 e2＋c2、后瞄 a4'], textLines: ['黑馬跳 d4 威脅白后 e2', '並瞄準王前 c2 要害', '黑后 d7 隨時伺機切 a4'], note: '【條件線索 B】與 A、C、隱性規則卡接龍疊成同一疊，緊貼單張整合卡左側。' },
+              cC: { id: 'cC', type: 'cond', step: 4, title: 'b5 白馬兩選擇', letters: ['C'], boardKey: 'cC', shortLines: ['b5 馬擋斜線：吃 d4 或 a7'], textLines: ['b5 白馬正擋住 d7–a4', '這步可走 Nxd4 吃黑馬', '或走 Nxa7+ 吃邊線兵'], note: '【條件線索 C】b5 白馬正好卡在 d7–a4 斜線上，一旦貪吃 a7 離開 b5，就等於替黑后開門。' },
+              cImp: { id: 'cImp', type: 'cond', step: 4, title: '隱性：后馬殺網', letters: [], boardKey: 'cImp', shortLines: ['后＋馬打王前，單兵擋不住'], textLines: ['【隱性規則（A–F 留空）】', '黑后＋黑馬聯手打 c2', '單靠一顆小兵擋不住將殺'], note: '【隱性條件（即用即放並疊入群組）】直到第 4 步才出現並直接疊進左側整合輸入疊，無需箭頭也 100% 明確參與本次匯流。' },
+              iErr: { id: 'iErr', type: 'infer', step: 2, upstreamIds: ['cA'], title: '實戰直覺誤判', letters: ['A'], boardKey: 'iErr', shortLines: ['只看 c2 有兵 ➔ 誤判安全'], textLines: ['只看 c2 前面有兵', '直接判定王城安全', '決定繼續往前進攻'], note: '【實戰錯誤快照（僅依賴 A）】平時由下方紅卡階梯覆蓋，只露頂部綠帶與標題，點擊即可抽出檢視原錯。' },
+              dFix: { id: 'dFix', type: 'debug', step: 3, upstreamIds: ['iErr'], title: '除錯', boardKey: 'dFix', upperShort: ['改走 Nxd4 先拔馬！'], upperText: ['合看 B、C 與隱性規則', '優先走 Nxd4 吃掉 d4 黑馬', '才能拆掉 c2 將殺配合'], lowerShort: ['失誤：見兵判安全、漏看馬', '防呆：遇 Nd4 ➔ 先查吃馬'], lowerText: ['失誤：見兵就判安全、漏看馬', '防呆：長易位遇 Nd4 ➔', '先停手、優先評估吃掉黑馬'], note: '【觀察者紅卡】階梯疊掛於誤判卡下方，且完全獨立不連往右側正確主線。' },
+              opInt1: { id: 'opInt1', type: 'integrate', step: 4, upstreamIds: ['cA', 'cB', 'cC', 'cImp'], title: '整合卡（單次匯流）', note: '【單張整合卡】緊貼左側 4 張整合輸入疊正中央，一次匯流所有條件。' },
+              iThreat: { id: 'iThreat', type: 'infer', step: 4, upstreamIds: ['cA', 'cB', 'cC', 'cImp'], title: '盤面威脅總結', letters: ['A', 'B', 'C'], boardKey: 'iThreat', shortLines: ['b5 馬一走開，c2 恐被殺'], textLines: ['合看 A、B、C 與殺網規則：', 'b5 馬一離開就會打開斜線', 'd4 黑馬不拔，c2 必危'], note: '【中繼推理卡（依賴 A、B、C ＋ 隱性規則）】點擊後左側整疊 4 張牌會同步亮起金黃邊框。' },
+              opBranch: { id: 'opBranch', type: 'branch', step: 4, upstreamIds: ['iThreat'], title: '分支卡（一對多拆解）', note: '【分支卡】承接盤面威脅總結，平行拆出路線 A 與路線 B 分開檢驗。' },
+              iRouteA: { id: 'iRouteA', type: 'infer', step: 4, excludedAtStep: 5, upstreamIds: ['cA', 'cB', 'cC', 'cImp', 'iThreat'], title: '路線 A：Nxa7+', letters: ['A', 'B', 'C'], boardKey: 'iRouteA', shortLines: ['開斜線＋退后 ➔ 遭 Qxc2#'], textLines: ['貪吃 a7 打開 d7–a4 斜線', '白后退 e3 棄守、黑后切 a4', '➔ 00:52 遭 Qxc2# 將殺'], note: '【路線 A】還原實戰後果。第 5 步由右側整合卡合法排除（嚴禁掛紅卡）。' },
+              iRouteB: { id: 'iRouteB', type: 'infer', step: 4, upstreamIds: ['cA', 'cB', 'cC', 'cImp', 'iThreat'], title: '路線 B：Nxd4', letters: ['A', 'B', 'C'], boardKey: 'iRouteB', shortLines: ['拔掉 d4 黑馬 ➔ 守住 c2'], textLines: ['直接走 Nxd4 拔掉黑馬', '即使黑后切 a4 也無支撐', '➔ 穩穩守住 c2 要害'], note: '【路線 B】正確解法：先拔掉 d4 支撐點，徹底拆除 c2 將殺威脅。' },
+              opInt2: { id: 'opInt2', type: 'integrate', step: 5, upstreamIds: ['iRouteA', 'iRouteB'], title: '整合卡（收斂取捨）', note: '【整合卡（分支回歸主線）】正式淘汰路線 A、鎖定路線 B 對接前置目標 N-1。' },
+              gN1: { id: 'gN1', type: 'goal', step: 3, title: '戰略目標', goalCode: '1', textLines: ['前置目標：', '拔掉 d4 黑馬，', '拆除 c2 將殺配合'], note: '【前置目標 N-1】由右側 N-0 往左逆推出來的當務之急。' },
+              gN0: { id: 'gN0', type: 'goal', step: 1, title: '戰略目標', goalCode: '0', textLines: ['最終目標：', '守住長易位王城', '並保住白方微優'], note: '【戰略目標 N-0】整局復盤唯一的最終錨點。' }
+            }
+          },
+          normal: {
+            label: '熟練者精簡模式',
+            maxSteps: 3,
+            stepGuides: {
+              1: '【熟練者步驟 1：接龍疊起兩張前提卡】左側將打包條件 A 與條件 B 接龍疊成一疊，右側立起唯一終點 N-0。',
+              2: '【熟練者步驟 2：單張整合卡快速收斂】緊貼疊牌右側放 1 張整合卡，直接推出強制解「先走 Nxd4 拔馬守住 c2」。',
+              3: '【熟練者步驟 3：對準 N-0 完成決策】點擊「強制解：Nxd4」可一次亮起左側整疊前提卡；最終目標是撤除卡牌、空手完成檢查。'
+            },
+            columns: [
+              { kind: 'stack', stackKey: 'normalInputs', tint: '#2E74B5', cardIds: ['nAB', 'nC'] },
+              { kind: 'op', cardId: 'nOp' },
+              { kind: 'card', cardId: 'nInf' },
+              { kind: 'goal', cardId: 'nG0' }
+            ],
+            edges: [
+              { fromStack: 'normalInputs', to: 'nOp', step: 2 },
+              { from: 'nOp', to: 'nInf', step: 2 },
+              { from: 'nInf', to: 'nG0', step: 3 }
+            ],
+            cards: {
+              nAB: { id: 'nAB', type: 'cond', step: 1, title: '長易位遇 Nd4 雙擊', letters: ['A'], boardKey: 'cB', shortLines: ['白王在 c1、黑馬跳 d4 威脅'], textLines: ['白王長易位在 c1', '黑馬跳 d4 瞄準 e2 與 c2', '黑后 d7 隨時伺機切 a4'], note: '【打包條件 A】熟練模式將長易位陣型與黑馬雙擊合併為單張前提卡。' },
+              nC: { id: 'nC', type: 'cond', step: 1, title: 'b5 白馬反制資源', letters: ['B'], boardKey: 'cC', shortLines: ['b5 馬可直接走 Nxd4 拔馬'], textLines: ['b5 白馬正擋住斜線', '可直接發動 Nxd4', '拔除黑馬威脅源'], note: '【條件線索 B】與條件 A 接龍疊成同一疊。' },
+              nOp: { id: 'nOp', type: 'integrate', step: 2, upstreamIds: ['nAB', 'nC'], title: '整合卡（單次匯流）', note: '【整合卡】緊貼左側 2 張條件疊牌正中央。' },
+              nInf: { id: 'nInf', type: 'infer', step: 2, upstreamIds: ['nAB', 'nC'], title: '強制解：Nxd4', letters: ['A', 'B'], boardKey: 'iRouteB', shortLines: ['先拔 d4 黑馬 ➔ 守住 c2'], textLines: ['優先吃掉 d4 黑馬', '切斷黑后與黑馬配合', '穩穩守住 c2 與微優'], note: '【推理線索（依賴 A, B）】把步驟熟練壓縮後的俐落樣貌。' },
+              nG0: { id: 'nG0', type: 'goal', step: 1, title: '戰略目標', goalCode: '0', textLines: ['最終目標：', '守住長易位王城', '並保住白方微優'], note: '【戰略目標 N-0】始終對準同一張終點卡。' }
+            }
+          }
+        },
+
+        principles: [
+          {
+            heading: '1. 接龍式階梯疊牌：不畫箭頭也能一眼鎖定「誰被整合」',
+            body: '將同一批參與匯流的所有條件（包含沒有 A–F 標記的隱性規則卡）像撲克牌接龍一樣垂直階梯疊成同一疊，緊貼單張橘色整合卡左側，就能在不依賴灰色輔助線的情況下 100% 鎖定歸屬。'
+          },
+          {
+            heading: '2. 圖為主、字為輔：空間型題目把簡圖直接畫進牌面',
+            body: '西洋棋、幾何輔助線與物理受力分析都高度依賴空間位置判斷。將局部棋盤直接放進卡牌中央、下方只留一句短結論，可省去大量的座標轉譯負擔。'
+          },
+          {
+            heading: '3. 錯誤旁支不污染主線，紅卡接龍疊掛保留原錯',
+            body: '實戰誤判卡獨立成旁支，絕不連往正確解法的整合卡；觀察者紅卡接龍疊掛在誤判卡下方，露出原卡頂部綠帶與標題，點一下即可隨時抽出檢視原錯。'
+          }
+        ],
+
+        quiz: {
+          question: '情境演練：下一盤棋長易位後，對手又跳出 Nd4，你第一步會做什麼？',
+          prompt: '假設下一盤棋你再次選擇長易位，對手跳出 Nd4 同時瞄準皇后與王前 c2；這時對手邊線又有一顆沒人保護的小兵（a7）。按照紅卡防呆指令，你當下的第一個動作是什麼？',
+          options: [
+            {
+              text: 'A. 先吃那顆免費小兵，反正國王前面還有 c2 小兵擋著，應該暫時安全。',
+              correct: false,
+              feedback: '這正是剛剛踩到的跳步陷阱！前面有小兵不等於安全，回頭看看紅卡下段的防呆指令。'
+            },
+            {
+              text: 'B. 強制暫停貪吃念頭，先檢查 b5 騎士離開會不會打開黑后斜線，並優先評估直接吃掉 d4 黑馬（Nxd4）。',
+              correct: true,
+              feedback: '答對了！優先確認 b5 白馬的防線任務與 d4 黑馬的威脅，直接走 Nxd4 拔掉支撐點，就不會掉進將殺陷阱。'
+            }
+          ]
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        window.StrategyCard5.mount(CASE_CONFIG);
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
