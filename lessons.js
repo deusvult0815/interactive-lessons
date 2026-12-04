@@ -71,6 +71,18 @@ window.LESSONS = [
     "href": "./stage-exam-anxiety.html"
   },
   {
+    "title": "《策略卡系統 5.0》完整操作指南與規則總覽",
+    "category": "工具實作",
+    "summary": "完整圖解 4＋2 張卡牌分工、搭配方法、接龍疊牌、A–F 溯源標記與 N-0 逆推規則，3 分鐘上手思考可視化。",
+    "tags": [
+      "策略卡5.0",
+      "操作指南",
+      "逆推與疊牌"
+    ],
+    "type": "圖解導覽",
+    "href": "./strategy-card-5-overview.html"
+  },
+  {
     "title": "西洋棋圖解復盤：長易位遇 Nd4 的誤判除錯",
     "category": "跨科實戰",
     "summary": "以真實對局為例，套用策略卡 5.0 接龍式階梯疊牌與局部棋盤圖解，拆解長易位遇 Nd4 的思考跳步。",
