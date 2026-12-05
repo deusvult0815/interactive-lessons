@@ -1226,10 +1226,12 @@
         const strokeW = isSel ? 3.8 : (isHl ? 3.4 : 2.2);
         const strokeCol = isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038');
         const op = isDim ? '0.72' : '1';
-        const filt = isSel ? ' filter="url(#ov-peek-shadow)"' : (opts && opts.inStack ? ' filter="url(#ov-stack-shadow)"' : '');
-
+        const shadowCss = isSel
+          ? 'filter:drop-shadow(0 8px 10px rgba(0,0,0,0.72));'
+          : (opts && opts.inStack ? 'filter:drop-shadow(0 -3px 4px rgba(0,0,0,0.45));' : '');
+        
         return `
-          <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="overflow:visible" opacity="${op}"${filt}>
+          <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="overflow:visible;${shadowCss}" opacity="${op}">
             <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="11" fill="#F3F0E8" stroke="${strokeCol}" stroke-width="${strokeW}"/>
             <path d="M 12 2 H ${w - 12} Q ${w - 2} 2 ${w - 2} 12 V ${headerH} H 2 V 12 Q 2 2 12 2 Z" fill="${cfg.band}"/>
             ${iconSvg}
