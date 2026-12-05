@@ -35,6 +35,18 @@ window.LESSONS = [
     "href": "./four-symbol-matrix.html"
   },
   {
+    "title": "蜂巢思維：立體知識網路互動展台",
+    "category": "底層理論",
+    "summary": "像科博館機台一樣親手切換線性、發散與蜂巢三種知識結構，測試遺忘斷點、目標邊界與主動證偽除錯。",
+    "tags": [
+      "蜂巢思維",
+      "知識網路",
+      "高容錯記憶"
+    ],
+    "type": "互動展台",
+    "href": "./honeycomb-thinking-exhibit.html"
+  },
+  {
     "title": "英文單字編碼決策樹與三輪快速掃描系統",
     "category": "工具實作",
     "summary": "將高階語感外顯化為可操作的單字編碼決策樹，結合防幻覺 AI 備課指令與可擴充 JSON 字庫，告別低效抄寫。",
