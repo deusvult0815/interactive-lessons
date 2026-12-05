@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜45° 與 22.5° 三角形求面積：三解法對照 × 策略卡 5.0 實戰（4 分頁試驗版）</title>
+  <meta name="lesson-title" content="45° 與 22.5° 三角形求面積：三解法對照 × 策略卡 5.0">
+  <meta name="lesson-category" content="跨科實戰">
+  <meta name="lesson-summary" content="以經典 45° 與 22.5° 幾何壓軸題為例，完整並列三種解法算式，示範策略卡 5.0 同起點無損換路與除錯。">
+  <meta name="lesson-tags" content="策略卡5.0,國中幾何,一題多解">
+  <meta name="lesson-type" content="互動沙盒">
+  <style>
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --bg-stage: #13171D;
+      --card-bg: #FAF8F5;
+      --card-surface: #FFFFFF;
+      --card-border: #E5E2DC;
+      --dark-border: rgba(255, 255, 255, 0.11);
+      --text-main: #18181B;
+      --text-muted: #4B5563;
+      --text-light: #F4F4F5;
+      --text-subtle-dark: #A1A1AA;
+
+      --accent-orange: #F97316;
+      --accent-orange-dark: #EA580C;
+      --highlight-yellow: #FEF08A;
+      --highlight-yellow-border: #EAB308;
+
+      --sc-paper: #F3F0E8;
+      --sc-indigo: #082038;
+      --sc-slate: #4C5E73;
+      --sc-graphite: #3C4245;
+      --sc-dot: #A7B2BE;
+      --sc-goal: #E9AE58;
+      --sc-cond: #2E74B5;
+      --sc-infer: #1F9B82;
+      --sc-debug: #DF4F48;
+      --sc-op: #E26A30;
+
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.14);
+      --transition-smooth: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(46, 116, 181, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 86% 10%, rgba(233, 174, 88, 0.14) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.74;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    a { color: inherit; }
+
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 88px;
+    }
+
+    /* 頁首區 */
+    .hero {
+      padding: 12px 4px 24px;
+      color: var(--text-light);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(233, 174, 88, 0.16);
+      border: 1px solid rgba(233, 174, 88, 0.42);
+      color: #FCD34D;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sc-goal);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.55rem, 3.6vw, 2.25rem);
+      line-height: 1.32;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #FFFFFF;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.96rem, 2vw, 1.05rem);
+      color: #D4D4D8;
+      line-height: 1.8;
+      text-wrap: pretty;
+    }
+
+    .mark-yellow {
+      background: var(--highlight-yellow);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    /* 四分頁導覽列 */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(27, 31, 38, 0.9);
+      border: 1px solid var(--dark-border);
+      padding: 10px;
+      border-radius: 16px;
+      margin-bottom: 26px;
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #D4D4D8;
+      transition: all var(--transition-smooth);
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .tab-btn.is-active {
+      background: var(--accent-orange);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.34);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+
+    /* 卡片與深色舞台 */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+    }
+
+    .dark-stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-card);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+      color: var(--text-light);
+      transition: all 0.25s ease;
+    }
+
+    .dark-stage-card.is-expanded {
+      position: fixed;
+      inset: 14px;
+      z-index: 10000;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+
+    .dark-stage-card.is-expanded .svg-scroll-shell {
+      flex: 1;
+      overflow: auto;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(46, 116, 181, 0.14);
+      color: var(--sc-cond);
+      margin-bottom: 8px;
+    }
+
+    .dark-stage-card .section-kicker {
+      background: rgba(233, 174, 88, 0.18);
+      color: #FCD34D;
+    }
+
+    .section-title {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--sc-indigo);
+      margin-bottom: 8px;
+      line-height: 1.38;
+    }
+
+    .dark-stage-card .section-title { color: #FFFFFF; }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .dark-stage-card .section-desc { color: #D4D4D8; }
+
+    /* ======================================================================
+       分頁 1：題目與多解法清晰算式區
+       ====================================================================== */
+    .problem-stage-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .geo-figure-box {
+      background: #14181F;
+      border: 2px solid #082038;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      position: sticky;
+      top: 18px;
+    }
+
+    .geo-figure-caption {
+      font-size: 0.82rem;
+      color: #E4E4E7;
+      margin-top: 8px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .geo-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: #CBD5E1;
+      font-weight: 700;
+    }
+
+    .problem-statement-box {
+      background: #FFFFFF;
+      border: 1.5px solid #D6D3CE;
+      border-left: 5px solid var(--sc-cond);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .problem-statement-box p {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sol-tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sol-tab-btn {
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: #EAE5D9;
+      color: #082038;
+      border: 1.5px solid #D5CEC0;
+      transition: all var(--transition-smooth);
+    }
+
+    .sol-tab-btn:hover {
+      border-color: var(--sc-cond);
+    }
+
+    .sol-tab-btn.is-active {
+      background: var(--sc-indigo);
+      color: #FCD34D;
+      border-color: var(--sc-indigo);
+    }
+
+    .sol-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sol-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: #E0F2FE;
+      color: #075985;
+      border: 1px solid #BAE6FD;
+    }
+
+    .sol-badge.is-special {
+      background: #DCFCE7;
+      color: #166534;
+      border-color: #86EFAC;
+    }
+
+    .sol-badge.is-high {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .math-step-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .math-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .step-num-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--sc-cond);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .math-step-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--sc-indigo);
+    }
+
+    .math-step-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* 清晰算式排版（支援直式分數與根號） */
+    .math-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: "Times New Roman", "Cambria Math", "PingFang TC", serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #0F172A;
+      overflow-x: auto;
+      line-height: 2;
+    }
+
+    .math-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 2px 0;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+      font-size: 0.92em;
+    }
+
+    .frac .num {
+      border-bottom: 1.6px solid #0F172A;
+      padding: 0 4px 1px;
+    }
+
+    .frac .den {
+      padding: 1px 4px 0;
+    }
+
+    .math-answer-pill {
+      display: inline-block;
+      background: #DCFCE7;
+      border: 1.5px solid #1F9B82;
+      color: #065F46;
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    .goto-tab-banner {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #1B1F26;
+      color: #F4F4F5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ======================================================================
+       分頁 2：策略卡 5.0 實戰導入工作台（同起點無損替換解法）
+       ====================================================================== */
+    .path-switcher-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .path-card-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.13);
+      color: #E4E4E7;
+      transition: all var(--transition-smooth);
+    }
+
+    .path-card-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .path-card-btn.is-active {
+      background: rgba(46, 116, 181, 0.24);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(46, 116, 181, 0.25);
+    }
+
+    .path-card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(233, 174, 88, 0.22);
+      color: #FCD34D;
+      margin-bottom: 5px;
+    }
+
+    .path-card-btn strong {
+      display: block;
+      font-size: 0.93rem;
+      margin-bottom: 3px;
+    }
+
+    .path-card-btn span {
+      display: block;
+      font-size: 0.78rem;
+      color: #A1A1AA;
+      line-height: 1.45;
+    }
+
+    .swap-callout {
+      padding: 11px 15px;
+      border-radius: 11px;
+      background: rgba(31, 155, 130, 0.14);
+      border: 1px solid rgba(31, 155, 130, 0.42);
+      color: #A7F3D0;
+      font-size: 0.87rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .board-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-dark {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      transition: all var(--transition-smooth);
+    }
+
+    .btn-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+    .btn-dark:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-dark.is-toggled {
+      background: rgba(31, 155, 130, 0.25);
+      border-color: #1F9B82;
+      color: #6EE7B7;
+    }
+
+    .btn-accent {
+      min-height: 36px;
+      padding: 6px 15px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      background: var(--accent-orange);
+      color: #FFFFFF;
+    }
+
+    .btn-accent:hover:not(:disabled) { background: var(--accent-orange-dark); }
+    .btn-accent:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .svg-scroll-shell {
+      width: 100%;
+      overflow: auto;
+      border-radius: 14px;
+      background: var(--bg-stage);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px;
+    }
+
+    .svg-scroll-shell svg {
+      display: block;
+      width: 100%;
+      min-width: 980px;
+      height: auto;
+    }
+
+    .scroll-tip {
+      font-size: 0.78rem;
+      color: var(--text-subtle-dark);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .inspector-box {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.93rem;
+      line-height: 1.72;
+    }
+
+    .inspector-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(233, 174, 88, 0.2);
+      color: #FCD34D;
+      margin-bottom: 6px;
+    }
+
+    /* ======================================================================
+       分頁 3：傳統展演 vs. 策略卡 5.0 針對性對比
+       ====================================================================== */
+    .compare-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: #FFFFFF;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+      font-size: 0.92rem;
+      line-height: 1.68;
+    }
+
+    .compare-table th {
+      background: #082038;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .compare-table th:nth-child(3) {
+      background: #1F4E78;
+      color: #FCD34D;
+    }
+
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table td:first-child { font-weight: 800; color: var(--sc-indigo); width: 18%; background: #FAF8F5; }
+
+    .pros-cons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .pc-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .pc-box.is-trad { border-top: 4px solid #64748B; }
+    .pc-box.is-sc { border-top: 4px solid var(--sc-infer); }
+    .pc-box.is-limit { border-top: 4px solid var(--sc-debug); background: #FFFBF9; }
+
+    .pc-box h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--sc-indigo);
+      margin-bottom: 8px;
+    }
+
+    .pc-box ul {
+      padding-left: 18px;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    .pc-box li { margin-bottom: 6px; }
+
+    /* ======================================================================
+       分頁 4：本題易混淆規則重提 ＋ 檢核測驗
+       ====================================================================== */
+    .mistake-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mistake-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 15px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mistake-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--sc-indigo);
+    }
+
+    .vs-wrong {
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .vs-right {
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .quiz-block {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--card-border);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--card-border);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: all var(--transition-smooth);
+    }
+
+    .quiz-opt-btn:hover { border-color: var(--sc-cond); background: #F8FAFC; }
+    .quiz-opt-btn.is-correct { border-color: var(--sc-infer); background: #ECFDF5; color: #065F46; }
+    .quiz-opt-btn.is-wrong { border-color: var(--sc-debug); background: #FEF2F2; color: #991B1B; }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .quiz-feedback.is-show { display: block; }
+    .quiz-feedback.is-ok { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; }
+    .quiz-feedback.is-no { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
+
+    /* 站內雙向導流區與頁尾 */
+    .related-bridge-card {
+      background: rgba(27, 31, 38, 0.88);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-card);
+      padding: 20px 24px;
+      margin-top: 12px;
+      color: var(--text-light);
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .related-link-card {
+      display: block;
+      text-decoration: none;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all var(--transition-smooth);
+    }
+
+    .related-link-card:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--sc-goal);
+      transform: translateY(-2px);
+    }
+
+    .related-link-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(46, 116, 181, 0.28);
+      color: #93C5FD;
+      margin-bottom: 5px;
+    }
+
+    .related-link-card strong { display: block; font-size: 0.92rem; color: #FFFFFF; margin-bottom: 3px; }
+    .related-link-card span { display: block; font-size: 0.81rem; color: #A1A1AA; line-height: 1.5; }
+
+    .floating-home-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 24, 27, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .site-footer {
+      margin-top: 32px;
+      padding: 20px 12px 8px;
+      text-align: center;
+      color: #A1A1AA;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 920px) {
+      .problem-stage-grid, .path-switcher-bar { grid-template-columns: 1fr; }
+      .geo-figure-box { position: static; }
+      .tab-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .tab-nav, .pros-cons-grid, .mistake-grid { grid-template-columns: 1fr; }
+      .card, .dark-stage-card { padding: 18px 16px; }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜《策略卡系統 5.0》四分頁實戰示範（國中幾何壓軸題）</span>
+      </div>
+      <h1 id="page-title">45° 與 22.5° 三角形求面積：三種解法算式 × 策略卡無損換路</h1>
+      <p class="hero-lead" id="page-subtitle">
+        策略卡系統相當於運動的分解動作，專用於<span class="mark-yellow">事後錯題復盤、一題多解對照與思路展演</span>（不適用於限時考場）。這份教材先完整拆解三種不同年段的標準與特殊解法算式，再展示如何在同一個條件起點下，透過策略卡 5.0 無損切換解題路徑。
+      </p>
+    </header>
+
+    <nav class="tab-nav" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="panel-1">1. 題目與三種解法算式</button>
+      <button type="button" class="tab-btn" data-tab="panel-2">2. 策略卡導入（無損換路）</button>
+      <button type="button" class="tab-btn" data-tab="panel-3">3. 傳統展演 vs. 策略卡</button>
+      <button type="button" class="tab-btn" data-tab="panel-4">4. 本題易混淆規則重提</button>
+      <!-- === [NAV_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <!-- ====================================================================
+           分頁 1：題目與不同解法完整算式展演
+           ==================================================================== -->
+      <section class="tab-panel is-active" id="panel-1">
+        <div class="card">
+          <div class="section-kicker">先看懂題目與算式，再進策略卡</div>
+          <h2 class="section-title">經典跨年段幾何壓軸題：只給兩個角和一條邊，怎麼求面積？</h2>
+
+          <div class="problem-statement-box">
+            <p>
+              <strong>【題目】</strong>如左圖，在 △ABC 中，已知 <strong>∠B = 45°</strong>、<strong>∠C = 22.5°</strong>、線段 <strong>AC = 7</strong>，求 △ABC 的面積。
+              <span style="display:inline-block;margin-left:6px;font-size:0.86rem;color:#4B5563">（標準解：49/4 = 12.25）</span>
+            </p>
+          </div>
+
+          <div class="problem-stage-grid">
+            <!-- 左側動態幾何圖（會隨右側選擇的解法自動切換輔助線） -->
+            <div class="geo-figure-box">
+              <div id="hero-geo-svg-wrap"></div>
+              <div class="geo-figure-caption" id="hero-geo-caption"></div>
+              <div class="geo-legend" id="hero-geo-legend"></div>
+            </div>
+
+            <!-- 右側三種解法切換與清晰算式 -->
+            <div>
+              <div class="sol-tab-row" id="sol-switcher">
+                <button type="button" class="sol-tab-btn is-active" data-sol="base">原題圖示</button>
+                <button type="button" class="sol-tab-btn" data-sol="method1">解法一：國二延長構等腰（正常解）</button>
+                <button type="button" class="sol-tab-btn" data-sol="method2">解法二：外接圓平行等積（特殊秒殺）</button>
+                <button type="button" class="sol-tab-btn" data-sol="method3">解法三：高中正弦＋二倍角（免輔助線）</button>
+              </div>
+
+              <div id="solution-content-wrap"></div>
+
+              <div class="goto-tab-banner">
+                <div style="font-size:0.9rem;font-weight:700">看懂三種算式了嗎？進分頁 2，看策略卡如何在「同一個起點 A」下無損切換這三條路徑！</div>
+                <button type="button" class="btn-accent" id="btn-jump-tab2">前往分頁 2：策略卡實戰 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- ====================================================================
+           分頁 2：策略卡 5.0 實戰導入（同起始點無損替換不同解法）
+           ==================================================================== -->
+      <section class="tab-panel" id="panel-2">
+        <div class="dark-stage-card" id="tabletop-stage">
+          <div class="section-kicker">策略卡 5.0 實戰導入｜同一起始點，無損替換不同解題路徑</div>
+          <h2 class="section-title">鎖定「條件 A」與「終點 N-0」不動，切換中間的隱性工具卡！</h2>
+          <p class="section-desc">
+            這道題三種解法的起點（條件 A）與終點（N-0）100% 相同；差別只在於我們從腦中調用了哪張「無字母隱性藍卡」。點下方三個按鈕，直接感受無損替換解法的手感：
+          </p>
+
+          <!-- 三條解法無損切換器 -->
+          <div class="path-switcher-bar" id="path-switcher">
+            <button type="button" class="path-card-btn is-active" data-path="m1">
+              <span class="path-card-tag">路徑 1｜國二正常解＋紅卡除錯</span>
+              <strong>延長構等腰 ＋ 畢氏整體代換</strong>
+              <span>示範長鏈推進、N-2 ◀ N-1 ◀ N-0 逆推，與「鈍角等腰誤配對邊」紅卡除錯。</span>
+            </button>
+            <button type="button" class="path-card-btn" data-path="m2">
+              <span class="path-card-tag">路徑 2｜特殊解法無損替換</span>
+              <strong>外接圓圓心角 ＋ 平行等積秒殺</strong>
+              <span>條件 A 與終點 N-0 完全不動！替換隱性藍卡後，推演瞬間壓縮成 3 張綠卡。</span>
+            </button>
+            <button type="button" class="path-card-btn" data-path="m3">
+              <span class="path-card-tag">路徑 3｜跨年段工具替換</span>
+              <strong>高中正弦定理 ＋ 二倍角公式</strong>
+              <span>免畫任何幾何輔助線！改換三角公式隱性卡，純代數兩步直抵 N-0。</span>
+            </button>
+          </div>
+
+          <div class="swap-callout" id="swap-callout"></div>
+
+          <div class="board-toolbar">
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-prev-step">← 上一步</button>
+              <span id="step-counter" style="font-size:0.88rem;font-weight:800;color:#FCD34D;padding:0 6px">步驟 1 / 6</span>
+              <button type="button" class="btn-accent" id="btn-next-step">下一步 →</button>
+              <button type="button" class="btn-dark" id="btn-show-all">全部展開</button>
+            </div>
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-toggle-stacks">全部疊牌：接龍收合中</button>
+              <button type="button" class="btn-dark is-toggled" id="btn-toggle-visual">牌面：幾何簡圖</button>
+              <button type="button" class="btn-dark" id="btn-toggle-arrows">輔助箭頭：已隱藏（實體手感）</button>
+              <button type="button" class="btn-dark" id="btn-toggle-expand">⛶ 展開大視窗</button>
+            </div>
+          </div>
+
+          <div class="svg-scroll-shell">
+            <svg id="tabletop-svg" role="img" aria-label="策略卡系統 5.0 桌面推演畫布"></svg>
+          </div>
+
+          <div class="scroll-tip">
+            <span>點擊疊中被蓋住的牌可原地抽出置頂、點空白處收回；點擊右側綠卡時，左側整疊（含無字母隱性卡）會一起亮起。</span>
+            <span>疊牌頂部按鈕可單獨展開／收合該疊</span>
+          </div>
+
+          <div class="inspector-box" id="card-inspector"></div>
+        </div>
+        <!-- === [PANEL_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- ====================================================================
+           分頁 3：傳統展演 vs. 策略卡 5.0 針對性解析（聚焦本題幾何壓軸）
+           ==================================================================== -->
+      <section class="tab-panel" id="panel-3">
+        <div class="card">
+          <div class="section-kicker">針對「幾何壓軸 × 一題多解」的深度剖析</div>
+          <h2 class="section-title">傳統黑板詳解 vs. 策略卡 5.0：這道題各自強在哪、弱在哪？</h2>
+          <p class="section-desc">
+            每個科目與題型都有不同的教學痛點。針對這道 45° 與 22.5° 的長鏈幾何題，以下誠實對比兩種展演方式的側重點與限制：
+          </p>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>比較面向</th>
+                  <th>傳統板書／紙本詳解展演</th>
+                  <th>策略卡 5.0 桌面展演</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>輔助線的由來</td>
+                  <td>第一行常直接寫「延長 CB 至 D 使 ∠DAB = 22.5°」，像變魔術一樣冒出來，學生只能硬背「看到 22.5° 就往外延長」。</td>
+                  <td>先在最右側用黃卡倒推 <strong>N-2（把無法直接算的 22.5° 透過兩倍角轉成 45°）</strong>，讓輔助線成為目標逼出來的必然選擇。</td>
+                </tr>
+                <tr>
+                  <td>攔截高頻錯誤</td>
+                  <td>學生在圖上寫錯「AB = AD = 7」時，常被紅筆一劃寫上正確答案，下次畫完鈍角等腰還是憑感覺配錯邊。</td>
+                  <td>保留錯誤原卡不擦掉，用紅卡階梯疊掛並立下防呆開關：<strong>「判定等腰 ➔ 從兩底角畫箭頭指對邊再列式」</strong>。</td>
+                </tr>
+                <tr>
+                  <td>展現一題多解</td>
+                  <td>黑板寫完解法一通常已滿版，要講解法二得全部擦掉重畫，學生很難看清三種解法的共通骨架。</td>
+                  <td><strong>鎖定最左側「條件 A」與最右側「終點 N-0」不動</strong>，只抽換中間的隱性藍卡與推演段，一眼看懂「工具不同如何決定路徑長短」。</td>
+                </tr>
+                <tr>
+                  <td>繁複根號計算</td>
+                  <td><strong>傳統板書明顯占優：</strong>展開 x² + [x(√2+1)]² = 49 的每一步代數整理，直接在白紙或黑板上下對齊最清楚直覺。</td>
+                  <td>卡牌空間有限，不適合展開多行代數化簡；必須把化簡細節<strong>外包草稿紙</strong>，卡牌只保留 x²(2+√2) = 49/2 與「整體代換」關鍵轉折。</td>
+                </tr>
+                <tr>
+                  <td>時間與桌面成本</td>
+                  <td>老師單向講完解法一約 3～5 分鐘，適合趕進度或大班快速對答案。</td>
+                  <td>若展開國二完整長鏈（含逆推與除錯共 10+ 張卡），含學生口述與脫卡重跑需 <strong>8～12 分鐘</strong>，只適合拿來拆解最具代表性的母題。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pros-cons-grid">
+            <div class="pc-box is-trad">
+              <h3>這題什麼時候「用傳統詳解就好」？</h3>
+              <ul>
+                <li>學生已經能自行想到延長構等腰，只是最後代數展開根號平方算慢或筆誤 ➔ 直接在草稿紙練代數化簡即可。</li>
+                <li>已經進入考前衝刺、追求 2 分鐘內寫完選擇題的節奏 ➔ 絕不開牌，直接用草稿紙演練標準程序。</li>
+              </ul>
+            </div>
+            <div class="pc-box is-sc">
+              <h3>這題什麼時候「最值得開策略卡」？</h3>
+              <ul>
+                <li>學生盯著 22.5° 完全腦袋空白，說不出第一步為什麼要畫輔助線 ➔ 開右側 <strong>N-2 ◀ N-1 ◀ N-0</strong> 練倒推。</li>
+                <li>學生反覆在等腰三角形「看圖亂配邊」卻講不出哪裡錯 ➔ 讓學生親手排牌並由觀察者掛紅卡抓偽邏輯。</li>
+                <li>想帶進階生跨年段打通「國二畢氏 ➔ 國三外接圓 ➔ 高中三角」➔ 用同起點無損換路做結構對照。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pc-box is-limit" style="margin-top:16px">
+            <h3>本題導入策略卡的實務限制與對策</h3>
+            <ul>
+              <li><strong>長鏈壓迫桌面空間：</strong>解法一從條件到結論橫跨多步，若把每張卡全部攤平，課桌很容易擠爆。實務上確認「作高展開」與「對稱求 BC」兩張綠卡沒問題後，應立即做<strong>階層摺疊</strong>（把這兩張收壓在「畢氏列式」卡下方），將視覺焦點鎖定在 10 張以內。</li>
+              <li><strong>圖形與代數雙重需求：</strong>本題同時需要幾何圖與根號式子，建議卡牌採「局部簡圖＋一句核心式子」，真正的根號展開驗算則誠實交給旁邊的空白草稿紙，千萬別逼學生把五排算式硬塞進便利貼。</li>
+            </ul>
+          </div>
+        </div>
+        <!-- === [PANEL_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- ====================================================================
+           分頁 4：本題最容易搞混或用錯的 4 條 5.0 規則重提
+           ==================================================================== -->
+      <section class="tab-panel" id="panel-4">
+        <div class="card">
+          <div class="section-kicker">規則防呆重提｜只抓這題最常踩雷的 4 個細節</div>
+          <h2 class="section-title">實作這道幾何題時，最容易搞混的 4 條策略卡規則</h2>
+          <p class="section-desc">
+            不必背誦整本說明書——以下四個誤區，正是老師與學生在排這類「幾何壓軸＋一題多解」題目時最常混用的地方：
+          </p>
+
+          <div class="mistake-grid">
+            <div class="mistake-card">
+              <div class="mistake-title">誤區 1：把「外角定理／畢氏定理／圓周角」編上 B、C 字母？</div>
+              <div class="vs-wrong">✕ 常見錯誤：把題目給的條件編 A，順手把外角定理編 B、畢氏定理編 C，然後全都排在第 1 欄。</div>
+              <div class="vs-right">✓ 正確規則：A–F 只給「題幹明文給定」的顯性條件！自己腦中叫出來的幾何定理一律是<strong>隱性藍卡（A–F 留空）</strong>，而且採<strong>即用即放</strong>——用到那一步才拿出來，直接接龍疊在該次整合卡的左側。</div>
+            </div>
+
+            <div class="mistake-card">
+              <div class="mistake-title">誤區 2：把 5 排根號平方展開全擠在同一張綠卡上？</div>
+              <div class="vs-wrong">✕ 常見錯誤：把策略卡當成計算紙，硬把 x² + x²(2+2√2+1) = 49 每一步移項全寫進便利貼，字擠到看不見。</div>
+              <div class="vs-right">✓ 正確規則：卡牌只紀錄<strong>思考骨架與關鍵結果快照</strong>（例如寫出「列畢氏得 x²(2+√2) = 49/2」即可）；繁複的根號展開與移項算式一律外包給草稿紙。</div>
+            </div>
+
+            <div class="mistake-card">
+              <div class="mistake-title">誤區 3：解法二比較快，那比較慢的解法一要貼紅卡嗎？</div>
+              <div class="vs-wrong">✕ 常見錯誤：學完外接圓 3 步秒殺後，回頭在國二延長構等腰的卡片底下貼紅卡說「這招太慢」。</div>
+              <div class="vs-right">✓ 正確規則：<strong>邏輯完全正確的較慢解法絕不貼紅卡！</strong>紅卡只用於「真實邏輯斷點或失誤源頭」（例如把鈍角等腰誤寫成 AB = AD）；不同解法之間應該透過「同起點無損替換」做平行對照。</div>
+            </div>
+
+            <div class="mistake-card">
+              <div class="mistake-title">誤區 4：長鏈卡太多擺不下，乾脆縮成一張卡或排成 S 型？</div>
+              <div class="vs-wrong">✕ 常見錯誤：桌面不夠寬就把後面的綠卡折回下一排，或是為了省空間把「構造等腰＋畢氏列式＋整體代換」硬塞一張卡導致跳步。</div>
+              <div class="vs-right">✓ 正確規則：左右方向必須嚴格代表同一條邏輯鏈。遇到長鏈時，先拆細確認無誤，再把已確認的中間過程卡整疊壓在階段結論卡下方（<strong>階層摺疊</strong>），既省空間又不破壞左至右的因果方向。</div>
+            </div>
+          </div>
+
+          <!-- 結尾雙題快速檢核 -->
+          <div class="quiz-block">
+            <div class="section-kicker" style="background:#FEE2E2;color:#B91C1C">規則快篩 1｜隱性定理卡歸屬</div>
+            <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:4px">若你想把解法一換成解法二（外接圓平行等積），應該怎麼動桌上的卡牌？</h3>
+            <div class="quiz-options" data-quiz-group="q1">
+              <button type="button" class="quiz-opt-btn" data-ok="no">A. 把最左側條件 A 撕掉重寫，並在新的「圓周角定理」藍卡上貼上字母 B。</button>
+              <button type="button" class="quiz-opt-btn" data-ok="yes">B. 保留最左側「條件 A」與最右側「終點 N-0」不動，只抽換中間無字母的隱性定理藍卡與推理綠卡。</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q1"></div>
+          </div>
+
+          <div class="quiz-block">
+            <div class="section-kicker" style="background:#FEE2E2;color:#B91C1C">規則快篩 2｜紅卡除錯觸發條件</div>
+            <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:4px">學生在解法一中，因為漏看等角對等邊誤寫「AB = AD = 7」，導致後面一路算錯面積，紅卡該怎麼貼？</h3>
+            <div class="quiz-options" data-quiz-group="q2">
+              <button type="button" class="quiz-opt-btn" data-ok="yes">A. 只在「誤寫 AB = AD = 7」那張源頭卡下方階梯疊掛 1 張紅卡，修補源頭後直接更新後面卡片數值即可。</button>
+              <button type="button" class="quiz-opt-btn" data-ok="no">B. 從誤判那張開始，後面每一張算錯面積的綠卡底下通通各貼一張紅卡以示警惕。</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q2"></div>
+          </div>
+        </div>
+        <!-- === [PANEL_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_APPEND_HERE] === -->
+    </main>
+
+    <!-- 站內工具 ⇄ 理念雙向延伸 -->
+    <section class="related-bridge-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong style="color:#FCD34D;font-size:0.98rem">延伸閱讀：策略卡規則總覽與背後的幾何教學思維</strong>
+        <span style="font-size:0.82rem;color:#A1A1AA">工具 × 理念雙向互連</span>
+      </div>
+      <div class="related-grid">
+        <a class="related-link-card" href="./strategy-card-5-overview.html">
+          <div class="related-link-tag">規則總覽</div>
+          <strong>《策略卡系統 5.0》完整操作指南 →</strong>
+          <span>回顧 4＋2 張卡牌分工、接龍疊牌、A–F 標記與 N-0 逆推完整規則。</span>
+        </a>
+        <a class="related-link-card" href="./navigation_vs_map.html">
+          <div class="related-link-tag">同源理念文章</div>
+          <strong>別把「導航指令」當成「真地圖」 →</strong>
+          <span>深入看懂為什麼背下 22.5° 單一解法還是怕變形題，學會建立自己的結構地圖。</span>
+        </a>
+        <a class="related-link-card" href="./strategy-card-chess-nd4.html">
+          <div class="related-link-tag">另一題跨科實戰</div>
+          <strong>西洋棋圖解復盤：長易位遇 Nd4 除錯 →</strong>
+          <span>看看同一套接龍疊牌與紅卡防呆，怎麼無縫跨界套用在西洋棋對局復盤。</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         純向量幾何圖形產生器（精準座標：∠B=45°, ∠C=22.5°, ∠A=112.5°, AC=7）
+         ====================================================================== */
+      function renderHeroGeoSvg(mode) {
+        // 座標計算（依實際幾何比例縮放）：
+        // 以 H(170, 210) 為垂足，AH = x = 75，則：
+        // A = (170, 135)
+        // B = (170 - 75, 210) = (95, 210)  (∠ABH = 45°)
+        // D = (95 - 75*1.414, 210) ≈ (-11 -> 縮小比例讓全圖落在 viewBox 0..340 內)
+        // 使用 scale x = 52：
+        // H = (182, 214), A = (182, 162)
+        // B = (130, 214)  [BH = 52]
+        // BD = 52*1.414 = 73.5 -> D = (56.5, 214)
+        // HC = DH = 52*(1+1.414) = 125.5 -> C = (307.5, 214)
+        // 驗證角度：atan2(52, 52)=45°, atan2(52, 125.5)=22.5°, AC = sqrt(52^2+125.5^2) = 135.85 (代表長度 7)
+        // 外接圓圓心 O：AC 中垂線與 AB 中垂線交點，恰好滿足 OA=OC=OB 且 ∠AOC=90°, OB∥AC
+        // AC 向量 = (125.5, 52)，逆時針轉90°(朝下左)或順時針？O 在 AC 下側（鈍角三角形外心在外部）：
+        // 實算：A=(182, 162), C=(307.5, 214)，中點 M=(244.75, 188)，半向量 v=(62.75, 26)
+        // 往下法向量 (-26, 62.75) -> O = (244.75 - 26, 188 + 62.75) = (218.75, 250.75) -> 驗證 |OA| = sqrt(36.75^2 + 88.75^2) = 96.06 = 135.85/sqrt(2)!
+        // 驗證 |OB| = sqrt((130-218.75)^2 + (214-250.75)^2) = sqrt(88.75^2 + 36.75^2) = 96.06!
+        // 驗證 OB 向量 = (-88.75, -36.75) 與 AC=(125.5, 52) 平行！精準到小數點！
+
+        const A = { x: 182, y: 152 };
+        const B = { x: 130, y: 204 };
+        const C = { x: 307.5, y: 204 };
+        const H = { x: 182, y: 204 };
+        const D = { x: 56.5, y: 204 };
+        const O = { x: 218.75, y: 240.75 };
+        const R = 96.06;
+
+        let extra = '';
+
+        if (mode === 'method1') {
+          // 延長 CB 至 D、連 AD、作高 AH
+          extra = `
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(46,116,181,0.22)"/>
+            <line x1="${D.x}" y1="${D.y}" x2="${B.x}" y2="${B.y}" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="5 3"/>
+            <line x1="${A.x}" y1="${A.y}" x2="${D.x}" y2="${D.y}" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="5 3"/>
+            <line x1="${A.x}" y1="${A.y}" x2="${H.x}" y2="${H.y}" stroke="#1F9B82" stroke-width="2.2" stroke-dasharray="4 3"/>
+            <rect x="${H.x - 8}" y="${H.y - 8}" width="8" height="8" fill="none" stroke="#1F9B82" stroke-width="1.4"/>
+            <circle cx="${D.x}" cy="${D.y}" r="3.5" fill="#F59E0B"/>
+            <text x="${D.x - 6}" y="${D.y + 16}" fill="#FCD34D" font-size="12" font-weight="800">D</text>
+            <text x="${D.x + 22}" y="${D.y - 5}" fill="#FCD34D" font-size="10.5" font-weight="800">22.5°</text>
+            <text x="${H.x - 4}" y="${H.y + 16}" fill="#6EE7B7" font-size="12" font-weight="800">H</text>
+            <text x="${A.x + 6}" y="${(A.y + H.y) / 2 + 4}" fill="#6EE7B7" font-size="11.5" font-weight="800">x</text>
+            <text x="${(D.x + B.x) / 2}" y="${D.y + 15}" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-weight="800">√2x</text>
+            <text x="${(B.x + H.x) / 2}" y="${D.y + 15}" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="800">x</text>
+            <text x="${(H.x + C.x) / 2}" y="${D.y + 15}" text-anchor="middle" fill="#93C5FD" font-size="10.5" font-weight="800">x(√2+1)</text>
+            <text x="${(A.x + D.x) / 2 - 12}" y="${(A.y + D.y) / 2 - 4}" fill="#FCD34D" font-size="11" font-weight="800">AD=7</text>
+          `;
+        } else if (mode === 'method2') {
+          // 外接圓 O，等腰直角 △AOC，OB ∥ AC
+          extra = `
+            <circle cx="${O.x}" cy="${O.y}" r="${R}" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <polygon points="${A.x},${A.y} ${O.x},${O.y} ${C.x},${C.y}" fill="rgba(31,155,130,0.28)" stroke="#1F9B82" stroke-width="2"/>
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(46,116,181,0.16)"/>
+            <line x1="${O.x}" y1="${O.y}" x2="${B.x}" y2="${B.y}" stroke="#F59E0B" stroke-width="2.8"/>
+            <line x1="${A.x}" y1="${A.y}" x2="${C.x}" y2="${C.y}" stroke="#F59E0B" stroke-width="3"/>
+            <circle cx="${O.x}" cy="${O.y}" r="4" fill="#1F9B82"/>
+            <text x="${O.x + 8}" y="${O.y + 14}" fill="#6EE7B7" font-size="12" font-weight="800">O（外心）</text>
+            <text x="${O.x - 10}" y="${O.y - 16}" fill="#6EE7B7" font-size="10.5" font-weight="800">90°</text>
+            <text x="${O.x - 36}" y="${O.y - 4}" fill="#FCD34D" font-size="10.5" font-weight="800">45°</text>
+            <text x="${A.x + 16}" y="${A.y + 24}" fill="#FCD34D" font-size="10" font-weight="800">45°</text>
+            <text x="${(O.x + B.x) / 2 - 20}" y="${(O.y + B.y) / 2 + 16}" fill="#FCD34D" font-size="10.5" font-weight="800">OB ∥ AC</text>
+            <text x="${(O.x + C.x) / 2 + 6}" y="${(O.y + C.y) / 2 + 10}" fill="#6EE7B7" font-size="10.5" font-weight="800">R</text>
+          `;
+        } else if (mode === 'method3') {
+          // 標出三內角 112.5°, 45°, 22.5° 與邊 AC=7, BC
+          extra = `
+            <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(233,174,88,0.2)"/>
+            <text x="${A.x - 8}" y="${A.y + 18}" fill="#FCD34D" font-size="10.8" font-weight="800">112.5°</text>
+            <text x="${(B.x + C.x) / 2}" y="${B.y + 18}" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="800">BC = 7√2 cos22.5°</text>
+          `;
+        } else {
+          extra = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(46,116,181,0.22)"/>`;
+        }
+
+        const vbH = mode === 'method2' ? 350 : 250;
+        const shiftY = mode === 'method2' ? -8 : -44;
+
+        return `
+          <svg viewBox="0 0 340 ${vbH}" width="100%" style="max-width:330px;margin:0 auto;display:block">
+            <g transform="translate(0, ${shiftY})">
+              ${extra}
+              <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="none" stroke="#F8FAFC" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="${A.x}" cy="${A.y}" r="3.8" fill="#FFFFFF"/>
+              <circle cx="${B.x}" cy="${B.y}" r="3.8" fill="#FFFFFF"/>
+              <circle cx="${C.x}" cy="${C.y}" r="3.8" fill="#FFFFFF"/>
+              <text x="${A.x}" y="${A.y - 10}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">A</text>
+              <text x="${B.x - 10}" y="${B.y + 16}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">B</text>
+              <text x="${C.x + 10}" y="${C.y + 16}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">C</text>
+              <text x="${B.x + 22}" y="${B.y - 6}" fill="#93C5FD" font-size="11" font-weight="800">45°</text>
+              <text x="${C.x - 42}" y="${C.y - 5}" fill="#93C5FD" font-size="11" font-weight="800">22.5°</text>
+              <text x="${(A.x + C.x) / 2 + 12}" y="${(A.y + C.y) / 2 - 6}" fill="#FFFFFF" font-size="12" font-weight="900">AC = 7</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* 牌面內嵌用微縮幾何簡圖 */
+      function renderCardMiniGeo(kind) {
+        if (kind === 'condA') {
+          return `
+            <svg viewBox="0 0 136 96" width="136" height="96">
+              <polygon points="62,20 34,76 122,76" fill="rgba(46,116,181,0.18)" stroke="#082038" stroke-width="2" stroke-linejoin="round"/>
+              <text x="62" y="14" text-anchor="middle" fill="#082038" font-size="10" font-weight="900">A</text>
+              <text x="27" y="86" fill="#082038" font-size="10" font-weight="900">B</text>
+              <text x="122" y="86" fill="#082038" font-size="10" font-weight="900">C</text>
+              <text x="46" y="71" fill="#2E74B5" font-size="9" font-weight="800">45°</text>
+              <text x="95" y="71" fill="#2E74B5" font-size="9" font-weight="800">22.5°</text>
+              <text x="98" y="42" fill="#DF4F48" font-size="10" font-weight="900">7</text>
+            </svg>
+          `;
+        }
+        if (kind === 'extIso') {
+          return `
+            <svg viewBox="0 0 136 96" width="136" height="96">
+              <polygon points="74,20 50,74 126,74" fill="rgba(46,116,181,0.14)" stroke="#082038" stroke-width="1.8"/>
+              <line x1="12" y1="74" x2="50" y2="74" stroke="#E26A30" stroke-width="2" stroke-dasharray="3 2"/>
+              <line x1="74" y1="20" x2="12" y2="74" stroke="#E26A30" stroke-width="2" stroke-dasharray="3 2"/>
+              <text x="10" y="86" fill="#E26A30" font-size="9.5" font-weight="900">D(22.5°)</text>
+              <text x="48" y="86" fill="#082038" font-size="9.5" font-weight="800">B</text>
+              <text x="122" y="86" fill="#082038" font-size="9.5" font-weight="800">C</text>
+              <text x="34" y="43" fill="#E26A30" font-size="9.5" font-weight="800">AD=7</text>
+              <text x="104" y="43" fill="#082038" font-size="9.5" font-weight="800">AC=7</text>
+            </svg>
+          `;
+        }
+        if (kind === 'debugIso') {
+          return `
+            <svg viewBox="0 0 132 72" width="132" height="72">
+              <polygon points="104,14 66,58 14,58" fill="#ECFDF5" stroke="#082038" stroke-width="1.8"/>
+              <line x1="66" y1="58" x2="14" y2="58" stroke="#1F9B82" stroke-width="3"/>
+              <line x1="104" y1="14" x2="66" y2="58" stroke="#1F9B82" stroke-width="3"/>
+              <text x="26" y="54" fill="#DF4F48" font-size="8.5" font-weight="900">22.5°</text>
+              <text x="86" y="29" fill="#DF4F48" font-size="8.5" font-weight="900">22.5°</text>
+              <text x="40" y="69" text-anchor="middle" fill="#1F9B82" font-size="8.5" font-weight="900">BD = AB ✓</text>
+            </svg>
+          `;
+        }
+        if (kind === 'heightX') {
+          return `
+            <svg viewBox="0 0 136 96" width="136" height="96">
+              <polygon points="74,22 50,72 126,72" fill="rgba(31,155,130,0.14)" stroke="#082038" stroke-width="1.6"/>
+              <line x1="14" y1="72" x2="50" y2="72" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <line x1="74" y1="22" x2="14" y2="72" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <line x1="74" y1="22" x2="74" y2="72" stroke="#1F9B82" stroke-width="2.4"/>
+              <rect x="68" y="66" width="6" height="6" fill="none" stroke="#1F9B82" stroke-width="1.3"/>
+              <text x="80" y="52" fill="#1F9B82" font-size="10" font-weight="900">x</text>
+              <text x="32" y="85" text-anchor="middle" fill="#4C5E73" font-size="8.8" font-weight="800">√2x</text>
+              <text x="62" y="85" text-anchor="middle" fill="#1F9B82" font-size="8.8" font-weight="800">x</text>
+              <text x="100" y="85" text-anchor="middle" fill="#2E74B5" font-size="8.5" font-weight="800">x(√2+1)</text>
+            </svg>
+          `;
+        }
+        if (kind === 'pyth') {
+          return `
+            <svg viewBox="0 0 136 96" width="136" height="96">
+              <polygon points="24,24 24,74 122,74" fill="rgba(46,116,181,0.16)" stroke="#082038" stroke-width="2"/>
+              <rect x="24" y="66" width="8" height="8" fill="none" stroke="#082038" stroke-width="1.3"/>
+              <text x="14" y="54" fill="#1F9B82" font-size="10" font-weight="900">x</text>
+              <text x="72" y="87" text-anchor="middle" fill="#2E74B5" font-size="9.5" font-weight="800">x(√2+1)</text>
+              <text x="80" y="42" fill="#DF4F48" font-size="10.5" font-weight="900">7</text>
+            </svg>
+          `;
+        }
+        if (kind === 'circleO') {
+          return `
+            <svg viewBox="0 0 136 96" width="136" height="96">
+              <circle cx="72" cy="54" r="36" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <polygon points="58,20 72,54 106,40" fill="rgba(31,155,130,0.28)" stroke="#1F9B82" stroke-width="1.8"/>
+              <line x1="72" y1="54" x2="38" y2="40" stroke="#E26A30" stroke-width="2.2"/>
+              <line x1="58" y1="20" x2="106" y2="40" stroke="#E26A30" stroke-width="2.2"/>
+              <circle cx="72" cy="54" r="2.8" fill="#082038"/>
+              <text x="78" y="64" fill="#082038" font-size="8.8" font-weight="900">O(90°)</text>
+              <text x="42" y="60" fill="#E26A30" font-size="8.5" font-weight="900">OB∥AC</text>
+            </svg>
+          `;
+        }
+        if (kind === 'trig') {
+          return `
+            <svg viewBox="0 0 136 96" width="136" height="96">
+              <polygon points="62,22 34,74 122,74" fill="rgba(233,174,88,0.2)" stroke="#082038" stroke-width="1.8"/>
+              <text x="62" y="39" text-anchor="middle" fill="#D97706" font-size="8.8" font-weight="900">112.5°</text>
+              <text x="45" y="69" fill="#2E74B5" font-size="8.5" font-weight="800">45°</text>
+              <text x="96" y="69" fill="#2E74B5" font-size="8.5" font-weight="800">22.5°</text>
+              <text x="98" y="42" fill="#082038" font-size="9.5" font-weight="900">7</text>
+            </svg>
+          `;
+        }
+        return null;
+      }
+
+      /* ======================================================================
+         分頁 1 資料：原題與三種完整解法（附清晰 HTML 數學算式）
+         ====================================================================== */
+      const SOLUTIONS = {
+        base: {
+          caption: '原題圖示：∠B = 45°、∠C = 22.5°、AC = 7，求 △ABC 面積',
+          legend: '<span>● 關鍵觀察：45° 剛好是 22.5° 的兩倍！</span>',
+          html: `
+            <div class="sol-meta-bar">
+              <span class="sol-badge">難度：國二～高中跨年段壓軸</span>
+              <span class="sol-badge is-special">目標：點上方按鈕切換三種解法完整算式</span>
+            </div>
+            <div class="step-list">
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">!</span><div class="math-step-title">為什麼這題一看到就容易卡住？</div></div>
+                <div class="math-step-desc">45° 是大家熟悉的特殊角，但 <strong>22.5° 不是國中常見特殊角</strong>，而且題目只給了夾在 22.5° 與 112.5° 之間的斜邊 <strong>AC = 7</strong>，既沒有底邊長、也沒有高，無法直接代入「底 × 高 ÷ 2」。</div>
+              </div>
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">→</span><div class="math-step-title">三種破局思維（點擊上方頁籤看完整算式）</div></div>
+                <div class="math-step-desc">
+                  <strong>1. 解法一（國二正常解）：</strong>利用 45° = 2 × 22.5° 向外延長造兩個等腰三角形，作高設變數 x 列畢氏定理，最後「不硬解 x」直接整體代換求面積。<br>
+                  <strong>2. 解法二（國三特殊秒殺）：</strong>畫外接圓！45° 圓周角對應 90° 圓心角，再靠內錯角發現 OB ∥ AC，瞬間把整個三角形等積變形成等腰直角三角形！<br>
+                  <strong>3. 解法三（高中三角函數）：</strong>完全不畫輔助線，用正弦定理求 BC，再靠二倍角公式直接消去 22.5°。
+                </div>
+              </div>
+            </div>
+          `
+        },
+        method1: {
+          caption: '解法一輔助線：向左延長 CB 至 D 使 ∠DAB = 22.5°，過 A 作高 AH = x',
+          legend: '<span style="color:#FCD34D">● 黃虛線：外延構造雙等腰</span><span style="color:#6EE7B7">● 綠虛線：作高 AH = x</span>',
+          html: `
+            <div class="sol-meta-bar">
+              <span class="sol-badge">適用年段：國二（畢氏定理＋等腰性質）</span>
+              <span class="sol-badge">特點：最標準的幾何拆解，但步驟較長</span>
+            </div>
+            <div class="step-list">
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">延長底邊，用外角定理造出兩個等腰三角形</div></div>
+                <div class="math-step-desc">向左延長 CB 至 D，使 ∠DAB = 22.5°。由 △ABD 外角 ∠ABC = 45° 得 ∠D = 45° − 22.5° = 22.5°。</div>
+                <div class="math-box">
+                  <div class="math-line">△ADC 中 ∠D = ∠C = 22.5° ⇒ <strong>AD = AC = 7</strong>（大等腰）</div>
+                  <div class="math-line">△ABD 中 ∠D = ∠DAB = 22.5° ⇒ <strong>BD = AB</strong>（小等腰，注意不是 AD！）</div>
+                </div>
+              </div>
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">過 A 作高設單一變數 x，並用對稱求總底邊 BC</div></div>
+                <div class="math-step-desc">過 A 作 AH ⊥ DC，設 AH = x。在 45°–45°–90° 的 △ABH 中得 BH = x、AB = √2 x，且因 △ADC 等腰，高 AH 平分底邊 DC（HC = DH）。</div>
+                <div class="math-box">
+                  <div class="math-line">BD = AB = √2 x　⇒　DH = BD + BH = √2 x + x = x(√2 + 1)</div>
+                  <div class="math-line">HC = DH = x(√2 + 1)　⇒　<strong>BC = BH + HC = x + x(√2 + 1) = x(2 + √2)</strong></div>
+                </div>
+              </div>
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">3</span><div class="math-step-title">在直角 △AHC 列畢氏定理（整理出整體代換式）</div></div>
+                <div class="math-box">
+                  <div class="math-line">AH² + HC² = AC²　⇒　x² + [x(√2 + 1)]² = 7²</div>
+                  <div class="math-line">x² + x²(2 + 2√2 + 1) = 49　⇒　x²(4 + 2√2) = 49</div>
+                  <div class="math-line">兩側同除以 2：<strong>x²(2 + √2) = <span class="frac"><span class="num">49</span><span class="den">2</span></span></strong></div>
+                </div>
+              </div>
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">4</span><div class="math-step-title">不硬解 x，直接整體代換求 △ABC 面積</div></div>
+                <div class="math-box">
+                  <div class="math-line">
+                    △ABC 面積 = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × BC × AH = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × x(2 + √2) × x = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × <span class="frac"><span class="num">49</span><span class="den">2</span></span> = <span class="math-answer-pill"><span class="frac"><span class="num">49</span><span class="den">4</span></span> = 12.25</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+        },
+        method2: {
+          caption: '解法二輔助線：畫外接圓（圓心 O），證明 OB ∥ AC，面積直接等於等腰直角 △AOC',
+          legend: '<span style="color:#FCD34D">● 黃實線：OB ∥ AC 平行線</span><span style="color:#6EE7B7">● 綠區：等積變換為 △AOC</span>',
+          html: `
+            <div class="sol-meta-bar">
+              <span class="sol-badge is-special">適用年段：國三（圓周角＋平行線等積）</span>
+              <span class="sol-badge is-special">特點：免設 x、免根號展開，3 步直覺秒殺</span>
+            </div>
+            <div class="step-list">
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">畫出 △ABC 外接圓（圓心 O、半徑 R），讀出圓心角</div></div>
+                <div class="math-step-desc">同弧所對的圓心角是圓周角的 2 倍，所以 45° 與 22.5° 立刻變成漂亮的 90° 與 45°！</div>
+                <div class="math-box">
+                  <div class="math-line">∠B = 45° ⇒ <strong>∠AOC = 2 × 45° = 90°</strong>（△AOC 為等腰直角三角形，故 ∠OAC = 45°）</div>
+                  <div class="math-line">∠C = 22.5° ⇒ <strong>∠AOB = 2 × 22.5° = 45°</strong></div>
+                </div>
+              </div>
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">內錯角相等證出 OB ∥ AC，發動「同底等高」等積變換</div></div>
+                <div class="math-step-desc">點 B 與點 C 位於直線 OA 兩側，且 ∠BOA = 45° = ∠OAC（內錯角相等），因此 OB ∥ AC！將頂點 B 沿平行線 OB 滑到圓心 O，面積完全不變：</div>
+                <div class="math-box">
+                  <div class="math-line">∠BOA = ∠OAC = 45°　⇒　<strong>OB ∥ AC</strong>　⇒　<strong>△ABC 面積 = △AOC 面積</strong></div>
+                </div>
+              </div>
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">3</span><div class="math-step-title">直接算等腰直角 △AOC 面積（斜邊 AC = 7）</div></div>
+                <div class="math-box">
+                  <div class="math-line">等腰直角 △AOC 兩股 R = <span class="frac"><span class="num">7</span><span class="den">√2</span></span></div>
+                  <div class="math-line">
+                    △ABC 面積 = △AOC 面積 = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × R × R = <span class="frac"><span class="num">1</span><span class="den">2</span></span> × <span class="frac"><span class="num">49</span><span class="den">2</span></span> = <span class="math-answer-pill"><span class="frac"><span class="num">49</span><span class="den">4</span></span> = 12.25</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+        },
+        method3: {
+          caption: '解法三：不畫任何輔助線，算出 ∠A = 112.5° 後直接以三角函數代換',
+          legend: '<span style="color:#FCD34D">● 關鍵公式：sin 112.5° = cos 22.5° 與二倍角公式</span>',
+          html: `
+            <div class="sol-meta-bar">
+              <span class="sol-badge is-high">適用年段：高中（正弦定理＋二倍角公式）</span>
+              <span class="sol-badge is-high">特點：免靠靈感畫輔助線，純代數穩定推進</span>
+            </div>
+            <div class="step-list">
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">求第三角 ∠A，並以正弦定理寫出邊長 BC</div></div>
+                <div class="math-box">
+                  <div class="math-line">∠A = 180° − 45° − 22.5° = 112.5°，且 sin 112.5° = sin(90° + 22.5°) = cos 22.5°</div>
+                  <div class="math-line">
+                    由正弦定理 <span class="frac"><span class="num">BC</span><span class="den">sin 112.5°</span></span> = <span class="frac"><span class="num">7</span><span class="den">sin 45°</span></span>　⇒　<strong>BC = 7√2 · cos 22.5°</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="math-step-card">
+                <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">代入三角形面積公式並套用二倍角公式消去 22.5°</div></div>
+                <div class="math-step-desc">利用 sin 45° = 2 · sin 22.5° · cos 22.5°，把兩個 22.5° 打包成已知的 sin 45°：</div>
+                <div class="math-box">
+                  <div class="math-line">
+                    面積 = <span class="frac"><span class="num">1</span><span class="den">2</span></span> · BC · AC · sin 22.5° = <span class="frac"><span class="num">1</span><span class="den">2</span></span> · (7√2 cos 22.5°) · 7 · sin 22.5°
+                  </div>
+                  <div class="math-line">
+                    = <span class="frac"><span class="num">49√2</span><span class="den">4</span></span> · (2 sin 22.5° cos 22.5°) = <span class="frac"><span class="num">49√2</span><span class="den">4</span></span> · sin 45° = <span class="frac"><span class="num">49√2</span><span class="den">4</span></span> · <span class="frac"><span class="num">√2</span><span class="den">2</span></span> = <span class="math-answer-pill"><span class="frac"><span class="num">49</span><span class="den">4</span></span> = 12.25</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+        }
+      };
+
+      /* ======================================================================
+         分頁 2：策略卡 5.0 鎖定 4+2 繪圖與動態接龍疊牌佈局引擎
+         ====================================================================== */
+      const CARD_W = 166;
+      const CARD_H = 236;
+      const OP_S = 56;
+      const CASCADE_OFFSET = 84;
+      const EXPANDED_GAP = 14;
+
+      function renderMainCardSvg(card, opts) {
+        const w = CARD_W, h = CARD_H;
+        const isSel = !!(opts && opts.selected);
+        const isHl = !!(opts && opts.highlighted);
+        const allowVisual = !!(opts && opts.visual);
+        const headerH = 35;
+        const subBarH = card.type === 'debug' ? 0 : 23;
+
+        const colorMap = {
+          goal:  { band: '#E9AE58', titleColor: '#082038', label: '戰略目標' },
+          cond:  { band: '#2E74B5', titleColor: '#F3F0E8', label: '條件線索' },
+          infer: { band: '#1F9B82', titleColor: '#F3F0E8', label: '推理線索' },
+          debug: { band: '#DF4F48', titleColor: '#F3F0E8', label: '除錯' }
+        };
+        const cfg = colorMap[card.type] || colorMap.infer;
+
+        let iconSvg = '';
+        if (card.type === 'goal') {
+          iconSvg = `<circle cx="20" cy="17.5" r="8.8" fill="none" stroke="#082038" stroke-width="1.9"/><polygon points="20,11 22.8,17.5 20,24 17.2,17.5" fill="#082038"/><circle cx="20" cy="17.5" r="1.7" fill="#E9AE58"/>`;
+        } else if (card.type === 'cond') {
+          iconSvg = `<rect x="11.5" y="8" width="11.5" height="14.5" rx="2" fill="none" stroke="#F3F0E8" stroke-width="1.8"/><circle cx="22.5" cy="20.5" r="4" fill="#2E74B5" stroke="#F3F0E8" stroke-width="1.8"/><line x1="25.4" y1="23.4" x2="28.6" y2="26.6" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round"/>`;
+        } else if (card.type === 'infer') {
+          iconSvg = `<path d="M16.5 21.5h7M17.5 24.2h5M20 8a5.8 5.8 0 0 0-3.4 10.5V20.5h6.8v-2A5.8 5.8 0 0 0 20 8z" fill="none" stroke="#F3F0E8" stroke-width="1.7" stroke-linejoin="round"/><circle cx="20" cy="14.2" r="1.8" fill="#F3F0E8"/>`;
+        } else if (card.type === 'debug') {
+          iconSvg = `<path d="M15 17.5a5.8 5.8 0 1 1 1.8 4" fill="none" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round"/><polyline points="12.3,17.5 15,20.2 17.7,17.5" fill="none" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+
+        let subBarSvg = '';
+        if (card.type === 'goal') {
+          const code = card.goalCode !== undefined ? String(card.goalCode) : '0';
+          const tag = code === '0' ? '唯一終點' : '逆推前置';
+          subBarSvg = `
+            <rect x="2" y="${headerH}" width="${w - 4}" height="${subBarH}" fill="#EAE5D9"/>
+            <line x1="2" y1="${headerH + subBarH}" x2="${w - 2}" y2="${headerH + subBarH}" stroke="#082038" stroke-width="1.1"/>
+            <text x="11" y="${headerH + 15.5}" fill="#082038" font-size="11.8" font-weight="800">N - ${code}</text>
+            <text x="${w - 10}" y="${headerH + 15}" text-anchor="end" fill="#4C5E73" font-size="9.2" font-weight="700">${tag}</text>
+          `;
+        } else if (card.type === 'cond' || card.type === 'infer') {
+          const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+          const activeSet = new Set(card.letters || []);
+          const cellW = (w - 4) / 6;
+          let cells = `<rect x="2" y="${headerH}" width="${w - 4}" height="${subBarH}" fill="#EAE5D9"/>`;
+          letters.forEach((lt, i) => {
+            const cx = 2 + i * cellW + cellW / 2;
+            const cy = headerH + subBarH / 2;
+            if (i > 0) cells += `<line x1="${(2 + i * cellW).toFixed(1)}" y1="${headerH}" x2="${(2 + i * cellW).toFixed(1)}" y2="${headerH + subBarH}" stroke="#A7B2BE" stroke-width="0.9"/>`;
+            if (activeSet.has(lt)) {
+              cells += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7.8" fill="${cfg.band}"/><text x="${cx.toFixed(1)}" y="${(cy + 3.4).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="9.8" font-weight="800">${lt}</text>`;
+            } else {
+              cells += `<text x="${cx.toFixed(1)}" y="${(cy + 3.4).toFixed(1)}" text-anchor="middle" fill="#4C5E73" font-size="9.8" font-weight="700">${lt}</text>`;
+            }
+          });
+          cells += `<line x1="2" y1="${headerH + subBarH}" x2="${w - 2}" y2="${headerH + subBarH}" stroke="#082038" stroke-width="1.1"/>`;
+          subBarSvg = cells;
+        }
+
+        const bodyTop = headerH + subBarH;
+        const bodyH = h - bodyTop - 4;
+        let bodySvg = '';
+        for (let dx = 14; dx < w - 10; dx += 16) {
+          for (let dy = bodyTop + 12; dy < h - 8; dy += 16) {
+            bodySvg += `<circle cx="${dx}" cy="${dy}" r="0.8" fill="#A7B2BE" opacity="0.55"/>`;
+          }
+        }
+
+        const miniVisual = (allowVisual && card.geoKind) ? renderCardMiniGeo(card.geoKind) : null;
+
+        if (card.type === 'debug') {
+          const splitY = bodyTop + Math.round(bodyH * (miniVisual ? 0.56 : 0.49));
+          bodySvg += `
+            <rect x="8" y="${bodyTop + 6}" width="${w - 16}" height="${bodyH - 12}" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#E2DDD2" stroke-width="1"/>
+            <line x1="10" y1="${splitY}" x2="${w - 10}" y2="${splitY}" stroke="#A7B2BE" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <line x1="2" y1="${splitY}" x2="8" y2="${splitY}" stroke="#DF4F48" stroke-width="2.2"/>
+            <line x1="${w - 8}" y1="${splitY}" x2="${w - 2}" y2="${splitY}" stroke="#DF4F48" stroke-width="2.2"/>
+            <text x="12" y="${bodyTop + 19}" fill="#1F9B82" font-size="9.4" font-weight="800">▲ 修正後示範</text>
+          `;
+          if (miniVisual) {
+            bodySvg += `<g transform="translate(17, ${bodyTop + 21})">${miniVisual}</g>`;
+            bodySvg += `<text x="12" y="${splitY + 14}" fill="#DF4F48" font-size="9.4" font-weight="800">▼ 失誤點與防呆</text>`;
+            (card.lowerShort || card.lowerText || []).forEach((line, idx) => {
+              bodySvg += `<text x="12" y="${splitY + 30 + idx * 16.5}" fill="#3C4245" font-size="9.3" font-weight="700">${line}</text>`;
+            });
+          } else {
+            (card.upperText || []).forEach((line, idx) => {
+              bodySvg += `<text x="12" y="${bodyTop + 36 + idx * 17}" fill="#082038" font-size="9.8" font-weight="700">${line}</text>`;
+            });
+            bodySvg += `<text x="12" y="${splitY + 15}" fill="#DF4F48" font-size="9.4" font-weight="800">▼ 失誤點與防呆</text>`;
+            (card.lowerText || []).forEach((line, idx) => {
+              bodySvg += `<text x="12" y="${splitY + 32 + idx * 16.5}" fill="#3C4245" font-size="9.3" font-weight="700">${line}</text>`;
+            });
+          }
+        } else {
+          bodySvg += `<rect x="8" y="${bodyTop + 6}" width="${w - 16}" height="${bodyH - 12}" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#E2DDD2" stroke-width="1"/>`;
+          if (card.title && card.type !== 'goal') {
+            bodySvg += `<text x="12" y="${bodyTop + 21}" fill="${cfg.band}" font-size="10.4" font-weight="800">${card.title}</text>`;
+          }
+          if (miniVisual) {
+            bodySvg += `<g transform="translate(15, ${bodyTop + 26})">${miniVisual}</g>`;
+            (card.shortLines || []).forEach((line, idx) => {
+              bodySvg += `<text x="${w / 2}" y="${h - 24 + idx * 14}" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="800">${line}</text>`;
+            });
+          } else {
+            const startY = (card.title && card.type !== 'goal') ? bodyTop + 40 : bodyTop + 32;
+            (card.textLines || []).forEach((line, idx) => {
+              bodySvg += `<text x="12" y="${startY + idx * 19.5}" fill="#082038" font-size="10.2" font-weight="700">${line}</text>`;
+            });
+          }
+        }
+
+        const strokeW = isSel ? 4 : (isHl ? 3.5 : 2.2);
+        const strokeCol = isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038');
+        const filt = isSel ? ' filter="url(#sc-peek-shadow)"' : (card._inStack ? ' filter="url(#sc-stack-shadow)"' : '');
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="overflow:visible"${filt}>
+            <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="12" fill="#F3F0E8" stroke="${strokeCol}" stroke-width="${strokeW}"/>
+            <path d="M 13 2 H ${w - 13} Q ${w - 2} 2 ${w - 2} 13 V ${headerH} H 2 V 13 Q 2 2 13 2 Z" fill="${cfg.band}"/>
+            ${iconSvg}
+            <text x="35" y="22.5" fill="${cfg.titleColor}" font-size="12.4" font-weight="800">${cfg.label}</text>
+            ${subBarSvg}
+            ${bodySvg}
+          </svg>
+        `;
+      }
+
+      function renderOperatorCardSvg(type, opts) {
+        const size = OP_S;
+        const isSel = !!(opts && opts.selected);
+        const isHl = !!(opts && opts.highlighted);
+        const sym = type === 'integrate'
+          ? `<line x1="14" y1="24" x2="34" y2="24" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><line x1="14" y1="40" x2="34" y2="40" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><path d="M32 24 L42 32 L32 40" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><line x1="40" y1="32" x2="50" y2="32" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><polygon points="47,26 55,32 47,38" fill="#E26A30"/>`
+          : `<line x1="12" y1="32" x2="26" y2="32" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><path d="M26 32 L38 21 L48 21" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 32 L38 43 L48 43" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polygon points="46,16 54,21 46,26" fill="#E26A30"/><polygon points="46,38 54,43 46,48" fill="#E26A30"/>`;
+        const strokeCol = isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038');
+        return `<svg viewBox="0 0 64 64" width="${size}" height="${size}"><rect x="2" y="2" width="60" height="60" rx="11" fill="#F3F0E8" stroke="${strokeCol}" stroke-width="${isSel || isHl ? 4.4 : 3.5}"/>${sym}</svg>`;
+      }
+
+      /* 三條無損替換路徑設定（完全共享 cA 條件與 gN0 終點！） */
+      const SHARED_CA = {
+        id: 'cA', type: 'cond', step: 1, title: '三角形邊角條件', letters: ['A'], geoKind: 'condA',
+        shortLines: ['∠B=45°、∠C=22.5°、AC=7'],
+        textLines: ['△ABC 中：', '∠B = 45°、∠C = 22.5°', '線段 AC = 7'],
+        note: '【共享起點：條件線索 A】三種解法 100% 共用這張起點卡！無須重寫任何題幹條件。'
+      };
+      const SHARED_GN0 = {
+        id: 'gN0', type: 'goal', step: 1, title: '戰略目標', goalCode: '0',
+        textLines: ['唯一最終終點：', '求出 △ABC 的面積'],
+        note: '【共享終點：N-0】不論中間替換哪種解法，最終全數對準這張唯一終點卡。'
+      };
+
+      const PATH_CONFIGS = {
+        m1: {
+          callout: '★ 目前路徑 1（國二正常解）：右側先從 N-0 倒推 N-1、N-2 破除「輔助線像變魔術」；左側以「條件 A＋隱性外角定理」接龍整合，並在步驟 3 保留「鈍角等腰誤配對邊」紅卡除錯！',
+          maxSteps: 6,
+          stepGuides: {
+            1: '【步驟 1：立起起點 A 與終點 N-0，並由右向左逆推 N-1、N-2】先在右側問自己：卡在 22.5° 怎麼辦（N-2）？作高設單一變數 x（N-1）就能通往面積（N-0）！',
+            2: '【步驟 2：即用即放「外角與等腰」隱性卡 ➔ 單張整合卡 ➔ 構造雙等腰】將隱性定理卡接龍疊在 A 下方，推出延長構造兩個等腰三角形（此處還原實戰高頻誤判：把鈍角等腰誤寫為 AB = AD = 7）。',
+            3: '【步驟 3：觀察者紅卡接龍疊掛除錯】不擦掉原錯！紅卡階梯疊掛於構造卡下方，指正「兩底角對邊應為 AB = BD」，並建立畫箭頭找對邊的防呆指令（點上方露頭的原卡可抽出檢視）。',
+            4: '【步驟 4：即用即放「特殊角與畢氏定理」隱性卡 ➔ 整合推出作高與總底邊】將前段結論與第二張隱性公式卡接龍疊在一起整合，算出高 AH = x 與總底邊 BC = x(2 + √2)。',
+            5: '【步驟 5：直角 △AHC 列畢氏定理（算式展開外包草稿紙）】卡片只保留關鍵結果快照 x²(2 + √2) = 49/2，不硬把根號化簡全擠進卡片。',
+            6: '【步驟 6：整體代換直達 N-0！】直接把 x²(2 + √2) = 49/2 代入面積公式得 49/4 = 12.25！現在可試著點上方「路徑 2」看同起點如何無損換路。'
+          },
+          columns: [
+            { kind: 'stack', stackKey: 'm1_in1', tint: '#2E74B5', cardIds: ['cA', 'cImp1'] },
+            { kind: 'op', cardId: 'op1' },
+            { kind: 'stack', stackKey: 'm1_dbg', tint: '#DF4F48', expandLabel: '⊞ 展開對照原錯 (2張)', collapseLabel: '⊟ 收合除錯疊', cardIds: ['iIso', 'dIso'] },
+            { kind: 'stack', stackKey: 'm1_in2', tint: '#2E74B5', expandLabel: '⊞ 展開隱性卡 (1張)', collapseLabel: '⊟ 收合', cardIds: ['cImp2'] },
+            { kind: 'op', cardId: 'op2' },
+            { kind: 'card', cardId: 'iBase' },
+            { kind: 'card', cardId: 'iPyth' },
+            { kind: 'card', cardId: 'iArea' },
+            { kind: 'goal', cardId: 'gN2' },
+            { kind: 'goal', cardId: 'gN1' },
+            { kind: 'goal', cardId: 'gN0' }
+          ],
+          edges: [
+            { fromStack: 'm1_in1', to: 'op1', step: 2 },
+            { from: 'op1', to: 'iIso', step: 2 },
+            { from: 'iIso', to: 'dIso', step: 3, style: 'debug' },
+            { from: 'iIso', to: 'op2', step: 4 },
+            { from: 'cImp2', to: 'op2', step: 4, style: 'dashed' },
+            { from: 'op2', to: 'iBase', step: 4 },
+            { from: 'iBase', to: 'iPyth', step: 5 },
+            { from: 'iPyth', to: 'iArea', step: 6 },
+            { from: 'iArea', to: 'gN2', step: 6 },
+            { from: 'gN0', to: 'gN1', step: 1, style: 'reverse' },
+            { from: 'gN1', to: 'gN2', step: 1, style: 'reverse' }
+          ],
+          cards: {
+            cA: SHARED_CA,
+            cImp1: { id: 'cImp1', type: 'cond', step: 2, title: '隱性：外角與等腰性質', letters: [], textLines: ['【A–F 格留空｜即用即放】', '外角＝兩內對角和', '等角對等邊、', '等腰底邊高平分底邊'], note: '【隱性條件卡 1】用到時才出現並直接接龍疊在 A 下方，宣告與 A 同步匯入整合卡。' },
+            op1: { id: 'op1', type: 'integrate', step: 2, upstreamIds: ['cA', 'cImp1'], title: '整合卡 1', note: '【單張整合卡】匯流顯性條件 A 與隱性外角等腰性質。' },
+            iIso: { id: 'iIso', type: 'infer', step: 2, upstreamIds: ['cA', 'cImp1'], title: '構造雙等腰（原錯）', letters: ['A'], geoKind: 'extIso', shortLines: ['延長至 D 得 AD=AC=7；誤寫 AB=AD'], textLines: ['延長 CB 至 D 使 ∠DAB=22.5°', '得大等腰 AD = AC = 7', '誤判小等腰 AB = AD = 7'], note: '【錯誤源頭快照】保留「鈍角等腰誤配對邊」的實戰錯誤，點擊即可從紅卡後方抽出檢視。' },
+            dIso: { id: 'dIso', type: 'debug', step: 3, upstreamIds: ['iIso'], title: '除錯', geoKind: 'debugIso', lowerShort: ['失誤：憑感覺亂配等邊', '防呆：由底角畫箭頭指對邊'], upperText: ['相等兩底角為 22.5°', '對邊應是 BD = AB', 'AD 對 135° 最長邊不可相等'], lowerText: ['失誤：沒按等角對等邊配對', '防呆：判定等腰 ➔ 必從兩底角', '畫箭頭指向對邊再列等式'], note: '【觀察者紅卡】只掛在源頭錯誤處！修正後，後面的推理卡直接用正確的 BD = AB 往下推即可。' },
+            cImp2: { id: 'cImp2', type: 'cond', step: 4, title: '隱性：特殊角與畢氏', letters: [], textLines: ['【A–F 格留空｜即用即放】', '45°–45°–90° 比 1:1:√2', '直角三角形兩股平方和', '等於斜邊平方'], note: '【隱性條件卡 2】直到第 4 步作高與列畢氏定理時才「即用即放」登場。' },
+            op2: { id: 'op2', type: 'integrate', step: 4, upstreamIds: ['iIso', 'cImp2'], title: '整合卡 2', note: '【單張整合卡】將修補後的雙等腰結論與「特殊角＋畢氏定理」隱性卡匯流。' },
+            iBase: { id: 'iBase', type: 'infer', step: 4, upstreamIds: ['cA', 'cImp1', 'iIso', 'cImp2'], title: '作高設 x 求總底邊', letters: ['A'], geoKind: 'heightX', shortLines: ['AH=x、BC = x(2+√2)'], textLines: ['過 A 作高 AH = x', 'BH=x、BD=AB=√2x', 'HC=DH=x(√2+1)', '總底邊 BC = x(2+√2)'], note: '【推理線索（全鏈繼承 A）】把底邊與高全數用單一變數 x 表示。長鏈復盤確認無誤後可摺疊收合。' },
+            iPyth: { id: 'iPyth', type: 'infer', step: 5, upstreamIds: ['cA', 'cImp2', 'iBase'], title: '畢氏列式（外包草稿）', letters: ['A'], geoKind: 'pyth', shortLines: ['整理得 x²(2+√2) = 49/2'], textLines: ['直角 △AHC 列畢氏：', 'x² + [x(√2+1)]² = 7²', '草稿化簡得：', 'x²(2+√2) = 49/2'], note: '【推理線索（全鏈繼承 A）】繁複根號展開留給草稿紙，牌面只留關鍵結果快照！' },
+            iArea: { id: 'iArea', type: 'infer', step: 6, upstreamIds: ['cA', 'iBase', 'iPyth'], title: '整體代換求面積', letters: ['A'], textLines: ['不硬解 x！整體代換：', '面積 = (1/2)·BC·AH', '= (1/2)·x²(2+√2)', '= 49/4 = 12.25'], note: '【推理線索（全鏈繼承 A）】直接整組代入算出 49/4，完美接軌右側逆推目標。' },
+            gN2: { id: 'gN2', type: 'goal', step: 1, title: '戰略目標', goalCode: '2', textLines: ['逆推前置 N-2：', '破解 22.5°，藉兩倍角', '構造等腰轉化成 45°'], note: '【右側逆推 N-2】說明「為何要向左延長造等腰」，讓輔助線不再是憑空背口訣。' },
+            gN1: { id: 'gN1', type: 'goal', step: 1, title: '戰略目標', goalCode: '1', textLines: ['逆推前置 N-1：', '作高設單一變數 x，', '統一表達底邊與斜邊'], note: '【右側逆推 N-1】由 N-0 往左逆推：想求面積，先把底與高收斂到同一個未知數 x。' },
+            gN0: SHARED_GN0
+          }
+        },
+        m2: {
+          callout: '★ 無損替換至路徑 2（國三特殊秒殺）：注意看最左側「條件 A」與最右側「終點 N-0」一字未改！只把中間的隱性藍卡換成「圓周角與平行等積」，整條推演瞬間從 5 張綠卡壓縮為 3 張！',
+          maxSteps: 4,
+          stepGuides: {
+            1: '【步驟 1：完全沿用同一張「條件 A」與「終點 N-0」】一題多解不需要整桌推倒重來！右側逆推目標也更簡潔：N-1「把一般三角形等積轉化成等腰直角三角形」。',
+            2: '【步驟 2：換上新的隱性藍卡（外接圓圓心角＋平行等積）並與 A 接龍疊合】單張整合卡一次匯流，由 ∠B=45°、∠C=22.5° 立刻讀出圓心角 ∠AOC=90°、∠AOB=45°。',
+            3: '【步驟 3：內錯角相等證出 OB ∥ AC，完成等積變換】發現 ∠BOA = ∠OAC = 45° ➔ OB ∥ AC，同底等高直接讓 △ABC 面積 ＝ △AOC 面積！',
+            4: '【步驟 4：直接算出等腰直角 △AOC 面積 49/4】斜邊 AC = 7 ➔ R = 7/√2 ➔ 面積 = 49/4 = 12.25，全程免設未知數、免根號展開！'
+          },
+          columns: [
+            { kind: 'stack', stackKey: 'm2_in', tint: '#2E74B5', cardIds: ['cA', 'cImpCircle'] },
+            { kind: 'op', cardId: 'opC1' },
+            { kind: 'card', cardId: 'iCenter' },
+            { kind: 'card', cardId: 'iPara' },
+            { kind: 'card', cardId: 'iArea2' },
+            { kind: 'goal', cardId: 'gN1_m2' },
+            { kind: 'goal', cardId: 'gN0' }
+          ],
+          edges: [
+            { fromStack: 'm2_in', to: 'opC1', step: 2 },
+            { from: 'opC1', to: 'iCenter', step: 2 },
+            { from: 'iCenter', to: 'iPara', step: 3 },
+            { from: 'iPara', to: 'iArea2', step: 4 },
+            { from: 'iArea2', to: 'gN1_m2', step: 4 },
+            { from: 'gN0', to: 'gN1_m2', step: 1, style: 'reverse' }
+          ],
+          cards: {
+            cA: SHARED_CA,
+            cImpCircle: { id: 'cImpCircle', type: 'cond', step: 2, title: '隱性：外接圓與平行等積', letters: [], textLines: ['【A–F 格留空｜替換工具】', '圓心角 ＝ 2 × 圓周角', '內錯角相等 ➔ 兩線平行', '平行線間同底等高面積等'], note: '【無損替換核心】只要把隱性藍卡換成國三幾何工具，整條推演路線就瞬間切換！' },
+            opC1: { id: 'opC1', type: 'integrate', step: 2, upstreamIds: ['cA', 'cImpCircle'], title: '整合卡', note: '【單張整合卡】匯流原條件 A 與替換進來的外接圓隱性卡。' },
+            iCenter: { id: 'iCenter', type: 'infer', step: 2, upstreamIds: ['cA', 'cImpCircle'], title: '外接圓讀出圓心角', letters: ['A'], geoKind: 'circleO', shortLines: ['∠AOC=90°、∠AOB=45°'], textLines: ['作外接圓（圓心 O）：', '∠AOC = 2×45° = 90°', '∠AOB = 2×22.5° = 45°', '△AOC 為等腰直角(∠OAC=45°)'], note: '【推理線索（全鏈繼承 A）】點擊此卡時，左側「條件 A＋隱性卡」整疊會一起亮起！' },
+            iPara: { id: 'iPara', type: 'infer', step: 3, upstreamIds: ['cA', 'cImpCircle', 'iCenter'], title: '證平行＋等積變換', letters: ['A'], geoKind: 'circleO', shortLines: ['OB∥AC ⇒ 面積=△AOC'], textLines: ['內錯角 ∠BOA = ∠OAC = 45°', '⇒ OB ∥ AC', '同底 AC 等高：', '△ABC 面積 = △AOC 面積'], note: '【推理線索（全鏈繼承 A）】一舉把歪斜的 22.5° 三角形等積置換成漂亮直角三角形。' },
+            iArea2: { id: 'iArea2', type: 'infer', step: 4, upstreamIds: ['cA', 'iPara'], title: '秒算等腰直角面積', letters: ['A'], textLines: ['等腰直角 △AOC 斜邊 7', '兩股 R = 7/√2', '面積 = (1/2)·R²', '= 49/4 = 12.25'], note: '【推理線索（全鏈繼承 A）】3 張綠卡俐落收尾，完全不需展開根號平方。' },
+            gN1_m2: { id: 'gN1_m2', type: 'goal', step: 1, title: '戰略目標', goalCode: '1', textLines: ['逆推前置 N-1：', '將 22.5° 三角形等積', '轉化為可直接算的直角形'], note: '【右側逆推 N-1】不同解法對應不同的前置戰略拆解，但最終收斂在同一個 N-0。' },
+            gN0: SHARED_GN0
+          }
+        },
+        m3: {
+          callout: '★ 無損替換至路徑 3（高中三角函數）：同樣保留「條件 A」與「終點 N-0」不動！換上「正弦定理＋二倍角公式」隱性藍卡後，完全免畫幾何輔助線，2 張推理卡直接結束戰鬥！',
+          maxSteps: 3,
+          stepGuides: {
+            1: '【步驟 1：條件 A 與終點 N-0 依然不動】不畫任何輔助線，直接準備用高中三角工具把角度轉成邊長與面積。',
+            2: '【步驟 2：接龍疊入「正弦定理＋二倍角」隱性卡 ➔ 求出邊長 BC】利用 ∠A = 112.5° 與 sin 112.5° = cos 22.5°，直接寫出 BC = 7√2 cos 22.5°。',
+            3: '【步驟 3：代入面積公式＋二倍角公式收尾】把 2 sin 22.5° cos 22.5° 打包還原為 sin 45°，直接得 49/4 = 12.25 接軌 N-0！'
+          },
+          columns: [
+            { kind: 'stack', stackKey: 'm3_in', tint: '#2E74B5', cardIds: ['cA', 'cImpTrig'] },
+            { kind: 'op', cardId: 'opT1' },
+            { kind: 'card', cardId: 'iSine' },
+            { kind: 'card', cardId: 'iTrigArea' },
+            { kind: 'goal', cardId: 'gN0' }
+          ],
+          edges: [
+            { fromStack: 'm3_in', to: 'opT1', step: 2 },
+            { from: 'opT1', to: 'iSine', step: 2 },
+            { from: 'iSine', to: 'iTrigArea', step: 3 },
+            { from: 'iTrigArea', to: 'gN0', step: 3 }
+          ],
+          cards: {
+            cA: SHARED_CA,
+            cImpTrig: { id: 'cImpTrig', type: 'cond', step: 2, title: '隱性：正弦與二倍角', letters: [], textLines: ['【A–F 格留空｜高中工具】', '正弦定理 a/sinA = b/sinB', 'sin(90°+θ) = cosθ', 'sin2θ = 2 sinθ cosθ'], note: '【無損替換核心】換成高中代數公式隱性卡，展現跨年段工具升級對步驟長度的壓縮效果。' },
+            opT1: { id: 'opT1', type: 'integrate', step: 2, upstreamIds: ['cA', 'cImpTrig'], title: '整合卡', note: '【單張整合卡】匯流原條件 A 與三角公式隱性卡。' },
+            iSine: { id: 'iSine', type: 'infer', step: 2, upstreamIds: ['cA', 'cImpTrig'], title: '正弦定理求邊 BC', letters: ['A'], geoKind: 'trig', shortLines: ['BC = 7√2 cos22.5°'], textLines: ['∠A = 112.5°', 'sin 112.5° = cos 22.5°', 'BC = 7·cos22.5° / sin45°', '= 7√2 cos22.5°'], note: '【推理線索（全鏈繼承 A）】完全不依賴畫圖靈感，直接套公式推進。' },
+            iTrigArea: { id: 'iTrigArea', type: 'infer', step: 3, upstreamIds: ['cA', 'cImpTrig', 'iSine'], title: '二倍角打包求面積', letters: ['A'], textLines: ['面積 = (1/2)·BC·7·sin22.5°', '= (49√2/4)·sin45°', '= (49√2/4)·(√2/2)', '= 49/4 = 12.25'], note: '【推理線索（全鏈繼承 A）】2 張綠卡直抵終點 N-0！' },
+            gN0: SHARED_GN0
+          }
+        }
+      };
+
+      /* 動態自動佈局引擎（零寫死座標） */
+      function computeLayout(pathCfg, currentStep, expandedStacks) {
+        const cardsMap = pathCfg.cards;
+        const columns = pathCfg.columns;
+        const edges = pathCfg.edges;
+        const isVis = (id) => !!(cardsMap[id] && (cardsMap[id].step || 1) <= currentStep);
+
+        const colMeta = [];
+        let curX = 24;
+        let maxH = CARD_H;
+
+        columns.forEach((col, idx) => {
+          const isOp = col.kind === 'op';
+          const w = isOp ? OP_S : CARD_W;
+          let visIds = [];
+          let h = 0;
+
+          if (col.kind === 'stack') {
+            visIds = col.cardIds.filter(isVis);
+            if (visIds.length > 0) {
+              const gap = expandedStacks[col.stackKey] ? (CARD_H + EXPANDED_GAP) : CASCADE_OFFSET;
+              h = (visIds.length - 1) * gap + CARD_H;
+            }
+          } else {
+            if (isVis(col.cardId)) {
+              visIds = [col.cardId];
+              h = isOp ? OP_S : CARD_H;
+            }
+          }
+
+          if (h > maxH) maxH = h;
+          colMeta.push({ idx, col, x: curX, w, h, visIds });
+
+          const nextCol = columns[idx + 1];
+          const colGap = (isOp || (nextCol && nextCol.kind === 'op')) ? 18 : 22;
+          if (visIds.length > 0) curX += w + colGap;
+        });
+
+        const midY = Math.round(52 + maxH / 2);
+        const placed = [];
+        const placedById = {};
+        const stackBoxes = [];
+        const stackByKey = {};
+        const stackControls = [];
+        let maxBottom = 52 + maxH;
+
+        colMeta.forEach((m) => {
+          if (m.visIds.length === 0) return;
+          const col = m.col;
+
+          if (col.kind === 'stack') {
+            const isExp = !!expandedStacks[col.stackKey];
+            const gap = isExp ? (CARD_H + EXPANDED_GAP) : CASCADE_OFFSET;
+            const startY = Math.round(midY - m.h / 2);
+
+            m.visIds.forEach((id, i) => {
+              const cy = startY + i * gap;
+              const obj = { ...cardsMap[id], x: m.x, y: cy, w: CARD_W, h: CARD_H, z: 20 + m.idx * 10 + i, _inStack: m.visIds.length > 1 };
+              placed.push(obj);
+              placedById[id] = obj;
+              if (cy + CARD_H > maxBottom) maxBottom = cy + CARD_H;
+            });
+
+            const sInfo = {
+              key: col.stackKey, x: m.x - 10, y: startY - 34, w: CARD_W + 20, h: m.h + 44,
+              tint: col.tint || '#2E74B5', cardX: m.x, cardY: startY, cardW: CARD_W, cardH: m.h,
+              midY: Math.round(startY + m.h / 2), visIds: m.visIds, isExp
+            };
+            stackByKey[col.stackKey] = sInfo;
+
+            if (m.visIds.length > 1) {
+              stackBoxes.push(sInfo);
+              stackControls.push({
+                stackKey: col.stackKey, x: m.x, y: startY - 26, w: CARD_W, expanded: isExp,
+                label: isExp ? (col.collapseLabel || '⊟ 收合為接龍') : (col.expandLabel || `⊞ 展開此疊 (${m.visIds.length}張)`),
+                tint: col.tint || '#2E74B5'
+              });
+            }
+          } else if (col.kind === 'op') {
+            const id = m.visIds[0];
+            const obj = { ...cardsMap[id], x: m.x, y: Math.round(midY - OP_S / 2), w: OP_S, h: OP_S, z: 20 + m.idx * 10 };
+            placed.push(obj);
+            placedById[id] = obj;
+          } else {
+            const id = m.visIds[0];
+            const cy = Math.round(midY - CARD_H / 2);
+            const obj = { ...cardsMap[id], x: m.x, y: cy, w: CARD_W, h: CARD_H, z: 20 + m.idx * 10 };
+            placed.push(obj);
+            placedById[id] = obj;
+            if (cy + CARD_H > maxBottom) maxBottom = cy + CARD_H;
+          }
+        });
+
+        const arrows = [];
+        edges.forEach((e) => {
+          if ((e.step || 1) > currentStep) return;
+          if (e.fromStack && e.to) {
+            const st = stackByKey[e.fromStack];
+            const dst = placedById[e.to];
+            if (!st || !dst) return;
+            const tx = dst.x - 4, tMidY = dst.y + dst.h / 2;
+            if (!st.isExp || st.visIds.length <= 1) {
+              arrows.push({ from: [st.cardX + st.cardW + 4, st.midY], to: [tx, tMidY], style: 'solid' });
+            } else {
+              st.visIds.forEach((cid, idx) => {
+                const c = placedById[cid];
+                const sx = c.x + c.w + 2, sy = c.y + c.h / 2;
+                const ty = tMidY - 12 + (st.visIds.length > 1 ? (24 * idx) / (st.visIds.length - 1) : 0);
+                const mx = Math.round((sx + tx) / 2);
+                const isImp = c.type === 'cond' && (!c.letters || c.letters.length === 0);
+                arrows.push({ d: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty.toFixed(1)}, ${tx} ${ty.toFixed(1)}`, style: isImp ? 'dashed' : 'solid' });
+              });
+            }
+            return;
+          }
+
+          const src = placedById[e.from], dst = placedById[e.to];
+          if (!src || !dst) return;
+          if (e.style === 'reverse') {
+            arrows.push({ from: [src.x - 2, src.y + src.h / 2], to: [dst.x + dst.w + 6, dst.y + dst.h / 2], style: 'reverse' });
+            return;
+          }
+          if (e.style === 'debug') {
+            if (dst.y > src.y + src.h - 2) {
+              arrows.push({ from: [src.x + src.w / 2, src.y + src.h + 2], to: [dst.x + dst.w / 2, dst.y - 2], style: 'debug' });
+            }
+            return;
+          }
+          const sx = src.x + src.w + 2, sy = src.y + src.h / 2;
+          const tx = dst.x - 4, ty = dst.y + dst.h / 2;
+          if (Math.abs(sy - ty) <= 4) {
+            arrows.push({ from: [sx, sy], to: [tx, ty], style: e.style || 'solid' });
+          } else {
+            const mx = Math.round((sx + tx) / 2);
+            arrows.push({ d: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`, style: e.style || 'solid' });
+          }
+        });
+
+        return {
+          cards: placed, stackBoxes, stackControls, arrows,
+          viewW: Math.max(curX + 24, 960),
+          viewH: Math.max(maxBottom + 34, 420)
+        };
+      }
+
+      /* ======================================================================
+         狀態管理與渲染
+         ====================================================================== */
+      const state = {
+        activeTab: 'panel-1',
+        solKey: 'base',
+        pathKey: 'm1',
+        currentStep: 1,
+        selectedCardId: null,
+        visualMode: true,
+        showArrows: false,
+        isExpanded: false,
+        expandedStacks: {}
+      };
+
+      window.appState = state;
+      const renderHooks = [];
+      window.renderHooks = renderHooks;
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('is-active', b.getAttribute('data-tab') === tabId));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('is-active', p.id === tabId));
+      }
+
+      function renderSolutionTab() {
+        const s = SOLUTIONS[state.solKey] || SOLUTIONS.base;
+        document.getElementById('hero-geo-svg-wrap').innerHTML = renderHeroGeoSvg(state.solKey);
+        document.getElementById('hero-geo-caption').textContent = s.caption;
+        document.getElementById('hero-geo-legend').innerHTML = s.legend;
+        document.getElementById('solution-content-wrap').innerHTML = s.html;
+        document.querySelectorAll('#sol-switcher .sol-tab-btn').forEach(b => {
+          b.classList.toggle('is-active', b.getAttribute('data-sol') === state.solKey);
+        });
+      }
+
+      function renderTabletop() {
+        const cfg = PATH_CONFIGS[state.pathKey];
+        const layout = computeLayout(cfg, state.currentStep, state.expandedStacks);
+        const svg = document.getElementById('tabletop-svg');
+
+        document.getElementById('swap-callout').textContent = cfg.callout;
+        document.querySelectorAll('#path-switcher .path-card-btn').forEach(b => {
+          b.classList.toggle('is-active', b.getAttribute('data-path') === state.pathKey);
+        });
+
+        svg.setAttribute('viewBox', `0 0 ${layout.viewW} ${layout.viewH}`);
+
+        let zoneHtml = '';
+        layout.stackBoxes.forEach(b => {
+          const isRed = b.tint === '#DF4F48';
+          zoneHtml += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="14" fill="${isRed ? 'rgba(223,79,72,0.08)' : 'rgba(46,116,181,0.10)'}" stroke="${isRed ? 'rgba(223,79,72,0.42)' : 'rgba(46,116,181,0.45)'}" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+        });
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="sc-arr-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#94A3B8"/></marker>
+            <marker id="sc-arr-reverse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#E9AE58"/></marker>
+            <marker id="sc-arr-debug" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#DF4F48"/></marker>
+            <filter id="sc-stack-shadow" x="-12%" y="-12%" width="124%" height="128%"><feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#000000" flood-opacity="0.42"/></filter>
+            <filter id="sc-peek-shadow" x="-18%" y="-18%" width="136%" height="136%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.72"/></filter>
+          </defs>
+          ${zoneHtml}
+        `;
+
+        if (state.showArrows) {
+          layout.arrows.forEach(arr => {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', arr.d ? 'path' : 'line');
+            if (arr.d) { el.setAttribute('d', arr.d); el.setAttribute('fill', 'none'); }
+            else { el.setAttribute('x1', arr.from[0]); el.setAttribute('y1', arr.from[1]); el.setAttribute('x2', arr.to[0]); el.setAttribute('y2', arr.to[1]); }
+            if (arr.style === 'debug') { el.setAttribute('stroke', '#DF4F48'); el.setAttribute('stroke-width', '2.6'); el.setAttribute('stroke-dasharray', '5 4'); el.setAttribute('marker-end', 'url(#sc-arr-debug)'); }
+            else if (arr.style === 'reverse') { el.setAttribute('stroke', '#E9AE58'); el.setAttribute('stroke-width', '2.8'); el.setAttribute('stroke-dasharray', '6 4'); el.setAttribute('marker-end', 'url(#sc-arr-reverse)'); }
+            else { el.setAttribute('stroke', arr.style === 'dashed' ? '#64748B' : '#94A3B8'); el.setAttribute('stroke-width', '2.3'); if (arr.style === 'dashed') el.setAttribute('stroke-dasharray', '5 4'); el.setAttribute('marker-end', 'url(#sc-arr-solid)'); }
+            svg.appendChild(el);
+          });
+        }
+
+        const selCard = layout.cards.find(c => c.id === state.selectedCardId) || null;
+        const hlSet = new Set(selCard && selCard.upstreamIds ? selCard.upstreamIds : []);
+
+        const ordered = [...layout.cards].sort((a, b) => {
+          const aSel = a.id === state.selectedCardId ? 1 : 0;
+          const bSel = b.id === state.selectedCardId ? 1 : 0;
+          if (aSel !== bSel) return aSel - bSel;
+          return a.z - b.z;
+        });
+
+        ordered.forEach(card => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.style.cursor = 'pointer';
+          g.setAttribute('transform', `translate(${card.x}, ${card.y})`);
+          const isSel = card.id === state.selectedCardId;
+          const isHl = hlSet.has(card.id);
+          if (card.type === 'integrate' || card.type === 'branch') {
+            g.innerHTML = renderOperatorCardSvg(card.type, { selected: isSel, highlighted: isHl });
+          } else {
+            g.innerHTML = renderMainCardSvg(card, { selected: isSel, highlighted: isHl, visual: state.visualMode });
+          }
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedCardId = (state.selectedCardId === card.id) ? null : card.id;
+            render();
+          });
+          svg.appendChild(g);
+        });
+
+        layout.stackControls.forEach(ctrl => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.style.cursor = 'pointer';
+          g.innerHTML = `<rect x="${ctrl.x}" y="${ctrl.y}" width="${ctrl.w}" height="21" rx="10.5" fill="${ctrl.expanded ? ctrl.tint : '#262C36'}" stroke="${ctrl.tint}" stroke-width="1.3"/><text x="${ctrl.x + ctrl.w / 2}" y="${ctrl.y + 14}" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800">${ctrl.label}</text>`;
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.expandedStacks[ctrl.stackKey] = !state.expandedStacks[ctrl.stackKey];
+            render();
+          });
+          svg.appendChild(g);
+        });
+
+        document.getElementById('step-counter').textContent = `步驟 ${state.currentStep} / ${cfg.maxSteps}`;
+        document.getElementById('btn-prev-step').disabled = state.currentStep <= 1;
+        document.getElementById('btn-next-step').disabled = state.currentStep >= cfg.maxSteps;
+
+        const keys = layout.stackControls.map(c => c.stackKey);
+        const stBtn = document.getElementById('btn-toggle-stacks');
+        if (keys.length === 0) {
+          stBtn.style.display = 'none';
+        } else {
+          stBtn.style.display = '';
+          const allExp = keys.every(k => !!state.expandedStacks[k]);
+          stBtn.classList.toggle('is-toggled', allExp);
+          stBtn.textContent = allExp ? '全部疊牌：已攤平展開' : '全部疊牌：接龍收合中';
+        }
+
+        const visBtn = document.getElementById('btn-toggle-visual');
+        visBtn.classList.toggle('is-toggled', state.visualMode);
+        visBtn.textContent = state.visualMode ? '牌面：幾何簡圖' : '牌面：純文字';
+
+        const arrBtn = document.getElementById('btn-toggle-arrows');
+        arrBtn.classList.toggle('is-toggled', state.showArrows);
+        arrBtn.textContent = state.showArrows ? '輔助箭頭：顯示中' : '輔助箭頭：已隱藏（實體手感）';
+
+        document.getElementById('tabletop-stage').classList.toggle('is-expanded', state.isExpanded);
+        document.getElementById('btn-toggle-expand').textContent = state.isExpanded ? '✕ 還原視窗' : '⛶ 展開大視窗';
+
+        const box = document.getElementById('card-inspector');
+        if (selCard) {
+          let extra = '';
+          if (hlSet.size > 0) {
+            const names = layout.cards.filter(c => hlSet.has(c.id)).map(c => c.title);
+            extra = `<div style="margin-top:6px;color:#FCD34D;font-size:0.86rem;font-weight:700">★ 完整上游高亮（含無字母隱性卡）：${names.join(' ＋ ')}。點空白處收回。</div>`;
+          }
+          box.innerHTML = `<div class="inspector-tag">單卡檢視（已置頂抽出）</div><div><strong>${selCard.title}：</strong>${selCard.note}</div>${extra}`;
+        } else {
+          box.innerHTML = `<div class="inspector-tag">步驟 ${state.currentStep} 導覽</div><div>${cfg.stepGuides[state.currentStep] || ''}</div>`;
+        }
+      }
+
+      function render() {
+        renderSolutionTab();
+        renderTabletop();
+        renderHooks.forEach(fn => { try { fn(state); } catch (e) { console.error(e); } });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        document.getElementById('btn-jump-tab2').addEventListener('click', () => {
+          switchTab('panel-2');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        document.querySelectorAll('#sol-switcher .sol-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.solKey = btn.getAttribute('data-sol');
+            renderSolutionTab();
+          });
+        });
+
+        document.querySelectorAll('#path-switcher .path-card-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pathKey = btn.getAttribute('data-path');
+            state.currentStep = PATH_CONFIGS[state.pathKey].maxSteps; // 切換解法時直接展示完整骨架，方便對照無損替換！
+            state.selectedCardId = null;
+            renderTabletop();
+          });
+        });
+
+        document.getElementById('tabletop-svg').addEventListener('click', () => {
+          if (state.selectedCardId !== null) { state.selectedCardId = null; renderTabletop(); }
+        });
+
+        document.getElementById('btn-prev-step').addEventListener('click', () => {
+          state.currentStep = Math.max(1, state.currentStep - 1);
+          state.selectedCardId = null;
+          renderTabletop();
+        });
+
+        document.getElementById('btn-next-step').addEventListener('click', () => {
+          const maxS = PATH_CONFIGS[state.pathKey].maxSteps;
+          state.currentStep = Math.min(maxS, state.currentStep + 1);
+          state.selectedCardId = null;
+          renderTabletop();
+        });
+
+        document.getElementById('btn-show-all').addEventListener('click', () => {
+          state.currentStep = PATH_CONFIGS[state.pathKey].maxSteps;
+          state.selectedCardId = null;
+          renderTabletop();
+        });
+
+        document.getElementById('btn-toggle-stacks').addEventListener('click', () => {
+          const cfg = PATH_CONFIGS[state.pathKey];
+          const layout = computeLayout(cfg, state.currentStep, state.expandedStacks);
+          const keys = layout.stackControls.map(c => c.stackKey);
+          const allExp = keys.length > 0 && keys.every(k => !!state.expandedStacks[k]);
+          keys.forEach(k => { state.expandedStacks[k] = !allExp; });
+          renderTabletop();
+        });
+
+        document.getElementById('btn-toggle-visual').addEventListener('click', () => {
+          state.visualMode = !state.visualMode;
+          renderTabletop();
+        });
+
+        document.getElementById('btn-toggle-arrows').addEventListener('click', () => {
+          state.showArrows = !state.showArrows;
+          renderTabletop();
+        });
+
+        document.getElementById('btn-toggle-expand').addEventListener('click', () => {
+          state.isExpanded = !state.isExpanded;
+          renderTabletop();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && state.isExpanded) { state.isExpanded = false; renderTabletop(); }
+        });
+
+        // 分頁 4 雙題快篩
+        const QUIZ_FB = {
+          q1: {
+            yes: '答對了！這正是「無損替換解法」的精髓：題幹條件 A 與終點 N-0 鎖定不動，只要抽換中間無字母的隱性定理卡與推理段即可。',
+            no: '小心踩雷！第一，一題多解不必重寫條件 A；第二，自行叫出來的圓周角定理屬於「隱性條件」，A–F 格必須留空！'
+          },
+          q2: {
+            yes: '答對了！紅卡嚴格只掛在「錯誤源頭」與「額外新錯」下方，下游純粹沿用錯數字的步驟改好源頭更新即可，避免紅卡氾濫。',
+            no: '這樣會讓整張桌子貼滿紅卡而失去焦點！只要步驟本身的邏輯沒錯、只是沿用上游算錯的數字，就不需要重複疊掛紅卡。'
+          }
+        };
+
+        document.querySelectorAll('.quiz-options').forEach(group => {
+          const qid = group.getAttribute('data-quiz-group');
+          const fb = document.getElementById('fb-' + qid);
+          group.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const ok = btn.getAttribute('data-ok') === 'yes';
+              group.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('is-correct', 'is-wrong'));
+              btn.classList.add(ok ? 'is-correct' : 'is-wrong');
+              fb.className = 'quiz-feedback is-show ' + (ok ? 'is-ok' : 'is-no');
+              fb.textContent = QUIZ_FB[qid][ok ? 'yes' : 'no'];
+            });
+          });
+        });
+
+        render();
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
