@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜蜂巢思維：立體知識網路互動展台</title>
+  <meta name="lesson-title" content="蜂巢思維：立體知識網路互動展台">
+  <meta name="lesson-category" content="底層理論">
+  <meta name="lesson-summary" content="像科博館機台一樣親手切換線性、發散與蜂巢三種知識結構，測試遺忘斷點、目標邊界與主動證偽除錯。">
+  <meta name="lesson-tags" content="蜂巢思維,知識網路,高容錯記憶">
+  <meta name="lesson-type" content="互動展台">
+  <style>
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --bg-panel-deep: #14181F;
+      --card-bg: #FAF8F5;
+      --card-surface: #FFFFFF;
+      --card-border: #E5E2DC;
+      --dark-border: rgba(255, 255, 255, 0.1);
+      --dark-border-strong: rgba(255, 255, 255, 0.2);
+
+      --text-main: #18181B;
+      --text-muted: #4B5563;
+      --text-light: #F4F4F5;
+      --text-subtle: #A1A1AA;
+
+      --accent: #F97316;
+      --accent-hover: #EA580C;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --highlight: #FEF08A;
+      --highlight-border: #EAB308;
+
+      --green: #10B981;
+      --cyan: #38BDF8;
+      --amber: #F59E0B;
+      --red: #EF4444;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.34);
+      --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 44%),
+        radial-gradient(circle at 86% 10%, rgba(249, 115, 22, 0.12) 0%, transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      background-attachment: fixed;
+      color: var(--text-light);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 22px 86px;
+    }
+
+    /* ==================== 頂部展台標題列 ==================== */
+    .exhibit-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .header-copy {
+      flex: 1 1 520px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.36);
+      color: #FDBA74;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .exhibit-header h1 {
+      font-size: clamp(1.48rem, 3.2vw, 2.05rem);
+      font-weight: 800;
+      line-height: 1.3;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .exhibit-header h1 .accent-text {
+      color: #FB923C;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.92rem, 1.8vw, 1.02rem);
+      color: #D4D4D8;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
+    .header-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--dark-border-strong);
+      color: #E4E4E7;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
+    }
+
+    .tool-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* ==================== 主展台雙欄佈局（左 68% 舞台 ／ 右 32% 操控台） ==================== */
+    .exhibit-deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    /* 左側：Canvas 實景展示舞台 */
+    .stage-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .stage-top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stage-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--dark-border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #F4F4F5;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .canvas-click-mode {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.34);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--dark-border);
+      gap: 4px;
+    }
+
+    .click-mode-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #A1A1AA;
+      transition: all var(--transition);
+    }
+
+    .click-mode-btn.is-active {
+      background: rgba(249, 115, 22, 0.24);
+      color: #FFEDD5;
+      border: 1px solid rgba(249, 115, 22, 0.45);
+    }
+
+    .canvas-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 430px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-panel-deep);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #exhibit-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* 畫布內精簡浮動讀數 HUD（最多 2 組核心指標） */
+    .canvas-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-chip {
+      background: rgba(18, 20, 23, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 11px;
+      padding: 8px 12px;
+      min-width: 148px;
+    }
+
+    .hud-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #A1A1AA;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .hud-val {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-sub {
+      font-size: 0.72rem;
+      color: #D4D4D8;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .canvas-hud-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-toast {
+      background: rgba(18, 20, 23, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(254, 240, 138, 0.35);
+      color: #FEF08A;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      max-width: 78%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-model-tag {
+      font-size: 0.72rem;
+      color: #9CA3AF;
+      background: rgba(18, 20, 23, 0.75);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .stage-feedback-bar {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--dark-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.88rem;
+      color: #E4E4E7;
+      line-height: 1.6;
+    }
+
+    .stage-feedback-bar strong {
+      color: #FDBA74;
+    }
+
+    /* ==================== 右側：科博館變數操作台 ==================== */
+    .console-panel {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .console-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .console-head h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .linkage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--highlight);
+      border: 1px solid var(--highlight-border);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      align-self: flex-start;
+    }
+
+    .ctrl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ctrl-val-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: #FFF7ED;
+      color: #C2410C;
+      border: 1px solid #FED7AA;
+    }
+
+    /* 一鍵情境預設鈕 */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      transition: all var(--transition);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: #FFFBF7;
+    }
+
+    .preset-btn.is-active {
+      background: #18181B;
+      border-color: #18181B;
+      color: #FFFFFF;
+    }
+
+    .preset-btn .p-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+    }
+
+    .preset-btn.is-active .p-tag {
+      color: #FDBA74;
+    }
+
+    .preset-btn .p-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* 三種結構分段切換 */
+    .mode-seg {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: #E8E5DF;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .mode-seg-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .mode-seg-btn.is-active {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
+    }
+
+    /* 滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: #DFDCD6;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* 開關列 */
+    .switch-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--card-surface);
+      border: 1.5px solid var(--card-border);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .switch-card:hover {
+      border-color: #CBD5E1;
+    }
+
+    .switch-card.is-warn {
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    .switch-card.is-safe {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+    }
+
+    .switch-copy strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .switch-copy span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    .toggle-pill {
+      position: relative;
+      width: 44px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-pill);
+      background: #A1A1AA;
+      transition: background 0.22s ease;
+    }
+
+    .toggle-track::before {
+      content: "";
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.22s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .toggle-pill input:checked + .toggle-track {
+      background: var(--accent);
+    }
+
+    .toggle-pill input:checked + .toggle-track::before {
+      transform: translateX(19px);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #E8E5DF;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 800;
+      transition: all var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: #DDD8CE;
+    }
+
+    /* ==================== 底部可收合「展品說明牌」（CSS Grid 防裁切） ==================== */
+    .placard-card {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .placard-trigger {
+      width: 100%;
+      padding: 18px 24px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .placard-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .placard-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: #18181B;
+      color: #FDBA74;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .placard-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .placard-chevron {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      fill: none;
+      transition: transform var(--transition);
+      flex-shrink: 0;
+    }
+
+    .placard-card.is-open .placard-chevron {
+      transform: rotate(180deg);
+    }
+
+    .placard-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .placard-card.is-open .placard-body {
+      grid-template-rows: 1fr;
+    }
+
+    .placard-inner {
+      overflow: hidden;
+    }
+
+    .placard-content {
+      padding: 20px 24px 24px;
+      border-top: 1px dashed #D6D3CD;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .placard-col {
+      background: var(--card-surface);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .placard-col h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .placard-col p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      line-height: 1.66;
+    }
+
+    /* ==================== 純淨演示／錄影模式（支援 16:9 與 9:16 切換） ==================== */
+    body.demo-mode .exhibit-header,
+    body.demo-mode .placard-card,
+    body.demo-mode .site-footer,
+    body.demo-mode .floating-home-btn {
+      display: none;
+    }
+
+    body.demo-mode .app-shell {
+      max-width: 100%;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo-float-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: rgba(27, 31, 38, 0.92);
+      border: 1px solid var(--dark-border-strong);
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    body.demo-mode .demo-float-bar {
+      display: flex;
+    }
+
+    body.demo-mode .exhibit-deck {
+      width: 100%;
+      max-width: 1120px;
+      grid-template-columns: 1fr;
+      margin-bottom: 0;
+    }
+
+    body.demo-mode .console-panel {
+      display: none;
+    }
+
+    body.demo-mode .canvas-viewport {
+      aspect-ratio: 16 / 9;
+      min-height: 0;
+      max-height: 78vh;
+    }
+
+    body.demo-mode.ratio-916 .exhibit-deck {
+      max-width: 430px;
+    }
+
+    body.demo-mode.ratio-916 .canvas-viewport {
+      aspect-ratio: 9 / 16;
+      max-height: 82vh;
+    }
+
+    /* ==================== 左下角返回鈕與頁尾 ==================== */
+    .floating-home-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 24, 27, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: all var(--transition);
+    }
+
+    .floating-home-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      padding: 20px 12px 6px;
+      text-align: center;
+      color: #A1A1AA;
+      font-size: 0.88rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .site-footer strong {
+      color: #F4F4F5;
+    }
+
+    @media (max-width: 960px) {
+      .exhibit-deck {
+        grid-template-columns: 1fr;
+      }
+      .canvas-viewport {
+        min-height: 360px;
+      }
+      .placard-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 16px 14px 82px;
+      }
+      .canvas-viewport {
+        aspect-ratio: 4 / 3;
+        min-height: 320px;
+      }
+      .hud-chip {
+        min-width: 124px;
+        padding: 6px 10px;
+      }
+      .hud-val {
+        font-size: 0.94rem;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-shell">
+    <!-- 純淨演示／錄影浮動快切條（僅於純淨演示模式顯示） -->
+    <div class="demo-float-bar" aria-label="純淨演示模式控制列">
+      <button type="button" class="tool-btn" data-demo-preset="treeBreak">1. 樹狀斷鏈</button>
+      <button type="button" class="tool-btn" data-demo-preset="scatterDrift">2. 無界漂移</button>
+      <button type="button" class="tool-btn" data-demo-preset="honeycombRecover">3. 蜂巢重建</button>
+      <button type="button" class="tool-btn" data-demo-preset="falsifyCheck">4. 主動證偽</button>
+      <button type="button" class="tool-btn" id="demo-pulse-btn">⚡ 發送檢索波</button>
+      <button type="button" class="tool-btn" id="demo-ratio-btn">切換 9:16 畫幅</button>
+      <button type="button" class="tool-btn is-active" id="demo-exit-btn">✕ 結束演示模式</button>
+    </div>
+
+    <!-- 頂部展台標題列 -->
+    <header class="exhibit-header">
+      <div class="header-copy">
+        <div class="brand-badge">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>地山教育｜互動展台</span>
+        </div>
+        <h1><span class="accent-text">蜂巢思維</span>：線性記憶、無界發散與立體知識網對照展台</h1>
+        <p class="hero-lead">
+          不用讀長篇文章，直接調整右側變數或點擊畫布節點，親眼觀察三種知識結構在「遺忘斷點、認知漂移與錯誤假設」下的真實表現差異。
+        </p>
+      </div>
+      <div class="header-tools">
+        <button type="button" class="tool-btn is-active" id="btn-sound" aria-pressed="true">🔊 音效：開</button>
+        <button type="button" class="tool-btn" id="btn-demo-mode">🎬 純淨演示模式</button>
+      </div>
+    </header>
+
+    <!-- 主展台：左動態畫布 ＋ 右變數操控台 -->
+    <section class="exhibit-deck" aria-label="蜂巢思維互動展台">
+      <!-- 左側：Canvas 2D 向量物理展台 -->
+      <div class="stage-panel">
+        <div class="stage-top-strip">
+          <div class="stage-status-pill">
+            <span class="status-dot" id="stage-dot"></span>
+            <span id="stage-mode-title">蜂巢思維｜有邊界的立體動態網格</span>
+          </div>
+
+          <div class="canvas-click-mode" role="radiogroup" aria-label="點擊畫布節點的作用">
+            <button type="button" class="click-mode-btn is-active" data-click-action="break">點擊節點：模擬遺忘／修復</button>
+            <button type="button" class="click-mode-btn" data-click-action="anchor">點擊節點：設為提取起點</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport">
+          <canvas id="exhibit-canvas" aria-label="蜂巢思維立體知識網路動態模擬畫布"></canvas>
+
+          <div class="canvas-hud-top">
+            <div class="hud-chip">
+              <span class="hud-label">知識可提取率</span>
+              <span class="hud-val" id="hud-reach">100%</span>
+              <span class="hud-sub" id="hud-reach-sub">7 / 7 核心概念連通</span>
+            </div>
+            <div class="hud-chip" style="text-align:right">
+              <span class="hud-label">工作記憶負荷（意元）</span>
+              <span class="hud-val" id="hud-chunks">3 意元</span>
+              <span class="hud-sub" id="hud-chunks-sub">關聯壓縮（低負荷）</span>
+            </div>
+          </div>
+
+          <div class="canvas-hud-bottom">
+            <div class="hud-toast" id="hud-toast">提示：直接點擊畫布上的概念節點，測試遺忘斷裂或更換起點！</div>
+            <span class="hud-model-tag">※ 此為示意模型</span>
+          </div>
+        </div>
+
+        <div class="stage-feedback-bar" id="stage-feedback" aria-live="polite"></div>
+      </div>
+
+      <!-- 右側：克制的變數操作台 -->
+      <aside class="console-panel" aria-label="展台變數控制台">
+        <div class="console-head">
+          <h2>展台變數控制台</h2>
+          <span class="linkage-pill">← 調整這裡的變數，即時改變左側網路動畫與讀數！</span>
+        </div>
+
+        <!-- 一鍵情境預設 -->
+        <div class="ctrl-block">
+          <span class="ctrl-label">一鍵實驗情境（講課秒切）</span>
+          <div class="preset-grid">
+            <button type="button" class="preset-btn" data-preset="treeBreak">
+              <span class="p-tag">對照 1</span>
+              <span class="p-name">樹狀斷鏈危機</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="scatterDrift">
+              <span class="p-tag">對照 2</span>
+              <span class="p-name">無界發散失控</span>
+            </button>
+            <button type="button" class="preset-btn is-active" data-preset="honeycombRecover">
+              <span class="p-tag">核心亮點</span>
+              <span class="p-name">蜂巢繞道重建</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="falsifyCheck">
+              <span class="p-tag">防錯機制</span>
+              <span class="p-name">錯誤起點與證偽</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 變數 1：知識結構模式 -->
+        <div class="ctrl-block">
+          <span class="ctrl-label">
+            <span>1. 知識結構模式</span>
+            <span class="ctrl-val-tag" id="lbl-mode">蜂巢思維</span>
+          </span>
+          <div class="mode-seg" role="radiogroup" aria-label="知識結構模式">
+            <button type="button" class="mode-seg-btn" data-mode="tree">線性樹狀</button>
+            <button type="button" class="mode-seg-btn" data-mode="scatter">無界發散</button>
+            <button type="button" class="mode-seg-btn is-active" data-mode="honeycomb">蜂巢思維</button>
+          </div>
+        </div>
+
+        <!-- 變數 2：模擬遺忘節點數 -->
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="slider-forget">
+            <span>2. 模擬遺忘斷點數</span>
+            <span class="ctrl-val-tag" id="lbl-forget">1 個遺忘</span>
+          </label>
+          <input type="range" id="slider-forget" min="0" max="3" step="1" value="1">
+          <div class="slider-scale">
+            <span>0 全記得</span>
+            <span>1 斷點</span>
+            <span>2 斷點</span>
+            <span>3 斷點</span>
+          </div>
+        </div>
+
+        <!-- 變數 3：宏觀目標圍欄 -->
+        <label class="switch-card" id="card-boundary" for="toggle-boundary">
+          <span class="switch-copy">
+            <strong>3. 宏觀目標圍欄（高中基礎力學）</strong>
+            <span>鎖定學習範圍，攔截無關概念向外漂移</span>
+          </span>
+          <span class="toggle-pill">
+            <input type="checkbox" id="toggle-boundary" checked>
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+
+        <!-- 變數 4：錯誤起點與主動證偽 -->
+        <label class="switch-card" id="card-flaw" for="toggle-flaw">
+          <span class="switch-copy">
+            <strong>4. 投入錯誤初始直覺（GIGO 測試）</strong>
+            <span>模擬把「物體須持續受力才移動」當成起點</span>
+          </span>
+          <span class="toggle-pill">
+            <input type="checkbox" id="toggle-flaw">
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+
+        <label class="switch-card" id="card-falsify" for="toggle-falsify">
+          <span class="switch-copy">
+            <strong>5. 啟動主動證偽檢驗（反例防錯）</strong>
+            <span>發送反例檢驗波，找出並修復錯誤前提</span>
+          </span>
+          <span class="toggle-pill">
+            <input type="checkbox" id="toggle-falsify">
+            <span class="toggle-track"></span>
+          </span>
+        </label>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-pulse">⚡ 發送提取檢索波</button>
+          <button type="button" class="btn-secondary" id="btn-reset">↺ 重置</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 底部可收合「展品說明牌」 -->
+    <section class="placard-card" id="placard-card" aria-label="展品說明牌">
+      <button type="button" class="placard-trigger" id="placard-trigger" aria-expanded="false">
+        <span class="placard-trigger-left">
+          <span class="placard-badge">展品說明牌</span>
+          <span class="placard-title">點此展開：這座機台演示了哪三個核心認知機制？</span>
+        </span>
+        <svg class="placard-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="placard-body">
+        <div class="placard-inner">
+          <div class="placard-content">
+            <div class="placard-col">
+              <h3>1. 關聯性壓縮 ＋ 高容錯重建</h3>
+              <p>人類工作記憶一次僅能處理約 4 至 7 個意元。蜂巢結構將孤立名詞以「因果與對立規則」壓縮咬合（例如記住速度即可連結位移、速率與加速度）；就算遺忘 1–2 個節點，仍可從相鄰概念多路徑反推還原，不像線性樹狀一斷就全失聯。</p>
+            </div>
+            <div class="placard-col">
+              <h3>2. 雙層治理：目標圍欄 ＋ 動態起點</h3>
+              <p>外層採由上而下的「宏觀目標定界」，攔截從基礎力學漂移到相對論或量子場論的發散過載；內層則允許「微觀動態起點」，不強迫每個人都從課本第一章開始，而是從自己當下最懂的節點切入，向上推演或向下拆解。</p>
+            </div>
+            <div class="placard-col">
+              <h3>3. 主動證偽 ＋ 做功與冷卻切換</h3>
+              <p>自由起點若踩到錯誤直覺，會把錯的觀念向外擴散，因此必須搭配波普爾式的「主動證偽（找極端反例）」來清除錯誤前提。同時，這套分析工具僅在解題與建構知識的「做功模式」啟動，日常休憩時仍須切回冷卻模式讓大腦復原。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       單一狀態來源（Single Source of Truth）與擴充掛鉤（renderHooks）
+       ========================================================================== */
+    const state = {
+      mode: 'honeycomb',      // 'tree' | 'scatter' | 'honeycomb'
+      clickAction: 'break',   // 'break' | 'anchor'
+      anchorId: 0,            // 0..6 (Tree mode locks anchor to 2 = 時間/第一章)
+      brokenIds: [1],         // array of core node ids currently forgotten
+      boundaryOn: true,
+      flawOn: false,
+      falsifyOn: false,
+      soundOn: true,
+      demoMode: false,
+      ratio916: false,
+      activePreset: 'honeycombRecover'
+    };
+
+    window.appState = state;
+    const renderHooks = [];
+    window.renderHooks = renderHooks;
+
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. 零檔案 Web Audio API 音效合成器
+         ======================================================================== */
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type, volume, slideTo) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume || 0.08, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const SFX = {
+        click() { playTone(520, 0.07, 'triangle', 0.05, 620); },
+        pulse() { playTone(392, 0.14, 'sine', 0.07, 587); },
+        recover() {
+          playTone(523.25, 0.16, 'sine', 0.07);
+          setTimeout(() => playTone(659.25, 0.18, 'sine', 0.07), 70);
+          setTimeout(() => playTone(783.99, 0.24, 'triangle', 0.06), 140);
+        },
+        fail() { playTone(180, 0.22, 'sawtooth', 0.05, 120); },
+        falsify() {
+          playTone(440, 0.12, 'triangle', 0.06, 880);
+          setTimeout(() => playTone(740, 0.2, 'sine', 0.07, 987), 110);
+        }
+      };
+
+      /* ========================================================================
+         2. 知識節點模型（以「高中基礎力學」為具體示範案例）
+         ======================================================================== */
+      const CORE_NODES = [
+        { id: 0, label: '速度', sub: '位移 ÷ 時間', tier: '核心' },
+        { id: 1, label: '位移', sub: '具方向變化', tier: '基礎' },
+        { id: 2, label: '時間', sub: '第一章起點', tier: '基礎' },
+        { id: 3, label: '速率', sub: '僅看大小', tier: '對照' },
+        { id: 4, label: '向量純量', sub: '方向區辨', tier: '公理' },
+        { id: 5, label: '加速度', sub: '速度變化率', tier: '進階' },
+        { id: 6, label: '牛頓定律', sub: '力與運動', tier: '應用' }
+      ];
+
+      const DRIFT_NODES = [
+        { id: 7, label: '羅倫茲轉換', sub: '相對論越界' },
+        { id: 8, label: '張量微積分', sub: '高階數學' },
+        { id: 9, label: '量子場論', sub: '跨界漂移' },
+        { id: 10, label: '哲學本體論', sub: '無界發散' }
+      ];
+
+      // 物理運動狀態節點陣列
+      const nodes = [...CORE_NODES.map(n => ({ ...n, isDrift: false })), ...DRIFT_NODES.map(n => ({ ...n, isDrift: true }))].map((n, i) => ({
+        ...n,
+        x: 400, y: 250,
+        tx: 400, ty: 250,
+        vx: 0, vy: 0,
+        phase: i * 1.13,
+        reachable: true,
+        reconstructed: false,
+        contaminated: false,
+        flawed: false,
+        pulseGlow: 0
+      }));
+
+      // 三種模式的連線定義
+      const TREE_EDGES = [
+        [2, 1], [2, 4], [1, 0], [4, 3], [0, 5], [5, 6]
+      ];
+
+      const HONEYCOMB_EDGES = [
+        // 中心 0（速度）往外 6 條輻射骨幹
+        [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+        // 外圈正六邊形 6 條橫向咬合線
+        [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 1]
+      ];
+
+      const SCATTER_EDGES = [
+        [0, 1], [0, 5], [1, 2], [3, 4], [5, 6],
+        [0, 7], [5, 8], [6, 9], [4, 10], [7, 8], [9, 10]
+      ];
+
+      // 動畫特效陣列（訊號脈衝粒子、反例掃描環）
+      let pulses = [];
+      let scanRings = [];
+      let hoveredNodeId = -1;
+      let animTime = 0;
+
+      /* ========================================================================
+         3. 圖論運算：可提取率、繞道重建、污染擴散與負荷評估
+         ======================================================================== */
+      function getActiveEdges() {
+        if (state.mode === 'tree') return TREE_EDGES;
+        if (state.mode === 'scatter') return SCATTER_EDGES;
+        // Honeycomb: if boundary is OFF, drift nodes sneak in and attach weakly
+        if (!state.boundaryOn) {
+          return [...HONEYCOMB_EDGES, [5, 7], [6, 8], [3, 9], [4, 10]];
+        }
+        return HONEYCOMB_EDGES;
+      }
+
+      function computeGraphMetrics() {
+        const brokenSet = new Set(state.brokenIds);
+        const startId = state.mode === 'tree' ? 2 : state.anchorId;
+        const activeEdges = getActiveEdges();
+
+        // 重設節點狀態
+        nodes.forEach(n => {
+          n.reachable = false;
+          n.reconstructed = false;
+          n.flawed = state.flawOn && n.id === 6;
+          n.contaminated = false;
+        });
+
+        // 1. 計算連通性（樹狀為有向由上而下，蜂巢與發散為雙向網狀）
+        const adj = new Map();
+        nodes.forEach(n => adj.set(n.id, []));
+        activeEdges.forEach(([a, b]) => {
+          if (state.mode === 'tree') {
+            adj.get(a).push(b);
+          } else {
+            adj.get(a).push(b);
+            adj.get(b).push(a);
+          }
+        });
+
+        if (!brokenSet.has(startId)) {
+          const queue = [startId];
+          const visited = new Set([startId]);
+          while (queue.length) {
+            const cur = queue.shift();
+            const node = nodes[cur];
+            if (!node) continue;
+            if (node.isDrift && state.mode === 'honeycomb' && state.boundaryOn) continue;
+            node.reachable = true;
+            for (const nxt of adj.get(cur)) {
+              if (!visited.has(nxt) && !brokenSet.has(nxt)) {
+                visited.add(nxt);
+                queue.push(nxt);
+              }
+            }
+          }
+        }
+
+        // 2. 蜂巢高容錯重建判斷：在蜂巢模式下，若遺忘節點有 >= 2 個相鄰的可達健康節點，就能靠流體智力反推重建！
+        if (state.mode === 'honeycomb') {
+          state.brokenIds.forEach(bid => {
+            const neighbors = adj.get(bid).filter(nid => nid < 7 && nodes[nid].reachable && !brokenSet.has(nid));
+            if (neighbors.length >= 2) {
+              nodes[bid].reconstructed = true;
+            }
+          });
+        }
+
+        // 3. 錯誤初始直覺（GIGO）與主動證偽檢驗
+        if (state.flawOn) {
+          if (!state.falsifyOn) {
+            // 未開啟證偽：錯誤從節點 6 向相鄰節點擴散污染
+            nodes[6].contaminated = true;
+            const spread = state.mode === 'tree' ? [] : adj.get(6);
+            spread.forEach(nid => {
+              if (nid < 7 && !brokenSet.has(nid)) nodes[nid].contaminated = true;
+            });
+          } else {
+            // 開啟證偽：反例波隔離並修復錯誤節點
+            nodes[6].flawed = false;
+            nodes[6].contaminated = false;
+          }
+        }
+
+        // 統計核心 7 節點可提取率
+        let effectiveCount = 0;
+        let reconstructedCount = 0;
+        for (let i = 0; i < 7; i++) {
+          if (nodes[i].reachable) effectiveCount++;
+          else if (nodes[i].reconstructed) {
+            effectiveCount++;
+            reconstructedCount++;
+          }
+        }
+
+        const reachPct = Math.round((effectiveCount / 7) * 100);
+
+        // 估算工作記憶負荷（意元數示意）
+        let chunks = 7;
+        let chunksDesc = '';
+        if (state.mode === 'tree') {
+          chunks = 7;
+          chunksDesc = '孤立記憶條目（逼近上限）';
+        } else if (state.mode === 'scatter') {
+          chunks = state.boundaryOn ? 8 : 11;
+          chunksDesc = state.boundaryOn ? '連結零散（負荷偏高）' : '無界漂移（嚴重超載！）';
+        } else {
+          chunks = state.boundaryOn ? 3 : 6;
+          chunksDesc = state.boundaryOn ? '關聯壓縮（低負荷省力）' : '圍欄打開（受雜訊干擾）';
+        }
+
+        return { effectiveCount, reconstructedCount, reachPct, chunks, chunksDesc, startId };
+      }
+
+      /* ========================================================================
+         4. 動態訊號脈衝發射（視覺化提取與繞道重建）
+         ======================================================================== */
+      function spawnRetrievalWave(playSound) {
+        const metrics = computeGraphMetrics();
+        const startId = metrics.startId;
+        const brokenSet = new Set(state.brokenIds);
+        const activeEdges = getActiveEdges();
+
+        if (playSound) SFX.pulse();
+
+        if (brokenSet.has(startId)) {
+          if (playSound) SFX.fail();
+          scanRings.push({ x: nodes[startId].x, y: nodes[startId].y, r: 10, maxR: 75, color: '#EF4444', alpha: 0.9 });
+          return;
+        }
+
+        nodes[startId].pulseGlow = 1;
+        scanRings.push({ x: nodes[startId].x, y: nodes[startId].y, r: 12, maxR: 85, color: '#F97316', alpha: 0.75 });
+
+        // BFS 依層級發射脈衝粒子
+        const adj = new Map();
+        nodes.forEach(n => adj.set(n.id, []));
+        activeEdges.forEach(([a, b]) => {
+          if (state.mode === 'tree') adj.get(a).push(b);
+          else { adj.get(a).push(b); adj.get(b).push(a); }
+        });
+
+        const dist = new Map([[startId, 0]]);
+        const q = [startId];
+        while (q.length) {
+          const cur = q.shift();
+          const d = dist.get(cur);
+          for (const nxt of adj.get(cur)) {
+            if (nodes[nxt].isDrift && state.mode === 'honeycomb' && state.boundaryOn) continue;
+            const isBrokenTarget = brokenSet.has(nxt);
+            if (!dist.has(nxt) || (isBrokenTarget && state.mode === 'honeycomb')) {
+              const color = isBrokenTarget
+                ? (nodes[nxt].reconstructed ? '#10B981' : '#EF4444')
+                : (nodes[nxt].contaminated ? '#EF4444' : (nodes[nxt].isDrift ? '#F59E0B' : '#38BDF8'));
+
+              pulses.push({
+                from: cur,
+                to: nxt,
+                t: -d * 0.24,
+                speed: 1.45,
+                color,
+                isReconstruction: isBrokenTarget && nodes[nxt].reconstructed,
+                isDeadEnd: isBrokenTarget && !nodes[nxt].reconstructed
+              });
+
+              if (!isBrokenTarget && !dist.has(nxt)) {
+                dist.set(nxt, d + 1);
+                q.push(nxt);
+              }
+            }
+          }
+        }
+
+        if (playSound) {
+          if (metrics.reconstructedCount > 0) {
+            setTimeout(() => SFX.recover(), 340);
+          } else if (metrics.reachPct < 70) {
+            setTimeout(() => SFX.fail(), 280);
+          }
+        }
+      }
+
+      function spawnFalsificationWave() {
+        SFX.falsify();
+        const target = nodes[6];
+        scanRings.push({ x: target.x, y: target.y, r: 120, maxR: 20, inward: true, color: '#38BDF8', alpha: 0.95 });
+        setTimeout(() => {
+          scanRings.push({ x: target.x, y: target.y, r: 14, maxR: 92, color: '#10B981', alpha: 0.9 });
+          nodes[6].pulseGlow = 1;
+        }, 260);
+      }
+
+      /* ========================================================================
+         5. 目標座標佈局計算（隨畫布大小與模式平滑過渡）
+         ======================================================================== */
+      function updateTargetPositions(W, H) {
+        const cx = W * 0.5;
+        const cy = H * 0.53;
+        const minDim = Math.min(W, H);
+
+        if (state.mode === 'tree') {
+          // 嚴格由上而下階層樹狀
+          const topY = H * 0.20;
+          const stepY = H * 0.205;
+          const spreadX = Math.min(W * 0.23, 180);
+
+          nodes[2].tx = cx;                  nodes[2].ty = topY;               // 時間（第一章）
+          nodes[1].tx = cx - spreadX * 0.85; nodes[1].ty = topY + stepY;       // 位移
+          nodes[4].tx = cx + spreadX * 0.85; nodes[4].ty = topY + stepY;       // 向量純量
+          nodes[0].tx = cx - spreadX * 0.85; nodes[0].ty = topY + stepY * 2;   // 速度
+          nodes[3].tx = cx + spreadX * 0.85; nodes[3].ty = topY + stepY * 2;   // 速率
+          nodes[5].tx = cx - spreadX * 0.35; nodes[5].ty = topY + stepY * 3;   // 加速度
+          nodes[6].tx = cx + spreadX * 0.55; nodes[6].ty = topY + stepY * 3;   // 牛頓定律
+
+          // 漂移節點退場至畫面外緣淡出
+          const outAngles = [-2.5, -0.6, 0.5, 2.6];
+          for (let i = 0; i < 4; i++) {
+            nodes[7 + i].tx = cx + Math.cos(outAngles[i]) * (W * 0.62);
+            nodes[7 + i].ty = cy + Math.sin(outAngles[i]) * (H * 0.62);
+          }
+        } else if (state.mode === 'scatter') {
+          // 無邊界發散佈局：核心與無關漂移節點散落四處
+          const rCore = minDim * 0.24;
+          const rDrift = state.boundaryOn ? minDim * 0.36 : minDim * 0.43;
+          nodes[0].tx = cx - 20; nodes[0].ty = cy + 6;
+          const coreAngles = [-2.3, -1.3, 0.3, 1.5, 2.7, -0.35];
+          for (let i = 1; i <= 6; i++) {
+            const ang = coreAngles[i - 1];
+            nodes[i].tx = cx + Math.cos(ang) * rCore * (i % 2 === 0 ? 1.12 : 0.88);
+            nodes[i].ty = cy + Math.sin(ang) * rCore * 0.92;
+          }
+          const driftAngles = [-2.65, -0.42, 0.65, 2.38];
+          for (let i = 0; i < 4; i++) {
+            const ang = driftAngles[i] + Math.sin(animTime * 0.6 + i) * 0.08;
+            nodes[7 + i].tx = cx + Math.cos(ang) * rDrift * (W > H ? 1.25 : 0.95);
+            nodes[7 + i].ty = cy + Math.sin(ang) * rDrift * 0.88;
+          }
+        } else {
+          // 蜂巢思維：正六邊形最低能態網格
+          const hexR = minDim * 0.275;
+          nodes[0].tx = cx;
+          nodes[0].ty = cy;
+          for (let i = 0; i < 6; i++) {
+            const ang = -Math.PI / 2 + (i * Math.PI) / 3;
+            nodes[i + 1].tx = cx + Math.cos(ang) * hexR;
+            nodes[i + 1].ty = cy + Math.sin(ang) * hexR;
+          }
+          // 漂移節點：圍欄開時被擋在六邊形外圈；圍欄關時靠近入侵
+          const fenceOuter = state.boundaryOn ? minDim * 0.44 : minDim * 0.37;
+          const driftAngles = [-2.55, -0.58, 0.52, 2.55];
+          for (let i = 0; i < 4; i++) {
+            const bounce = state.boundaryOn ? Math.abs(Math.sin(animTime * 1.4 + i * 1.5)) * 12 : 0;
+            nodes[7 + i].tx = cx + Math.cos(driftAngles[i]) * (fenceOuter + bounce) * (W > H ? 1.22 : 0.94);
+            nodes[7 + i].ty = cy + Math.sin(driftAngles[i]) * (fenceOuter + bounce) * 0.9;
+          }
+        }
+      }
+
+      /* ========================================================================
+         6. Canvas 2D 高解析向量繪製主迴圈（60 FPS）
+         ======================================================================== */
+      const canvas = document.getElementById('exhibit-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 800, H = 500;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(300, rect.width);
+        H = Math.max(280, rect.height);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawHexagon(cx, cy, radius) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI) / 3;
+          const x = cx + Math.cos(ang) * radius;
+          const y = cy + Math.sin(ang) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function drawArrowHead(x1, y1, x2, y2, nodeR, color) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const tx = x2 - Math.cos(angle) * (nodeR + 4);
+        const ty = y2 - Math.sin(angle) * (nodeR + 4);
+        const size = 8;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx - size * Math.cos(angle - 0.45), ty - size * Math.sin(angle - 0.45));
+        ctx.lineTo(tx - size * Math.cos(angle + 0.45), ty - size * Math.sin(angle + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      let lastTs = null;
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        animTime += dt;
+
+        updateTargetPositions(W, H);
+
+        // 平滑彈簧移動
+        const ease = Math.min(1, dt * 8.5);
+        nodes.forEach(n => {
+          const wobbleX = Math.sin(animTime * 1.4 + n.phase) * (n.isDrift ? 4.5 : 1.6);
+          const wobbleY = Math.cos(animTime * 1.15 + n.phase) * (n.isDrift ? 4.5 : 1.6);
+          n.x += (n.tx + wobbleX - n.x) * ease;
+          n.y += (n.ty + wobbleY - n.y) * ease;
+          if (n.pulseGlow > 0) n.pulseGlow = Math.max(0, n.pulseGlow - dt * 1.8);
+        });
+
+        // 清空背景並繪製淡微網格
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#14181F';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.lineWidth = 1;
+        const step = 32;
+        ctx.beginPath();
+        for (let x = step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+
+        const cx = W * 0.5;
+        const cy = H * 0.53;
+        const minDim = Math.min(W, H);
+
+        // 繪製宏觀目標圍欄（蜂巢模式或開啟圍欄時顯示）
+        if (state.mode === 'honeycomb' || (state.mode === 'scatter' && state.boundaryOn)) {
+          const fenceR = minDim * 0.375;
+          ctx.save();
+          drawHexagon(cx, cy, fenceR);
+          if (state.boundaryOn) {
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.045)';
+            ctx.fill();
+            ctx.setLineDash([8, 6]);
+            ctx.strokeStyle = 'rgba(251, 146, 60, 0.58)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.fillStyle = 'rgba(253, 186, 116, 0.85)';
+            ctx.font = '700 11.5px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('宏觀目標圍欄：高中基礎力學（攔截無關發散）', cx, cy - fenceR - 10);
+          } else {
+            ctx.setLineDash([4, 8]);
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = 'rgba(252, 165, 165, 0.8)';
+            ctx.font = '700 11.5px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('目標圍欄已關閉：無關概念開始侵入干擾', cx, cy - fenceR - 10);
+          }
+          ctx.restore();
+        }
+
+        // 繪製連線
+        const activeEdges = getActiveEdges();
+        const brokenSet = new Set(state.brokenIds);
+        const nodeR = Math.max(24, Math.min(31, minDim * 0.068));
+
+        activeEdges.forEach(([aId, bId]) => {
+          const a = nodes[aId];
+          const b = nodes[bId];
+          if (state.mode === 'tree' && (a.isDrift || b.isDrift)) return;
+
+          const aBroken = brokenSet.has(aId);
+          const bBroken = brokenSet.has(bId);
+          const bothReach = a.reachable && b.reachable;
+          const isReconEdge = state.mode === 'honeycomb' && ((a.reconstructed && b.reachable) || (b.reconstructed && a.reachable));
+          const isContamEdge = a.contaminated && b.contaminated;
+          const isDriftEdge = a.isDrift || b.isDrift;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+
+          if (isContamEdge) {
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.78)';
+            ctx.lineWidth = 2.8;
+          } else if (isReconEdge) {
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.82)';
+            ctx.lineWidth = 2.4;
+          } else if (aBroken || bBroken) {
+            ctx.setLineDash([4, 6]);
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+            ctx.lineWidth = 1.6;
+          } else if (isDriftEdge) {
+            ctx.setLineDash([4, 5]);
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.42)';
+            ctx.lineWidth = 1.6;
+          } else if (bothReach) {
+            ctx.strokeStyle = state.mode === 'honeycomb' ? 'rgba(56, 189, 248, 0.5)' : 'rgba(249, 115, 22, 0.55)';
+            ctx.lineWidth = 2.2;
+          } else {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1.5;
+          }
+          ctx.stroke();
+
+          if (state.mode === 'tree') {
+            drawArrowHead(a.x, a.y, b.x, b.y, nodeR, bothReach ? 'rgba(249, 115, 22, 0.75)' : 'rgba(148, 163, 184, 0.35)');
+          }
+          ctx.restore();
+        });
+
+        // 繪製訊號脈衝粒子
+        const nextPulses = [];
+        for (let i = 0; i < pulses.length; i++) {
+          const p = pulses[i];
+          p.t += p.speed * dt;
+          if (p.t < 0) {
+            nextPulses.push(p);
+            continue;
+          }
+          if (p.t <= 1) {
+            const a = nodes[p.from];
+            const b = nodes[p.to];
+            const px = a.x + (b.x - a.x) * p.t;
+            const py = a.y + (b.y - a.y) * p.t;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, p.isReconstruction ? 6.5 : 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 14;
+            ctx.fill();
+            ctx.restore();
+
+            nextPulses.push(p);
+          } else {
+            const target = nodes[p.to];
+            if (target) {
+              target.pulseGlow = 0.9;
+              if (p.isReconstruction) {
+                scanRings.push({ x: target.x, y: target.y, r: nodeR * 0.8, maxR: nodeR * 2.1, color: '#10B981', alpha: 0.75 });
+              } else if (p.isDeadEnd) {
+                scanRings.push({ x: target.x, y: target.y, r: nodeR * 0.7, maxR: nodeR * 1.8, color: '#EF4444', alpha: 0.8 });
+              }
+            }
+          }
+        }
+        pulses = nextPulses;
+
+        // 繪製擴散／內縮掃描環
+        const nextRings = [];
+        for (let i = 0; i < scanRings.length; i++) {
+          const r = scanRings[i];
+          if (r.inward) {
+            r.r -= 220 * dt;
+            r.alpha -= 1.5 * dt;
+            if (r.r > r.maxR && r.alpha > 0.02) nextRings.push(r);
+          } else {
+            r.r += 110 * dt;
+            r.alpha -= 1.45 * dt;
+            if (r.r < r.maxR && r.alpha > 0.02) nextRings.push(r);
+          }
+          if (r.alpha > 0.02) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, Math.max(4, r.r), 0, Math.PI * 2);
+            ctx.strokeStyle = r.color;
+            ctx.globalAlpha = Math.max(0, r.alpha);
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        scanRings = nextRings;
+
+        // 繪製所有知識節點
+        const startId = state.mode === 'tree' ? 2 : state.anchorId;
+        nodes.forEach(n => {
+          if (state.mode === 'tree' && n.isDrift) return;
+
+          const isBroken = brokenSet.has(n.id);
+          const isStart = n.id === startId;
+          const isHovered = n.id === hoveredNodeId;
+          const r = n.isDrift ? nodeR * 0.84 : nodeR;
+
+          ctx.save();
+          if (n.isDrift && state.mode === 'honeycomb' && state.boundaryOn) {
+            ctx.globalAlpha = 0.34;
+          }
+
+          // 決定節點填充與邊框色
+          let fill = '#1E293B';
+          let stroke = '#64748B';
+          let textColor = '#F8FAFC';
+
+          if (n.isDrift) {
+            fill = '#271E12';
+            stroke = '#F59E0B';
+            textColor = '#FDE68A';
+          } else if (n.contaminated) {
+            fill = '#451216';
+            stroke = '#EF4444';
+            textColor = '#FEE2E2';
+          } else if (isBroken && n.reconstructed) {
+            fill = '#0A2E25';
+            stroke = '#10B981';
+            textColor = '#A7F3D0';
+          } else if (isBroken) {
+            fill = '#2B1517';
+            stroke = '#EF4444';
+            textColor = '#FCA5A5';
+          } else if (isStart) {
+            fill = '#3B1E0B';
+            stroke = '#F97316';
+            textColor = '#FFFFFF';
+          } else if (n.reachable) {
+            fill = '#182436';
+            stroke = '#38BDF8';
+            textColor = '#F0F9FF';
+          } else {
+            // 樹狀下游失聯節點
+            fill = '#1A1D24';
+            stroke = '#475569';
+            textColor = '#71717A';
+          }
+
+          // 脈衝外光暈
+          if (n.pulseGlow > 0.05 || isHovered) {
+            ctx.shadowColor = stroke;
+            ctx.shadowBlur = isHovered ? 18 : 16 * n.pulseGlow;
+          }
+
+          // 外框形狀：蜂巢核心節點用正六邊形，其餘用圓形
+          if (state.mode === 'honeycomb' && !n.isDrift) {
+            drawHexagon(n.x, n.y, r * 1.08);
+          } else {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          }
+
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.lineWidth = isStart || isHovered ? 3 : 2;
+          if (isBroken && !n.reconstructed) ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+
+          // 主標籤與副標籤
+          ctx.fillStyle = textColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `800 ${n.isDrift ? 11 : 12.5}px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif`;
+          ctx.fillText(n.label, n.x, n.y - 5);
+
+          ctx.fillStyle = isBroken ? (n.reconstructed ? '#6EE7B7' : '#FCA5A5') : '#94A3B8';
+          ctx.font = '700 9.5px -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+          let subText = n.sub;
+          if (n.flawed && !state.falsifyOn) subText = '錯誤直覺！';
+          else if (n.contaminated && !n.flawed) subText = '遭錯誤污染';
+          else if (isBroken && n.reconstructed) subText = '✓ 繞道重建';
+          else if (isBroken) subText = '✕ 已遺忘斷裂';
+          else if (!n.reachable && !n.isDrift) subText = '上游中斷失聯';
+          else if (isStart) subText = state.mode === 'tree' ? '固定第一章' : '★ 動態起點';
+
+          ctx.fillText(subText, n.x, n.y + 11);
+
+          ctx.restore();
+        });
+
+        window.requestAnimationFrame(tick);
+      }
+
+      /* ========================================================================
+         7. 統一狀態渲染（HUD、控制項、狀態解讀條）
+         ======================================================================== */
+      const MODE_NAMES = {
+        tree: '線性樹狀',
+        scatter: '無界發散',
+        honeycomb: '蜂巢思維'
+      };
+
+      function renderUI() {
+        const m = computeGraphMetrics();
+
+        // 1. 畫布上方標題與狀態點
+        const dotEl = document.getElementById('stage-dot');
+        const titleEl = document.getElementById('stage-mode-title');
+        if (state.mode === 'tree') {
+          dotEl.style.backgroundColor = m.reachPct < 100 ? '#EF4444' : '#F59E0B';
+          titleEl.textContent = '線性樹狀記憶｜固定第一章起點・單線從屬';
+        } else if (state.mode === 'scatter') {
+          dotEl.style.backgroundColor = '#F59E0B';
+          titleEl.textContent = '無邊界發散連結｜自由聯想・缺乏目標圍欄';
+        } else {
+          dotEl.style.backgroundColor = (state.flawOn && !state.falsifyOn) ? '#EF4444' : '#10B981';
+          titleEl.textContent = '蜂巢思維｜有目標邊界的立體動態網格';
+        }
+
+        // 2. HUD 兩組即時讀數
+        const reachEl = document.getElementById('hud-reach');
+        reachEl.textContent = m.reachPct + '%';
+        reachEl.style.color = m.reachPct === 100 ? '#34D399' : (m.reachPct >= 70 ? '#FBBF24' : '#FCA5A5');
+        document.getElementById('hud-reach-sub').textContent = m.reconstructedCount > 0
+          ? `${m.effectiveCount} / 7 連通（含 ${m.reconstructedCount} 個繞道重建）`
+          : `${m.effectiveCount} / 7 核心概念可提取`;
+
+        const chunkEl = document.getElementById('hud-chunks');
+        chunkEl.textContent = m.chunks + ' 意元';
+        chunkEl.style.color = m.chunks <= 4 ? '#34D399' : (m.chunks <= 7 ? '#FBBF24' : '#FCA5A5');
+        document.getElementById('hud-chunks-sub').textContent = m.chunksDesc;
+
+        // 3. 同步右側控制項
+        document.getElementById('lbl-mode').textContent = MODE_NAMES[state.mode];
+        document.querySelectorAll('.mode-seg-btn').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.mode === state.mode);
+        });
+
+        document.getElementById('slider-forget').value = state.brokenIds.length;
+        document.getElementById('lbl-forget').textContent = state.brokenIds.length === 0
+          ? '0 個遺忘'
+          : `${state.brokenIds.length} 個遺忘`;
+
+        document.getElementById('toggle-boundary').checked = state.boundaryOn;
+        document.getElementById('toggle-flaw').checked = state.flawOn;
+        document.getElementById('toggle-falsify').checked = state.falsifyOn;
+
+        document.getElementById('card-flaw').classList.toggle('is-warn', state.flawOn && !state.falsifyOn);
+        document.getElementById('card-falsify').classList.toggle('is-safe', state.flawOn && state.falsifyOn);
+
+        document.querySelectorAll('.click-mode-btn').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.clickAction === state.clickAction);
+        });
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.preset === state.activePreset);
+        });
+
+        // 4. 底部即時觀察評語（一句話點破差異）
+        const fb = document.getElementById('stage-feedback');
+        if (state.flawOn && !state.falsifyOn) {
+          fb.innerHTML = '<strong>⚠️ 錯誤前提擴散（GIGO 風險）：</strong>「牛頓定律」混入了錯誤直覺，因為沒有開啟主動證偽，錯的假設正順著連線污染相鄰概念。請打開右側「5. 啟動主動證偽檢驗」！';
+        } else if (state.flawOn && state.falsifyOn) {
+          fb.innerHTML = '<strong>✅ 主動證偽攔截成功：</strong>反例檢驗波（如光滑冰面無受力仍滑行）精準揪出並修正錯誤前提，讓整個知識網路維持正確且高容錯。';
+        } else if (state.mode === 'tree' && state.brokenIds.length > 0) {
+          fb.innerHTML = `<strong>❌ 線性樹狀斷鏈：</strong>單線記憶必須從第一章一路往下推，中間只要遺忘 ${state.brokenIds.length} 個節點，下游概念就跟著失聯（可提取率跌至 ${m.reachPct}%）。試著把模式切去「蜂巢思維」看對比！`;
+        } else if (state.mode === 'scatter' && !state.boundaryOn) {
+          fb.innerHTML = '<strong>⚠️ 無界發散造成過載：</strong>缺少目標圍欄，思考一路漂移到羅倫茲轉換、量子場論等無關概念，工作記憶負荷暴增至 11 意元，難以專注解決核心問題。';
+        } else if (state.mode === 'honeycomb' && m.reconstructedCount > 0) {
+          fb.innerHTML = `<strong>🟢 蜂巢高容錯重建生效：</strong>即使遺忘了 ${state.brokenIds.length} 個概念，系統依然透過相鄰節點的多重連線自動反推還原（綠色虛線），同時把記憶負荷壓縮在 3 意元內！`;
+        } else {
+          fb.innerHTML = `<strong>📌 互動觀察：</strong>目前為「${MODE_NAMES[state.mode]}」模式。試著拖動「遺忘斷點數」滑桿，或直接點擊畫布上的概念節點測試抗遺忘能力。`;
+        }
+
+        // 5. 外部擴充插座
+        renderHooks.forEach(fn => {
+          try { fn(state); } catch (e) { console.error('renderHook error:', e); }
+        });
+      }
+
+      /* ========================================================================
+         8. 預設情境切換
+         ======================================================================== */
+      const PRESETS = {
+        treeBreak: {
+          mode: 'tree', brokenIds: [1], boundaryOn: true, flawOn: false, falsifyOn: false, anchorId: 2,
+          toast: '情境 1：線性樹狀只要遺忘「位移」，下游速度、加速度與牛頓定律全部斷鏈！'
+        },
+        scatterDrift: {
+          mode: 'scatter', brokenIds: [], boundaryOn: false, flawOn: false, falsifyOn: false, anchorId: 0,
+          toast: '情境 2：缺乏目標圍欄，概念一路漂移到相對論與哲學，工作記憶過載！'
+        },
+        honeycombRecover: {
+          mode: 'honeycomb', brokenIds: [1], boundaryOn: true, flawOn: false, falsifyOn: false, anchorId: 0,
+          toast: '情境 3：蜂巢結構內，即使遺忘「位移」，也能從相鄰概念多路徑反推重建！'
+        },
+        falsifyCheck: {
+          mode: 'honeycomb', brokenIds: [], boundaryOn: true, flawOn: true, falsifyOn: false, anchorId: 0,
+          toast: '情境 4：已注入錯誤直覺！先看紅化擴散，再點右側「啟動主動證偽」看反例修復。'
+        }
+      };
+
+      function applyPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        state.mode = p.mode;
+        state.brokenIds = p.brokenIds.slice();
+        state.boundaryOn = p.boundaryOn;
+        state.flawOn = p.flawOn;
+        state.falsifyOn = p.falsifyOn;
+        state.anchorId = p.anchorId;
+        state.activePreset = key;
+        document.getElementById('hud-toast').textContent = p.toast;
+        renderUI();
+        setTimeout(() => spawnRetrievalWave(true), 220);
+      }
+
+      /* ========================================================================
+         9. 事件綁定（畫布點擊、滑桿、開關、純淨錄影模式）
+         ======================================================================== */
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function hitTestNode(px, py) {
+        const hitR = 34;
+        for (let i = 0; i < 7; i++) {
+          const n = nodes[i];
+          const dx = px - n.x;
+          const dy = py - n.y;
+          if (dx * dx + dy * dy <= hitR * hitR) return n.id;
+        }
+        return -1;
+      }
+
+      function initEvents() {
+        window.addEventListener('resize', resizeCanvas);
+
+        // 畫布滑鼠移動游標與點擊互動
+        canvas.addEventListener('mousemove', e => {
+          const pt = getCanvasPoint(e);
+          hoveredNodeId = hitTestNode(pt.x, pt.y);
+          canvas.style.cursor = hoveredNodeId !== -1 ? 'pointer' : 'default';
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+          hoveredNodeId = -1;
+        });
+
+        canvas.addEventListener('click', e => {
+          const pt = getCanvasPoint(e);
+          const nid = hitTestNode(pt.x, pt.y);
+          if (nid === -1) {
+            spawnRetrievalWave(true);
+            return;
+          }
+
+          state.activePreset = '';
+          if (state.clickAction === 'anchor') {
+            if (state.mode === 'tree') {
+              SFX.fail();
+              document.getElementById('hud-toast').textContent = '線性樹狀固定從第一章「時間」出發，無法更換動態起點！請切換到蜂巢模式試試。';
+              return;
+            }
+            state.anchorId = nid;
+            state.brokenIds = state.brokenIds.filter(id => id !== nid);
+            document.getElementById('hud-toast').textContent = `已切換動態起點為「${nodes[nid].label}」，並發送多路徑檢索波！`;
+            renderUI();
+            spawnRetrievalWave(true);
+          } else {
+            // 切換該節點遺忘／修復
+            if (state.brokenIds.includes(nid)) {
+              state.brokenIds = state.brokenIds.filter(id => id !== nid);
+              document.getElementById('hud-toast').textContent = `已修復概念節點「${nodes[nid].label}」！`;
+              SFX.click();
+            } else {
+              if (state.brokenIds.length >= 3) {
+                state.brokenIds.shift();
+              }
+              state.brokenIds.push(nid);
+              document.getElementById('hud-toast').textContent = `模擬遺忘「${nodes[nid].label}」，觀察脈衝如何反應！`;
+              SFX.click();
+            }
+            renderUI();
+            spawnRetrievalWave(true);
+          }
+        });
+
+        // 畫布點擊模式切換
+        document.querySelectorAll('.click-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.clickAction = btn.dataset.clickAction;
+            SFX.click();
+            renderUI();
+          });
+        });
+
+        // 一鍵預設
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+        });
+        document.querySelectorAll('[data-demo-preset]').forEach(btn => {
+          btn.addEventListener('click', () => applyPreset(btn.dataset.demoPreset));
+        });
+
+        // 模式分段鈕
+        document.querySelectorAll('.mode-seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.mode;
+            state.activePreset = '';
+            if (state.mode === 'scatter') state.boundaryOn = false;
+            if (state.mode === 'honeycomb') state.boundaryOn = true;
+            SFX.click();
+            renderUI();
+            setTimeout(() => spawnRetrievalWave(false), 240);
+          });
+        });
+
+        // 遺忘斷點滑桿
+        const defaultBreakOrder = [1, 5, 3];
+        document.getElementById('slider-forget').addEventListener('input', e => {
+          const count = Number(e.target.value);
+          state.activePreset = '';
+          state.brokenIds = defaultBreakOrder.slice(0, count);
+          SFX.click();
+          renderUI();
+          spawnRetrievalWave(true);
+        });
+
+        // 開關控制
+        document.getElementById('toggle-boundary').addEventListener('change', e => {
+          state.boundaryOn = e.target.checked;
+          state.activePreset = '';
+          SFX.click();
+          renderUI();
+        });
+
+        document.getElementById('toggle-flaw').addEventListener('change', e => {
+          state.flawOn = e.target.checked;
+          if (!state.flawOn) state.falsifyOn = false;
+          state.activePreset = '';
+          if (state.flawOn) SFX.fail(); else SFX.click();
+          renderUI();
+          if (state.flawOn && !state.falsifyOn) {
+            document.getElementById('hud-toast').textContent = '錯誤直覺已注入「牛頓定律」，正順著連線向周圍擴散！';
+          }
+        });
+
+        document.getElementById('toggle-falsify').addEventListener('change', e => {
+          state.falsifyOn = e.target.checked;
+          if (state.falsifyOn && !state.flawOn) state.flawOn = true;
+          state.activePreset = '';
+          renderUI();
+          if (state.falsifyOn) {
+            document.getElementById('hud-toast').textContent = '發射反例檢驗波：光滑冰面無受力仍滑行 ➔ 錯誤前提已隔離修正！';
+            spawnFalsificationWave();
+          } else {
+            SFX.fail();
+          }
+        });
+
+        // 發送檢索波與重置
+        document.getElementById('btn-pulse').addEventListener('click', () => spawnRetrievalWave(true));
+        document.getElementById('demo-pulse-btn').addEventListener('click', () => spawnRetrievalWave(true));
+        document.getElementById('btn-reset').addEventListener('click', () => applyPreset('honeycombRecover'));
+
+        // 音效開關
+        document.getElementById('btn-sound').addEventListener('click', function () {
+          state.soundOn = !state.soundOn;
+          this.classList.toggle('is-active', state.soundOn);
+          this.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+          this.textContent = state.soundOn ? '🔊 音效：開' : '🔇 音效：關';
+          if (state.soundOn) SFX.click();
+        });
+
+        // 純淨演示／錄影模式切換
+        document.getElementById('btn-demo-mode').addEventListener('click', () => {
+          state.demoMode = true;
+          document.body.classList.add('demo-mode');
+          setTimeout(resizeCanvas, 50);
+          SFX.click();
+        });
+
+        document.getElementById('demo-exit-btn').addEventListener('click', () => {
+          state.demoMode = false;
+          state.ratio916 = false;
+          document.body.classList.remove('demo-mode', 'ratio-916');
+          document.getElementById('demo-ratio-btn').textContent = '切換 9:16 畫幅';
+          setTimeout(resizeCanvas, 50);
+          SFX.click();
+        });
+
+        document.getElementById('demo-ratio-btn').addEventListener('click', function () {
+          state.ratio916 = !state.ratio916;
+          document.body.classList.toggle('ratio-916', state.ratio916);
+          this.textContent = state.ratio916 ? '切換 16:9 畫幅' : '切換 9:16 畫幅';
+          setTimeout(resizeCanvas, 50);
+          SFX.click();
+        });
+
+        // 展品說明牌展開／收合
+        document.getElementById('placard-trigger').addEventListener('click', function () {
+          const card = document.getElementById('placard-card');
+          const open = !card.classList.contains('is-open');
+          card.classList.toggle('is-open', open);
+          this.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        resizeCanvas();
+        // 初始位置直接對齊，避免載入時亂飛
+        updateTargetPositions(W, H);
+        nodes.forEach(n => { n.x = n.tx; n.y = n.ty; });
+        initEvents();
+        renderUI();
+        setTimeout(() => spawnRetrievalWave(false), 350);
+        window.requestAnimationFrame(tick);
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
