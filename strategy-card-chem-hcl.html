@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜高中化學溶液濃度混合：雙解法對照 × 策略卡 5.0</title>
+  <meta name="lesson-title" content="高中化學溶液濃度混合：雙解法對照 × 策略卡 5.0">
+  <meta name="lesson-category" content="跨科實戰">
+  <meta name="lesson-summary" content="以鹽酸重量百分濃度與莫耳濃度混合為例，並列雙解法算式，示範策略卡 5.0 平行匯流、逆推分支與單位除錯。">
+  <meta name="lesson-tags" content="策略卡5.0,高中化學,單位除錯">
+  <meta name="lesson-type" content="互動沙盒">
+  <link rel="stylesheet" href="./assets/strategy-card/sc-core.css">
+  <style>
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜《策略卡系統 5.0》四分頁實戰示範（高中化學・溶液混合）</span>
+      </div>
+      <h1 id="page-title">鹽酸溶液濃度混合：莫耳數總和 vs. 體積比加權 × 單位跳步除錯</h1>
+      <p class="hero-lead" id="page-subtitle">
+        策略卡系統相當於運動的分解動作，專用於<span class="mark-yellow">事後錯題復盤、一題多解對照與思路展演</span>（不適用於限時考場）。這份教材先完整列出高中化學溶液混合的兩種清晰算式，再展示如何在同三個已知條件起點下，透過策略卡 5.0 拆解平行匯流、右側逆推分岔與 mL／L 單位跳步除錯。
+      </p>
+    </header>
+
+    <nav class="tab-nav" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="panel-1">1. 題目與兩種解法算式</button>
+      <button type="button" class="tab-btn" data-tab="panel-2">2. 策略卡導入（無損換路）</button>
+      <button type="button" class="tab-btn" data-tab="panel-3">3. 傳統展演 vs. 策略卡</button>
+      <button type="button" class="tab-btn" data-tab="panel-4">4. 本題易混淆規則重提</button>
+      <!-- === [NAV_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <!-- 分頁 1：題目與兩種完整算式 -->
+      <section class="tab-panel is-active" id="panel-1">
+        <div class="card">
+          <div class="section-kicker">先看懂題目與算式，再進策略卡</div>
+          <h2 class="section-title">高中化學中階平行匯流題：重量百分濃度與莫耳濃度怎麼混合？</h2>
+          <div class="problem-statement-box">
+            <p>
+              <strong>【題目】</strong>比重 <strong>1.16</strong>，含 <strong>21.0%</strong> 的 HCl 水溶液 <strong>150 毫升</strong>和 <strong>6.00 M</strong> 的 HCl 水溶液 <strong>350 毫升</strong>混和，假設<strong>體積有加成性</strong>，則混和後的鹽酸溶液濃度為多少 M？<br>
+              <span style="display:inline-block;margin-top:6px;font-size:0.9rem;color:#374151">(A) 5.2　　(B) 5.7　　<strong>(C) 6.2</strong>　　(D) 6.7　（原子量 H = 1、Cl = 35.5）</span>
+            </p>
+          </div>
+          <div class="problem-stage-grid">
+            <div class="geo-figure-box">
+              <div id="hero-geo-svg-wrap"></div>
+              <div class="geo-figure-caption" id="hero-geo-caption"></div>
+              <div class="geo-legend" id="hero-geo-legend"></div>
+            </div>
+            <div>
+              <div class="sol-tab-row" id="sol-switcher"></div>
+              <div id="solution-content-wrap"></div>
+              <div class="goto-tab-banner">
+                <div style="font-size:0.9rem;font-weight:700">看懂兩種算式了嗎？進分頁 2，看策略卡如何在「同三個條件起點 A、B、C」下無損切換這兩條路徑！</div>
+                <button type="button" class="btn-accent" id="btn-jump-tab2">前往分頁 2：策略卡實戰 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- 分頁 2：策略卡 5.0 實戰導入 -->
+      <section class="tab-panel" id="panel-2">
+        <div class="dark-stage-card" id="tabletop-stage">
+          <div class="section-kicker">策略卡 5.0 實戰導入｜同一起始點，無損替換不同解題路徑</div>
+          <h2 class="section-title">鎖定「條件 A、B、C」與「終點 N-0」不動，切換中間的隱性公式卡！</h2>
+          <p class="section-desc">
+            兩種解法的題幹輸入（A 溶液①、B 溶液②、C 體積加成性）與最終目標（N-0）100% 相同；只要抽換腦中調用的「無字母隱性藍卡」，就能無損切換為完全不同的推演路線：
+          </p>
+          <div class="path-switcher-bar" id="path-switcher"></div>
+          <div class="swap-callout" id="swap-callout"></div>
+          <div class="board-toolbar">
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-prev-step">← 上一步</button>
+              <span id="step-counter" style="font-size:0.88rem;font-weight:800;color:#FCD34D;padding:0 6px">步驟 1 / 5</span>
+              <button type="button" class="btn-accent" id="btn-next-step">下一步 →</button>
+              <button type="button" class="btn-dark" id="btn-show-all">全部展開</button>
+            </div>
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-toggle-stacks">全部疊牌：接龍收合中</button>
+              <button type="button" class="btn-dark is-toggled" id="btn-toggle-visual">牌面：燒杯簡圖</button>
+              <button type="button" class="btn-dark" id="btn-toggle-arrows">輔助箭頭：已隱藏（實體手感）</button>
+              <button type="button" class="btn-dark" id="btn-toggle-expand">⛶ 展開大視窗</button>
+            </div>
+          </div>
+          <div class="svg-scroll-shell">
+            <svg id="tabletop-svg" role="img" aria-label="策略卡系統 5.0 桌面推演畫布"></svg>
+          </div>
+          <div class="scroll-tip">
+            <span>點擊疊中被蓋住的牌可原地抽出置頂、點空白處收回；點擊「溶質①莫耳數」或「混合後濃度」時，左側對應上游（含無字母分子量卡）會同步亮起。</span>
+            <span>疊牌頂部按鈕可單獨展開／收合該疊</span>
+          </div>
+          <div class="inspector-box" id="card-inspector"></div>
+        </div>
+        <!-- === [PANEL_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- 分頁 3：傳統展演 vs. 策略卡 5.0 對比（方案 C） -->
+      <section class="tab-panel" id="panel-3">
+        <div class="card" id="tab3-content"></div>
+        <!-- === [PANEL_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- 分頁 4：本題易混淆規則重提 -->
+      <section class="tab-panel" id="panel-4">
+        <div class="card" id="tab4-content"></div>
+        <!-- === [PANEL_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_APPEND_HERE] === -->
+    </main>
+
+    <section class="related-bridge-card" id="sc-related-bridge"></section>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script src="./assets/strategy-card/sc-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         分頁 1 左側：純向量溶液混合動態示意圖（依所選解法切換標註）
+         ====================================================================== */
+      function renderChemHeroSvg(mode) {
+        let overlay = '';
+        if (mode === 'method1') {
+          overlay = `
+            <rect x="16" y="182" width="114" height="44" rx="8" fill="rgba(46,116,181,0.22)" stroke="#60A5FA" stroke-width="1.3"/>
+            <text x="73" y="200" text-anchor="middle" fill="#93C5FD" font-size="10.5" font-weight="800">先轉溶質莫耳數</text>
+            <text x="73" y="217" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="900">n₁ ≈ 1.0 mol</text>
+            <rect x="148" y="182" width="114" height="44" rx="8" fill="rgba(31,155,130,0.22)" stroke="#34D399" stroke-width="1.3"/>
+            <text x="205" y="200" text-anchor="middle" fill="#6EE7B7" font-size="10.5" font-weight="800">0.35 L × 6.00 M</text>
+            <text x="205" y="217" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="900">n₂ = 2.1 mol</text>
+            <rect x="58" y="238" width="224" height="36" rx="9" fill="rgba(233,174,88,0.2)" stroke="#F59E0B" stroke-width="1.4"/>
+            <text x="170" y="260" text-anchor="middle" fill="#FCD34D" font-size="11.5" font-weight="900">總溶質 3.1 mol ÷ 總體積 0.5 L = 6.2 M</text>
+          `;
+        } else if (mode === 'method2') {
+          overlay = `
+            <rect x="16" y="182" width="308" height="92" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+            <text x="170" y="200" text-anchor="middle" fill="#FCD34D" font-size="10.8" font-weight="800">體積比槓桿內分點（150 : 350 = 3 : 7）</text>
+            <line x1="46" y1="226" x2="294" y2="226" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="46" cy="226" r="6" fill="#60A5FA"/>
+            <circle cx="294" cy="226" r="6" fill="#34D399"/>
+            <circle cx="220" cy="226" r="7.5" fill="#F97316" stroke="#FFFFFF" stroke-width="1.8"/>
+            <text x="46" y="246" text-anchor="middle" fill="#93C5FD" font-size="10.2" font-weight="800">M₁≈6.67</text>
+            <text x="46" y="260" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="700">(權重 3)</text>
+            <text x="294" y="246" text-anchor="middle" fill="#6EE7B7" font-size="10.2" font-weight="800">M₂=6.00</text>
+            <text x="294" y="260" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="700">(權重 7)</text>
+            <text x="220" y="213" text-anchor="middle" fill="#FCD34D" font-size="10.8" font-weight="900">M混 ≈ 6.20 M</text>
+            <text x="133" y="242" text-anchor="middle" fill="#A1A1AA" font-size="9.5" font-weight="700">距離 7 份</text>
+            <text x="257" y="242" text-anchor="middle" fill="#A1A1AA" font-size="9.5" font-weight="700">距離 3 份</text>
+          `;
+        } else {
+          overlay = `
+            <rect x="26" y="188" width="288" height="72" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+            <text x="170" y="210" text-anchor="middle" fill="#FCD34D" font-size="11.2" font-weight="800">混合目標：求出混合後體積莫耳濃度（M）</text>
+            <text x="170" y="230" text-anchor="middle" fill="#E4E4E7" font-size="10.2" font-weight="700">體積具加成性：150 mL + 350 mL = 500 mL</text>
+            <text x="170" y="249" text-anchor="middle" fill="#FCA5A5" font-size="9.8" font-weight="700">高頻陷阱：兩杯濃度單位不同，且 mL 須轉 L！</text>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 340 286" width="100%" style="max-width:330px;margin:0 auto;display:block">
+            <!-- 燒杯 1：溶液① -->
+            <g transform="translate(22,16)">
+              <path d="M8,16 L8,118 Q8,128 18,128 L82,128 Q92,128 92,118 L92,16" fill="rgba(255,255,255,0.05)" stroke="#CBD5E1" stroke-width="2.2"/>
+              <path d="M10,62 L10,118 Q10,126 18,126 L82,126 Q90,126 90,118 L90,62 Z" fill="rgba(46,116,181,0.48)"/>
+              <line x1="10" y1="62" x2="90" y2="62" stroke="#60A5FA" stroke-width="2"/>
+              <text x="50" y="10" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="900">溶液① [A]</text>
+              <text x="50" y="84" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">150 mL</text>
+              <text x="50" y="101" text-anchor="middle" fill="#E0F2FE" font-size="10" font-weight="700">比重 1.16</text>
+              <text x="50" y="117" text-anchor="middle" fill="#FDE68A" font-size="10.2" font-weight="800">21.0% HCl</text>
+            </g>
+
+            <!-- 加號 -->
+            <text x="134" y="92" text-anchor="middle" fill="#FCD34D" font-size="22" font-weight="900">+</text>
+
+            <!-- 燒杯 2：溶液② -->
+            <g transform="translate(152,16)">
+              <path d="M8,16 L8,118 Q8,128 18,128 L82,128 Q92,128 92,118 L92,16" fill="rgba(255,255,255,0.05)" stroke="#CBD5E1" stroke-width="2.2"/>
+              <path d="M10,44 L10,118 Q10,126 18,126 L82,126 Q90,126 90,118 L90,44 Z" fill="rgba(31,155,130,0.48)"/>
+              <line x1="10" y1="44" x2="90" y2="44" stroke="#34D399" stroke-width="2"/>
+              <text x="50" y="10" text-anchor="middle" fill="#6EE7B7" font-size="11.5" font-weight="900">溶液② [B]</text>
+              <text x="50" y="80" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">350 mL</text>
+              <text x="50" y="101" text-anchor="middle" fill="#FDE68A" font-size="11.2" font-weight="900">6.00 M</text>
+              <text x="50" y="117" text-anchor="middle" fill="#D1FAE5" font-size="9.8" font-weight="700">HCl 水溶液</text>
+            </g>
+
+            <!-- 箭頭與結果瓶 -->
+            <text x="262" y="90" text-anchor="middle" fill="#94A3B8" font-size="18" font-weight="900">➔</text>
+            <g transform="translate(274,24)">
+              <path d="M4,12 L4,108 Q4,116 12,116 L46,116 Q54,116 54,108 L54,12" fill="rgba(255,255,255,0.05)" stroke="#F59E0B" stroke-width="2.2"/>
+              <path d="M6,28 L6,108 Q6,114 12,114 L46,114 Q52,114 52,108 L52,28 Z" fill="rgba(233,174,88,0.4)"/>
+              <text x="29" y="6" text-anchor="middle" fill="#FCD34D" font-size="10.2" font-weight="900">混合液</text>
+              <text x="29" y="68" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">500</text>
+              <text x="29" y="82" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">mL</text>
+              <text x="29" y="103" text-anchor="middle" fill="#FEF08A" font-size="11.5" font-weight="900">? M</text>
+            </g>
+
+            ${overlay}
+          </svg>
+        `;
+      }
+
+      /* 牌面內嵌微縮化學簡圖（圖為主、字為輔） */
+      const CARD_VISUALS = {
+        beakerA: `<svg viewBox="0 0 136 92" width="136" height="92"><path d="M40,12 L40,74 Q40,82 48,82 L88,82 Q96,82 96,74 L96,12" fill="#F8FAFC" stroke="#082038" stroke-width="2"/><path d="M42,38 L42,74 Q42,80 48,80 L88,80 Q94,80 94,74 L94,38 Z" fill="rgba(46,116,181,0.3)"/><line x1="42" y1="38" x2="94" y2="38" stroke="#2E74B5" stroke-width="1.8"/><text x="68" y="56" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="900">150 mL</text><text x="68" y="72" text-anchor="middle" fill="#2E74B5" font-size="9.2" font-weight="800">d=1.16, 21%</text></svg>`,
+        beakerB: `<svg viewBox="0 0 136 92" width="136" height="92"><path d="M40,12 L40,74 Q40,82 48,82 L88,82 Q96,82 96,74 L96,12" fill="#F8FAFC" stroke="#082038" stroke-width="2"/><path d="M42,26 L42,74 Q42,80 48,80 L88,80 Q94,80 94,74 L94,26 Z" fill="rgba(31,155,130,0.3)"/><line x1="42" y1="26" x2="94" y2="26" stroke="#1F9B82" stroke-width="1.8"/><text x="68" y="52" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="900">350 mL</text><text x="68" y="70" text-anchor="middle" fill="#065F46" font-size="10.2" font-weight="900">6.00 M</text></svg>`,
+        volAdd: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="10" y="34" width="32" height="36" rx="4" fill="rgba(46,116,181,0.22)" stroke="#2E74B5" stroke-width="1.6"/><text x="26" y="56" text-anchor="middle" fill="#082038" font-size="9" font-weight="800">V₁</text><text x="53" y="57" text-anchor="middle" fill="#082038" font-size="13" font-weight="900">+</text><rect x="64" y="22" width="32" height="48" rx="4" fill="rgba(31,155,130,0.22)" stroke="#1F9B82" stroke-width="1.6"/><text x="80" y="50" text-anchor="middle" fill="#082038" font-size="9" font-weight="800">V₂</text><text x="112" y="57" text-anchor="middle" fill="#E26A30" font-size="11" font-weight="900">=V總</text></svg>`,
+        mole1: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="16" width="124" height="60" rx="8" fill="#EFF6FF" stroke="#2E74B5" stroke-width="1.5"/><text x="68" y="37" text-anchor="middle" fill="#082038" font-size="8.8" font-weight="800">150×1.16×21% ÷ 36.5</text><line x1="22" y1="47" x2="114" y2="47" stroke="#93C5FD" stroke-width="1.2"/><text x="68" y="66" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="900">n₁ ≈ 1.0 mol</text></svg>`,
+        mole2: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="16" width="124" height="60" rx="8" fill="#ECFDF5" stroke="#1F9B82" stroke-width="1.5"/><text x="68" y="37" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="800">0.350 L × 6.00 M</text><line x1="22" y1="47" x2="114" y2="47" stroke="#6EE7B7" stroke-width="1.2"/><text x="68" y="66" text-anchor="middle" fill="#065F46" font-size="12" font-weight="900">n₂ = 2.1 mol</text></svg>`,
+        volErr: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="16" width="124" height="60" rx="8" fill="#FEF2F2" stroke="#DF4F48" stroke-width="1.5" stroke-dasharray="4 3"/><text x="68" y="40" text-anchor="middle" fill="#991B1B" font-size="10.2" font-weight="900">150 + 350 = 0.5 L ?!</text><text x="68" y="62" text-anchor="middle" fill="#B91C1C" font-size="8.8" font-weight="800">漏寫單位＋跳步換算</text></svg>`,
+        volFix: `<svg viewBox="0 0 132 68" width="132" height="68"><rect x="4" y="6" width="124" height="54" rx="7" fill="#ECFDF5" stroke="#1F9B82" stroke-width="1.5"/><text x="66" y="26" text-anchor="middle" fill="#082038" font-size="9" font-weight="800">150 mL + 350 mL</text><text x="66" y="48" text-anchor="middle" fill="#065F46" font-size="10" font-weight="900">= 500 mL = 0.5 L ✓</text></svg>`,
+        mixFinal: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="12" width="124" height="68" rx="9" fill="#FFFBEB" stroke="#E9AE58" stroke-width="1.8"/><text x="68" y="34" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="800">(1.0 + 2.1) mol ÷ 0.5 L</text><line x1="20" y1="44" x2="116" y2="44" stroke="#FCD34D" stroke-width="1.3"/><text x="68" y="68" text-anchor="middle" fill="#065F46" font-size="13.5" font-weight="900">M混 = 6.2 M (C)</text></svg>`,
+        lever: `<svg viewBox="0 0 136 92" width="136" height="92"><line x1="16" y1="48" x2="120" y2="48" stroke="#082038" stroke-width="2.4"/><circle cx="16" cy="48" r="4.5" fill="#2E74B5"/><circle cx="120" cy="48" r="4.5" fill="#1F9B82"/><circle cx="88" cy="48" r="5.5" fill="#F97316"/><text x="18" y="36" fill="#2E74B5" font-size="8.8" font-weight="800">6.67</text><text x="104" y="36" fill="#1F9B82" font-size="8.8" font-weight="800">6.00</text><text x="88" y="70" text-anchor="middle" fill="#EA580C" font-size="10.2" font-weight="900">6.2 M</text><text x="52" y="64" text-anchor="middle" fill="#4C5E73" font-size="8.5" font-weight="700">權重 3:7</text></svg>`
+      };
+
+      /* 兩條路徑 100% 共享的三張顯性條件卡與唯一終點 N-0 */
+      const SHARED_CA = {
+        id: 'cA', type: 'cond', step: 1, title: '溶液①（顯性 A）', letters: ['A'], visualKey: 'beakerA',
+        shortLines: ['150 mL｜比重 1.16｜21.0%'],
+        textLines: ['HCl 水溶液①：', '體積 150 mL、比重 1.16', '重量百分濃度 21.0%'],
+        note: '【共享起點：條件線索 A】依同一杯溶液打包全部靜態數據，兩種解法 100% 沿用不重寫。'
+      };
+      const SHARED_CB = {
+        id: 'cB', type: 'cond', step: 1, title: '溶液②（顯性 B）', letters: ['B'], visualKey: 'beakerB',
+        shortLines: ['350 mL｜6.00 M HCl'],
+        textLines: ['HCl 水溶液②：', '體積 350 mL', '體積莫耳濃度 6.00 M'],
+        note: '【共享起點：條件線索 B】記錄第二杯溶液的靜態輸入，與 A、C 同列為顯性條件。'
+      };
+      const SHARED_CC = {
+        id: 'cC', type: 'cond', step: 1, title: '體積加成性（顯性 C）', letters: ['C'], visualKey: 'volAdd',
+        shortLines: ['假設體積具加成性（純前提）'],
+        textLines: ['題幹靜態前提：', '兩溶液混合時體積具加成性', '（藍卡只記前提，不先偷算！）'],
+        note: '【共享起點：條件線索 C】嚴格遵守「藍卡只記靜態事實」，不在此偷寫 150 + 350 = 500。'
+      };
+      const SHARED_GN0 = {
+        id: 'gN0', type: 'goal', step: 1, title: '戰略目標', goalCode: '0',
+        textLines: ['唯一最終終點：', '求出混合後鹽酸溶液的', '體積莫耳濃度（M）'],
+        note: '【共享終點：N-0】不論中間採莫耳數總和法或體積比加權法，最終皆收斂於此唯一終點。'
+      };
+
+      const CASE_CONFIG = {
+        visualButtonLabels: { visual: '牌面：燒杯簡圖', text: '牌面：純文字' },
+        cardVisuals: CARD_VISUALS,
+
+        /* ====================================================================
+           分頁 1：題目與兩種完整算式
+           ==================================================================== */
+        tab1: {
+          defaultSol: 'base',
+          renderFigure: renderChemHeroSvg,
+          solutions: {
+            base: {
+              label: '原題混合圖示',
+              caption: '兩杯濃度表示法不同的 HCl 水溶液混合，假設體積具加成性',
+              legend: '<span>● 核心痛點：重量百分濃度（%）與體積莫耳濃度（M）不能直接相加或平均！</span>',
+              html: `
+                <div class="sol-meta-bar">
+                  <span class="sol-badge">難度：高中化學・中階平行匯流</span>
+                  <span class="sol-badge is-special">目標：點上方按鈕切換兩種解法完整算式</span>
+                </div>
+                <div class="step-list">
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">!</span><div class="math-step-title">為什麼這題最容易在考場算錯？</div></div>
+                    <div class="math-step-desc">這題表面上只有加減乘除，但同時藏了兩個高頻斷點：① 兩杯溶液的濃度單位不同（一邊給 <strong>比重＋重量%</strong>、一邊給 <strong>M</strong>）；② 體積給的是 <strong>mL</strong>，但莫耳濃度定義的分母必須是 <strong>L</strong>，心急跳步最常發生單位打架。</div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">→</span><div class="math-step-title">兩種標準解題路線（點擊上方頁籤看清楚算式）</div></div>
+                    <div class="math-step-desc">
+                      <strong>1. 解法一（正常解｜莫耳數總和法）：</strong>最穩妥的定義回歸法——分頭求出兩杯的「溶質莫耳數 n₁、n₂」與「混合總體積 V總（L）」，最後直接代入 M = 總莫耳數 ÷ 總體積。<br>
+                      <strong>2. 解法二（進階速解｜濃度換算＋體積比加權）：</strong>先把溶液①直接換算成 M₁，再利用 150 mL : 350 mL = 3 : 7 做加權平均（體積單位自動約掉，完全免轉公升！）。
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            method1: {
+              label: '解法一：莫耳數總和法（正常解）',
+              caption: '解法一：分頭算 n₁、n₂ 與總體積 V總（轉公升），最後相除求濃度',
+              legend: '<span style="color:#93C5FD">● 支線①：n₁ ≈ 1.0 mol</span><span style="color:#6EE7B7">● 支線②：n₂ = 2.1 mol</span><span style="color:#FCD34D">● 支線③：V總 = 0.5 L</span>',
+              html: `
+                <div class="sol-meta-bar">
+                  <span class="sol-badge">最通用基礎法：回歸 M = 總溶質莫耳數 ÷ 總體積(L)</span>
+                  <span class="sol-badge">必備常數：HCl 分子量 = 1 + 35.5 = 36.5 g/mol</span>
+                </div>
+                <div class="step-list">
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">計算溶液①的溶質莫耳數 n₁</div></div>
+                    <div class="math-step-desc">先用體積 × 密度求溶液質量，乘以重量百分濃度得溶質克數，再除以 HCl 分子量 36.5 g/mol：</div>
+                    <div class="math-box">
+                      <div class="math-line">溶液①質量 = 150 mL × 1.16 g/mL = 174 g</div>
+                      <div class="math-line">溶質①質量 = 174 g × 21.0% = 36.54 g</div>
+                      <div class="math-line">
+                        <strong>n₁</strong> = <span class="frac"><span class="num">36.54 g</span><span class="den">36.5 g/mol</span></span> ≈ <strong>1.001 mol ≈ 1.0 mol</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">計算溶液②的溶質莫耳數 n₂（注意 mL ➔ L）</div></div>
+                    <div class="math-box">
+                      <div class="math-line">V₂ = 350 mL = 0.350 L</div>
+                      <div class="math-line"><strong>n₂</strong> = 6.00 mol/L × 0.350 L = <strong>2.10 mol</strong></div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">3</span><div class="math-step-title">由體積加成性計算混合總體積 V總（明列單位不跳步）</div></div>
+                    <div class="math-box">
+                      <div class="math-line"><strong>V總</strong> = 150 mL + 350 mL = 500 mL = <strong>0.500 L</strong></div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">4</span><div class="math-step-title">匯流代入體積莫耳濃度定義式</div></div>
+                    <div class="math-box">
+                      <div class="math-line">
+                        M混 = <span class="frac"><span class="num">n₁ + n₂</span><span class="den">V總</span></span> = <span class="frac"><span class="num">1.0 + 2.1 mol</span><span class="den">0.500 L</span></span> = <span class="frac"><span class="num">3.1 mol</span><span class="den">0.5 L</span></span> = <span class="math-answer-pill">6.2 M（選 C）</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            method2: {
+              label: '解法二：濃度換算＋體積比加權（進階速解）',
+              caption: '解法二：把溶液①直接轉成 M₁，再用體積比 3 : 7 加權平均（免轉公升！）',
+              legend: '<span style="color:#FCD34D">● 亮點：體積比直接以 mL 約分，徹底避開 mL 轉 L 斷點</span>',
+              html: `
+                <div class="sol-meta-bar">
+                  <span class="sol-badge is-special">進階速解：先統一為 M，再用 M₁V₁ + M₂V₂ = M混(V₁+V₂)</span>
+                  <span class="sol-badge is-special">優點：單位 mL 自動約消，運算更精簡</span>
+                </div>
+                <div class="step-list">
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">直接將溶液①由重量百分濃度換算為莫耳濃度 M₁</div></div>
+                    <div class="math-step-desc">套用濃度換算公式 M = (10 × d × P) ÷ MW（其中 P 直接代百分數 21.0）：</div>
+                    <div class="math-box">
+                      <div class="math-line">
+                        <strong>M₁</strong> = <span class="frac"><span class="num">10 × 1.16 × 21.0</span><span class="den">36.5</span></span> = <span class="frac"><span class="num">243.6</span><span class="den">36.5</span></span> ≈ <strong>6.674 M</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">取兩溶液體積最簡整數比（免轉 L！）</div></div>
+                    <div class="math-box">
+                      <div class="math-line">V₁ : V₂ = 150 mL : 350 mL = <strong>3 : 7</strong>（上下同為 mL，直接約消）</div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">3</span><div class="math-step-title">體積比加權平均直求混合後濃度 M混</div></div>
+                    <div class="math-box">
+                      <div class="math-line">
+                        M混 = <span class="frac"><span class="num">M₁ × 3 + M₂ × 7</span><span class="den">3 + 7</span></span> = <span class="frac"><span class="num">6.674 × 3 + 6.00 × 7</span><span class="den">10</span></span> = <span class="frac"><span class="num">20.02 + 42.00</span><span class="den">10</span></span> ≈ <span class="math-answer-pill">6.20 M（選 C）</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `
+            }
+          }
+        },
+
+        /* ====================================================================
+           分頁 2：策略卡 5.0 實戰導入（雙路徑同起點無損替換）
+           ==================================================================== */
+        tab2: {
+          defaultPath: 'p1',
+          paths: {
+            p1: {
+              tag: '路徑 1｜莫耳數總和法（正常解＋單位除錯）',
+              title: '三路平行計算 ➔ 單張整合卡匯流 ＋ 逆推分岔',
+              desc: '完整呈現右側 N-1a / N-1b 逆推分支、三條平行推演線，以及總體積「150+350=0.5」紅卡除錯。',
+              callout: '★ 目前路徑 1（莫耳數總和法）：先在右側用「反轉分支卡」將 N-0 拆出 N-1a（總莫耳數）與 N-1b（總體積）；左側將 A、B、C 與即用即放的「分子量隱性卡」接龍疊合，平行推進並在總體積卡疊掛紅卡揪出單位跳步！',
+              maxSteps: 5,
+              stepGuides: {
+                1: '【步驟 1：右定 N-0 並逆推分岔 N-1a／N-1b；左排顯性條件 A、B、C】右側利用 180° 反轉分支卡，將「求混合濃度 M」拆成兩個缺口：總溶質莫耳數（N-1a）與總體積 L（N-1b）；左側將兩杯溶液與體積加成性打包為 A、B、C。',
+                2: '【步驟 2：即用即放「HCl 分子量」隱性藍卡 ➔ 平行算出三條支線】不編字母的 HCl 分子量卡直接疊入左側輸入疊；中間欄平行產出三張推理卡：溶質①（繼承 A）、溶質②（繼承 B）與混合總體積（繼承 A,B,C，此處保留「150+350=0.5 L」單位跳步斷點）。',
+                3: '【步驟 3：觀察者紅卡接龍疊掛除錯（不撕原卡）】在上方「混合總體積」卡正下方階梯疊掛紅卡，補寫 500 mL = 0.5 L 完整過程，並建立「代入濃度前必在數字後標註單位」的防呆開關（點露出的原錯卡可抽出檢視）。',
+                4: '【步驟 4：單張整合卡一次匯流三條平行支線】將修正後的總體積、溶質①與溶質②全部匯入 1 張橘色整合卡，推導出最終混合濃度 3.1 ÷ 0.5 = 6.2 M（全鏈繼承 A, B, C）。',
+                5: '【步驟 5：完整全景與上游溯源檢查】試著分別點擊「溶質①莫耳數」、「溶質②莫耳數」與「混合後濃度」，觀察左側哪幾張條件卡（含無字母分子量卡）會亮起！接著可點上方「路徑 2」體驗同起點無損換路。'
+              },
+              columns: [
+                { kind: 'stack', stackKey: 'p1_in', tint: '#2E74B5', cardIds: ['cA', 'cB', 'cC', 'cImpMW'] },
+                { kind: 'branchRows', cardIds: ['iN1', 'iN2'] },
+                { kind: 'op', cardId: 'opIntAll' },
+                { kind: 'card', cardId: 'iFinalM' },
+                { kind: 'branchRows', cardIds: ['gN1a', 'gN1b'] },
+                { kind: 'op', cardId: 'opRevB' },
+                { kind: 'goal', cardId: 'gN0' }
+              ],
+              sideBranches: [
+                {
+                  stackKey: 'p1_vol_dbg',
+                  anchorColIndex: 1,
+                  tint: '#DF4F48',
+                  expandLabel: '⊞ 展開對照單位除錯 (2張)',
+                  collapseLabel: '⊟ 收合除錯疊',
+                  cardIds: ['iVol', 'dVol']
+                }
+              ],
+              edges: [
+                { from: 'cA', to: 'iVol', step: 2, fromTop: true, toTop: true },
+                { from: 'iVol', to: 'dVol', step: 3, style: 'debug' },
+                { fromStack: 'p1_in', to: 'iN1', step: 2 },
+                { fromStack: 'p1_in', to: 'iN2', step: 2 },
+                { from: 'iVol', to: 'opIntAll', step: 4 },
+                { from: 'iN1', to: 'opIntAll', step: 4 },
+                { from: 'iN2', to: 'opIntAll', step: 4 },
+                { from: 'opIntAll', to: 'iFinalM', step: 4 },
+                { from: 'iFinalM', to: 'gN1a', step: 5 },
+                { from: 'iFinalM', to: 'gN1b', step: 5 },
+                { from: 'gN0', to: 'opRevB', step: 1, style: 'reverse' },
+                { from: 'opRevB', to: 'gN1a', step: 1, style: 'reverse' },
+                { from: 'opRevB', to: 'gN1b', step: 1, style: 'reverse' }
+              ],
+              cards: {
+                cA: SHARED_CA,
+                cB: SHARED_CB,
+                cC: SHARED_CC,
+                cImpMW: {
+                  id: 'cImpMW', type: 'cond', step: 2, title: '隱性：HCl 分子量常數', letters: [],
+                  textLines: ['【A–F 格留空｜即用即放】', '原子量 H = 1、Cl = 35.5', 'HCl 分子量 = 36.5 g/mol'],
+                  note: '【隱性條件卡】不佔用 A–F 格，在算溶質①莫耳數時即用即放並疊入左側輸入疊；點擊「溶質①莫耳數」時它會與條件 A 一起亮起！'
+                },
+                iVol: {
+                  id: 'iVol', type: 'infer', step: 2, upstreamIds: ['cA', 'cB', 'cC'],
+                  title: '混合總體積（單位跳步）', letters: ['A', 'B', 'C'], visualKey: 'volErr',
+                  shortLines: ['V總 = 150 + 350 = 0.5 L'],
+                  textLines: ['由體積加成性：', 'V總 = 150 + 350 = 0.5 L', '（漏寫單位且跳過換算！）'],
+                  note: '【平行支線③（錯誤源頭快照）】保留學生跳步寫成「150 + 350 = 0.5」的真實斷點，點擊可從紅卡後方抽出檢視。'
+                },
+                dVol: {
+                  id: 'dVol', type: 'debug', step: 3, upstreamIds: ['iVol'],
+                  title: '除錯', visualKey: 'volFix',
+                  lowerShort: ['失誤：跳過 mL 轉 L 且漏單位', '防呆：代入前每數必寫 mL/L'],
+                  upperText: ['150 mL + 350 mL', '= 500 mL = 0.500 L', '（完整寫出單位與換算）'],
+                  lowerText: ['失誤：漏寫單位且跳步換算，', '寫出 150 + 350 = 0.5 的斷點', '防呆：算體積必標 mL／L 再等號'],
+                  note: '【觀察者紅卡】階梯疊掛於總體積卡下方，不撕原卡，精準修補單位跳步並建立防呆指令。'
+                },
+                iN1: {
+                  id: 'iN1', type: 'infer', step: 2, upstreamIds: ['cA', 'cImpMW'],
+                  title: '溶質①莫耳數', letters: ['A'], visualKey: 'mole1',
+                  shortLines: ['n₁ ≈ 1.0 mol（僅依賴 A＋分子量）'],
+                  textLines: ['150 mL × 1.16 g/mL × 21%', '÷ 36.5 g/mol', '≈ 1.0 mol'],
+                  note: '【平行支線①（全鏈繼承 A）】只用到溶液①與隱性分子量常數，故頂部只標記 A（點此卡可驗證僅亮起 A 與分子量卡）。'
+                },
+                iN2: {
+                  id: 'iN2', type: 'infer', step: 2, upstreamIds: ['cB'],
+                  title: '溶質②莫耳數', letters: ['B'], visualKey: 'mole2',
+                  shortLines: ['n₂ = 2.1 mol（僅依賴 B）'],
+                  textLines: ['350 mL = 0.350 L', 'n₂ = 0.350 L × 6.00 M', '= 2.1 mol'],
+                  note: '【平行支線②（全鏈繼承 B）】只用到溶液②，頂部僅標記 B，與支線①完全平行獨立。'
+                },
+                opIntAll: {
+                  id: 'opIntAll', type: 'integrate', step: 4, upstreamIds: ['iVol', 'iN1', 'iN2'],
+                  title: '整合卡（三線一次匯流）',
+                  note: '【單張整合卡】一次匯流「總體積（A,B,C）」、「溶質①（A）」與「溶質②（B）」三條平行支線，嚴禁堆疊多張小卡！'
+                },
+                iFinalM: {
+                  id: 'iFinalM', type: 'infer', step: 4, upstreamIds: ['cA', 'cB', 'cC', 'cImpMW', 'iVol', 'iN1', 'iN2'],
+                  title: '混合後體積莫耳濃度', letters: ['A', 'B', 'C'], visualKey: 'mixFinal',
+                  shortLines: ['3.1 mol ÷ 0.5 L = 6.2 M (C)'],
+                  textLines: ['總溶質 = 1.0 + 2.1 = 3.1 mol', 'M混 = 3.1 mol ÷ 0.5 L', '= 6.2 M（選 C）'],
+                  note: '【匯流結論卡（全鏈繼承 A, B, C）】匯集三條平行支線後一次收尾，完整對接右側 N-1a 與 N-1b！'
+                },
+                gN1a: {
+                  id: 'gN1a', type: 'goal', step: 1, title: '戰略目標', goalCode: '1a', goalTag: '逆推上支線',
+                  textLines: ['前置缺口 N-1a：', '求出混合後的', '「總溶質莫耳數」'],
+                  note: '【逆推樹狀前綴 N-1a】由 N-0 透過反轉分支卡拆出的第一項缺口，改用小寫字母與左側 A–F 區隔。'
+                },
+                gN1b: {
+                  id: 'gN1b', type: 'goal', step: 1, title: '戰略目標', goalCode: '1b', goalTag: '逆推下支線',
+                  textLines: ['前置缺口 N-1b：', '求出混合後的', '「總溶液體積（L）」'],
+                  note: '【逆推樹狀前綴 N-1b】由 N-0 拆出的第二項缺口，提醒自己分母體積必須以公升（L）表示。'
+                },
+                opRevB: {
+                  id: 'opRevB', type: 'branch', step: 1, reverse: true, upstreamIds: ['gN0'],
+                  title: '反轉分支卡（180° 朝左）',
+                  note: '【逆推操作卡】將分支卡左右反轉 180 度朝左擺放，代表由終點 N-0 往左拆出兩項平行前置需求。'
+                },
+                gN0: SHARED_GN0
+              }
+            },
+            p2: {
+              tag: '路徑 2｜濃度換算＋體積比加權（無損替換）',
+              title: '統一濃度單位 M ➔ 體積比 3:7 加權速解',
+              desc: '保留 A、B、C 與 N-0 完全不動！抽換隱性公式卡後，免轉公升直出 6.2 M。',
+              callout: '★ 無損替換至路徑 2（濃度換算＋體積比加權）：最左側條件 A、B、C 與最右側終點 N-0 一字未改！換上「M = 10dP/MW ＋ 體積比加權」隱性藍卡後，體積單位 mL 自動約掉，直接避開公升換算斷點！',
+              maxSteps: 4,
+              stepGuides: {
+                1: '【步驟 1：沿用原條件 A、B、C 與終點 N-0】右側逆推目標改為單線 N-1「先將兩杯統一為相同單位 M，再用體積比加權」。',
+                2: '【步驟 2：換上新的隱性公式藍卡 ➔ 平行算出 M₁ 與體積比 3 : 7】上支線把溶液①直接換算成 6.67 M，下支線由 150 mL : 350 mL 化簡得 3 : 7（免轉 L！）。',
+                3: '【步驟 3：單張整合卡匯流 ➔ 加權平均直出 6.2 M】將 M₁、原條件 B（6.00 M）與體積比 3 : 7 匯入 1 張整合卡，直接算出 (6.67×3 + 6.00×7) ÷ 10 ≈ 6.2 M。',
+                4: '【步驟 4：完整對照】點擊右側「加權平均混合濃度」，檢視上游完整依賴；感受抽換一張隱性藍卡如何徹底簡化運算路徑。'
+              },
+              columns: [
+                { kind: 'stack', stackKey: 'p2_in', tint: '#2E74B5', cardIds: ['cA', 'cB', 'cC', 'cImpAvg'] },
+                { kind: 'branchRows', cardIds: ['iM1', 'iRatio'] },
+                { kind: 'op', cardId: 'opInt2' },
+                { kind: 'card', cardId: 'iMixAvg' },
+                { kind: 'goal', cardId: 'gN1_p2' },
+                { kind: 'goal', cardId: 'gN0' }
+              ],
+              edges: [
+                { fromStack: 'p2_in', to: 'iM1', step: 2 },
+                { fromStack: 'p2_in', to: 'iRatio', step: 2 },
+                { from: 'iM1', to: 'opInt2', step: 3 },
+                { from: 'iRatio', to: 'opInt2', step: 3 },
+                { from: 'opInt2', to: 'iMixAvg', step: 3 },
+                { from: 'iMixAvg', to: 'gN1_p2', step: 4 },
+                { from: 'gN0', to: 'gN1_p2', step: 1, style: 'reverse' }
+              ],
+              cards: {
+                cA: SHARED_CA,
+                cB: SHARED_CB,
+                cC: SHARED_CC,
+                cImpAvg: {
+                  id: 'cImpAvg', type: 'cond', step: 2, title: '隱性：換算與加權公式', letters: [],
+                  textLines: ['【A–F 格留空｜替換工具】', 'M = (10 × d × P) ÷ MW', 'HCl 分子量 = 36.5', 'M混 = (M₁V₁+M₂V₂)/(V₁+V₂)'],
+                  note: '【無損替換核心】換上這張進階公式卡後，體積比只需保留同單位 mL 即可約分，不需換成公升！'
+                },
+                iM1: {
+                  id: 'iM1', type: 'infer', step: 2, upstreamIds: ['cA', 'cImpAvg'],
+                  title: '溶液①換算 M₁', letters: ['A'], visualKey: 'beakerA',
+                  shortLines: ['M₁ = 10×1.16×21÷36.5 ≈ 6.67M'],
+                  textLines: ['代入換算公式：', 'M₁ = (10×1.16×21.0)/36.5', '≈ 6.674 M'],
+                  note: '【平行支線①（全鏈繼承 A）】先把溶液①轉換成與溶液②一致的莫耳濃度單位。'
+                },
+                iRatio: {
+                  id: 'iRatio', type: 'infer', step: 2, upstreamIds: ['cA', 'cB', 'cC'],
+                  title: '體積最簡權重比', letters: ['A', 'B', 'C'], visualKey: 'volAdd',
+                  shortLines: ['150 mL : 350 mL = 3 : 7'],
+                  textLines: ['由體積加成性取比例：', 'V₁ : V₂ = 150 mL : 350 mL', '= 3 : 7（mL 自動約掉！）'],
+                  note: '【平行支線②（全鏈繼承 A, B, C）】只要確認兩杯單位同為 mL，直接化簡比例就不會踩到單位換算地雷。'
+                },
+                opInt2: {
+                  id: 'opInt2', type: 'integrate', step: 3, upstreamIds: ['iM1', 'cB', 'iRatio', 'cImpAvg'],
+                  title: '整合卡（加權匯流）',
+                  note: '【單張整合卡】匯流 M₁、溶液②濃度 6.00 M 與體積權重比 3 : 7。'
+                },
+                iMixAvg: {
+                  id: 'iMixAvg', type: 'infer', step: 3, upstreamIds: ['cA', 'cB', 'cC', 'cImpAvg', 'iM1', 'iRatio'],
+                  title: '加權平均求混合濃度', letters: ['A', 'B', 'C'], visualKey: 'lever',
+                  shortLines: ['(6.67×3 + 6.00×7)÷10 = 6.2M'],
+                  textLines: ['M混 = (6.674×3 + 6.00×7) / 10', '= 62.02 / 10', '≈ 6.20 M（選 C）'],
+                  note: '【匯流結論卡（全鏈繼承 A, B, C）】用比例加權一步算出答案，完整對接右側目標！'
+                },
+                gN1_p2: {
+                  id: 'gN1_p2', type: 'goal', step: 1, title: '戰略目標', goalCode: '1',
+                  textLines: ['逆推前置 N-1：', '先將兩杯統一為 M，', '再用體積比做加權平均'],
+                  note: '【右側逆推 N-1】當改採加權平均法時，右側逆推也同步收斂為單線 N-1。'
+                },
+                gN0: SHARED_GN0
+              }
+            }
+          }
+        },
+
+        /* ====================================================================
+           分頁 3：傳統展演 vs. 策略卡 5.0 針對性解析（方案 C）
+           ==================================================================== */
+        tab3: {
+          kicker: '針對「高中化學・溶液混合計算」的深度剖析',
+          title: '傳統板書詳解 vs. 策略卡 5.0：這道化學題各自強在哪、弱在哪？',
+          desc: '化學計算題同時考驗「多線資訊整理」與「小數四則運算」。以下針對本題客觀對比兩種展演方式，並以淡綠色標出該項較適配的一方：',
+          rows: [
+            {
+              dim: '多條平行資訊的脈絡',
+              trad: '紙本詳解由上往下逐行寫出 n₁、n₂、V總，學生容易看成「必須先算完 n₁ 才能算 n₂」的單線順序，混淆彼此因果關係。',
+              sc: { badge: '本項較占優', html: '<span class="adv-highlight">把 n₁ [A]、n₂ [B]、V總 [A,B,C] 縱向平行並列</span>，再由 1 張整合卡一次匯流，一眼看清三段彼此獨立。' }
+            },
+            {
+              dim: '區分「前提」與「計算」',
+              trad: '題幹的「體積具加成性」常被隨口帶過，學生直接寫 150 + 350，遇到「體積不具加成性」的變形題就慣性直接相加出錯。',
+              sc: { badge: '本項較占優', html: '<span class="adv-highlight">把「體積加成性」獨立封裝為顯性條件卡 C</span>，清楚宣告沒有 C 就不能推出 V總 = 500 mL。' }
+            },
+            {
+              dim: '抓出 mL／L 單位跳步',
+              trad: '改錯時常在 0.5 旁邊用紅筆補個「要換公升」，學生點頭帶過，下次看到 350 mL 還是忘記寫單位直接相乘。',
+              sc: { badge: '本項較占優', html: '<span class="adv-highlight">在出錯卡下疊掛紅卡保留「150+350=0.5」錯誤軌跡</span>，建立「代入濃度前必標單位 mL／L」的防呆開關。' }
+            },
+            {
+              dim: '小數乘除與近似估算',
+              trad: { badge: '本項較直觀', html: '<span class="adv-highlight">計算 150 × 1.16 × 0.21 ÷ 36.5 的約分與小數估計</span>，直接在紙上列分數上下對消最快最清楚。' },
+              sc: '直式小數乘除與約分技巧不適合塞在便利貼上，必須老實外包草稿紙，牌面只留 1.0 mol、2.1 mol 結果快照。'
+            },
+            {
+              dim: '考場與刷題效率',
+              trad: { badge: '本項較省時', html: '<span class="adv-highlight">熟練後寫完這題只需 1～2 分鐘</span>，適合段考限時解題與大量計算題演練。' },
+              sc: '完整擺完平行三支線＋逆推分岔＋除錯約需 6～8 分鐘，專供初學建立概念與抓出單位斷點時使用。'
+            }
+          ],
+          whenTrad: {
+            title: '這題什麼時候「用傳統算式就好」？',
+            items: [
+              '學生已經非常清楚莫耳數總和法架構，只是 36.54 ÷ 36.5 算太慢或約分不熟 ➔ 直接在草稿紙練速算估算即可。',
+              '進入考前模擬考、需要兩分鐘解完選擇題 ➔ 絕不開牌，直接以草稿紙或體積比速解法完成。'
+            ]
+          },
+          whenSc: {
+            title: '這題什麼時候「最值得開策略卡」？',
+            items: [
+              '學生看到一堆數字（1.16、21%、150、6.00、350）就呆住不知從哪下手 ➔ 用右側 <strong>N-1a／N-1b ◀ N-0</strong> 倒推先切開目標。',
+              '學生老是忘記 mL 轉 L、或是把兩杯濃度直接平均成 (6.67+6)/2 ➔ 讓學生親手排牌並由觀察者掛紅卡抓跳步。',
+              '想比較「定義莫耳數法」與「體積比加權法」為何結果一致 ➔ 鎖定條件 A、B、C 不動，抽換隱性公式卡做對照。'
+            ]
+          },
+          limits: {
+            title: '本題導入策略卡的實務限制與對策',
+            items: [
+              '<strong>原子量與公式展開尺度：</strong>如果學生已經把 HCl 分子量 = 36.5 與公式背得滾瓜爛熟，平常復盤不必每次強制抽出隱性藍卡；只在追問「36.5 從哪來」或核對觀念時再事後補拉展開。',
+              '<strong>平行支線較佔垂直空間：</strong>三條支線（n₁、n₂、V總）同時展開時，左側輸入卡務必採<strong>接龍式階梯疊牌</strong>收合，避免把桌面撐得過高。'
+            ]
+          }
+        },
+
+        /* ====================================================================
+           分頁 4：本題最易混淆的 4 條 5.0 規則重提 ＋ 雙題快篩
+           ==================================================================== */
+        tab4: {
+          kicker: '規則防呆重提｜只抓這題化學混合最常踩雷的 4 個細節',
+          title: '實作這道化學溶液題時，最容易搞混的 4 條策略卡規則',
+          desc: '排化學計算題時，這四個地方最容易被新手混用——看清「常見錯誤」與「正確規則」的分界：',
+          mistakes: [
+            {
+              title: '誤區 1：在「條件 C（體積加成性）」藍卡上順手寫 150 + 350 = 500？',
+              wrong: '把條件 C 直接寫成「體積加成：150 + 350 = 500 mL = 0.5 L」，省一張綠卡。',
+              right: '<strong>藍卡只記錄純靜態前提，嚴禁偷算！</strong>「體積具加成性」是題幹給的靜態假設（條件 C）；把 150 與 350 加起來算出 0.5 L 是運算過程，必須獨立寫在綠色的推理線索卡上。'
+            },
+            {
+              title: '誤區 2：三條平行支線（n₁、n₂、V總）匯流時，疊放兩張整合卡？',
+              wrong: '先把 n₁ 與 n₂ 用一張整合卡相加，再拉去跟 V總 用第二張整合卡相除，桌上堆出多張小卡。',
+              right: '整合卡的雙線符號只是「多對一」的抽象代表，不是只能合兩張！<strong>單次匯流無論是 2、3 還是 4 條線，固定只放 1 張整合卡</strong>在視覺中央即可。'
+            },
+            {
+              title: '誤區 3：把「HCl 分子量 = 36.5」編上字母 D 排在左側？',
+              wrong: '把題目沒明寫、自己從原子量加出來的 HCl 分子量當成顯性條件，貼上圓點 D。',
+              right: '只有題幹明確給定的數據與前提才編入 A–F！自行調用的分子量常數與換算公式一律屬於<strong>隱性藍卡（A–F 格留空）</strong>，採「即用即放」疊進對應整合群組。'
+            },
+            {
+              title: '誤區 4：右側逆推分岔 N-1a／N-1b 用成大寫 N-1A／N-1B？',
+              wrong: '把逆推的兩個前置缺口寫成 N-1A 與 N-1B，或是把分支卡箭頭依然朝右擺放。',
+              right: '逆推分岔一律採<strong>小寫字母（N-1a、N-1b）</strong>避免與左側條件大寫 A–F 混淆；同時要把正方形分支卡<strong>左右反轉 180 度讓箭頭朝左</strong>，清楚宣告方向是由右向左倒推。'
+            }
+          ],
+          quizzes: [
+            {
+              tag: '規則快篩 1｜靜態條件 vs. 推理結果分界',
+              question: '這題中的「假設體積具加成性」與「V總 = 150 mL + 350 mL = 0.5 L」，應該怎麼分派卡牌？',
+              options: [
+                { text: 'A. 全部寫在條件線索卡 C 上，因為體積本來就是題目給的條件。', correct: false, feedback: '小心混淆分界！藍卡只記純靜態前提，一旦動手做加法與單位換算，就已經進入運算推理階段，必須寫上綠卡。' },
+                { text: 'B. 「假設體積具加成性」寫在條件藍卡 C；「150 mL + 350 mL = 0.5 L」寫在繼承 A、B、C 的推理綠卡上。', correct: true, feedback: '答對了！這樣切開之後，下次遇到「體積不具加成性（改給混合後比重）」的變形題，你一眼就能看出差在哪一張條件卡！' }
+              ]
+            },
+            {
+              tag: '規則快篩 2｜A–F 全鏈繼承檢查',
+              question: '在路徑 1 中，只由「溶液②（條件 B）」算出的「溶質②莫耳數 = 2.1 mol」這張綠卡，頂部應該標記哪幾個字母？',
+              options: [
+                { text: 'A. 只標記 B（因為這條支線完全沒用到溶液①與體積加成性）。', correct: true, feedback: '答對了！每張綠卡只標記自己這條上游鏈真正依賴的顯性字母，等到最後匯流成「混合後濃度」時才完整標記 A、B、C。' },
+                { text: 'B. 標記 A、B、C（因為全題共有三個條件，所以每張綠卡都全選）。', correct: false, feedback: '如果每張綠卡都全選 A、B、C，就失去了「溯源抓錯」的功能！要精準標記該步驟真正用到的上游顯性條件。' }
+              ]
+            }
+          ]
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        window.StrategyCard5.mount4Tab(CASE_CONFIG);
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
