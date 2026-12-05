@@ -95,6 +95,18 @@ window.LESSONS = [
     "href": "./strategy-card-5-overview.html"
   },
   {
+    "title": "45° 與 22.5° 三角形求面積：三解法對照 × 策略卡 5.0",
+    "category": "跨科實戰",
+    "summary": "以經典 45° 與 22.5° 幾何壓軸題為例，完整並列三種解法算式，示範策略卡 5.0 同起點無損換路與除錯。",
+    "tags": [
+      "策略卡5.0",
+      "國中幾何",
+      "一題多解"
+    ],
+    "type": "互動沙盒",
+    "href": "./strategy-card-geo-225-4tab-demo.html"
+  },
+  {
     "title": "地瓜球攤的 10 分鐘認知除錯",
     "category": "底層理論",
     "summary": "拆解符號接地問題、社會線索猜測與偽陽性評量，看懂為何孩子答對卻沒真懂。",
