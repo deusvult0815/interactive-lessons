@@ -1,11 +1,12 @@
 /* ============================================================================
-   地山教育｜《策略卡系統 5.0》共用核心樣式表 (sc-core.css)
-   版本：5.2.0（100% 向下相容 v5.0 兩分頁與 v5.1 四分頁舊檔）
-   新增補丁層：
+   地山教育｜《策略卡系統 5.1》共用核心樣式表 (sc-core.css)
+   版本：5.2.1（100% 向下相容 v5.0 兩分頁與 v5.1 四分頁舊檔）
+   更新重點：
    1. 冷啟動單行迷你色標條 (.sc-legend-bar)
    2. 現場教學互動外掛列：學生追問挪開插卡 / 變形題衝擊模擬 (.sc-live-action-bar)
    3. 師生微對話雙角色檢視框 (.sc-dialogue-wrap)
    4. 分頁 3 可折疊「空白便利貼常見疑問」(.sc-faq-details)
+   5. [v5.2.1 新增] 暗色原生「單卡聚焦模式（Spotlight Dim + Lift）」樣式與動畫
    ============================================================================ */
 
 :root {
@@ -26,7 +27,7 @@
   --highlight-yellow: #FEF08A;
   --highlight-yellow-border: #EAB308;
 
-  /* 策略卡 5.0 鎖定機能色碼（淺色模式 v2.0） */
+  /* 策略卡 5.1 鎖定機能色碼（淺色模式 v2.0） */
   --sc-paper: #F3F0E8;
   --sc-indigo: #082038;
   --sc-slate: #4C5E73;
@@ -36,6 +37,7 @@
   --sc-cond: #2E74B5;
   --sc-infer: #1F9B82;
   --sc-debug: #DF4F48;
+  --sc-adjust: #DF4F48;
   --sc-op: #E26A30;
 
   --radius-card: 18px;
@@ -540,7 +542,7 @@ a { color: inherit; }
 }
 
 /* ============================================================================
-   分頁 2：策略卡 5.0 實戰導入工作台（含 v5.2 色標條、現場插卡與變形模擬）
+   分頁 2：策略卡 5.1 實戰導入工作台（含色標條、現場插卡與單卡聚焦）
    ============================================================================ */
 .path-switcher-bar {
   display: grid;
@@ -638,7 +640,7 @@ a { color: inherit; }
 .btn-accent:hover:not(:disabled) { background: var(--accent-orange-dark); }
 .btn-accent:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* v5.2 新增：單行迷你色標條（自動注入畫布正上方，降低冷啟動閱讀摩擦） */
+/* v5.2 單行迷你色標條 */
 .sc-legend-bar {
   display: flex;
   align-items: center;
@@ -685,7 +687,84 @@ a { color: inherit; }
 
 .sc-legend-guide-link:hover { text-decoration: underline; }
 
-/* v5.2 新增：現場互動外掛列（學生追問挪開插卡 / 變形題衝擊模擬） */
+/* v5.2.1 新增：暗色原生「檢視模式切換列」（看前後關聯 vs. 單卡聚焦） */
+.sc-focus-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 9px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.sc-focus-mode-bar.is-spotlight-mode {
+  background: rgba(31, 155, 130, 0.13);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.sc-focus-mode-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sc-focus-mode-label {
+  font-size: 0.79rem;
+  font-weight: 800;
+  color: #CBD5E1;
+}
+
+.sc-focus-switch {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.sc-focus-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #A1A1AA;
+  transition: all var(--transition-smooth);
+}
+
+.sc-focus-pill:hover {
+  color: #FFFFFF;
+}
+
+.sc-focus-pill.is-active {
+  background: var(--sc-cond);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(46, 116, 181, 0.35);
+}
+
+.sc-focus-pill.is-spotlight-pill.is-active {
+  background: var(--sc-infer);
+  color: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(31, 155, 130, 0.42);
+}
+
+.sc-focus-mode-hint {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #A1A1AA;
+}
+
+.sc-focus-mode-bar.is-spotlight-mode .sc-focus-mode-hint {
+  color: #A7F3D0;
+}
+
+/* v5.2 現場互動外掛列 */
 .sc-live-action-bar {
   display: flex;
   align-items: center;
@@ -743,6 +822,12 @@ a { color: inherit; }
   background: var(--bg-stage);
   border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 14px;
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+
+.svg-scroll-shell.is-spotlight-shell {
+  background: #0B0E13;
+  border-color: rgba(52, 211, 153, 0.45);
 }
 
 .svg-scroll-shell svg {
@@ -750,6 +835,58 @@ a { color: inherit; }
   width: 100%;
   min-width: 960px;
   height: auto;
+  overflow: visible;
+}
+
+/* ===== v5.2.1 同屏景深聚焦（SVG 內建動畫，100% 適用單張大 SVG） ===== */
+@keyframes scSpotlightPop {
+  from {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  }
+  to {
+    transform: translateY(-6px) scale(1.09);
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.85));
+  }
+}
+
+@keyframes scSpotlightDim {
+  from {
+    opacity: 0.72;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.14;
+    filter: blur(2.2px);
+    transform: scale(0.97);
+  }
+}
+
+@keyframes scSpotlightBgDim {
+  from {
+    opacity: 0.6;
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0.09;
+    filter: blur(1.6px);
+  }
+}
+
+#tabletop-svg.is-spotlight-active .sc-sp-bg,
+#tabletop-svg.is-spotlight-active .sc-sp-arrows,
+#tabletop-svg.is-spotlight-active .sc-sp-ctrl {
+  animation: scSpotlightBgDim 0.22s ease forwards;
+}
+
+#tabletop-svg.is-spotlight-active .sc-card-slot.is-spotlight-dim .sc-card-inner {
+  animation: scSpotlightDim 0.22s ease forwards;
+}
+
+#tabletop-svg.is-spotlight-active .sc-card-slot.is-spotlight-target .sc-card-inner {
+  opacity: 1;
+  animation: scSpotlightPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .scroll-tip {
@@ -770,6 +907,13 @@ a { color: inherit; }
   border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 0.93rem;
   line-height: 1.72;
+  transition: border-color 0.24s ease, background-color 0.24s ease;
+}
+
+.inspector-box.is-spotlight-inspector {
+  background: rgba(16, 42, 38, 0.72);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
 .inspector-tag {
@@ -783,7 +927,78 @@ a { color: inherit; }
   margin-bottom: 8px;
 }
 
-/* v5.2 新增：師生微對話雙角色氣泡 */
+/* v5.2.1 單卡聚焦雙欄焦點說明卡（暗色原生） */
+.sc-sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sc-sp-head-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sc-sp-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.sc-sp-card-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.sc-sp-clear-btn {
+  padding: 4px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #E4E4E7;
+  transition: all var(--transition-smooth);
+}
+
+.sc-sp-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.sc-sp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sc-sp-cell {
+  background: rgba(11, 14, 19, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.89rem;
+  color: #E4E4E7;
+  line-height: 1.65;
+}
+
+.sc-sp-cell-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #6EE7B7;
+  margin-bottom: 4px;
+  letter-spacing: 0.3px;
+}
+
+/* v5.2 師生微對話雙角色氣泡 */
 .sc-dialogue-wrap {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -826,7 +1041,7 @@ a { color: inherit; }
 }
 
 /* ============================================================================
-   分頁 3：傳統展演 vs. 策略卡 5.0 對比（方案 C ＋ 可折疊空白便利貼疑問）
+   分頁 3：傳統展演 vs. 策略卡 5.1 對比（方案 C ＋ 可折疊空白便利貼疑問）
    ============================================================================ */
 .compare-table-wrap {
   overflow-x: auto;
@@ -895,7 +1110,7 @@ a { color: inherit; }
 .pc-box ul { padding-left: 18px; font-size: 0.91rem; color: var(--text-muted); }
 .pc-box li { margin-bottom: 6px; }
 
-/* v5.2 新增：可折疊「直接用空白便利貼不行嗎？」FAQ */
+/* v5.2 可折疊 FAQ */
 .sc-faq-details {
   margin-top: 16px;
   background: #FFFFFF;
@@ -1082,228 +1297,6 @@ a { color: inherit; }
 }
 
 @media (max-width: 680px) {
-  .tab-nav, .pros-cons-grid, .mistake-grid, .sc-dialogue-wrap { grid-template-columns: 1fr; }
+  .tab-nav, .pros-cons-grid, .mistake-grid, .sc-dialogue-wrap, .sc-sp-grid { grid-template-columns: 1fr; }
   .card, .dark-stage-card { padding: 18px 16px; }
 }
-
-/* ==========================================================================
-   《策略卡系統 5.1》同屏單卡聚焦補丁（Spotlight Dim + Lift）
-   適用對象：assets/strategy-card/sc-core.css（直接貼於檔尾，或獨立引用）
-   設計目標：電腦／平板橫屏純展示用，一鍵切換「看前後關聯」與「單卡聚焦」
-   ========================================================================== */
-
-/* 1. 雙模式切換列與提示條 */
-.sc-sp-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: #FFFFFF;
-  border: 1px solid #D8DEE6;
-  border-radius: 14px;
-  padding: 12px 16px;
-  margin: 0 0 12px;
-  box-shadow: 0 2px 8px rgba(8, 32, 56, 0.05);
-}
-
-.sc-sp-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.sc-sp-label {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #4C5E73;
-}
-
-.sc-sp-switch {
-  display: inline-flex;
-  background: #E8ECF2;
-  padding: 4px;
-  border-radius: 999px;
-  gap: 4px;
-}
-
-.sc-sp-pill {
-  border: none;
-  background: transparent;
-  color: #4C5E73;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.sc-sp-pill.is-active {
-  background: #082038;
-  color: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(8, 32, 56, 0.22);
-}
-
-.sc-sp-pill.is-spotlight.is-active {
-  background: #0F6B58;
-  color: #FFFFFF;
-}
-
-.sc-sp-hint {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  margin: 0 0 14px;
-  font-size: 13.5px;
-  font-weight: 600;
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-.sc-sp-hint.mode-link {
-  background: #EEF4FA;
-  color: #1E4E79;
-  border: 1px solid #C8DDF0;
-}
-
-.sc-sp-hint.mode-spotlight {
-  background: #E6F6F1;
-  color: #0F6B58;
-  border: 1px solid #A7DFD0;
-}
-
-/* 2. 同屏景深聚焦（保留背景淡色塊輪廓，守住空間座標） */
-.sc-sp-stage {
-  transition: background-color 0.28s ease;
-}
-
-.sc-sp-stage.sc-sp-active {
-  background-color: #DCD9CE !important;
-}
-
-/* 非目標卡片與操作卡退場淡出模糊 */
-.sc-sp-stage.sc-sp-active .sc-card-node,
-.sc-sp-stage.sc-sp-active .sc-card,
-.sc-sp-stage.sc-sp-active .sc-op-node,
-.sc-sp-stage.sc-sp-active .sc-op,
-.sc-sp-stage.sc-sp-active [data-card-id] {
-  opacity: 0.12 !important;
-  filter: blur(2px) drop-shadow(0 2px 4px rgba(8, 32, 56, 0.08)) !important;
-  transform: scale(0.98);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.28s ease,
-              filter 0.28s ease;
-}
-
-/* 輔助連線與欄位標題同步淡化 */
-.sc-sp-stage.sc-sp-active svg.edges-layer,
-.sc-sp-stage.sc-sp-active .sc-edges,
-.sc-sp-stage.sc-sp-active .col-caption,
-.sc-sp-stage.sc-sp-active .stack-toggle-btn {
-  opacity: 0.10 !important;
-  filter: blur(1.5px);
-  transition: opacity 0.25s ease, filter 0.25s ease;
-}
-
-/* 被選中的單張目標卡原位浮起放大 */
-.sc-sp-stage.sc-sp-active .sc-sp-target {
-  opacity: 1 !important;
-  z-index: 50 !important;
-  position: relative;
-  transform: translateY(-8px) scale(1.10) !important;
-  filter: drop-shadow(0 18px 34px rgba(8, 32, 56, 0.34)) !important;
-}
-
-.sc-sp-stage.sc-sp-active .sc-op-node.sc-sp-target,
-.sc-sp-stage.sc-sp-active .sc-op.sc-sp-target {
-  transform: scale(1.16) !important;
-  filter: drop-shadow(0 12px 22px rgba(226, 106, 48, 0.35)) !important;
-}
-
-/* 3. 緊貼桌面的單卡焦點說明條（空間鄰近原則） */
-.sc-sp-focus-bar {
-  margin-top: 14px;
-  background: #FFFFFF;
-  border: 2px solid #082038;
-  border-radius: 16px;
-  padding: 16px 20px;
-  box-shadow: 0 8px 24px rgba(8, 32, 56, 0.09);
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.sc-sp-focus-bar.is-spotlight {
-  border-color: #0F6B58;
-  background: #F4FBF8;
-}
-
-.sc-sp-focus-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.sc-sp-tag {
-  display: inline-flex;
-  align-items: center;
-  font-size: 12.5px;
-  font-weight: 800;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: #082038;
-  color: #FFFFFF;
-}
-
-.sc-sp-title {
-  font-size: 16px;
-  font-weight: 800;
-  color: #082038;
-}
-
-.sc-sp-reset-btn {
-  border: 1.5px solid #D8DEE6;
-  background: #FFFFFF;
-  color: #082038;
-  padding: 6px 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.sc-sp-reset-btn:hover {
-  background: #F1F5F9;
-}
-
-.sc-sp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
-}
-
-.sc-sp-cell {
-  background: #FFFFFF;
-  border: 1px solid #D8DEE6;
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 14px;
-  color: #3C4245;
-  line-height: 1.65;
-}
-
-.sc-sp-cell-title {
-  font-size: 12px;
-  font-weight: 800;
-  color: #4C5E73;
-  margin-bottom: 4px;
-}
-/* === [策略卡 5.1 單卡聚焦補丁 END] === */
