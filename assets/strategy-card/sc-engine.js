@@ -1291,3 +1291,266 @@
     DEFAULT_STICKY_FAQ: DEFAULT_STICKY_FAQ
   };
 })(window);
+
+/* ==========================================================================
+   《策略卡系統 5.1》同屏單卡聚焦補丁（Spotlight Dim + Lift）
+   適用對象：assets/strategy-card/sc-engine.js（直接貼於檔尾，或獨立引用）
+   特點：
+     1. 零破壞現有「看前後關聯（upstreamIds）」邏輯，切換至「單卡聚焦」時才攔截點擊。
+     2. 向下相容舊版 CASE_CONFIG：有寫 focusWhat/focusAsk/focusNote 優先讀取，
+        沒寫則自動擷取既有卡片標題與內容，舊範例頁無須修改即可升級。
+   ========================================================================== */
+
+(function () {
+  if (window.__SC51_SPOTLIGHT_LOADED__) return;
+  window.__SC51_SPOTLIGHT_LOADED__ = true;
+
+  const KIND_STYLE = {
+    cond:   { label: '條件線索', bg: '#2E74B5', fg: '#F3F0E8' },
+    infer:  { label: '推理線索', bg: '#1F9B82', fg: '#F3F0E8' },
+    goal:   { label: '戰略目標', bg: '#E9AE58', fg: '#082038' },
+    adjust: { label: '調整卡',   bg: '#DF4F48', fg: '#F3F0E8' },
+    debug:  { label: '調整卡',   bg: '#DF4F48', fg: '#F3F0E8' }, // 向下相容 5.0 舊鍵名
+    op:     { label: '操作卡',   bg: '#E26A30', fg: '#FFFFFF' }
+  };
+
+  const CARD_SELECTOR = '.sc-card-node, .sc-card, .sc-op-node, .sc-op, [data-card-id]';
+
+  function findStage(panel2) {
+    return (
+      panel2.querySelector('[data-sc-desk]') ||
+      panel2.querySelector('.desk-stage-wrap') ||
+      panel2.querySelector('.sc-desk-wrap') ||
+      panel2.querySelector('.sc-stage-wrap') ||
+      panel2.querySelector('.sc-desk')
+    );
+  }
+
+  function getCardId(el) {
+    return el.dataset.id || el.dataset.cardId || el.getAttribute('data-op-id') || '';
+  }
+
+  function lookupCardInfo(el, config) {
+    const id = getCardId(el);
+    const cardsMap = (config && (config.cards || (config.tab2 && config.tab2.cards))) || {};
+    const opsMap = (config && (config.ops || (config.tab2 && config.tab2.ops))) || {};
+    const item = cardsMap[id] || opsMap[id];
+
+    if (item) {
+      const isOp = !!opsMap[id] || el.classList.contains('sc-op-node') || el.classList.contains('sc-op');
+      const kind = isOp ? 'op' : (item.kind || item.type || 'cond');
+      const style = KIND_STYLE[kind] || KIND_STYLE.cond;
+      const what =
+        item.focusWhat ||
+        (item.focusNote && item.focusNote.what) ||
+        item.body ||
+        item.upper ||
+        item.desc ||
+        '此張卡片封裝單一思考組塊，方便師生先對齊這一格再往下走。';
+      const ask =
+        item.focusAsk ||
+        (item.focusNote && item.focusNote.ask) ||
+        item.note ||
+        item.lower ||
+        '可搭配桌緣「提問導引小卡」的縫隙三問或去直覺化三問，單獨檢視這張卡的來源與依據。';
+      return {
+        id,
+        title: item.title || item.name || id || '單張策略卡',
+        style,
+        what,
+        ask
+      };
+    }
+
+    // Fallback：直接從 DOM aria-label 或文字萃取，確保零設定頁也能正常顯示
+    const fallbackTitle =
+      el.getAttribute('aria-label') ||
+      (el.querySelector('svg') && el.querySelector('svg').getAttribute('aria-label')) ||
+      '單張策略卡';
+    const rawText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    return {
+      id,
+      title: fallbackTitle,
+      style: KIND_STYLE.cond,
+      what: rawText || '目前聚焦於這張卡片所承載的單一組塊資訊。',
+      ask: '專注針對這張卡進行描述、解釋或提問，確認雙方對齊後再回到全覽看前後關聯。'
+    };
+  }
+
+  function mountSpotlight(config) {
+    const panel2 = document.getElementById('panel-2');
+    if (!panel2) return;
+    const stage = findStage(panel2);
+    if (!stage || stage.dataset.scSpotlightMounted === '1') return;
+
+    stage.dataset.scSpotlightMounted = '1';
+    stage.classList.add('sc-sp-stage');
+
+    let mode = 'link'; // 'link' | 'spotlight'
+    let activeTarget = null;
+
+    // 1. 建立雙模式切換列與提示條，插在桌面正上方
+    const bar = document.createElement('div');
+    bar.className = 'sc-sp-bar';
+    bar.innerHTML = `
+      <div class="sc-sp-group">
+        <span class="sc-sp-label">檢視模式：</span>
+        <div class="sc-sp-switch" role="tablist" aria-label="卡牌檢視模式">
+          <button type="button" class="sc-sp-pill is-active" data-sp-mode="link">看前後關聯</button>
+          <button type="button" class="sc-sp-pill is-spotlight" data-sp-mode="spotlight">單卡聚焦</button>
+        </div>
+      </div>
+      <span style="font-size:12.5px; color:#4C5E73; font-weight:600;">
+        切換「單卡聚焦」可讓其餘卡片退場模糊，專心看一張卡
+      </span>
+    `;
+
+    const hint = document.createElement('div');
+    hint.className = 'sc-sp-hint mode-link';
+    hint.innerHTML = `
+      <span class="sc-sp-hint-msg">目前為【看前後關聯】：點擊任一張卡可追蹤上游來源關聯。</span>
+      <span style="font-size:12px; opacity:0.85;">點桌面空白處或按 Esc 清除選取</span>
+    `;
+
+    stage.parentNode.insertBefore(bar, stage);
+    stage.parentNode.insertBefore(hint, stage);
+
+    // 2. 建立緊貼桌面的單卡焦點說明條，插在桌面正下方
+    const focusBar = document.createElement('div');
+    focusBar.className = 'sc-sp-focus-bar';
+    focusBar.style.display = 'none';
+    focusBar.innerHTML = `
+      <div class="sc-sp-focus-head">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="sc-sp-tag">單卡聚焦</span>
+          <span class="sc-sp-title">請點選上方任一張卡片</span>
+        </div>
+        <button type="button" class="sc-sp-reset-btn">回到全覽（Esc）</button>
+      </div>
+      <div class="sc-sp-grid">
+        <div class="sc-sp-cell">
+          <div class="sc-sp-cell-title">這張卡只裝什麼（單卡訊息範圍）</div>
+          <div class="sc-sp-what"></div>
+        </div>
+        <div class="sc-sp-cell">
+          <div class="sc-sp-cell-title">只對這張卡問什麼（對應 5.1 提問動作）</div>
+          <div class="sc-sp-ask"></div>
+        </div>
+      </div>
+    `;
+    stage.parentNode.insertBefore(focusBar, stage.nextSibling);
+
+    const tagEl = focusBar.querySelector('.sc-sp-tag');
+    const titleEl = focusBar.querySelector('.sc-sp-title');
+    const whatEl = focusBar.querySelector('.sc-sp-what');
+    const askEl = focusBar.querySelector('.sc-sp-ask');
+    const resetBtn = focusBar.querySelector('.sc-sp-reset-btn');
+    const hintMsg = hint.querySelector('.sc-sp-hint-msg');
+
+    function clearSpotlight() {
+      if (activeTarget) {
+        activeTarget.classList.remove('sc-sp-target');
+        activeTarget = null;
+      }
+      stage.classList.remove('sc-sp-active');
+      focusBar.style.display = 'none';
+    }
+
+    function applySpotlight(el) {
+      if (activeTarget === el) {
+        clearSpotlight();
+        return;
+      }
+      clearSpotlight();
+      activeTarget = el;
+      stage.classList.add('sc-sp-active');
+      el.classList.add('sc-sp-target');
+
+      const info = lookupCardInfo(el, config || window.CASE_CONFIG);
+      tagEl.style.background = info.style.bg;
+      tagEl.style.color = info.style.fg;
+      tagEl.textContent = `單卡聚焦｜${info.style.label}`;
+      titleEl.textContent = info.title;
+      whatEl.textContent = info.what;
+      askEl.textContent = info.ask;
+      focusBar.classList.add('is-spotlight');
+      focusBar.style.display = 'block';
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      bar.querySelectorAll('.sc-sp-pill').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.spMode === mode);
+      });
+      if (mode === 'spotlight') {
+        hint.className = 'sc-sp-hint mode-spotlight';
+        hintMsg.textContent = '目前為【單卡聚焦】：點擊任一張卡，其餘卡片會淡出模糊，只留下這張卡浮起放大。';
+      } else {
+        hint.className = 'sc-sp-hint mode-link';
+        hintMsg.textContent = '目前為【看前後關聯】：點擊任一張卡可追蹤上游來源關聯。';
+        clearSpotlight();
+      }
+    }
+
+    bar.querySelectorAll('.sc-sp-pill').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.spMode));
+    });
+
+    resetBtn.addEventListener('click', clearSpotlight);
+
+    // 捕獲階段攔截：僅於「單卡聚焦」模式接管點擊，完全不干擾既有「看前後關聯」事件
+    stage.addEventListener(
+      'click',
+      (e) => {
+        if (mode !== 'spotlight') return;
+        const cardEl = e.target.closest(CARD_SELECTOR);
+        if (cardEl && stage.contains(cardEl)) {
+          e.preventDefault();
+          e.stopPropagation();
+          applySpotlight(cardEl);
+        } else {
+          clearSpotlight();
+        }
+      },
+      true
+    );
+
+    // 切換路徑或重繪桌面時自動清除殘留聚焦狀態
+    const observer = new MutationObserver(() => {
+      if (activeTarget && !stage.contains(activeTarget)) {
+        clearSpotlight();
+      }
+    });
+    observer.observe(stage, { childList: true, subtree: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeTarget) {
+        clearSpotlight();
+      }
+    });
+  }
+
+  // 自動掛鉤 window.StrategyCard5.mount4Tab（若共用核心已存在）
+  function hookEngine() {
+    if (window.StrategyCard5 && typeof window.StrategyCard5.mount4Tab === 'function' && !window.StrategyCard5.__spotlightWrapped) {
+      const origMount = window.StrategyCard5.mount4Tab;
+      window.StrategyCard5.mount4Tab = function (cfg) {
+        const res = origMount.apply(this, arguments);
+        requestAnimationFrame(() => mountSpotlight(cfg));
+        return res;
+      };
+      window.StrategyCard5.__spotlightWrapped = true;
+    }
+  }
+
+  window.StrategyCard5Spotlight = { mount: mountSpotlight };
+  window.renderHooks = window.renderHooks || [];
+  window.renderHooks.push(() => mountSpotlight(window.CASE_CONFIG));
+
+  hookEngine();
+  document.addEventListener('DOMContentLoaded', () => {
+    hookEngine();
+    setTimeout(() => mountSpotlight(window.CASE_CONFIG), 80);
+  });
+})();
+/* === [策略卡 5.1 單卡聚焦補丁 END] === */
