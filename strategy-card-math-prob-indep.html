@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地山教育｜高中數學條件機率：互斥 vs. 獨立同起點換卡 × 策略卡 5.1</title>
+  <meta name="lesson-title" content="高中數學條件機率：互斥 vs. 獨立同起點換卡 × 策略卡 5.1">
+  <meta name="lesson-category" content="跨科實戰">
+  <meta name="lesson-summary" content="以互斥與獨立事件同題幹對照為例，示範策略卡 5.1 同起點抽換條件、現場挪開插卡、秒殺失效壓測與調整卡校準。">
+  <meta name="lesson-tags" content="策略卡5.1,高中數學,條件機率">
+  <meta name="lesson-type" content="互動沙盒">
+  <link rel="stylesheet" href="./assets/strategy-card/sc-core.css">
+  <style>
+    /* 5.1 雙面提問導引小卡折疊輔助卡樣式 */
+    .guide-pocket-card {
+      margin-top: 18px;
+      background: #FAF8F5;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 16px 20px;
+      color: #18181B;
+    }
+    .guide-pocket-card summary {
+      cursor: pointer;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #082038;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .guide-pocket-card summary::-webkit-details-marker { display: none; }
+    .guide-pocket-card summary::after {
+      content: "＋ 翻開桌緣小卡";
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #2E74B5;
+      background: #EFF6FF;
+      padding: 3px 11px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .guide-pocket-card[open] summary::after { content: "－ 收起小卡"; }
+    .guide-pocket-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #D6D3CE;
+    }
+    .guide-side-box {
+      background: #FFFFFF;
+      border: 1.5px solid #E5E2DC;
+      border-radius: 13px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      line-height: 1.68;
+      color: #374151;
+    }
+    .guide-side-box.is-front { border-top: 4px solid #2E74B5; }
+    .guide-side-box.is-back { border-top: 4px solid #1F9B82; }
+    .guide-side-box h4 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #082038;
+      margin-bottom: 8px;
+    }
+    .guide-side-box ul { padding-left: 18px; }
+    .guide-side-box li { margin-bottom: 5px; }
+    @media (max-width: 720px) {
+      .guide-pocket-grid { grid-template-columns: 1fr; }
+    }
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+  <a href="./index.html" class="floating-home-btn" aria-label="回到教材總目錄">← 回到教材總目錄</a>
+
+  <div class="app-container">
+    <header class="hero">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>地山教育｜《策略卡系統 5.1》四分頁實戰示範（高中數學・條件機率與獨立事件）</span>
+      </div>
+      <h1 id="page-title">互斥 vs. 獨立事件：同起點單卡抽換 × 現場挪開插卡 × 秒殺失效壓測</h1>
+      <p class="hero-lead" id="page-subtitle">
+        策略卡系統是課堂與考後的<span class="mark-yellow">思考展演介面</span>，相當於運動領域的「分解動作」，專用於教師示範解構與學生考後路徑還原（不適用於限時考場，前 3–5 次使用須預留上手適應期）。這份教材改編自高中數學教學現場最常搞混的「同題幹考互斥與獨立」，示範如何用一張條件卡的替換、即時插卡補講與反例壓測，讓學生真正看穿排容結構與獨立捷徑的成立前提。
+      </p>
+    </header>
+
+    <nav class="tab-nav" role="tablist">
+      <button type="button" class="tab-btn is-active" data-tab="panel-1">1. 題目與雙情境算式</button>
+      <button type="button" class="tab-btn" data-tab="panel-2">2. 策略卡 5.1 實戰導入</button>
+      <button type="button" class="tab-btn" data-tab="panel-3">3. 傳統板書 vs. 策略卡</button>
+      <button type="button" class="tab-btn" data-tab="panel-4">4. 本題易混淆規則重提</button>
+      <!-- === [NAV_APPEND_HERE] === -->
+    </nav>
+
+    <main>
+      <!-- 分頁 1：題目與雙情境清晰算式 -->
+      <section class="tab-panel is-active" id="panel-1">
+        <div class="card">
+          <div class="section-kicker">先看清題幹結構與標準算式，再進策略卡體驗互動展演</div>
+          <h2 class="section-title">高中數學高頻對照題：同樣給 P(A) 與 P(A ∪ B)，條件換成「互斥」或「獨立」差在哪？</h2>
+          <div class="problem-statement-box">
+            <p>
+              <strong>【題目】</strong>已知兩事件 A、B 滿足 <strong>P(A) = 1/3</strong>、<strong>P(A ∪ B) = 7/12</strong>。請分別在以下兩種前提下，求出 <strong>(1) P(B)</strong> 與 <strong>(2) 條件機率 P(A | B')</strong>：<br>
+              <span style="display:inline-block;margin-top:6px;font-size:0.93rem;color:#374151">
+                <strong>情境一：</strong>若 A、B 為<strong>互斥事件</strong>　　｜　　<strong>情境二：</strong>若 A、B 為<strong>獨立事件</strong>
+              </span>
+            </p>
+          </div>
+          <div class="problem-stage-grid">
+            <div class="geo-figure-box">
+              <div id="hero-geo-svg-wrap"></div>
+              <div class="geo-figure-caption" id="hero-geo-caption"></div>
+              <div class="geo-legend" id="hero-geo-legend"></div>
+            </div>
+            <div>
+              <div class="sol-tab-row" id="sol-switcher"></div>
+              <div id="solution-content-wrap"></div>
+              <div class="goto-tab-banner">
+                <div style="font-size:0.9rem;font-weight:700">看懂兩種算式了嗎？進分頁 2，親自試試「鎖定 A、B 只換條件 C」、「學生追問挪開插卡」與「秒殺失效壓測」！</div>
+                <button type="button" class="btn-accent" id="btn-jump-tab2">前往分頁 2：互動桌面實戰 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- === [PANEL_1_APPEND_HERE] === -->
+      </section>
+
+      <!-- 分頁 2：策略卡 5.1 實戰導入（內建 v5.2 色標條、現場插卡、變形壓測與師生微對話） -->
+      <section class="tab-panel" id="panel-2">
+        <div class="dark-stage-card" id="tabletop-stage">
+          <div class="section-kicker">策略卡 5.1 思考展演介面｜同起點單卡抽換 × 現場互動壓測</div>
+          <h2 class="section-title">鎖定條件 A、B 與目標 N-0 不動，抽換條件 C 與隱性性質卡！</h2>
+          <p class="section-desc">
+            下方三條路徑共用同一組已知條件 A、B 與最終目標 N-0。你可以切換路徑觀察排容架構如何不變，也可以直接點擊橘色「現場互動體驗」按鈕，體驗講課中途<strong>學生追問時無損挪開插卡</strong>，以及<strong>抽掉獨立條件時秒殺法瞬間失效</strong>的教學畫面：
+          </p>
+          <div class="path-switcher-bar" id="path-switcher"></div>
+          <div class="swap-callout" id="swap-callout"></div>
+          <div class="board-toolbar">
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-prev-step">← 上一步</button>
+              <span id="step-counter" style="font-size:0.88rem;font-weight:800;color:#FCD34D;padding:0 6px">步驟 1 / 4</span>
+              <button type="button" class="btn-accent" id="btn-next-step">下一步 →</button>
+              <button type="button" class="btn-dark" id="btn-show-all">全部展開</button>
+            </div>
+            <div class="step-controls">
+              <button type="button" class="btn-dark" id="btn-toggle-stacks">全部疊牌：接龍收合中</button>
+              <button type="button" class="btn-dark is-toggled" id="btn-toggle-visual">牌面：文氏圖示</button>
+              <button type="button" class="btn-dark" id="btn-toggle-arrows">輔助箭頭：淡線導引中</button>
+              <button type="button" class="btn-dark" id="btn-toggle-expand">⛶ 展開大視窗</button>
+            </div>
+          </div>
+          <div class="svg-scroll-shell">
+            <svg id="tabletop-svg" role="img" aria-label="策略卡系統 5.1 條件機率桌面推演畫布"></svg>
+          </div>
+          <div class="scroll-tip">
+            <span>點擊疊中被蓋住的牌可原地抽出置頂、點空白處收回；點擊任一張綠卡時，左側上游條件（含無字母隱性卡）會同步亮起。</span>
+            <span>疊牌頂部按鈕可單獨展開／收合該疊</span>
+          </div>
+          <div class="inspector-box" id="card-inspector"></div>
+        </div>
+
+        <!-- 5.1 雙面提問導引小卡（折疊輔助區，不干擾主桌面） -->
+        <details class="guide-pocket-card">
+          <summary>5.1 隨盒配件參考｜雙面「提問導引小卡」（新手師生桌緣對照，熟練後撤除）</summary>
+          <div class="guide-pocket-grid">
+            <div class="guide-side-box is-front">
+              <h4>正面｜開場預期聲明 ＋ 縫隙三問（發現斷點時用）</h4>
+              <p style="margin-bottom:8px;color:#1D4ED8;font-weight:700">開場白：「等一下分兩階段：先讓你把當下怎麼想的如實擺出來，我不打斷也不判對錯；擺完我們再坐同一邊一起校準。」</p>
+              <ul>
+                <li><strong>1. 怎麼來？</strong>（這張卡的圖或算式，是從前面哪幾張條件推過來的？）</li>
+                <li><strong>2. 為什麼？</strong>（為什麼你覺得「獨立」會畫成兩個分開的圓？這裡少看哪個前提？）</li>
+                <li><strong>3. 如何改？</strong>（掛上紅色<strong>調整卡</strong>：上段寫修正後正確示範，下段寫「下次看到『獨立』➔ 先畫有交集的圓並寫 P(A∩B)=P(A)P(B)」）</li>
+              </ul>
+            </div>
+            <div class="guide-side-box is-back">
+              <h4>背面｜去直覺化三問（講解秒殺法時用）＋ 反誘導微提醒</h4>
+              <ul>
+                <li><strong>1. 為何觸發？</strong>（看到題目哪個關鍵字，才敢直接用 P(A|B') = P(A)？）</li>
+                <li><strong>2. 怎麼做？</strong>（條件成立後，怎麼一步寫出答案？）</li>
+                <li><strong>3. 為何可以？</strong>（為什麼 A、B 獨立就能推出 A、B' 也獨立？）</li>
+              </ul>
+              <p style="margin-top:8px;padding-top:8px;border-top:1px dashed #E5E2DC;color:#065F46;font-weight:700">
+                反誘導微提醒：追問時固定保留「以上皆非／其實我是用猜的」選項；學生點頭說懂後，順口反問「那這題如果沒寫獨立，還能直接寫 1/3 嗎？」確認真懂。
+              </p>
+            </div>
+          </div>
+        </details>
+        <!-- === [PANEL_2_APPEND_HERE] === -->
+      </section>
+
+      <!-- 分頁 3：傳統板書 vs. 策略卡 5.1 對比剖析（方案 C ＋ 展演者決策視角） -->
+      <section class="tab-panel" id="panel-3">
+        <div class="card" id="tab3-content"></div>
+        <!-- === [PANEL_3_APPEND_HERE] === -->
+      </section>
+
+      <!-- 分頁 4：本題易混淆規則重提 -->
+      <section class="tab-panel" id="panel-4">
+        <div class="card" id="tab4-content"></div>
+        <!-- === [PANEL_4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_APPEND_HERE] === -->
+    </main>
+
+    <section class="related-bridge-card" id="sc-related-bridge"></section>
+
+    <footer class="site-footer">
+      <strong>地山教育</strong>
+    </footer>
+  </div>
+
+  <script src="./assets/strategy-card/sc-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         分頁 1 左側：純向量文氏圖動態示意圖（隨所選情境切換標註）
+         ====================================================================== */
+      function renderProbHeroSvg(mode) {
+        if (mode === 'mutex') {
+          return `
+            <svg viewBox="0 0 340 278" width="100%" style="max-width:330px;margin:0 auto;display:block">
+              <rect x="14" y="14" width="312" height="176" rx="12" fill="rgba(255,255,255,0.04)" stroke="#64748B" stroke-width="1.8"/>
+              <text x="26" y="34" fill="#94A3B8" font-size="11" font-weight="800">樣本空間 S（外圍 = 5/12）</text>
+              <!-- 互斥兩圓：無交集 -->
+              <circle cx="106" cy="112" r="52" fill="rgba(46,116,181,0.38)" stroke="#60A5FA" stroke-width="2.4"/>
+              <circle cx="236" cy="112" r="46" fill="rgba(223,79,72,0.22)" stroke="#F87171" stroke-width="2" stroke-dasharray="5 3"/>
+              <text x="106" y="98" text-anchor="middle" fill="#93C5FD" font-size="12" font-weight="900">事件 A</text>
+              <text x="106" y="122" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="900">1/3</text>
+              <text x="236" y="98" text-anchor="middle" fill="#FCA5A5" font-size="12" font-weight="900">事件 B</text>
+              <text x="236" y="122" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="900">1/4</text>
+              <text x="171" y="114" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-weight="800">交集 = 0</text>
+              <!-- 底部結論提示 -->
+              <rect x="14" y="202" width="312" height="64" rx="10" fill="rgba(31,155,130,0.16)" stroke="#34D399" stroke-width="1.4"/>
+              <text x="170" y="224" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="800">關鍵觀察：A 全部都在 B 的外面（B'）</text>
+              <text x="170" y="246" text-anchor="middle" fill="#FFFFFF" font-size="11.8" font-weight="900">A ∩ B' = 整個 A (1/3) ➔ P(A|B') = (1/3) ÷ (3/4) = 4/9</text>
+            </svg>
+          `;
+        }
+        if (mode === 'indep_venn') {
+          return `
+            <svg viewBox="0 0 340 278" width="100%" style="max-width:330px;margin:0 auto;display:block">
+              <rect x="14" y="14" width="312" height="176" rx="12" fill="rgba(255,255,255,0.04)" stroke="#64748B" stroke-width="1.8"/>
+              <text x="26" y="34" fill="#94A3B8" font-size="11" font-weight="800">樣本空間 S（外圍 = 10/24）</text>
+              <!-- 獨立兩圓：必須有交集！ -->
+              <circle cx="132" cy="112" r="56" fill="rgba(46,116,181,0.36)" stroke="#60A5FA" stroke-width="2.3"/>
+              <circle cx="206" cy="112" r="58" fill="rgba(31,155,130,0.3)" stroke="#34D399" stroke-width="2.3"/>
+              <text x="98" y="88" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="900">只在 A</text>
+              <text x="98" y="114" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="900">5/24</text>
+              <text x="98" y="132" text-anchor="middle" fill="#FDE68A" font-size="9.5" font-weight="800">(A ∩ B')</text>
+              <text x="169" y="95" text-anchor="middle" fill="#FCD34D" font-size="10" font-weight="900">交集</text>
+              <text x="169" y="116" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">3/24</text>
+              <text x="169" y="132" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="700">(=1/8)</text>
+              <text x="234" y="95" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="900">只在 B</text>
+              <text x="234" y="116" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="900">6/24</text>
+              <rect x="14" y="202" width="312" height="64" rx="10" fill="rgba(46,116,181,0.18)" stroke="#60A5FA" stroke-width="1.4"/>
+              <text x="170" y="224" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="800">獨立的圖形「一定有交集」：P(A∩B) = 1/3 × 3/8 = 1/8</text>
+              <text x="170" y="246" text-anchor="middle" fill="#FFFFFF" font-size="11.8" font-weight="900">P(A|B') = (5/24) ÷ (15/24) = 5/15 = 1/3</text>
+            </svg>
+          `;
+        }
+        if (mode === 'indep_fast') {
+          return `
+            <svg viewBox="0 0 340 278" width="100%" style="max-width:330px;margin:0 auto;display:block">
+              <rect x="14" y="16" width="312" height="106" rx="12" fill="rgba(233,174,88,0.14)" stroke="#F59E0B" stroke-width="1.6"/>
+              <text x="170" y="42" text-anchor="middle" fill="#FCD34D" font-size="12" font-weight="900">獨立事件四組合推廣性質</text>
+              <text x="170" y="66" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">若 A、B 獨立 ➔ 以下三組也全部獨立：</text>
+              <text x="170" y="92" text-anchor="middle" fill="#6EE7B7" font-size="12.5" font-weight="900">(A, B')　｜　(A', B)　｜　(A', B')</text>
+              <text x="170" y="146" text-anchor="middle" fill="#FCD34D" font-size="18" font-weight="900">⬇ 直接推出 ⬇</text>
+              <rect x="24" y="160" width="292" height="46" rx="10" fill="rgba(31,155,130,0.22)" stroke="#34D399" stroke-width="1.6"/>
+              <text x="170" y="188" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">P(A | B') = P(A) = 1/3（免填文氏圖）</text>
+              <rect x="14" y="218" width="312" height="48" rx="10" fill="rgba(223,79,72,0.16)" stroke="#F87171" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="170" y="239" text-anchor="middle" fill="#FCA5A5" font-size="10.8" font-weight="800">⚠ 成立前提警戒：必須題目「已宣告獨立」才可用！</text>
+              <text x="170" y="256" text-anchor="middle" fill="#E4E4E7" font-size="10" font-weight="700">若抽掉獨立前提，此秒殺法立刻失效，須退回文氏圖定義。</text>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 340 278" width="100%" style="max-width:330px;margin:0 auto;display:block">
+            <!-- 左半：互斥 -->
+            <rect x="12" y="16" width="150" height="162" rx="11" fill="rgba(255,255,255,0.04)" stroke="#60A5FA" stroke-width="1.5"/>
+            <text x="87" y="38" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="900">情境一：互斥</text>
+            <circle cx="56" cy="96" r="28" fill="rgba(46,116,181,0.38)" stroke="#60A5FA" stroke-width="2"/>
+            <circle cx="122" cy="96" r="24" fill="rgba(248,113,113,0.26)" stroke="#F87171" stroke-width="2"/>
+            <text x="56" y="100" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">A</text>
+            <text x="122" y="100" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">B</text>
+            <text x="87" y="146" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-weight="800">空間不相交</text>
+            <text x="87" y="164" text-anchor="middle" fill="#E4E4E7" font-size="10" font-weight="700">P(A ∩ B) = 0</text>
+            <!-- 右半：獨立 -->
+            <rect x="178" y="16" width="150" height="162" rx="11" fill="rgba(255,255,255,0.04)" stroke="#34D399" stroke-width="1.5"/>
+            <text x="253" y="38" text-anchor="middle" fill="#6EE7B7" font-size="11.5" font-weight="900">情境二：獨立</text>
+            <circle cx="234" cy="96" r="30" fill="rgba(46,116,181,0.36)" stroke="#60A5FA" stroke-width="2"/>
+            <circle cx="272" cy="96" r="30" fill="rgba(31,155,130,0.34)" stroke="#34D399" stroke-width="2"/>
+            <text x="220" y="100" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">A</text>
+            <text x="286" y="100" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">B</text>
+            <text x="253" y="146" text-anchor="middle" fill="#FCD34D" font-size="10.5" font-weight="800">圖形仍有交集！</text>
+            <text x="253" y="164" text-anchor="middle" fill="#E4E4E7" font-size="10" font-weight="700">P(A∩B) = P(A)·P(B)</text>
+            <!-- 下方核心警語 -->
+            <rect x="12" y="192" width="316" height="74" rx="10" fill="rgba(249,115,22,0.13)" stroke="#FB923C" stroke-width="1.4"/>
+            <text x="170" y="214" text-anchor="middle" fill="#FCD34D" font-size="11.2" font-weight="900">教學現場三大最痛卡點</text>
+            <text x="170" y="234" text-anchor="middle" fill="#F4F4F5" font-size="10.2" font-weight="700">① 把「獨立」誤畫成兩圓分開　② 搞混「已知獨立」vs.「證明獨立」</text>
+            <text x="170" y="253" text-anchor="middle" fill="#FED7AA" font-size="10.2" font-weight="700">③ 老師板書擦掉重寫，學生背成兩套無關流程</text>
+          </svg>
+        `;
+      }
+
+      /* 牌面內嵌微縮文氏圖（空間題圖為主、字為輔） */
+      const CARD_VISUALS = {
+        condA: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="8" y="12" width="120" height="68" rx="8" fill="#EFF6FF" stroke="#2E74B5" stroke-width="1.5"/><circle cx="52" cy="46" r="24" fill="rgba(46,116,181,0.34)" stroke="#2E74B5" stroke-width="2"/><text x="52" y="50" text-anchor="middle" fill="#082038" font-size="11" font-weight="900">A</text><text x="98" y="42" text-anchor="middle" fill="#2E74B5" font-size="10" font-weight="800">P(A) =</text><text x="98" y="60" text-anchor="middle" fill="#082038" font-size="13.5" font-weight="900">1/3</text></svg>`,
+        condB: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="8" y="12" width="120" height="68" rx="8" fill="#EFF6FF" stroke="#2E74B5" stroke-width="1.5"/><circle cx="44" cy="46" r="20" fill="rgba(46,116,181,0.28)" stroke="#2E74B5" stroke-width="1.7"/><circle cx="64" cy="46" r="20" fill="rgba(31,155,130,0.28)" stroke="#1F9B82" stroke-width="1.7"/><text x="103" y="40" text-anchor="middle" fill="#2E74B5" font-size="9.5" font-weight="800">A ∪ B</text><text x="103" y="59" text-anchor="middle" fill="#082038" font-size="13" font-weight="900">7/12</text></svg>`,
+        condMutex: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="8" y="10" width="120" height="72" rx="8" fill="#F8FAFC" stroke="#082038" stroke-width="1.4"/><circle cx="42" cy="44" r="21" fill="rgba(46,116,181,0.3)" stroke="#2E74B5" stroke-width="1.9"/><circle cx="94" cy="44" r="21" fill="rgba(223,79,72,0.24)" stroke="#DF4F48" stroke-width="1.9"/><text x="42" y="48" text-anchor="middle" fill="#082038" font-size="10.5" font-weight="900">A</text><text x="94" y="48" text-anchor="middle" fill="#082038" font-size="10.5" font-weight="900">B</text><text x="68" y="76" text-anchor="middle" fill="#B91C1C" font-size="9.2" font-weight="800">不相交：P(A∩B)=0</text></svg>`,
+        condIndep: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="8" y="10" width="120" height="72" rx="8" fill="#ECFDF5" stroke="#1F9B82" stroke-width="1.4"/><circle cx="52" cy="42" r="22" fill="rgba(46,116,181,0.3)" stroke="#2E74B5" stroke-width="1.8"/><circle cx="82" cy="42" r="22" fill="rgba(31,155,130,0.3)" stroke="#1F9B82" stroke-width="1.8"/><text x="43" y="46" text-anchor="middle" fill="#082038" font-size="10" font-weight="900">A</text><text x="91" y="46" text-anchor="middle" fill="#082038" font-size="10" font-weight="900">B</text><text x="68" y="76" text-anchor="middle" fill="#065F46" font-size="8.8" font-weight="900">P(A∩B)=P(A)·P(B)</text></svg>`,
+        pbMutex: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="12" width="124" height="68" rx="8" fill="#ECFDF5" stroke="#1F9B82" stroke-width="1.5"/><text x="68" y="34" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="800">7/12 = 1/3 + P(B) - 0</text><line x1="20" y1="44" x2="116" y2="44" stroke="#6EE7B7" stroke-width="1.2"/><text x="68" y="66" text-anchor="middle" fill="#065F46" font-size="12.5" font-weight="900">P(B) = 1/4</text></svg>`,
+        vennMutexInsert: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="8" width="124" height="76" rx="7" fill="rgba(31,155,130,0.16)" stroke="#059669" stroke-width="1.6"/><circle cx="42" cy="44" r="20" fill="rgba(46,116,181,0.5)" stroke="#1D4ED8" stroke-width="2"/><circle cx="96" cy="44" r="18" fill="#FFFFFF" stroke="#DF4F48" stroke-width="1.8" stroke-dasharray="3 2"/><text x="42" y="48" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="900">A(1/3)</text><text x="96" y="48" text-anchor="middle" fill="#991B1B" font-size="9" font-weight="800">挖空 B</text><text x="68" y="78" text-anchor="middle" fill="#065F46" font-size="8.8" font-weight="900">綠底=B' ➔ 包含整個 A</text></svg>`,
+        ansMutex: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="12" width="124" height="68" rx="8" fill="#FFFBEB" stroke="#E9AE58" stroke-width="1.8"/><text x="68" y="33" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="800">(1/3) ÷ (1 - 1/4)</text><line x1="18" y1="43" x2="118" y2="43" stroke="#FCD34D" stroke-width="1.3"/><text x="68" y="66" text-anchor="middle" fill="#065F46" font-size="13" font-weight="900">P(A|B') = 4/9</text></svg>`,
+        errDisjoint: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="10" width="124" height="72" rx="8" fill="#FEF2F2" stroke="#DF4F48" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="40" cy="40" r="17" fill="rgba(223,79,72,0.18)" stroke="#DF4F48" stroke-width="1.8"/><circle cx="96" cy="40" r="17" fill="rgba(223,79,72,0.18)" stroke="#DF4F48" stroke-width="1.8"/><text x="40" y="44" text-anchor="middle" fill="#991B1B" font-size="9.5" font-weight="900">A</text><text x="96" y="44" text-anchor="middle" fill="#991B1B" font-size="9.5" font-weight="900">B</text><text x="68" y="73" text-anchor="middle" fill="#B91C1C" font-size="8.8" font-weight="900">誤把獨立畫成分開兩圓！</text></svg>`,
+        fixIndepOverlap: `<svg viewBox="0 0 132 68" width="132" height="68"><rect x="4" y="4" width="124" height="58" rx="7" fill="#ECFDF5" stroke="#1F9B82" stroke-width="1.5"/><circle cx="50" cy="27" r="17" fill="rgba(46,116,181,0.3)" stroke="#2E74B5" stroke-width="1.6"/><circle cx="78" cy="27" r="17" fill="rgba(31,155,130,0.32)" stroke="#1F9B82" stroke-width="1.6"/><text x="64" y="30" text-anchor="middle" fill="#082038" font-size="8.5" font-weight="900">1/8</text><text x="66" y="56" text-anchor="middle" fill="#065F46" font-size="8.6" font-weight="900">獨立有交集=P(A)·P(B) ✓</text></svg>`,
+        pbIndep: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="12" width="124" height="68" rx="8" fill="#ECFDF5" stroke="#1F9B82" stroke-width="1.5"/><text x="68" y="33" text-anchor="middle" fill="#082038" font-size="8.8" font-weight="800">7/12 = 1/3 + P(B) - (1/3)P(B)</text><line x1="16" y1="44" x2="120" y2="44" stroke="#6EE7B7" stroke-width="1.2"/><text x="68" y="66" text-anchor="middle" fill="#065F46" font-size="11.5" font-weight="900">P(B)=3/8, 交集=1/8</text></svg>`,
+        vennSplitInsert: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="8" width="124" height="76" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/><circle cx="50" cy="43" r="23" fill="rgba(46,116,181,0.28)" stroke="#2E74B5" stroke-width="1.6"/><circle cx="84" cy="43" r="23" fill="rgba(31,155,130,0.26)" stroke="#1F9B82" stroke-width="1.6"/><text x="38" y="46" text-anchor="middle" fill="#1D4ED8" font-size="8.8" font-weight="900">5/24</text><text x="67" y="46" text-anchor="middle" fill="#082038" font-size="8.8" font-weight="900">3/24</text><text x="96" y="46" text-anchor="middle" fill="#065F46" font-size="8.8" font-weight="900">6/24</text><text x="68" y="78" text-anchor="middle" fill="#065F46" font-size="8.5" font-weight="800">通分分母 24｜外圍 10/24</text></svg>`,
+        ansIndepVenn: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="12" width="124" height="68" rx="8" fill="#FFFBEB" stroke="#E9AE58" stroke-width="1.8"/><text x="68" y="33" text-anchor="middle" fill="#082038" font-size="9.5" font-weight="800">(5/24) ÷ (5/8) = 5/15</text><line x1="18" y1="43" x2="118" y2="43" stroke="#FCD34D" stroke-width="1.3"/><text x="68" y="66" text-anchor="middle" fill="#065F46" font-size="13" font-weight="900">P(A|B') = 1/3</text></svg>`,
+        ansIndepFast: `<svg viewBox="0 0 136 92" width="136" height="92"><rect x="6" y="12" width="124" height="68" rx="8" fill="#FFFBEB" stroke="#E9AE58" stroke-width="1.8"/><text x="68" y="33" text-anchor="middle" fill="#082038" font-size="9.2" font-weight="800">A, B' 獨立 ➔ 不受 B' 影響</text><line x1="18" y1="43" x2="118" y2="43" stroke="#FCD34D" stroke-width="1.3"/><text x="68" y="66" text-anchor="middle" fill="#065F46" font-size="12.5" font-weight="900">P(A|B') = P(A) = 1/3</text></svg>`
+      };
+
+      /* 三條路徑 100% 共享的顯性條件 A、B 與唯一終點 N-0 */
+      const SHARED_CA = {
+        id: 'cA', type: 'cond', step: 1, title: '事件 A 機率（顯性 A）', letters: ['A'], visualKey: 'condA',
+        shortLines: ['已知 P(A) = 1/3'],
+        textLines: ['題幹靜態輸入：', '事件 A 的發生機率', 'P(A) = 1/3'],
+        note: '【共享起點：條件線索 A】三條路徑 100% 沿用不動，讓學生一眼看見改條件不必整題重抄。'
+      };
+      const SHARED_CB = {
+        id: 'cB', type: 'cond', step: 1, title: '聯集機率（顯性 B）', letters: ['B'], visualKey: 'condB',
+        shortLines: ['已知 P(A ∪ B) = 7/12'],
+        textLines: ['題幹靜態輸入：', 'A 與 B 聯集機率', 'P(A ∪ B) = 7/12'],
+        note: '【共享起點：條件線索 B】與 A 鎖定在左側，看到聯集即提示後續將透過排容原理牽出交集。'
+      };
+      const SHARED_IMP_IE = {
+        id: 'cImpIE', type: 'cond', step: 2, title: '隱性：排容與條件機率定義', letters: [],
+        textLines: ['【A–F 格留空｜即用即放】', 'P(A∪B) = P(A)+P(B)-P(A∩B)', 'P(A|B\') = P(A∩B\') / P(B\')'],
+        note: '【無字母隱性藍卡】題幹沒明寫、但解題時調用的標準定義公式；不佔用 A–F 格，直接疊入左側輸入疊。'
+      };
+      const SHARED_GN0 = {
+        id: 'gN0', type: 'goal', step: 1, title: '戰略目標', goalCode: '0',
+        textLines: ['唯一最終終點：', '(1) 求出 P(B)', '(2) 求出 P(A | B\')'],
+        note: '【共享終點：N-0】不論情境一（互斥）或情境二（獨立），終點皆釘死在最右側。'
+      };
+
+      const CASE_CONFIG = {
+        visualButtonLabels: { visual: '牌面：文氏圖示', text: '牌面：純文字' },
+        cardVisuals: CARD_VISUALS,
+
+        /* ====================================================================
+           分頁 1：題目與雙情境清晰算式
+           ==================================================================== */
+        tab1: {
+          defaultSol: 'base',
+          renderFigure: renderProbHeroSvg,
+          solutions: {
+            base: {
+              label: '原題痛點對照',
+              caption: '同一組數據 P(A)=1/3、P(A∪B)=7/12，只因條件 C 不同而展開兩條路徑',
+              legend: '<span style="color:#93C5FD">● 互斥：兩圓無交集</span><span style="color:#6EE7B7">● 獨立：兩圓有交集且相乘</span>',
+              html: `
+                <div class="sol-meta-bar">
+                  <span class="sol-badge">單元：高中數學・條件機率與獨立事件</span>
+                  <span class="sol-badge is-special">點上方按鈕先看三種清晰算式</span>
+                </div>
+                <div class="step-list">
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">!</span><div class="math-step-title">為什麼老師在黑板講完，學生回家還是把這兩題搞混？</div></div>
+                    <div class="math-step-desc">第一線課堂裡，這題常出現三個斷點：① 老師講完互斥就另開新頁重寫獨立，學生背成兩套無關流程；② 學生受日常語意誤導，總把「獨立（互不干涉）」畫成沒有交集的兩個圓；③ 老師教完獨立秒殺法後，學生遇到「沒宣告獨立」的考題也誤套秒殺。</div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">→</span><div class="math-step-title">三組對照算式（點上方頁籤檢視完整步驟）</div></div>
+                    <div class="math-step-desc">
+                      <strong>1. 情境一（互斥）：</strong>交集為 0，由排容原理直接算出 P(B) = 1/4，再求 P(A | B') = 4/9。<br>
+                      <strong>2. 情境二（獨立｜文氏圖硬算）：</strong>把交集代成 P(A)·P(B) 算出 P(B) = 3/8，填完文氏圖四塊後算得 P(A | B') = 1/3。<br>
+                      <strong>3. 情境二（獨立｜性質秒殺）：</strong>由 A、B 獨立推出 A、B' 亦獨立，一步看出 P(A | B') = P(A) = 1/3。
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            mutex: {
+              label: '情境一：互斥（算式）',
+              caption: '互斥代表兩事件無法同時發生（交集 = 0），因此整個 A 都落在 B 以外',
+              legend: '<span style="color:#93C5FD">● P(A)=1/3</span><span style="color:#FCA5A5">● P(B)=1/4</span><span style="color:#FCD34D">● P(A|B\')=4/9</span>',
+              html: `
+                <div class="sol-meta-bar">
+                  <span class="sol-badge">條件 C：A、B 互斥 ➔ P(A ∩ B) = 0</span>
+                </div>
+                <div class="step-list">
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">代入排容原理求出 P(B)</div></div>
+                    <div class="math-box">
+                      <div class="math-line">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</div>
+                      <div class="math-line">
+                        <span class="frac"><span class="num">7</span><span class="den">12</span></span> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> + P(B) − 0 ➔ P(B) = <span class="frac"><span class="num">7</span><span class="den">12</span></span> − <span class="frac"><span class="num">4</span><span class="den">12</span></span> = <span class="math-answer-pill">1/4</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">先求分母 P(B') 與分子 P(A ∩ B')</div></div>
+                    <div class="math-step-desc">因 A、B 互斥沒有重疊，所以「在 B 外面、又在 A 裡面」的區域就是整個 A：</div>
+                    <div class="math-box">
+                      <div class="math-line">P(B') = 1 − P(B) = 1 − <span class="frac"><span class="num">1</span><span class="den">4</span></span> = <span class="frac"><span class="num">3</span><span class="den">4</span></span></div>
+                      <div class="math-line">P(A ∩ B') = P(A) = <span class="frac"><span class="num">1</span><span class="den">3</span></span></div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">3</span><div class="math-step-title">代入條件機率定義求出 P(A | B')</div></div>
+                    <div class="math-box">
+                      <div class="math-line">
+                        P(A | B') = <span class="frac"><span class="num">P(A ∩ B')</span><span class="den">P(B')</span></span> = <span class="frac"><span class="num">1/3</span><span class="den">3/4</span></span> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> × <span class="frac"><span class="num">4</span><span class="den">3</span></span> = <span class="math-answer-pill">4/9</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            indep_venn: {
+              label: '情境二：獨立（文氏圖硬算）',
+              caption: '獨立事件「仍有交集」！先解出 P(B)=3/8 與交集 1/8，再填滿文氏圖四區',
+              legend: '<span style="color:#93C5FD">● 只在 A = 5/24</span><span style="color:#FCD34D">● 交集 = 3/24</span><span style="color:#6EE7B7">● 只在 B = 6/24</span>',
+              html: `
+                <div class="sol-meta-bar">
+                  <span class="sol-badge">條件 C：A、B 獨立 ➔ P(A ∩ B) = P(A)·P(B)</span>
+                  <span class="sol-badge">最穩妥基礎法（完全不靠捷徑）</span>
+                </div>
+                <div class="step-list">
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">將交集改寫為相乘，代入排容原理解 P(B)</div></div>
+                    <div class="math-box">
+                      <div class="math-line">
+                        <span class="frac"><span class="num">7</span><span class="den">12</span></span> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> + P(B) − <span class="frac"><span class="num">1</span><span class="den">3</span></span> P(B)
+                      </div>
+                      <div class="math-line">
+                        <span class="frac"><span class="num">3</span><span class="den">12</span></span> = <span class="frac"><span class="num">2</span><span class="den">3</span></span> P(B) ➔ P(B) = <span class="frac"><span class="num">1</span><span class="den">4</span></span> × <span class="frac"><span class="num">3</span><span class="den">2</span></span> = <span class="math-answer-pill">3/8</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">算出交集並通分填入文氏圖四塊</div></div>
+                    <div class="math-box">
+                      <div class="math-line">P(A ∩ B) = <span class="frac"><span class="num">1</span><span class="den">3</span></span> × <span class="frac"><span class="num">3</span><span class="den">8</span></span> = <span class="frac"><span class="num">1</span><span class="den">8</span></span> = <span class="frac"><span class="num">3</span><span class="den">24</span></span></div>
+                      <div class="math-line">P(A ∩ B') = <span class="frac"><span class="num">1</span><span class="den">3</span></span> − <span class="frac"><span class="num">1</span><span class="den">8</span></span> = <span class="frac"><span class="num">8 − 3</span><span class="den">24</span></span> = <strong>5/24</strong>（外圍 = 10/24）</div>
+                    </div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">3</span><div class="math-step-title">代入條件機率定義式</div></div>
+                    <div class="math-box">
+                      <div class="math-line">
+                        P(B') = 1 − <span class="frac"><span class="num">3</span><span class="den">8</span></span> = <span class="frac"><span class="num">5</span><span class="den">8</span></span> ➔ P(A | B') = <span class="frac"><span class="num">5/24</span><span class="den">5/8</span></span> = <span class="frac"><span class="num">5</span><span class="den">15</span></span> = <span class="math-answer-pill">1/3</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            indep_fast: {
+              label: '情境二：獨立（性質秒殺）',
+              caption: '用獨立事件四組合推廣性質，一步看出 P(A | B\') = P(A) = 1/3',
+              legend: '<span style="color:#FCD34D">● 亮點：免填文氏圖，但嚴格依賴「條件 C：獨立」成立</span>',
+              html: `
+                <div class="sol-meta-bar">
+                  <span class="sol-badge is-special">進階速解：A, B 獨立 ➔ (A, B') 亦獨立</span>
+                  <span class="sol-badge is-high">考場警語：沒寫「獨立」絕不可用</span>
+                </div>
+                <div class="step-list">
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">1</span><div class="math-step-title">先由排容原理求出第一小題 P(B) = 3/8</div></div>
+                    <div class="math-step-desc">第一小題同樣透過獨立交集公式解出 P(B) = 3/8。</div>
+                  </div>
+                  <div class="math-step-card">
+                    <div class="math-step-head"><span class="step-num-dot">2</span><div class="math-step-title">第二小題直接啟用獨立性質（不必再算文氏圖！）</div></div>
+                    <div class="math-step-desc">既然 A 與 B 獨立，那麼「B 發生」或「B 不發生（B'）」都不會改變 A 的機率，因此 A 與 B' 同樣獨立：</div>
+                    <div class="math-box">
+                      <div class="math-line">因為 A、B 獨立 ➔ A、B' 亦獨立</div>
+                      <div class="math-line">故 P(A | B') = P(A) = <span class="math-answer-pill">1/3（免算直出）</span></div>
+                    </div>
+                  </div>
+                </div>
+              `
+            }
+          }
+        },
+
+        /* ====================================================================
+           分頁 2：策略卡 5.1 實戰導入（含現場挪開插卡 ＋ 變形題壓測 ＋ 師生微對話）
+           ==================================================================== */
+        tab2: {
+          defaultPath: 'p_mutex',
+          paths: {
+            p_mutex: {
+              tag: '路徑 1｜情境一：互斥事件（標準基準線）',
+              title: '條件 C＝互斥 ➔ 排容求 P(B) ➔ 條件機率 4/9',
+              desc: '先用互斥建立基準排盤，試按下方「學生追問挪開插卡」體驗單卡單回答！',
+              callout: '★ 路徑 1（互斥事件基準線）：先鎖定 A、B、隱性排容卡與終點 N-0。試試點擊下方「🙋 學生追問」按鈕，感受講到一半被學生打斷時，桌面如何直接挪開補插一張卡而不弄亂版面！',
+              maxSteps: 4,
+              stepGuides: {
+                1: {
+                  badge: '步驟 1｜開場定位：左排顯性 A、B、C，右定終點 N-0 與逆推 N-1',
+                  studentRole: '展演者（老師示範）',
+                  student: '「我們先把題目給的三個靜態條件打包放在最左側：A 是 P(A)=1/3、B 是聯集 7/12、C 是『互斥』；最右側釘死終點 N-0，往左逆推出 N-1：要先拿到 P(B) 才能算條件機率。」',
+                  teacherRole: '這一步解決什麼痛點？',
+                  teacher: '把『已知前提』與『最終目標』在空間上拉開，學生一眼看懂整題的輸入與輸出，後面換成「獨立」時，A、B、N-0 一張都不用重寫。',
+                  summary: '提示：按「下一步」看看隱性公式卡如何即用即放、推進主線。'
+                },
+                2: {
+                  badge: '步驟 2｜即用即放「排容定義」隱性藍卡 ➔ 單張整合卡解出 P(B)=1/4',
+                  studentRole: '展演者（老師示範）',
+                  student: '「看到聯集和互斥，從腦中抽出一張不編字母的隱性藍卡『排容原理』疊進左側。用 1 張整合卡匯流 A、B、C，直接算出 P(B) = 1/4。」',
+                  teacherRole: '為什麼排容原理不編 D？',
+                  teacher: '只有題幹明寫的靜態數據與條件才編 A–F；自己調用的公式屬於隱性藍卡（A–F 格留空），採即用即放，點綠卡時它還是會跟著亮起！',
+                  summary: '點擊「算出 P(B) = 1/4」綠卡，檢查左側是不是同時亮起 A、B、C 與隱性公式卡。'
+                },
+                3: {
+                  badge: '步驟 3｜由 P(B)=1/4 接力推出條件機率 P(A | B\') = 4/9',
+                  studentRole: '展演者（老師示範）',
+                  student: '「有了 P(B)=1/4，立刻算出分母 P(B\')=3/4；又因為互斥，A 全部都在 B 外面，分子直接拿 1/3，相除得 4/9。」',
+                  teacherRole: '現場常見卡點（試按上方橘色追問鈕！）',
+                  teacher: '如果這時有學生舉手喊『老師等一下！為什麼 A ∩ B\' 會剛好等於整個 A？』——在黑板上這裡早沒空位插圖了，但策略卡只要順手把右側撥開插卡就行！',
+                  summary: '★ 強烈建議現在就點上方「🙋 學生追問：A ∩ B\' 為什麼剛好等於整個 A？」看看無損插卡！'
+                },
+                4: {
+                  badge: '步驟 4｜完成互斥基準線 ➔ 準備體驗「單卡抽換」切換至獨立事件',
+                  studentRole: '收尾閉環檢查',
+                  student: '「整條邏輯鏈從左到右對接右側 N-1 ◀ N-0。互斥的圖形不相交，所以交集為 0、A 完整落在 B 外面。」',
+                  teacherRole: '下一步：切到「路徑 2」感受無損換路',
+                  teacher: '在傳統黑板上，講完互斥往往得擦掉重寫獨立；點上方「路徑 2」，看看只把條件 C 從「互斥」換成「獨立」會發生什麼事！'
+                }
+              },
+              columns: [
+                { kind: 'stack', stackKey: 'p1_in', tint: '#2E74B5', cardIds: ['cA', 'cB', 'cC_mutex', 'cImpIE'] },
+                { kind: 'op', cardId: 'opInt1' },
+                { kind: 'card', cardId: 'iPB_mutex' },
+                { kind: 'card', cardId: 'iCond_mutex' },
+                { kind: 'goal', cardId: 'gN1_mutex' },
+                { kind: 'goal', cardId: 'gN0' }
+              ],
+              edges: [
+                { fromStack: 'p1_in', to: 'opInt1', step: 2 },
+                { from: 'opInt1', to: 'iPB_mutex', step: 2 },
+                { from: 'iPB_mutex', to: 'iCond_mutex', step: 3 },
+                { from: 'iCond_mutex', to: 'gN1_mutex', step: 4 },
+                { from: 'gN0', to: 'gN1_mutex', step: 1, style: 'reverse' }
+              ],
+              insertions: [
+                {
+                  id: 'ins_mutex_venn',
+                  btnLabel: '🙋 學生追問：A ∩ B\' 為什麼剛好等於整個 A？',
+                  activeLabel: '✓ 已挪開桌面插入 1 張文氏圖解卡（點我收回）',
+                  insertAtColIndex: 3,
+                  columns: [{ kind: 'card', cardId: 'insVennMutex' }],
+                  hideEdges: [{ from: 'iPB_mutex', to: 'iCond_mutex' }],
+                  edges: [
+                    { from: 'iPB_mutex', to: 'insVennMutex', style: 'insert' },
+                    { from: 'insVennMutex', to: 'iCond_mutex', style: 'insert' }
+                  ],
+                  cards: {
+                    insVennMutex: {
+                      id: 'insVennMutex', type: 'infer', step: 1, upstreamIds: ['cA', 'cC_mutex', 'iPB_mutex'],
+                      title: '補講：挖空 B 看 B\'', letters: ['A', 'C'], visualKey: 'vennMutexInsert',
+                      shortLines: ['兩圓分離 ➔ B\' 包含整個 A'],
+                      textLines: ['把 B 挖空剩下的就是 B\'', '因 A、B 互斥不重疊', '故 A ∩ B\' = 整個 A (1/3)'],
+                      note: '【單卡單回答｜現場挪開插卡】不必擦掉重寫、不必在行間拉長箭頭，順手把右側卡片往旁一撥，放進這張圖解綠卡講完即可無縫接回主線！'
+                    }
+                  },
+                  dialogue: {
+                    badge: '現場互動示範｜單卡單回答：不擦黑板、不打斷節奏的即時插卡',
+                    studentRole: '學生舉手打斷',
+                    student: '「老師等一下！我還是看不懂為什麼分子 A ∩ B\' 會直接變成整個 A，不會少掉一塊嗎？」',
+                    teacherRole: '老師順手把右側牌往右撥開、補插一張綠卡',
+                    teacher: '「好問題！我把後面這張先挪開一點，中間插一張圖給你看：把圓 B 挖空，外面整片綠色都是 B\'，因為互斥兩圓沒碰到，整個 A 都在綠色區裡面！」',
+                    summary: '★ 策略卡獨有價值：傳統板書在步驟 2 與 3 之間空間已經鎖死，硬擠補圖會毀掉整面版面；單卡單回答讓補講完的版面依然乾淨有序。'
+                  }
+                }
+              ],
+              cards: {
+                cA: SHARED_CA,
+                cB: SHARED_CB,
+                cC_mutex: {
+                  id: 'cC_mutex', type: 'cond', step: 1, title: '關係條件（顯性 C）', letters: ['C'], visualKey: 'condMutex',
+                  shortLines: ['A、B 互斥（P(A∩B)=0）'],
+                  textLines: ['題幹關鍵前提：', 'A 與 B 為互斥事件', '交集為空集合，機率為 0'],
+                  note: '【唯一會抽換的條件卡 C】把這張從「互斥」換成「獨立」，就能直接切換成路徑 2！'
+                },
+                cImpIE: SHARED_IMP_IE,
+                opInt1: {
+                  id: 'opInt1', type: 'integrate', step: 2, upstreamIds: ['cA', 'cB', 'cC_mutex', 'cImpIE'],
+                  title: '整合卡（匯流排容求解）',
+                  note: '【單張整合卡】一次匯流 A、B、C 與隱性排容公式，嚴禁堆疊多張整合小卡。'
+                },
+                iPB_mutex: {
+                  id: 'iPB_mutex', type: 'infer', step: 2, upstreamIds: ['cA', 'cB', 'cC_mutex', 'cImpIE'],
+                  title: '算出 P(B) = 1/4', letters: ['A', 'B', 'C'], visualKey: 'pbMutex',
+                  shortLines: ['7/12 = 1/3 + P(B) - 0'],
+                  textLines: ['代入排容原理：', '7/12 = 1/3 + P(B) - 0', '解得 P(B) = 3/12 = 1/4'],
+                  note: '【推理線索（全鏈繼承 A, B, C）】算出第一小題答案，同時確定外圍機率為 5/12。'
+                },
+                iCond_mutex: {
+                  id: 'iCond_mutex', type: 'infer', step: 3, upstreamIds: ['cA', 'cB', 'cC_mutex', 'cImpIE', 'iPB_mutex'],
+                  title: '求條件機率 P(A | B\')', letters: ['A', 'B', 'C'], visualKey: 'ansMutex',
+                  shortLines: ['(1/3) ÷ (3/4) = 4/9'],
+                  textLines: ['分母 P(B\') = 1 - 1/4 = 3/4', '分子 P(A∩B\') = P(A) = 1/3', 'P(A|B\') = (1/3)÷(3/4) = 4/9'],
+                  note: '【最終結論卡（全鏈繼承 A, B, C）】完成第二小題並對接右側目標 N-0。'
+                },
+                gN1_mutex: {
+                  id: 'gN1_mutex', type: 'goal', step: 1, title: '戰略目標', goalCode: '1',
+                  textLines: ['逆推前置 N-1：', '先由排容求出 P(B)，', '再找分子 A∩B\' 與分母 B\''],
+                  note: '【右側逆推 N-1】由終點往左推回必備中間站，讓學生知道為何要先動手算 P(B)。'
+                },
+                gN0: SHARED_GN0
+              }
+            },
+
+            p_indep_venn: {
+              tag: '路徑 2｜情境二：只換條件 C 為「獨立」（文氏圖硬算 ＋ 調整卡）',
+              title: 'A、B 與排容不動！只換 C＝獨立 ＋ 抓出「畫成分開兩圓」迷思',
+              desc: '示範 5.1 兩階段節奏：階段一先保留學生「畫開兩圓」的真實想法，階段二疊掛調整卡校準。',
+              callout: '★ 無損抽換至路徑 2（獨立｜文氏圖硬算）：A、B、隱性排容卡與 N-0 完全不重寫！只把條件 C 換成「獨立」。上方同時保留學生常犯的「把獨立畫成分開兩圓」旁支，並示範 5.1 調整卡如何結合「縫隙三問」校準！',
+              maxSteps: 5,
+              stepGuides: {
+                1: {
+                  badge: '步驟 1｜無損抽換條件 C：鎖定 A、B 與 N-0，只把 C 換成「A、B 獨立」',
+                  studentRole: '老師引導對照',
+                  student: '「你看，桌上條件 A、B、排容原理和終點 N-0 全部都在原地，我們只把藍色條件 C 從『互斥』換成『獨立』。」',
+                  teacherRole: '教學觀察點',
+                  teacher: '相比擦掉黑板另開新頁，學生一眼就看出「兩題排容骨架完全一樣，唯一變動的只有交集項 P(A ∩ B) 的代換方式」。'
+                },
+                2: {
+                  badge: '步驟 2｜階段一（直覺顯影）：不先糾正，讓學生把「獨立＝沒交集」如實擺出來',
+                  studentRole: '學生（階段一如實顯影）',
+                  student: '「獨立不就是你走你的、我走我的，互不干涉嗎？那文氏圖我就畫兩個分開的圓，交集代 0 來算！」',
+                  teacherRole: '老師（5.1 紀律：階段一不打斷、不判對錯）',
+                  teacher: '「好，這張先留在桌面上方當你的第一反應快照，我們不要擦掉它，先看看這一步和條件 C 之間有沒有縫隙。」',
+                  summary: '點上方紅色虛線框內的「誤把獨立畫開」卡片，可隨時檢視學生原始想法。'
+                },
+                3: {
+                  badge: '步驟 3｜階段二（同側校準）：用「縫隙三問」疊掛紅色調整卡',
+                  studentRole: '學生回答縫隙三問',
+                  student: '「喔！獨立是『機率互不影響』，不是『不能同時發生』！剛剛把日常講的獨立跟數學的互斥混在一起了。」',
+                  teacherRole: '老師疊掛調整卡（不撕原卡、保留錯誤軌跡）',
+                  teacher: '「對！我們直接在錯圖下方疊掛紅色調整卡：上段畫出『有交集＝1/8』的正確圖，下段寫下防呆指令——看到『獨立』先寫 P(A∩B)=P(A)P(B)，絕不畫開兩圓！」',
+                  summary: '注意拓樸紅線：上方被否定的錯誤旁支絕不連往下方正確主線！'
+                },
+                4: {
+                  badge: '步驟 4｜回到正確主線：算出 P(B)=3/8、交集=1/8 並用文氏圖求得 1/3',
+                  studentRole: '學生依調整後主線推演',
+                  student: '「把交集換成 (1/3)P(B) 解出 P(B)=3/8、交集=1/8，接著通分填完文氏圖，算出來 P(A | B\') = (5/24) ÷ (5/8) = 1/3！」',
+                  teacherRole: '老師（試按上方「🙋 學生追問」或「⚡ 考題反問」！）',
+                  teacher: '若學生在「5/24 怎麼來的」卡住，點上方插卡鈕立刻補展四區通分；若怕學生搞混「已知獨立」與「證明獨立」，點橘色變形鈕直接演給他看！'
+                },
+                5: {
+                  badge: '步驟 5｜觸發頓悟：硬算得出 1/3 竟然剛好等於 P(A)！',
+                  studentRole: '學生觀察結果',
+                  student: '「咦？辛辛苦苦通分成 24 分之幾，算完竟然剛好還是原本的 P(A) = 1/3？」',
+                  teacherRole: '老師切入去直覺化對照',
+                  teacher: '「這就是為什麼我們要先跑一次文氏圖硬算！現在點上方『路徑 3』，看看換上一張隱性性質卡後，這題怎麼一步直出 1/3！」'
+                }
+              },
+              columns: [
+                { kind: 'stack', stackKey: 'p2_in', tint: '#2E74B5', cardIds: ['cA', 'cB', 'cC_indep', 'cImpIE'] },
+                { kind: 'op', cardId: 'opInt2' },
+                { kind: 'card', cardId: 'iPB_indep' },
+                { kind: 'card', cardId: 'iCond_indep' },
+                { kind: 'goal', cardId: 'gN1_indep' },
+                { kind: 'goal', cardId: 'gN0' }
+              ],
+              sideBranches: [
+                {
+                  stackKey: 'p2_adj_branch',
+                  anchorColIndex: 2,
+                  tint: '#DF4F48',
+                  expandLabel: '⊞ 展開調整卡對照 (2張)',
+                  collapseLabel: '⊟ 收合調整卡疊',
+                  cardIds: ['iErrDisjoint', 'dAdjIndep']
+                }
+              ],
+              edges: [
+                { from: 'cA', to: 'iErrDisjoint', step: 2, fromTop: true, toTop: true },
+                { from: 'iErrDisjoint', to: 'dAdjIndep', step: 3, style: 'debug' },
+                { fromStack: 'p2_in', to: 'opInt2', step: 4 },
+                { from: 'opInt2', to: 'iPB_indep', step: 4 },
+                { from: 'iPB_indep', to: 'iCond_indep', step: 4 },
+                { from: 'iCond_indep', to: 'gN1_indep', step: 5 },
+                { from: 'gN0', to: 'gN1_indep', step: 1, style: 'reverse' }
+              ],
+              insertions: [
+                {
+                  id: 'ins_venn_split',
+                  btnLabel: '🙋 學生追問：5/24 跟四塊文氏圖怎麼切出來的？',
+                  activeLabel: '✓ 已挪開桌面插入「文氏圖通分切塊卡」（點我收回）',
+                  insertAtColIndex: 3,
+                  columns: [{ kind: 'card', cardId: 'insVennSplit' }],
+                  hideEdges: [{ from: 'iPB_indep', to: 'iCond_indep' }],
+                  edges: [
+                    { from: 'iPB_indep', to: 'insVennSplit', style: 'insert' },
+                    { from: 'insVennSplit', to: 'iCond_indep', style: 'insert' }
+                  ],
+                  cards: {
+                    insVennSplit: {
+                      id: 'insVennSplit', type: 'infer', step: 1, upstreamIds: ['cA', 'cB', 'iPB_indep'],
+                      title: '補講：文氏圖通分填四塊', letters: ['A', 'B', 'C'], visualKey: 'vennSplitInsert',
+                      shortLines: ['只在A=5/24｜交集=3/24｜只在B=6/24'],
+                      textLines: ['統一分母 24 填入四區：', '交集=3/24、只在A=8/24-3/24=5/24', '只在B=9/24-3/24=6/24、外=10/24'],
+                      note: '【單卡單回答｜現場補講插卡】針對卡在分數減法與區塊對應的學生，原地挪開插進這張切塊卡，不用重寫整條算式。'
+                    }
+                  },
+                  dialogue: {
+                    badge: '現場互動示範｜單卡單回答：拆細文氏圖四塊不亂版',
+                    studentRole: '學生追問計算跳步',
+                    student: '「老師，剛剛一下子就跳出 5/24，我是從哪裡減掉哪裡才得到 5/24 的？」',
+                    teacherRole: '老師撥開右側卡片、插入單步切塊卡',
+                    teacher: '「我們把後面那張先挪開，中間補這張文氏圖：A 整圓是 8/24，扣掉中間重疊的 3/24，左半月牙就是 5/24，這樣對照四塊加起來剛好是 24/24！」',
+                    summary: '★ 只在學生真正卡住的縫隙按需展開，順暢的組塊維持打包，不把整面黑板寫爆。'
+                  }
+                }
+              ],
+              variants: [
+                {
+                  id: 'var_prove_indep',
+                  btnLabel: '⚡ 考題反問：如果題目「沒說獨立」，而是要你「證明是否獨立」？',
+                  activeLabel: '✓ 模擬中：改為「待證目標」（點我還原）',
+                  changedCardId: 'cC_indep',
+                  changedTitle: '⚡ 不可當藍卡！須移至右側 N-0',
+                  changedShortLines: ['未宣告獨立 ➔ 移出左側條件區！'],
+                  changedTextLines: ['【空間定界警告】', '題目是「問是否獨立」而非「已知獨立」', '絕不可放左側藍卡，須改寫在右側黃卡 N-0！'],
+                  affectedIds: ['iPB_indep', 'iCond_indep'],
+                  intactIds: ['cA', 'cB', 'cImpIE'],
+                  dialogue: {
+                    badge: '藍黃空間定界示範｜終結「把要證明的結論拿來代」的循環推論',
+                    studentRole: '學生最常犯的考場混淆',
+                    student: '「老師，上次那題我們直接把交集寫成 P(A)·P(B)，這題為什麼不行？」',
+                    teacherRole: '老師一指最左側藍卡與最右側黃卡',
+                    teacher: '「看牌的位置！上次『獨立』是題目給的，放左側藍卡才能拿來代；這次『是否獨立』是題目要你驗證的目標，必須放右側黃色 N-0，只能先用別的條件算出交集，最後才拿去比對有沒有等於 P(A)·P(B)！」',
+                    summary: '★ 靠空間位置把「已知前提（左藍）」與「待證目標（右黃）」徹底鎖死，遠比口頭喊三次有效。'
+                  }
+                }
+              ],
+              cards: {
+                cA: SHARED_CA,
+                cB: SHARED_CB,
+                cC_indep: {
+                  id: 'cC_indep', type: 'cond', step: 1, title: '關係條件（顯性 C）', letters: ['C'], visualKey: 'condIndep',
+                  shortLines: ['A、B 獨立 ➔ P(A∩B)=P(A)·P(B)'],
+                  textLines: ['題幹關鍵前提（已宣告）：', 'A 與 B 為獨立事件', '可直接代入 P(A∩B) = P(A)·P(B)'],
+                  note: '【單卡抽換關鍵】把互斥換成這張獨立卡，其餘條件 A、B 與排容架構完全沿用！'
+                },
+                cImpIE: SHARED_IMP_IE,
+                iErrDisjoint: {
+                  id: 'iErrDisjoint', type: 'infer', step: 2, upstreamIds: ['cA', 'cC_indep'],
+                  title: '直覺誤判（階段一快照）', letters: ['A', 'C'], visualKey: 'errDisjoint',
+                  shortLines: ['把「獨立」誤畫成兩圓無交集'],
+                  textLines: ['階段一如實顯影：', '誤認「互不干涉＝沒碰在一起」', '畫成分開兩圓並誤代交集 = 0'],
+                  note: '【錯誤源頭快照（不連往正確主線）】階段一先保留學生的真實心智圖像，不急著擦掉。'
+                },
+                dAdjIndep: {
+                  id: 'dAdjIndep', type: 'debug', step: 3, upstreamIds: ['iErrDisjoint'],
+                  title: '調整卡', visualKey: 'fixIndepOverlap',
+                  lowerShort: ['失誤：把獨立和互斥的圖混在一起', 'If-Then：見「獨立」➔ 畫相交寫相乘'],
+                  upperText: ['獨立圖形「一定有交集」', '交集大小 = P(A)·P(B) = 1/8', '（兩圓相交才符合獨立定義）'],
+                  lowerText: ['失誤：用日常語意把獨立畫成分開兩圓', '防呆：見「獨立」➔ 先畫重疊圓，', '再把交集寫成 P(A) × P(B)'],
+                  note: '【5.1 調整卡】階段二同側校準專用：階梯疊掛於錯圖下方，上段放正確示範，下段寫具體失誤點與下次防呆指令。'
+                },
+                opInt2: {
+                  id: 'opInt2', type: 'integrate', step: 4, upstreamIds: ['cA', 'cB', 'cC_indep', 'cImpIE'],
+                  title: '整合卡（匯流獨立排容）',
+                  note: '【單張整合卡】沿用相同排容架構，改將獨立相乘條件匯流進運算。'
+                },
+                iPB_indep: {
+                  id: 'iPB_indep', type: 'infer', step: 4, upstreamIds: ['cA', 'cB', 'cC_indep', 'cImpIE'],
+                  title: '解出 P(B)=3/8 與交集 1/8', letters: ['A', 'B', 'C'], visualKey: 'pbIndep',
+                  shortLines: ['P(B) = 3/8｜P(A∩B) = 1/8'],
+                  textLines: ['7/12 = 1/3 + P(B) - (1/3)P(B)', '解得 P(B) = 3/8', '交集 P(A∩B) = 1/3 × 3/8 = 1/8'],
+                  note: '【推理線索（全鏈繼承 A, B, C）】完成第一小題，並確認交集不為 0。'
+                },
+                iCond_indep: {
+                  id: 'iCond_indep', type: 'infer', step: 4, upstreamIds: ['cA', 'cB', 'cC_indep', 'cImpIE', 'iPB_indep'],
+                  title: '文氏圖硬算 P(A | B\')', letters: ['A', 'B', 'C'], visualKey: 'ansIndepVenn',
+                  shortLines: ['(5/24) ÷ (5/8) = 1/3（竟等於 P(A)！）'],
+                  textLines: ['P(A∩B\') = 1/3 - 1/8 = 5/24', 'P(B\') = 1 - 3/8 = 5/8', 'P(A|B\') = (5/24)÷(5/8) = 1/3'],
+                  note: '【穩妥基礎解（嚴禁掛調整卡）】雖然比性質秒殺多走兩步，但邏輯完全正確且不依賴捷徑，反而是檢驗概念最扎實的路線。'
+                },
+                gN1_indep: {
+                  id: 'gN1_indep', type: 'goal', step: 1, title: '戰略目標', goalCode: '1',
+                  textLines: ['逆推前置 N-1：', '先代獨立交集求 P(B)，', '再填文氏圖算 P(A | B\')'],
+                  note: '【右側逆推 N-1】與路徑 1 結構高度對稱，僅交集求法隨條件 C 改變。'
+                },
+                gN0: SHARED_GN0
+              }
+            },
+
+            p_indep_fast: {
+              tag: '路徑 3｜情境二：同起點換「隱性性質卡」➔ 獨立秒殺 ＋ 失效壓測',
+              title: '抽換隱性公式直出 1/3 ➔ 點按鈕壓測「沒獨立就失效」！',
+              desc: '同一組起點 A、B、C 不動！換上獨立推廣性質秒殺第二小題，並一鍵壓測盲目套捷徑的風險。',
+              callout: '★ 無損切換至路徑 3（獨立性質秒殺）：保留條件 A、B、C（獨立）與終點 N-0，換入無字母隱性卡「A,B 獨立 ⇒ A,B\' 亦獨立」即一步得出 1/3！接著務必點按下方「⚡ 秒殺失效壓測」按鈕，直擊為什麼不能死背秒殺技！',
+              maxSteps: 3,
+              stepGuides: {
+                1: {
+                  badge: '步驟 1｜保留原條件 A、B、C（獨立），改寫右側逆推目標 N-1',
+                  studentRole: '老師用「去直覺化三問」引導',
+                  student: '「剛才硬算完發現結果剛好還是 1/3！這不是巧合——先看第一問『為何觸發？』：因為左側藍卡明確寫著『A、B 獨立』！」',
+                  teacherRole: '這一步的關鍵設計',
+                  teacher: '把秒殺技的「觸發條件」明確鎖在左側藍卡 C 上，而不是讓學生只背「看到條件機率就直接抄 P(A)」。'
+                },
+                2: {
+                  badge: '步驟 2｜調用無字母隱性卡「獨立餘事件推廣」➔ 一步直出 1/3',
+                  studentRole: '老師接續去直覺化第 2、3 問',
+                  student: '「『怎麼做？』直接寫 P(A | B\') = P(A) = 1/3。『為何可以？』因為既然 B 發不發生都不影響 A，那『B 不發生（B\'）』同樣不會影響 A！」',
+                  teacherRole: '與路徑 2 的互補關係',
+                  teacher: '先走路徑 2 親手算出 1/3，再切路徑 3 看懂為何可以秒殺，學生才能把速解法真正掛鉤在理解上，而不是死背口訣。'
+                },
+                3: {
+                  badge: '步驟 3｜5.1 反誘導壓測：點上方「⚡ 秒殺失效壓測」看哪幾張牌瞬間亮黃燈！',
+                  studentRole: '學生點頭說「懂了，以後直接抄 1/3！」',
+                  student: '「原來這麼簡單！以後看到 P(A | B\') 就直接寫 P(A) 就好啦！」',
+                  teacherRole: '老師啟動反誘導反問（立刻按上方橘色壓測鈕！）',
+                  teacher: '「等一下！點點看上面那顆『抽掉條件 C 獨立』的按鈕——如果這題沒寫獨立（像情境一互斥，或一般相交事件），你看看哪些卡馬上失效？」',
+                  summary: '★ 強烈建議現在就點上方「⚡ 秒殺失效壓測」按鈕，看策略卡如何把成立條件變成看得見的亮燈警示！'
+                }
+              },
+              columns: [
+                { kind: 'stack', stackKey: 'p3_in', tint: '#2E74B5', cardIds: ['cA', 'cB', 'cC_indep', 'cImpIndepProp'] },
+                { kind: 'op', cardId: 'opInt3' },
+                { kind: 'card', cardId: 'iFastAns' },
+                { kind: 'goal', cardId: 'gN1_fast' },
+                { kind: 'goal', cardId: 'gN0' }
+              ],
+              edges: [
+                { fromStack: 'p3_in', to: 'opInt3', step: 2 },
+                { from: 'opInt3', to: 'iFastAns', step: 2 },
+                { from: 'iFastAns', to: 'gN1_fast', step: 3 },
+                { from: 'gN0', to: 'gN1_fast', step: 1, style: 'reverse' }
+              ],
+              variants: [
+                {
+                  id: 'var_drop_indep',
+                  btnLabel: '⚡ 秒殺失效壓測：抽掉條件 C「獨立」（改為一般相交事件）！',
+                  activeLabel: '✓ 壓測中：條件 C 已抽掉（點我還原獨立）',
+                  changedCardId: 'cC_indep',
+                  changedTitle: '⚡ 條件 C 變更：未宣告獨立',
+                  changedShortLines: ['一般相交事件（無獨立前提）'],
+                  changedTextLines: ['【段考變形模擬】', '題目改給實際交集數字，', '「沒有」宣告 A、B 獨立！'],
+                  affectedIds: ['cImpIndepProp', 'iFastAns'],
+                  intactIds: ['cA', 'cB'],
+                  dialogue: {
+                    badge: '變形題衝擊模擬｜一眼看清「秒殺技失效」vs.「原始數據存活」',
+                    studentRole: '學生瞬間醒悟',
+                    student: '「喔！把條件 C 抽掉後，隱性性質卡跟『直接抄 1/3』兩張同時亮黃燈失效了！但 A 和 B 還是綠燈，所以我必須退回路徑 2 的文氏圖定義來算！」',
+                    teacherRole: '老師確認收尾（5.1 反誘導驗收）',
+                    teacher: '「沒錯！同理，列聯表『橫比／直比成比例』這招秒殺技，也是一旦抽掉『獨立』條件 C 就整套失效。以後動手秒殺前，眼睛一定先掃描左側有沒有這張獨立藍卡！」',
+                    summary: '★ 這是傳統紙本詳解最難展示的畫面：讓學生親眼看見改一個前提時，哪一段思路崩壞、哪一段基礎穩穩存活。'
+                  }
+                }
+              ],
+              cards: {
+                cA: SHARED_CA,
+                cB: SHARED_CB,
+                cC_indep: {
+                  id: 'cC_indep', type: 'cond', step: 1, title: '關係條件（顯性 C）', letters: ['C'], visualKey: 'condIndep',
+                  shortLines: ['A、B 獨立（秒殺唯一前提）'],
+                  textLines: ['題幹關鍵前提（已宣告）：', 'A 與 B 為獨立事件', '（抽掉這張，下方性質即失效）'],
+                  note: '【秒殺路徑的核心開關】點上方「⚡ 秒殺失效壓測」看看抽掉它之後的連鎖反應！'
+                },
+                cImpIndepProp: {
+                  id: 'cImpIndepProp', type: 'cond', step: 2, title: '隱性：獨立餘事件推廣', letters: [],
+                  textLines: ['【A–F 格留空｜替換工具】', '若 A、B 獨立，則 (A, B\')、', '(A\', B)、(A\', B\') 全皆獨立', '故 P(A | B\') = P(A)'],
+                  note: '【無損替換核心】這張無字母隱性卡把原本要通分填四格的步驟，壓縮成一步直出；點擊右側答案卡時它會同步亮起。'
+                },
+                opInt3: {
+                  id: 'opInt3', type: 'integrate', step: 2, upstreamIds: ['cA', 'cC_indep', 'cImpIndepProp'],
+                  title: '整合卡（性質直達匯流）',
+                  note: '【單張整合卡】只匯流 A、C 與獨立推廣性質，完全略過聯集 B 與文氏圖四區運算！'
+                },
+                iFastAns: {
+                  id: 'iFastAns', type: 'infer', step: 2, upstreamIds: ['cA', 'cC_indep', 'cImpIndepProp'],
+                  title: '性質秒殺 P(A | B\')', letters: ['A', 'C'], visualKey: 'ansIndepFast',
+                  shortLines: ['P(A | B\') = P(A) = 1/3（僅依賴 A、C）'],
+                  textLines: ['由 A、B 獨立 ➔ A、B\' 亦獨立', 'B\' 是否發生不影響 A', '故 P(A | B\') = P(A) = 1/3'],
+                  note: '【極簡溯源（僅標記 A, C）】注意這張卡頂部根本沒用到 B（7/12）！點擊它可驗證左側只亮起 A、C 與隱性性質卡。'
+                },
+                gN1_fast: {
+                  id: 'gN1_fast', type: 'goal', step: 1, title: '戰略目標', goalCode: '1',
+                  textLines: ['逆推前置 N-1：', '確認 B\' 是否影響 A 的機率', '（若獨立則免算直出）'],
+                  note: '【右側逆推 N-1】當改走性質直達路徑時，思考焦點從「填區塊」轉為「檢查事件獨立性」。'
+                },
+                gN0: SHARED_GN0
+              }
+            }
+          }
+        },
+
+        /* ====================================================================
+           分頁 3：傳統板書 vs. 策略卡 5.1 針對性解析（方案 C ＋ 展演者決策視角）
+           ==================================================================== */
+        tab3: {
+          kicker: '展演者視角剖析｜什麼時候該放下粉筆開牌、什麼時候用板書更好？',
+          title: '傳統板書展演 vs. 策略卡 5.1：高中條件機率這堂課各自強在哪、弱在哪？',
+          desc: '策略卡從來不是要取代整堂 45 分鐘的數學板書，而是精準補上板書「空間鎖死、擦寫覆蓋、純口頭提醒容易滑掉」的斷點。以下以淡綠色平等標示兩側較適配的面向：',
+          rows: [
+            {
+              dim: '同題幹「互斥 vs. 獨立」對照',
+              trad: '講完互斥常須擦掉或另開新頁重寫獨立，學生容易把兩題背成兩套毫無關聯的解題流程。',
+              sc: { badge: '本項較占優', html: '<span class="adv-highlight">把 A、B、排容與終點 N-0 釘死在桌上，只抽換單張條件卡 C</span>，一眼看穿排容架構根本沒變。' }
+            },
+            {
+              dim: '區辨「已知獨立」vs.「證明獨立」',
+              trad: '老師常得口頭連喊三次「題目說獨立才拿來代、問是否獨立只能檢驗」，聽過很容易就忘或搞反。',
+              sc: { badge: '本項較占優', html: '<span class="adv-highlight">用左藍（已知條件）右黃（待證目標 N-0）的空間位置直接定界</span>，從根源切斷循環推論。' }
+            },
+            {
+              dim: '中途被追問跳步（單卡單回答）',
+              trad: '步驟 2 與 3 之間寫滿後空間就鎖死了，被學生打斷追問只能在行間擠小字、拉長箭頭補圖，版面瞬間變亂。',
+              sc: { badge: '本項較占優', html: '<span class="adv-highlight">把右側卡片往旁一撥，原地插入一張補充圖解綠卡</span>，講完無縫接回主線，版面完全不亂。' }
+            },
+            {
+              dim: '概念初建畫圖與代數證明',
+              trad: { badge: '本項較直觀', html: '<span class="adv-highlight">初次定義互斥直接在黑板畫出兩個分開的圓，以及列聯表交叉相乘證 ad = bc</span>，逐行書寫最流暢直觀。' },
+              sc: '純連續代數展開與約分對消不適合切碎塞進小卡片，應直接留給黑板或草稿紙完成。'
+            },
+            {
+              dim: '45 分鐘大班趕進度與考場秒殺',
+              trad: { badge: '本項較省時', html: '<span class="adv-highlight">零上手門檻、講解速度快</span>，最適合大班趕課進度，以及考前 1 分鐘內秒殺題型的熟練度演練。' },
+              sc: '前 3–5 次使用有適應期且擺牌較耗時，絕不適用於限時考場或大班單向趕課，專供觀念對照與考後復盤。'
+            }
+          ],
+          whenTrad: {
+            title: '這堂機率課什麼時候「用傳統板書就好」？',
+            items: [
+              '<strong>初次建立名詞直覺：</strong>剛教「什麼叫互斥」時，直接在黑板畫兩個碰不到的圓最快；若要細拆概念定義差異，搭配文字白板對照即可。',
+              '<strong>純代數展開與等量對消：</strong>像證明獨立列聯表 a(a+b+c+d)=(a+b)(a+c) 消出 ad=bc，直接逐行板書最清楚。',
+              '<strong>考前自動化刷題衝刺：</strong>學生已經懂原理、只差 1 分鐘內算出列聯表比例 ➔ 直接計時刷題，絕不開牌打斷節奏。'
+            ]
+          },
+          whenSc: {
+            title: '展演者（老師）最該「切進開牌」的三個現場訊號',
+            items: [
+              '<strong>準備連喊三次「不要搞混」時：</strong>例如想連喊三次「獨立的圖還是有交集」➔ 改用調整卡並排保留錯圖與正圖。',
+              '<strong>準備擦黑板或換頁講變形題時：</strong>講完互斥要換講獨立、或硬算完要換講秒殺 ➔ 改用策略卡保留共享起點、單卡抽換。',
+              '<strong>學生舉手打斷、而行間已沒空位補寫時：</strong>利用「單卡單回答」挪開插卡補講文氏圖四塊切分，保住版面秩序。'
+            ]
+          },
+          limits: {
+            title: '本題導入策略卡 5.1 的實務限制與對策',
+            items: [
+              '<strong>前 3–5 次使用須預留上手適應期：</strong>初次帶學生擺牌會覺得比直接抄詳解慢，這是正常學習曲線；建議先由老師示範 1–2 題，再讓學生從最常錯的單一斷點開始練習，不必一開始就整題全拆。',
+              '<strong>順暢組塊維持打包、按需展開：</strong>像學生已經會的「1 − 3/8 = 5/8」不必硬拆成獨立綠卡，只在真正卡關的步驟（如畫錯文氏圖或搞混前提）才拉開細講。'
+            ]
+          },
+          stickyNoteFaq: {
+            summary: '現場老師常問：既然能挪開插卡，在黑板直接貼一疊「空白便利貼」不就好了？',
+            body: '空白便利貼確實能左右挪開插卡，但缺少預先做好的<strong>藍（條件）／綠（推演）／黃（目標）／紅（調整）色帶與 A–F 溯源格</strong>。老師在講台講到一半，如果每次為了區分「這是已知前提、這是剛推出來的、這是剛剛抓到的錯圖、這張連回條件 C」都要停下來換色筆、畫框線、補標題，頻繁切換動作會立刻打斷講解節奏。策略卡把外框與屬性預先定好，老師只要挪開位子、貼上便利貼寫完單一回答就能無縫接回主線。'
+          }
+        },
+
+        /* ====================================================================
+           分頁 4：本題最易混淆的 4 條 5.1 規則重提 ＋ 雙題快篩
+           ==================================================================== */
+        tab4: {
+          kicker: '策略卡 5.1 規則防呆重提｜只抓這道機率題最常踩雷的 4 個細節',
+          title: '實作條件機率對照題時，最容易搞混的 4 條 5.1 規則',
+          desc: '結合 5.1 的兩階段節奏、調整卡定位與反誘導驗收，看清「常見錯誤」與「正確規則」的分界：',
+          mistakes: [
+            {
+              title: '誤區 1：學生在情境二選「文氏圖硬算」沒走秒殺，就在綠卡下掛調整卡？',
+              wrong: '覺得「明明能直接看出 1/3 幹嘛通分成 5/24 硬算」，在硬算綠卡下方疊掛紅色調整卡要學生改用秒殺。',
+              right: '<strong>調整卡只抓真實錯誤源頭，絕不用來批評較慢但邏輯正確的解法！</strong>文氏圖硬算邏輯完全正確；想展示更精簡的性質速解，應透過「換上無字母隱性性質卡」另開對照路徑，而不是貼紅卡否定它。'
+            },
+            {
+              title: '誤區 2：看到學生把「獨立」畫成分開兩圓，在階段一就立刻搶筆糾正？',
+              wrong: '學生才剛畫出分開兩圓，老師馬上喊停擦掉重畫，直接把正確重疊圓畫給學生抄。',
+              right: '遵循 5.1 <strong>兩階段節奏</strong>：階段一（直覺顯影）先不打斷也不判對錯，讓學生把當下心智圖像如實擺上桌；進入階段二（同側校準）再一起用「縫隙三問」核對條件 C，並在錯圖下方疊掛<strong>調整卡</strong>保留對照軌跡。'
+            },
+            {
+              title: '誤區 3：題目問「A、B 是否獨立」，卻把「P(A∩B)=P(A)P(B)」放進左側條件藍卡？',
+              wrong: '習慣把背過的獨立乘法公式一律寫在左側藍卡，導致題目明明要你「檢驗是否獨立」，卻不小心拿來直接代入求解。',
+              right: '<strong>嚴守左藍（已知前提）右黃（待證目標）的空間定界！</strong>題目明講「獨立」才放左側藍卡 C；題目要求「證明是否獨立」時，它必須放在最右側黃色 <strong>N-0</strong> 目標卡，絕不可偷渡進左側已知區。'
+            },
+            {
+              title: '誤區 4：聽完秒殺法學生點頭說「懂了」，就直接換下一題？',
+              wrong: '問一句「這樣聽得懂嗎？」看到學生點頭微笑，就以為已經學會獨立性質。',
+              right: '啟動 5.1 <strong>反誘導微提醒</strong>：點頭後順口加問「如果這題把『獨立』兩字刪掉，還能直接寫 1/3 嗎？為什麼？」並安排<strong>脫卡獨立試跑</strong>（蓋掉卡牌換數字重算一次），確認不是跟著點頭的假懂。'
+            }
+          ],
+          quizzes: [
+            {
+              tag: '5.1 規則快篩 1｜調整卡掛載原則',
+              question: '這題情境二中，甲同學把「獨立」誤畫成不相交兩圓算出錯答案；乙同學圖畫對、用文氏圖通分硬算出正確答案 1/3（沒用秒殺法）。哪幾位同學的牌面該掛紅色「調整卡」？',
+              options: [
+                { text: 'A. 兩位都要掛：甲改錯圖，乙改掉太慢的硬算改背秒殺法。', correct: false, feedback: '小心！調整卡只針對真實錯誤源頭。乙同學的文氏圖定義硬算邏輯完全正確，甚至在「非獨立」考題依然存活，絕不能用紅卡否定正確解法。' },
+                { text: 'B. 只有甲同學在錯圖下方掛調整卡；乙同學應給予肯定，再用「抽換隱性性質卡」對照展示秒殺路徑。', correct: true, feedback: '完全正確！調整卡只修補真實斷點；多解法比較則靠「鎖定共享起點、抽換隱性卡」無損並列呈現。' }
+              ]
+            },
+            {
+              tag: '5.1 規則快篩 2｜藍卡與黃卡的空間定界',
+              question: '如果段考把這題改成：「已知 P(A)=1/3、P(B)=3/8、P(A∪B)=7/12，請問 A、B 是否為獨立事件？」這時「A、B 是否獨立」應該擺在哪張牌上？',
+              options: [
+                { text: 'A. 放在最右側的黃色「戰略目標 N-0」卡，不能放進左側藍色條件卡。', correct: true, feedback: '答對了！它是待驗證的終點而非已知前提，鎖定在右側 N-0 就能立刻提醒自己：必須先算出真實交集 P(A∩B)=1/8，再去比對是否等於 P(A)·P(B)！' },
+                { text: 'B. 一樣放左側藍色條件卡 C，這樣套排容原理比較順手。', correct: false, feedback: '這就是最常見的循環論證陷阱！如果把還沒證實的性質放進左側已知藍卡，等於拿結論來證明結論。' }
+              ]
+            }
+          ]
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        window.StrategyCard5.mount4Tab(CASE_CONFIG);
+
+        // 5.1 介面語詞同步補丁：自動將引擎預設紅卡標頭與色標對齊至「調整卡」
+        function syncV51Terminology() {
+          const svg = document.getElementById('tabletop-svg');
+          if (svg) {
+            svg.querySelectorAll('text').forEach(t => {
+              if (t.textContent && t.textContent.trim() === '除錯') {
+                t.textContent = '調整卡';
+              }
+            });
+          }
+          const legend = document.getElementById('sc-auto-legend-bar');
+          if (legend) {
+            legend.querySelectorAll('.sc-legend-chip').forEach(chip => {
+              if (chip.textContent && chip.textContent.includes('抓錯防呆')) {
+                chip.innerHTML = '<span class="sc-legend-dot" style="background:#DF4F48"></span>紅＝調整卡（校準斷點）';
+              }
+            });
+          }
+        }
+
+        syncV51Terminology();
+        const svgEl = document.getElementById('tabletop-svg');
+        if (svgEl && window.MutationObserver) {
+          const mo = new MutationObserver(syncV51Terminology);
+          mo.observe(svgEl, { childList: true, subtree: true });
+        }
+      });
+
+      // === [JS_APPEND_HERE] ===
+    })();
+  </script>
+</body>
+</html>
