@@ -1,13 +1,14 @@
 /* ============================================================================
-   地山教育｜《策略卡系統 5.0》共用渲染與動態佈局引擎 (sc-engine.js)
-   版本：5.2.0（100% 向下相容 v5.0 mount() 與 v5.1 mount4Tab()，舊檔零改動可跑）
-   新增補丁層：
+   地山教育｜《策略卡系統 5.1》共用渲染與動態佈局引擎 (sc-engine.js)
+   版本：5.2.1（100% 向下相容 v5.0 mount() 與 v5.1 mount4Tab()，舊檔零改動可跑）
+   更新重點：
    1. 自動注入單行冷啟動色標條（不需修改任何舊 HTML 骨架）
-   2. 輔助箭頭改為預設淡線顯示（新手 3 秒讀懂，可一鍵隱藏體驗實體手感）
-   3. 選配外掛「學生追問 ➔ 桌面自動挪開插卡」(insertions)
-   4. 選配外掛「變形題衝擊模擬」(variants)
-   5. 支援「師生微對話雙角色檢視框」與分頁 3 預設可折疊「空白便利貼常見疑問」
-   6. 全面採行內 CSS drop-shadow，零 SVG 濾鏡撞名風險
+   2. 輔助箭頭預設淡線顯示（可一鍵隱藏體驗實體手感）
+   3. 選配外掛「學生追問 ➔ 桌面自動挪開插卡」(insertions) 與「變形題衝擊模擬」(variants)
+   4. 支援「師生微對話雙角色檢視框」與分頁 3 預設可折疊「空白便利貼常見疑問」
+   5. [v5.2.1 新增] 原生暗色「同屏單卡聚焦模式（Spotlight Dim + Lift）」，
+      直接整合進單張 SVG 渲染核心，舊範例頁無須改動即可一鍵切換「看前後關聯 / 單卡聚焦」
+   6. 同步支援 5.1「調整卡」(type:'adjust' 與舊鍵 type:'debug' 皆相容)
    ============================================================================ */
 
 (function (global) {
@@ -30,7 +31,7 @@
   const DEFAULT_RELATED_LINKS = [
     {
       tag: '規則總覽',
-      title: '《策略卡系統 5.0》完整操作指南 →',
+      title: '《策略卡系統 5.1》完整操作指南 →',
       desc: '3 分鐘掌握 4＋2 張卡牌分工、接龍疊牌、A–F 標記與 N-0 逆推完整規則。',
       href: './strategy-card-5-overview.html'
     },
@@ -53,6 +54,20 @@
     summary: '常見疑問：既然每步都能挪開插卡，直接買一疊「空白便利貼」不就好了？',
     body: '空白便利貼確實能左右挪開插卡，但缺少預先設計好的<strong>顏色分類、圖標、A–F 溯源格與紅卡上下分區</strong>。老師在課堂講到一半，如果每次都要停下來換色筆、畫格線、標記這張連回哪個條件，頻繁切換動作會直接打斷講解與思考的流暢節奏。策略卡把這些外框預先做好，老師只要挪開位子、貼上便利貼寫完單一回答就能立刻接回主線，同時保有空間彈性與零打斷的節奏感。'
   };
+
+  const CARD_TYPE_META = {
+    goal:      { label: '戰略目標', bg: '#E9AE58', fg: '#082038' },
+    cond:      { label: '條件線索', bg: '#2E74B5', fg: '#F3F0E8' },
+    infer:     { label: '推理線索', bg: '#1F9B82', fg: '#F3F0E8' },
+    adjust:    { label: '調整卡',   bg: '#DF4F48', fg: '#F3F0E8' },
+    debug:     { label: '調整卡',   bg: '#DF4F48', fg: '#F3F0E8' },
+    integrate: { label: '整合卡',   bg: '#E26A30', fg: '#FFFFFF' },
+    branch:    { label: '分支卡',   bg: '#E26A30', fg: '#FFFFFF' }
+  };
+
+  function isAdjustCard(card) {
+    return card && (card.type === 'debug' || card.type === 'adjust');
+  }
 
   /* 內建西洋棋局部盤面純向量產生器 */
   const CHESS_FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -137,12 +152,65 @@
         <span class="sc-legend-chip"><span class="sc-legend-dot" style="background:#2E74B5"></span>藍＝已知條件</span>
         <span class="sc-legend-chip"><span class="sc-legend-dot" style="background:#1F9B82"></span>綠＝推演結果</span>
         <span class="sc-legend-chip"><span class="sc-legend-dot" style="background:#E9AE58"></span>黃＝目標逆推</span>
-        <span class="sc-legend-chip"><span class="sc-legend-dot" style="background:#DF4F48"></span>紅＝抓錯防呆</span>
+        <span class="sc-legend-chip"><span class="sc-legend-dot" style="background:#DF4F48"></span>紅＝調整防呆</span>
         <span class="sc-legend-chip"><span class="sc-legend-dot" style="background:#E26A30"></span>橘＝匯流／分岔</span>
       </div>
       <a class="sc-legend-guide-link" href="./strategy-card-5-overview.html">3 分鐘看懂卡牌規則 →</a>
     `;
     stage.insertBefore(bar, shell);
+  }
+
+  /* v5.2.1 新增：自動注入暗色「檢視模式切換列」（看前後關聯 vs. 單卡聚焦） */
+  function ensureFocusModeBar(onSelectMode) {
+    const stage = document.getElementById('tabletop-stage');
+    if (!stage) return null;
+    let bar = document.getElementById('sc-focus-mode-bar');
+    if (bar) return bar;
+    const shell = stage.querySelector('.svg-scroll-shell');
+    if (!shell) return null;
+
+    bar = document.createElement('div');
+    bar.id = 'sc-focus-mode-bar';
+    bar.className = 'sc-focus-mode-bar';
+    bar.innerHTML = `
+      <div class="sc-focus-mode-left">
+        <span class="sc-focus-mode-label">檢視模式：</span>
+        <div class="sc-focus-switch" role="tablist" aria-label="桌面檢視模式">
+          <button type="button" class="sc-focus-pill is-active" data-fmode="link">看前後關聯</button>
+          <button type="button" class="sc-focus-pill is-spotlight-pill" data-fmode="spotlight">單卡聚焦</button>
+        </div>
+      </div>
+      <span class="sc-focus-mode-hint" id="sc-focus-mode-hint">點任一張卡可亮起上游來源；切到「單卡聚焦」可讓其餘卡片退場模糊</span>
+    `;
+
+    bar.querySelectorAll('.sc-focus-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (typeof onSelectMode === 'function') onSelectMode(btn.getAttribute('data-fmode'));
+      });
+    });
+
+    stage.insertBefore(bar, shell);
+    return bar;
+  }
+
+  function syncFocusModeBar(mode, hasSelected) {
+    const bar = document.getElementById('sc-focus-mode-bar');
+    if (!bar) return;
+    const isSp = mode === 'spotlight';
+    bar.classList.toggle('is-spotlight-mode', isSp);
+    bar.querySelectorAll('.sc-focus-pill').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-fmode') === mode);
+    });
+    const hint = document.getElementById('sc-focus-mode-hint');
+    if (hint) {
+      if (isSp) {
+        hint.textContent = hasSelected
+          ? '單卡聚焦中：其餘卡片已退場模糊，專心看這張卡（點空白處或按 Esc 還原全覽）'
+          : '已切換【單卡聚焦】：請點擊下方任一張卡片，體驗「一張卡一組訊息量」的清場感';
+      } else {
+        hint.textContent = '目前為【看前後關聯】：點任一張卡可亮起上游來源；切到「單卡聚焦」可讓其餘卡片退場模糊';
+      }
+    }
   }
 
   /* 自動建立現場教學互動外掛列（僅於有設定 insertions 或 variants 時顯示） */
@@ -183,6 +251,57 @@
     `;
   }
 
+  /* v5.2.1 新增：渲染「單卡聚焦」模式的雙欄暗色說明框（向下相容所有舊範例卡資料） */
+  function renderSpotlightInspector(box, selCard, onClear) {
+    const meta = CARD_TYPE_META[selCard.type] || CARD_TYPE_META.infer;
+    const linesArr = isAdjustCard(selCard)
+      ? (selCard.upperText || selCard.upperShort || [])
+      : (selCard.textLines || selCard.lines || selCard.shortLines || []);
+    const fallbackWhat = linesArr.length
+      ? linesArr.join(' ')
+      : (selCard.title || '此張卡片封裝單一思考組塊，方便師生先對齊這一格再往下走。');
+    const whatText =
+      selCard.focusWhat ||
+      (selCard.focusNote && selCard.focusNote.what) ||
+      fallbackWhat;
+    const fallbackLower = isAdjustCard(selCard) && (selCard.lowerText || selCard.lowerShort)
+      ? (selCard.lowerText || selCard.lowerShort).join(' ')
+      : '';
+    const askText =
+      selCard.focusAsk ||
+      (selCard.focusNote && selCard.focusNote.ask) ||
+      selCard.note ||
+      fallbackLower ||
+      '可只針對這張卡進行描述、拆解或提問，確認雙方對齊後再回到全覽。';
+
+    const displayTitle = selCard.title || (selCard.type === 'goal' ? `戰略目標 N-${selCard.goalCode !== undefined ? selCard.goalCode : '0'}` : meta.label);
+
+    box.classList.add('is-spotlight-inspector');
+    box.innerHTML = `
+      <div class="sc-sp-head">
+        <div class="sc-sp-head-left">
+          <span class="sc-sp-badge" style="background:${meta.bg};color:${meta.fg}">單卡聚焦｜${meta.label}</span>
+          <span class="sc-sp-card-title">${displayTitle}</span>
+        </div>
+        <button type="button" class="sc-sp-clear-btn" id="sc-sp-clear-btn">回到全覽（Esc）</button>
+      </div>
+      <div class="sc-sp-grid">
+        <div class="sc-sp-cell">
+          <div class="sc-sp-cell-label">這張卡只裝什麼（單卡訊息範圍）</div>
+          <div>${whatText}</div>
+        </div>
+        <div class="sc-sp-cell">
+          <div class="sc-sp-cell-label">只對這張卡解說／提問</div>
+          <div>${askText}</div>
+        </div>
+      </div>
+    `;
+    const clrBtn = document.getElementById('sc-sp-clear-btn');
+    if (clrBtn && typeof onClear === 'function') {
+      clrBtn.addEventListener('click', onClear);
+    }
+  }
+
   /* 牌面內嵌視覺解析器 */
   function resolveCardVisual(card, targetW, targetH, uid, config) {
     if (typeof card.visualSvg === 'function') return card.visualSvg(targetW, targetH, uid);
@@ -211,16 +330,19 @@
     const isSel = !!(opts && opts.selected);
     const isHl = !!(opts && opts.highlighted);
     const isDim = !!(opts && opts.dimmed);
+    const isSpTarget = !!(opts && opts.spotlightTarget);
     const allowVisual = !!(opts && opts.visual);
     const config = (opts && opts.config) || {};
+    const isAdj = isAdjustCard(card);
     const headerH = 35;
-    const subBarH = card.type === 'debug' ? 0 : 23;
+    const subBarH = isAdj ? 0 : 23;
 
     const colorMap = {
-      goal:  { band: '#E9AE58', titleColor: '#082038', label: '戰略目標' },
-      cond:  { band: '#2E74B5', titleColor: '#F3F0E8', label: '條件線索' },
-      infer: { band: '#1F9B82', titleColor: '#F3F0E8', label: '推理線索' },
-      debug: { band: '#DF4F48', titleColor: '#F3F0E8', label: '除錯' }
+      goal:   { band: '#E9AE58', titleColor: '#082038', label: '戰略目標' },
+      cond:   { band: '#2E74B5', titleColor: '#F3F0E8', label: '條件線索' },
+      infer:  { band: '#1F9B82', titleColor: '#F3F0E8', label: '推理線索' },
+      adjust: { band: '#DF4F48', titleColor: '#F3F0E8', label: '調整卡' },
+      debug:  { band: '#DF4F48', titleColor: '#F3F0E8', label: '調整卡' }
     };
     const cfg = colorMap[card.type] || colorMap.infer;
 
@@ -231,7 +353,7 @@
       iconSvg = `<rect x="11.5" y="8" width="11.5" height="14.5" rx="2" fill="none" stroke="#F3F0E8" stroke-width="1.8"/><circle cx="22.5" cy="20.5" r="4" fill="#2E74B5" stroke="#F3F0E8" stroke-width="1.8"/><line x1="25.4" y1="23.4" x2="28.6" y2="26.6" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round"/>`;
     } else if (card.type === 'infer') {
       iconSvg = `<path d="M16.5 21.5h7M17.5 24.2h5M20 8a5.8 5.8 0 0 0-3.4 10.5V20.5h6.8v-2A5.8 5.8 0 0 0 20 8z" fill="none" stroke="#F3F0E8" stroke-width="1.7" stroke-linejoin="round"/><circle cx="20" cy="14.2" r="1.8" fill="#F3F0E8"/>`;
-    } else if (card.type === 'debug') {
+    } else if (isAdj) {
       iconSvg = `<path d="M15 17.5a5.8 5.8 0 1 1 1.8 4" fill="none" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round"/><polyline points="12.3,17.5 15,20.2 17.7,17.5" fill="none" stroke="#F3F0E8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
 
@@ -272,9 +394,9 @@
       }
     }
 
-    const visualNode = allowVisual ? resolveCardVisual(card, w - 24, card.type === 'debug' ? 76 : 104, 'scv-' + card.id, config) : null;
+    const visualNode = allowVisual ? resolveCardVisual(card, w - 24, isAdj ? 76 : 104, 'scv-' + card.id, config) : null;
 
-    if (card.type === 'debug') {
+    if (isAdj) {
       const splitY = bodyTop + Math.round(bodyH * (visualNode ? 0.56 : 0.49));
       bodySvg += `
         <rect x="8" y="${bodyTop + 6}" width="${w - 16}" height="${bodyH - 12}" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#E2DDD2" stroke-width="1"/>
@@ -325,9 +447,9 @@
       }
     }
 
-    // v5.2 狀態邊框與微徽章（臨時插卡 / 變形題衝擊）
-    let strokeW = isSel ? 4 : (isHl ? 3.5 : 2.2);
-    let strokeCol = isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038');
+    // 狀態邊框與微徽章
+    let strokeW = isSpTarget ? 4 : (isSel ? 4 : (isHl ? 3.5 : 2.2));
+    let strokeCol = isSpTarget ? '#34D399' : (isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038'));
     let strokeDash = '';
     let statusBadgeSvg = '';
 
@@ -358,11 +480,13 @@
     }
 
     const opacity = isDim ? '0.68' : '1';
-    const shadowCss = isSel
-      ? 'filter:drop-shadow(0 8px 10px rgba(0,0,0,0.72));'
-      : (card._isInserted
-          ? 'filter:drop-shadow(0 0 10px rgba(52,211,153,0.45));'
-          : (card._inStack ? 'filter:drop-shadow(0 -3px 4px rgba(0,0,0,0.45));' : ''));
+    const shadowCss = isSpTarget
+      ? ''
+      : (isSel
+          ? 'filter:drop-shadow(0 8px 10px rgba(0,0,0,0.72));'
+          : (card._isInserted
+              ? 'filter:drop-shadow(0 0 10px rgba(52,211,153,0.45));'
+              : (card._inStack ? 'filter:drop-shadow(0 -3px 4px rgba(0,0,0,0.45));' : '')));
 
     return `
       <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="overflow:visible;${shadowCss}" opacity="${opacity}">
@@ -381,13 +505,14 @@
     const size = C.OP_S;
     const isSel = !!(opts && opts.selected);
     const isHl = !!(opts && opts.highlighted);
+    const isSpTarget = !!(opts && opts.spotlightTarget);
     const reverse = !!(opts && opts.reverse);
     const sym = type === 'integrate'
       ? `<line x1="14" y1="24" x2="34" y2="24" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><line x1="14" y1="40" x2="34" y2="40" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><path d="M32 24 L42 32 L32 40" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><line x1="40" y1="32" x2="50" y2="32" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><polygon points="47,26 55,32 47,38" fill="#E26A30"/>`
       : `<line x1="12" y1="32" x2="26" y2="32" stroke="#E26A30" stroke-width="4" stroke-linecap="round"/><path d="M26 32 L38 21 L48 21" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 32 L38 43 L48 43" fill="none" stroke="#E26A30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polygon points="46,16 54,21 46,26" fill="#E26A30"/><polygon points="46,38 54,43 46,48" fill="#E26A30"/>`;
     const tr = reverse ? ' transform="rotate(180 32 32)"' : '';
-    const strokeCol = isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038');
-    return `<svg viewBox="0 0 64 64" width="${size}" height="${size}"><rect x="2" y="2" width="60" height="60" rx="11" fill="#F3F0E8" stroke="${strokeCol}" stroke-width="${isSel || isHl ? 4.4 : 3.5}"/><g${tr}>${sym}</g></svg>`;
+    const strokeCol = isSpTarget ? '#34D399' : (isSel ? '#F97316' : (isHl ? '#FCD34D' : '#082038'));
+    return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" style="overflow:visible"><rect x="2" y="2" width="60" height="60" rx="11" fill="#F3F0E8" stroke="${strokeCol}" stroke-width="${isSpTarget || isSel || isHl ? 4.4 : 3.5}"/><g${tr}>${sym}</g></svg>`;
   }
 
   /* 套用 v5.2 選配外掛（挪開插卡 / 變形衝擊）產生當下有效路徑設定 */
@@ -406,7 +531,6 @@
         const addedCols = activeInsertion.columns || [];
         columns.splice(idx, 0, ...addedCols);
 
-        // 若旁支錨點位於插卡位置右側，自動跟著右移保持對齊
         sideBranches.forEach(sb => {
           if (sb.anchorColIndex >= idx) sb.anchorColIndex += addedCols.length;
         });
@@ -620,10 +744,17 @@
     };
   }
 
-  /* 共用桌面 SVG 繪製核心（供 mount4Tab 與向下相容之 mount 共用） */
+  /* 共用桌面 SVG 繪製核心（v5.2.1 內建同屏單卡聚焦 Spotlight Dim + Lift） */
   function drawTabletopSvg(svg, layout, state, config, onSelectCard, onToggleStack) {
     svg.setAttribute('viewBox', `0 0 ${layout.viewW} ${layout.viewH}`);
     svg.style.minWidth = `${Math.max(960, Math.round(layout.viewW * 0.84))}px`;
+
+    const selCard = layout.cards.find(c => c.id === state.selectedCardId) || null;
+    const isSpotlightActive = state.focusMode === 'spotlight' && !!selCard;
+
+    svg.classList.toggle('is-spotlight-active', isSpotlightActive);
+    const shell = svg.closest('.svg-scroll-shell');
+    if (shell) shell.classList.toggle('is-spotlight-shell', isSpotlightActive);
 
     let zoneHtml = '';
     layout.stackBoxes.forEach(b => {
@@ -638,10 +769,12 @@
         <marker id="sc-arr-debug" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#DF4F48" fill-opacity="0.88"/></marker>
         <marker id="sc-arr-insert" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#34D399"/></marker>
       </defs>
-      ${zoneHtml}
+      <g class="sc-sp-bg">${zoneHtml}</g>
     `;
 
     if (state.showArrows) {
+      const arrGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      arrGroup.setAttribute('class', 'sc-sp-arrows');
       layout.arrows.forEach(arr => {
         const el = document.createElementNS('http://www.w3.org/2000/svg', arr.d ? 'path' : 'line');
         if (arr.d) { el.setAttribute('d', arr.d); el.setAttribute('fill', 'none'); }
@@ -664,39 +797,74 @@
           if (arr.style === 'dashed') el.setAttribute('stroke-dasharray', '5 4');
           el.setAttribute('marker-end', 'url(#sc-arr-solid)');
         }
-        svg.appendChild(el);
+        arrGroup.appendChild(el);
       });
+      svg.appendChild(arrGroup);
     }
 
-    const selCard = layout.cards.find(c => c.id === state.selectedCardId) || null;
-    const hlSet = new Set(selCard && selCard.upstreamIds ? selCard.upstreamIds : []);
+    // 單卡聚焦模式不亮起上游卡，專心隔離單卡；看前後關聯模式保留完整 upstreamIds 高亮
+    const hlSet = (!isSpotlightActive && selCard && selCard.upstreamIds) ? new Set(selCard.upstreamIds) : new Set();
+
     const ordered = [...layout.cards].sort((a, b) => {
       const aSel = a.id === state.selectedCardId ? 1 : 0;
       const bSel = b.id === state.selectedCardId ? 1 : 0;
       return aSel !== bSel ? (aSel - bSel) : (a.z - b.z);
     });
 
+    let spotlightTopNode = null;
+
     ordered.forEach(card => {
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      g.style.cursor = 'pointer';
-      g.setAttribute('transform', `translate(${card.x}, ${card.y})`);
       const isSel = card.id === state.selectedCardId;
       const isHl = hlSet.has(card.id);
       const isDim = !!(card.excludedAtStep && state.currentStep >= card.excludedAtStep && !isSel);
+      const isSpTarget = isSpotlightActive && isSel;
+
+      const slotG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      slotG.style.cursor = 'pointer';
+      slotG.setAttribute('transform', `translate(${card.x}, ${card.y})`);
+      slotG.setAttribute(
+        'class',
+        `sc-card-slot${isSpTarget ? ' is-spotlight-target' : (isSpotlightActive ? ' is-spotlight-dim' : '')}`
+      );
+
+      const innerG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      innerG.setAttribute('class', 'sc-card-inner');
+      innerG.style.transformOrigin = `${card.w / 2}px ${card.h / 2}px`;
+
       if (card.type === 'integrate' || card.type === 'branch') {
-        g.innerHTML = renderOperatorCardSvg(card.type, { selected: isSel, highlighted: isHl, reverse: !!card.reverse });
+        innerG.innerHTML = renderOperatorCardSvg(card.type, {
+          selected: isSel,
+          highlighted: isHl,
+          spotlightTarget: isSpTarget,
+          reverse: !!card.reverse
+        });
       } else {
-        g.innerHTML = renderMainCardSvg(card, { selected: isSel, highlighted: isHl, dimmed: isDim, visual: state.visualMode, config });
+        innerG.innerHTML = renderMainCardSvg(card, {
+          selected: isSel,
+          highlighted: isHl,
+          spotlightTarget: isSpTarget,
+          dimmed: isDim,
+          visual: state.visualMode,
+          config
+        });
       }
-      g.addEventListener('click', (e) => {
+
+      slotG.appendChild(innerG);
+      slotG.addEventListener('click', (e) => {
         e.stopPropagation();
         onSelectCard(card.id);
       });
-      svg.appendChild(g);
+
+      if (isSpTarget) {
+        spotlightTopNode = slotG; // 留待最後加入，確保浮在所有疊牌與展開按鈕最上方
+      } else {
+        svg.appendChild(slotG);
+      }
     });
 
     layout.stackControls.forEach(ctrl => {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'sc-sp-ctrl');
       g.style.cursor = 'pointer';
       g.innerHTML = `<rect x="${ctrl.x}" y="${ctrl.y}" width="${ctrl.w}" height="21" rx="10.5" fill="${ctrl.expanded ? ctrl.tint : '#262C36'}" stroke="${ctrl.tint}" stroke-width="1.3"/><text x="${ctrl.x + ctrl.w / 2}" y="${ctrl.y + 14}" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800">${ctrl.label}</text>`;
       g.addEventListener('click', (e) => {
@@ -706,11 +874,15 @@
       svg.appendChild(g);
     });
 
-    return { selCard, hlSet };
+    if (spotlightTopNode) {
+      svg.appendChild(spotlightTopNode);
+    }
+
+    return { selCard, hlSet, isSpotlightActive };
   }
 
   /* ==========================================================================
-     一、v5.1 / v5.2 標準四分頁掛載函式：StrategyCard5.mount4Tab(config)
+     一、v5.1 / v5.2.1 標準四分頁掛載函式：StrategyCard5.mount4Tab(config)
      ========================================================================== */
   function mount4Tab(config) {
     const solKeys = Object.keys((config.tab1 && config.tab1.solutions) || {});
@@ -735,8 +907,9 @@
       pathKey: (config.tab2 && config.tab2.defaultPath) || pathKeys[0],
       currentStep: 1,
       selectedCardId: null,
+      focusMode: 'link', // 'link'（看前後關聯） | 'spotlight'（單卡聚焦）
       visualMode: hasAnyCardVisual,
-      showArrows: config.defaultShowArrows !== undefined ? !!config.defaultShowArrows : true, // v5.2 預設淡線開啟
+      showArrows: config.defaultShowArrows !== undefined ? !!config.defaultShowArrows : true,
       isExpanded: false,
       expandedStacks: {},
       activeInsertionId: null,
@@ -747,6 +920,10 @@
     if (!global.renderHooks) global.renderHooks = [];
 
     ensureLegendBar();
+    ensureFocusModeBar((nextMode) => {
+      state.focusMode = nextMode;
+      renderTab2();
+    });
     const liveActionBar = ensureLiveActionBar();
 
     function switchTab(tabId) {
@@ -867,11 +1044,13 @@
 
       const svg = document.getElementById('tabletop-svg');
       if (!svg) return;
-      const { selCard, hlSet } = drawTabletopSvg(
+      const { selCard, hlSet, isSpotlightActive } = drawTabletopSvg(
         svg, layout, state, config,
         (cid) => { state.selectedCardId = (state.selectedCardId === cid) ? null : cid; renderTab2(); },
         (sKey) => { state.expandedStacks[sKey] = !state.expandedStacks[sKey]; renderTab2(); }
       );
+
+      syncFocusModeBar(state.focusMode, !!selCard);
 
       const maxSteps = rawCfg.maxSteps || 1;
       document.getElementById('step-counter').textContent = `步驟 ${state.currentStep} / ${maxSteps}`;
@@ -912,20 +1091,25 @@
 
       const box = document.getElementById('card-inspector');
       if (box) {
-        if (selCard) {
-          let extra = '';
-          if (hlSet.size > 0) {
-            const names = layout.cards.filter(c => hlSet.has(c.id)).map(c => c.title);
-            extra = `<div style="margin-top:6px;color:#FCD34D;font-size:0.86rem;font-weight:700">★ 完整上游高亮（含無字母隱性卡）：${names.join(' ＋ ')}。點空白處收回。</div>`;
-          }
-          box.innerHTML = `<div class="inspector-tag">單卡檢視（已置頂抽出）</div><div><strong>${selCard.title}：</strong>${selCard.note || ''}</div>${extra}`;
-        } else if (activeInsertion && activeInsertion.dialogue) {
-          box.innerHTML = formatGuideContent(activeInsertion.dialogue, '現場追問 ➔ 挪開插卡示範');
-        } else if (activeVariant && activeVariant.dialogue) {
-          box.innerHTML = formatGuideContent(activeVariant.dialogue, '變形題衝擊模擬');
+        if (isSpotlightActive && selCard) {
+          renderSpotlightInspector(box, selCard, () => { state.selectedCardId = null; renderTab2(); });
         } else {
-          const guide = rawCfg.stepGuides && rawCfg.stepGuides[state.currentStep];
-          box.innerHTML = formatGuideContent(guide, `步驟 ${state.currentStep} 課堂導覽`);
+          box.classList.remove('is-spotlight-inspector');
+          if (selCard) {
+            let extra = '';
+            if (hlSet.size > 0) {
+              const names = layout.cards.filter(c => hlSet.has(c.id)).map(c => c.title);
+              extra = `<div style="margin-top:6px;color:#FCD34D;font-size:0.86rem;font-weight:700">★ 完整上游高亮（含無字母隱性卡）：${names.join(' ＋ ')}。點空白處收回。</div>`;
+            }
+            box.innerHTML = `<div class="inspector-tag">單卡檢視（已置頂抽出）</div><div><strong>${selCard.title || ''}：</strong>${selCard.note || ''}</div>${extra}`;
+          } else if (activeInsertion && activeInsertion.dialogue) {
+            box.innerHTML = formatGuideContent(activeInsertion.dialogue, '現場追問 ➔ 挪開插卡示範');
+          } else if (activeVariant && activeVariant.dialogue) {
+            box.innerHTML = formatGuideContent(activeVariant.dialogue, '變形題衝擊模擬');
+          } else {
+            const guide = rawCfg.stepGuides && rawCfg.stepGuides[state.currentStep];
+            box.innerHTML = formatGuideContent(guide, `步驟 ${state.currentStep} 課堂導覽`);
+          }
         }
       }
     }
@@ -959,7 +1143,7 @@
 
       container.innerHTML = `
         <div class="section-kicker">${t3.kicker || '針對性對比剖析'}</div>
-        <h2 class="section-title">${t3.title || '傳統展演 vs. 策略卡 5.0'}</h2>
+        <h2 class="section-title">${t3.title || '傳統展演 vs. 策略卡 5.1'}</h2>
         <p class="section-desc">${t3.desc || ''}</p>
         <div class="compare-table-wrap">
           <table class="compare-table">
@@ -967,7 +1151,7 @@
               <tr>
                 <th>比較面向</th>
                 <th>傳統板書／紙本詳解展演</th>
-                <th>策略卡 5.0 桌面展演</th>
+                <th>策略卡 5.1 桌面展演</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -1097,7 +1281,17 @@
       const expBtn = document.getElementById('btn-toggle-expand');
       if (expBtn) expBtn.addEventListener('click', () => { state.isExpanded = !state.isExpanded; renderTab2(); });
 
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.isExpanded) { state.isExpanded = false; renderTab2(); } });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.selectedCardId !== null) {
+            state.selectedCardId = null;
+            renderTab2();
+          } else if (state.isExpanded) {
+            state.isExpanded = false;
+            renderTab2();
+          }
+        }
+      });
     }
 
     renderTab1();
@@ -1126,6 +1320,7 @@
       mode: config.defaultMode || modeKeys[0],
       currentStep: 1,
       selectedCardId: null,
+      focusMode: 'link', // 'link' | 'spotlight'
       visualMode: hasAnyVisual,
       showArrows: config.defaultShowArrows !== undefined ? !!config.defaultShowArrows : true,
       isExpanded: false,
@@ -1136,6 +1331,10 @@
     if (!global.renderHooks) global.renderHooks = [];
 
     ensureLegendBar();
+    ensureFocusModeBar((nextMode) => {
+      state.focusMode = nextMode;
+      render();
+    });
 
     function renderHeroScenario() {
       const sc = config.scenario || {};
@@ -1160,11 +1359,13 @@
       const layout = computePathLayout(modeCfg, state.currentStep, state.expandedStacks);
       const svg = document.getElementById('tabletop-svg');
       if (!svg) return;
-      const { selCard, hlSet } = drawTabletopSvg(
+      const { selCard, hlSet, isSpotlightActive } = drawTabletopSvg(
         svg, layout, state, config,
         (cid) => { state.selectedCardId = (state.selectedCardId === cid) ? null : cid; render(); },
         (sKey) => { state.expandedStacks[sKey] = !state.expandedStacks[sKey]; render(); }
       );
+
+      syncFocusModeBar(state.focusMode, !!selCard);
 
       const maxSteps = modeCfg.maxSteps || 1;
       document.getElementById('step-counter').textContent = `步驟 ${state.currentStep} / ${maxSteps}`;
@@ -1199,15 +1400,20 @@
 
       const box = document.getElementById('card-inspector');
       if (box) {
-        if (selCard) {
-          let extra = '';
-          if (hlSet.size > 0) {
-            const names = layout.cards.filter(c => hlSet.has(c.id)).map(c => c.title);
-            extra = `<div style="margin-top:6px;color:#FCD34D;font-size:0.86rem;font-weight:700">★ 完整上游高亮（含無字母隱性卡）：${names.join(' ＋ ')}。點空白處收回。</div>`;
-          }
-          box.innerHTML = `<div class="inspector-tag">單卡檢視（已置頂抽出）</div><div><strong>${selCard.title}：</strong>${selCard.note || ''}</div>${extra}`;
+        if (isSpotlightActive && selCard) {
+          renderSpotlightInspector(box, selCard, () => { state.selectedCardId = null; render(); });
         } else {
-          box.innerHTML = formatGuideContent(modeCfg.stepGuides && modeCfg.stepGuides[state.currentStep], `步驟 ${state.currentStep} 導覽`);
+          box.classList.remove('is-spotlight-inspector');
+          if (selCard) {
+            let extra = '';
+            if (hlSet.size > 0) {
+              const names = layout.cards.filter(c => hlSet.has(c.id)).map(c => c.title);
+              extra = `<div style="margin-top:6px;color:#FCD34D;font-size:0.86rem;font-weight:700">★ 完整上游高亮（含無字母隱性卡）：${names.join(' ＋ ')}。點空白處收回。</div>`;
+            }
+            box.innerHTML = `<div class="inspector-tag">單卡檢視（已置頂抽出）</div><div><strong>${selCard.title || ''}：</strong>${selCard.note || ''}</div>${extra}`;
+          } else {
+            box.innerHTML = formatGuideContent(modeCfg.stepGuides && modeCfg.stepGuides[state.currentStep], `步驟 ${state.currentStep} 導覽`);
+          }
         }
       }
     }
@@ -1222,7 +1428,6 @@
       (global.renderHooks || []).forEach(fn => { try { fn(state); } catch (e) { console.error(e); } });
     }
 
-    // Quiz & Related
     const quizEl = document.getElementById('sc-quiz-card');
     if (quizEl && config.quiz) {
       const q = config.quiz;
@@ -1276,14 +1481,24 @@
     if (arrBtn) arrBtn.addEventListener('click', () => { state.showArrows = !state.showArrows; render(); });
     const expBtn = document.getElementById('btn-toggle-expand');
     if (expBtn) expBtn.addEventListener('click', () => { state.isExpanded = !state.isExpanded; render(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.isExpanded) { state.isExpanded = false; render(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.selectedCardId !== null) {
+          state.selectedCardId = null;
+          render();
+        } else if (state.isExpanded) {
+          state.isExpanded = false;
+          render();
+        }
+      }
+    });
 
     renderHeroScenario();
     render();
   }
 
   global.StrategyCard5 = {
-    version: '5.2.0',
+    version: '5.2.1',
     mount4Tab: mount4Tab,
     mount: mount,
     renderChessBoard: renderChessBoard,
@@ -1291,266 +1506,3 @@
     DEFAULT_STICKY_FAQ: DEFAULT_STICKY_FAQ
   };
 })(window);
-
-/* ==========================================================================
-   《策略卡系統 5.1》同屏單卡聚焦補丁（Spotlight Dim + Lift）
-   適用對象：assets/strategy-card/sc-engine.js（直接貼於檔尾，或獨立引用）
-   特點：
-     1. 零破壞現有「看前後關聯（upstreamIds）」邏輯，切換至「單卡聚焦」時才攔截點擊。
-     2. 向下相容舊版 CASE_CONFIG：有寫 focusWhat/focusAsk/focusNote 優先讀取，
-        沒寫則自動擷取既有卡片標題與內容，舊範例頁無須修改即可升級。
-   ========================================================================== */
-
-(function () {
-  if (window.__SC51_SPOTLIGHT_LOADED__) return;
-  window.__SC51_SPOTLIGHT_LOADED__ = true;
-
-  const KIND_STYLE = {
-    cond:   { label: '條件線索', bg: '#2E74B5', fg: '#F3F0E8' },
-    infer:  { label: '推理線索', bg: '#1F9B82', fg: '#F3F0E8' },
-    goal:   { label: '戰略目標', bg: '#E9AE58', fg: '#082038' },
-    adjust: { label: '調整卡',   bg: '#DF4F48', fg: '#F3F0E8' },
-    debug:  { label: '調整卡',   bg: '#DF4F48', fg: '#F3F0E8' }, // 向下相容 5.0 舊鍵名
-    op:     { label: '操作卡',   bg: '#E26A30', fg: '#FFFFFF' }
-  };
-
-  const CARD_SELECTOR = '.sc-card-node, .sc-card, .sc-op-node, .sc-op, [data-card-id]';
-
-  function findStage(panel2) {
-    return (
-      panel2.querySelector('[data-sc-desk]') ||
-      panel2.querySelector('.desk-stage-wrap') ||
-      panel2.querySelector('.sc-desk-wrap') ||
-      panel2.querySelector('.sc-stage-wrap') ||
-      panel2.querySelector('.sc-desk')
-    );
-  }
-
-  function getCardId(el) {
-    return el.dataset.id || el.dataset.cardId || el.getAttribute('data-op-id') || '';
-  }
-
-  function lookupCardInfo(el, config) {
-    const id = getCardId(el);
-    const cardsMap = (config && (config.cards || (config.tab2 && config.tab2.cards))) || {};
-    const opsMap = (config && (config.ops || (config.tab2 && config.tab2.ops))) || {};
-    const item = cardsMap[id] || opsMap[id];
-
-    if (item) {
-      const isOp = !!opsMap[id] || el.classList.contains('sc-op-node') || el.classList.contains('sc-op');
-      const kind = isOp ? 'op' : (item.kind || item.type || 'cond');
-      const style = KIND_STYLE[kind] || KIND_STYLE.cond;
-      const what =
-        item.focusWhat ||
-        (item.focusNote && item.focusNote.what) ||
-        item.body ||
-        item.upper ||
-        item.desc ||
-        '此張卡片封裝單一思考組塊，方便師生先對齊這一格再往下走。';
-      const ask =
-        item.focusAsk ||
-        (item.focusNote && item.focusNote.ask) ||
-        item.note ||
-        item.lower ||
-        '可搭配桌緣「提問導引小卡」的縫隙三問或去直覺化三問，單獨檢視這張卡的來源與依據。';
-      return {
-        id,
-        title: item.title || item.name || id || '單張策略卡',
-        style,
-        what,
-        ask
-      };
-    }
-
-    // Fallback：直接從 DOM aria-label 或文字萃取，確保零設定頁也能正常顯示
-    const fallbackTitle =
-      el.getAttribute('aria-label') ||
-      (el.querySelector('svg') && el.querySelector('svg').getAttribute('aria-label')) ||
-      '單張策略卡';
-    const rawText = (el.textContent || '').replace(/\s+/g, ' ').trim();
-    return {
-      id,
-      title: fallbackTitle,
-      style: KIND_STYLE.cond,
-      what: rawText || '目前聚焦於這張卡片所承載的單一組塊資訊。',
-      ask: '專注針對這張卡進行描述、解釋或提問，確認雙方對齊後再回到全覽看前後關聯。'
-    };
-  }
-
-  function mountSpotlight(config) {
-    const panel2 = document.getElementById('panel-2');
-    if (!panel2) return;
-    const stage = findStage(panel2);
-    if (!stage || stage.dataset.scSpotlightMounted === '1') return;
-
-    stage.dataset.scSpotlightMounted = '1';
-    stage.classList.add('sc-sp-stage');
-
-    let mode = 'link'; // 'link' | 'spotlight'
-    let activeTarget = null;
-
-    // 1. 建立雙模式切換列與提示條，插在桌面正上方
-    const bar = document.createElement('div');
-    bar.className = 'sc-sp-bar';
-    bar.innerHTML = `
-      <div class="sc-sp-group">
-        <span class="sc-sp-label">檢視模式：</span>
-        <div class="sc-sp-switch" role="tablist" aria-label="卡牌檢視模式">
-          <button type="button" class="sc-sp-pill is-active" data-sp-mode="link">看前後關聯</button>
-          <button type="button" class="sc-sp-pill is-spotlight" data-sp-mode="spotlight">單卡聚焦</button>
-        </div>
-      </div>
-      <span style="font-size:12.5px; color:#4C5E73; font-weight:600;">
-        切換「單卡聚焦」可讓其餘卡片退場模糊，專心看一張卡
-      </span>
-    `;
-
-    const hint = document.createElement('div');
-    hint.className = 'sc-sp-hint mode-link';
-    hint.innerHTML = `
-      <span class="sc-sp-hint-msg">目前為【看前後關聯】：點擊任一張卡可追蹤上游來源關聯。</span>
-      <span style="font-size:12px; opacity:0.85;">點桌面空白處或按 Esc 清除選取</span>
-    `;
-
-    stage.parentNode.insertBefore(bar, stage);
-    stage.parentNode.insertBefore(hint, stage);
-
-    // 2. 建立緊貼桌面的單卡焦點說明條，插在桌面正下方
-    const focusBar = document.createElement('div');
-    focusBar.className = 'sc-sp-focus-bar';
-    focusBar.style.display = 'none';
-    focusBar.innerHTML = `
-      <div class="sc-sp-focus-head">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span class="sc-sp-tag">單卡聚焦</span>
-          <span class="sc-sp-title">請點選上方任一張卡片</span>
-        </div>
-        <button type="button" class="sc-sp-reset-btn">回到全覽（Esc）</button>
-      </div>
-      <div class="sc-sp-grid">
-        <div class="sc-sp-cell">
-          <div class="sc-sp-cell-title">這張卡只裝什麼（單卡訊息範圍）</div>
-          <div class="sc-sp-what"></div>
-        </div>
-        <div class="sc-sp-cell">
-          <div class="sc-sp-cell-title">只對這張卡問什麼（對應 5.1 提問動作）</div>
-          <div class="sc-sp-ask"></div>
-        </div>
-      </div>
-    `;
-    stage.parentNode.insertBefore(focusBar, stage.nextSibling);
-
-    const tagEl = focusBar.querySelector('.sc-sp-tag');
-    const titleEl = focusBar.querySelector('.sc-sp-title');
-    const whatEl = focusBar.querySelector('.sc-sp-what');
-    const askEl = focusBar.querySelector('.sc-sp-ask');
-    const resetBtn = focusBar.querySelector('.sc-sp-reset-btn');
-    const hintMsg = hint.querySelector('.sc-sp-hint-msg');
-
-    function clearSpotlight() {
-      if (activeTarget) {
-        activeTarget.classList.remove('sc-sp-target');
-        activeTarget = null;
-      }
-      stage.classList.remove('sc-sp-active');
-      focusBar.style.display = 'none';
-    }
-
-    function applySpotlight(el) {
-      if (activeTarget === el) {
-        clearSpotlight();
-        return;
-      }
-      clearSpotlight();
-      activeTarget = el;
-      stage.classList.add('sc-sp-active');
-      el.classList.add('sc-sp-target');
-
-      const info = lookupCardInfo(el, config || window.CASE_CONFIG);
-      tagEl.style.background = info.style.bg;
-      tagEl.style.color = info.style.fg;
-      tagEl.textContent = `單卡聚焦｜${info.style.label}`;
-      titleEl.textContent = info.title;
-      whatEl.textContent = info.what;
-      askEl.textContent = info.ask;
-      focusBar.classList.add('is-spotlight');
-      focusBar.style.display = 'block';
-    }
-
-    function setMode(nextMode) {
-      mode = nextMode;
-      bar.querySelectorAll('.sc-sp-pill').forEach(btn => {
-        btn.classList.toggle('is-active', btn.dataset.spMode === mode);
-      });
-      if (mode === 'spotlight') {
-        hint.className = 'sc-sp-hint mode-spotlight';
-        hintMsg.textContent = '目前為【單卡聚焦】：點擊任一張卡，其餘卡片會淡出模糊，只留下這張卡浮起放大。';
-      } else {
-        hint.className = 'sc-sp-hint mode-link';
-        hintMsg.textContent = '目前為【看前後關聯】：點擊任一張卡可追蹤上游來源關聯。';
-        clearSpotlight();
-      }
-    }
-
-    bar.querySelectorAll('.sc-sp-pill').forEach(btn => {
-      btn.addEventListener('click', () => setMode(btn.dataset.spMode));
-    });
-
-    resetBtn.addEventListener('click', clearSpotlight);
-
-    // 捕獲階段攔截：僅於「單卡聚焦」模式接管點擊，完全不干擾既有「看前後關聯」事件
-    stage.addEventListener(
-      'click',
-      (e) => {
-        if (mode !== 'spotlight') return;
-        const cardEl = e.target.closest(CARD_SELECTOR);
-        if (cardEl && stage.contains(cardEl)) {
-          e.preventDefault();
-          e.stopPropagation();
-          applySpotlight(cardEl);
-        } else {
-          clearSpotlight();
-        }
-      },
-      true
-    );
-
-    // 切換路徑或重繪桌面時自動清除殘留聚焦狀態
-    const observer = new MutationObserver(() => {
-      if (activeTarget && !stage.contains(activeTarget)) {
-        clearSpotlight();
-      }
-    });
-    observer.observe(stage, { childList: true, subtree: true });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeTarget) {
-        clearSpotlight();
-      }
-    });
-  }
-
-  // 自動掛鉤 window.StrategyCard5.mount4Tab（若共用核心已存在）
-  function hookEngine() {
-    if (window.StrategyCard5 && typeof window.StrategyCard5.mount4Tab === 'function' && !window.StrategyCard5.__spotlightWrapped) {
-      const origMount = window.StrategyCard5.mount4Tab;
-      window.StrategyCard5.mount4Tab = function (cfg) {
-        const res = origMount.apply(this, arguments);
-        requestAnimationFrame(() => mountSpotlight(cfg));
-        return res;
-      };
-      window.StrategyCard5.__spotlightWrapped = true;
-    }
-  }
-
-  window.StrategyCard5Spotlight = { mount: mountSpotlight };
-  window.renderHooks = window.renderHooks || [];
-  window.renderHooks.push(() => mountSpotlight(window.CASE_CONFIG));
-
-  hookEngine();
-  document.addEventListener('DOMContentLoaded', () => {
-    hookEngine();
-    setTimeout(() => mountSpotlight(window.CASE_CONFIG), 80);
-  });
-})();
-/* === [策略卡 5.1 單卡聚焦補丁 END] === */
