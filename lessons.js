@@ -119,6 +119,18 @@ window.LESSONS = [
     "href": "./strategy-card-geo-225-4tab-demo.html"
   },
   {
+    "title": "高中數學條件機率：互斥 vs. 獨立同起點換卡 × 策略卡 5.1",
+    "category": "跨科實戰",
+    "summary": "以互斥與獨立事件同題幹對照為例，示範策略卡 5.1 同起點抽換條件、現場挪開插卡、秒殺失效壓測與調整卡校準。",
+    "tags": [
+      "策略卡5.1",
+      "高中數學",
+      "條件機率"
+    ],
+    "type": "互動沙盒",
+    "href": "./strategy-card-math-prob-indep.html"
+  },
+  {
     "title": "地瓜球攤的 10 分鐘認知除錯",
     "category": "底層理論",
     "summary": "拆解符號接地問題、社會線索猜測與偽陽性評量，看懂為何孩子答對卻沒真懂。",
