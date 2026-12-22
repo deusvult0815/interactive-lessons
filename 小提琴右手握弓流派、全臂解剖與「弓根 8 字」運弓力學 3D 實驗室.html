@@ -8,13 +8,13 @@
   <!-- interactive-lessons 標準目錄 Metadata 標籤 -->
   <meta name="lesson-title" content="小提琴右手握弓流派與運弓力學 3D 實驗室">
   <meta name="lesson-category" content="工具實作">
-  <meta name="lesson-summary" content="透過 Three.js 互動 3D 模型與即時力學示波器，視覺化法比式與俄式握弓、全右臂穩定手肘幾何、弓根水平 8 字換弓與七種弓法聲學。">
+  <meta name="lesson-summary" content="透過 Three.js 互動 3D 模型與即時力學示波器，視覺化肩肘腕掌弓同高共面幾何、平順水平手掌、法比式與俄式握弓、弓根水平 8 字換弓與七種弓法聲學。">
   <meta name="lesson-tags" content="小提琴,握弓力學,3D互動,弓根8字,運弓物理">
   <meta name="lesson-type" content="互動沙盒">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js r128 (Primary CDN; script below keeps automatic multi-CDN fallback) -->
+  <!-- Three.js r128 UMD (Primary CDN; script below includes 3-node auto-fallback) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,7 +108,7 @@
     <div class="bg-slate-900 border border-cyan-500/50 rounded-2xl px-6 py-5 text-center shadow-2xl space-y-2">
       <div class="w-8 h-8 mx-auto border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
       <div class="text-sm font-bold text-cyan-200">正在載入 3D 運弓力學引擎...</div>
-      <div id="loading-sub" class="text-[11px] text-slate-400">連線至 Three.js CDN</div>
+      <div id="loading-sub" class="text-[11px] text-slate-400">初始化 Three.js r128</div>
     </div>
   </div>
 
@@ -124,9 +124,9 @@
     </div>
   </div>
 
-  <!-- TOP-LEFT HUD: Navigation + Title + Elbow Stability Telemetry -->
-  <header class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[calc(100vw-7.5rem)] sm:max-w-[400px] pointer-events-none">
-    <div class="pointer-events-auto bg-slate-900/88 backdrop-blur-md border border-slate-700/80 rounded-2xl px-3.5 py-2.5 shadow-2xl">
+  <!-- TOP-LEFT HUD: Navigation + Title + Coplanar Elbow Telemetry -->
+  <header class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[calc(100vw-7.5rem)] sm:max-w-[410px] pointer-events-none">
+    <div class="pointer-events-auto bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl px-3.5 py-2.5 shadow-2xl">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <a href="./index.html" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/80 text-xs font-semibold transition">
@@ -136,36 +136,36 @@
             模型邊界
           </button>
         </div>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/40">
-          穩定手肘 IK v2
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
+          同高共面平掌 IK v3
         </span>
       </div>
 
       <h1 class="mt-2 text-xs sm:text-[13px] font-bold text-slate-100 flex items-center gap-1.5">
         <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
-        小提琴右手握弓、全臂解剖與「弓根 8 字」3D 實驗室
+        小提琴右手握弓、全臂同高與「弓根 8 字」3D 實驗室
       </h1>
       <p class="mt-0.5 text-[10.5px] text-slate-400">
         左鍵旋轉・右鍵平移・滾輪縮放・+Z 演奏者 / -Z 指板 / +X 弓根
       </p>
 
-      <!-- Live Elbow Stability Telemetry Strip -->
+      <!-- Live Arm & Palm Geometry Telemetry Strip -->
       <div class="mt-2 pt-2 border-t border-slate-800/90 grid grid-cols-4 gap-1.5 text-[10.5px]">
-        <div class="bg-slate-950/75 rounded-lg px-2 py-1 border border-violet-500/30">
-          <span class="text-slate-400 block text-[9px]">手肘週期位移</span>
-          <span id="tel-elbow-span" class="font-bold text-violet-300">~4.2 cm</span>
+        <div class="bg-slate-950/75 rounded-lg px-2 py-1 border border-emerald-500/30">
+          <span class="text-slate-400 block text-[9px]">肘肩高差 ΔY(E-S)</span>
+          <span id="tel-dy-es" class="font-bold text-emerald-300">+0.1 cm</span>
+        </div>
+        <div class="bg-slate-950/75 rounded-lg px-2 py-1 border border-cyan-500/30">
+          <span class="text-slate-400 block text-[9px]">手掌俯仰角</span>
+          <span id="tel-palm-pitch" class="font-bold text-cyan-300">-2.0°</span>
         </div>
         <div class="bg-slate-950/75 rounded-lg px-2 py-1 border border-violet-500/30">
-          <span class="text-slate-400 block text-[9px]">垂直晃動 ΔY</span>
-          <span id="tel-elbow-dy" class="font-bold text-emerald-300">0.4 cm</span>
+          <span class="text-slate-400 block text-[9px]">手肘週期位移</span>
+          <span id="tel-elbow-span" class="font-bold text-violet-300">~3.8 cm</span>
         </div>
         <div class="bg-slate-950/75 rounded-lg px-2 py-1 border border-slate-800">
           <span class="text-slate-400 block text-[9px]">手肘夾角</span>
-          <span id="tel-elbow-deg" class="font-bold text-cyan-300">95°</span>
-        </div>
-        <div class="bg-slate-950/75 rounded-lg px-2 py-1 border border-slate-800">
-          <span class="text-slate-400 block text-[9px]">前臂/上臂分工</span>
-          <span id="tel-arm-split" class="font-bold text-amber-300">78/22%</span>
+          <span id="tel-elbow-deg" class="font-bold text-amber-300">98°</span>
         </div>
       </div>
     </div>
@@ -175,19 +175,18 @@
   <div id="status-pill" class="fixed top-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none opacity-0 transition-opacity duration-150 font-bold text-xs px-4 py-1.5 rounded-full shadow-2xl"></div>
 
   <!-- BOTTOM-LEFT: Collapsible Live 4-Channel Force Oscilloscope + Schelleng HUD -->
-  <section class="fixed bottom-3 left-3 z-20 w-[356px] max-w-[calc(100vw-1.5rem)] bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl">
+  <section class="fixed bottom-3 left-3 z-20 w-[364px] max-w-[calc(100vw-1.5rem)] bg-slate-900/92 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl">
     <div class="flex items-center justify-between mb-1.5 gap-1">
-      <span class="text-[11px] font-bold text-slate-200">即時力學示波器 & Schelleng 聲學</span>
+      <span class="text-[11px] font-bold text-slate-200">Schelleng 聲學與 4 通道力學示波器</span>
       <button id="btn-toggle-osc" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold border border-slate-700 transition">
         收合
       </button>
     </div>
 
     <div id="osc-body" class="space-y-2">
-      <!-- Schelleng Trio -->
       <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800">
         <div class="flex items-center justify-between mb-1.5 gap-1">
-          <span class="text-[10px] font-bold text-slate-400">Schelleng 聲學判讀</span>
+          <span class="text-[10px] font-bold text-slate-400">聲學共鳴判讀</span>
           <span id="acoustic-verdict" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50">
             ✔ 黃金共鳴：臂重橫向推拉
           </span>
@@ -208,8 +207,7 @@
         </div>
       </div>
 
-      <!-- 4-Channel Oscilloscope -->
-      <canvas id="osc-canvas" width="332" height="90" class="w-full h-[90px] block rounded-lg bg-slate-950/90 border border-slate-800"></canvas>
+      <canvas id="osc-canvas" width="340" height="88" class="w-full h-[88px] block rounded-lg bg-slate-950/90 border border-slate-800"></canvas>
       <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] font-medium">
         <div class="flex items-center gap-1.5 text-cyan-300"><span class="w-2.5 h-1 bg-cyan-400 rounded-full inline-block"></span>弓根切線速率</div>
         <div class="flex items-center gap-1.5 text-orange-300"><span class="w-2.5 h-1 bg-orange-400 rounded-full inline-block"></span>垂直弦壓力</div>
@@ -226,18 +224,18 @@
   </button>
 
   <!-- RIGHT COLLAPSIBLE CONTROL PANEL -->
-  <aside id="control-sidebar" class="fixed top-14 right-3 bottom-3 z-20 w-[320px] max-w-[calc(100vw-1.5rem)] bg-slate-900/92 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-transform duration-300">
+  <aside id="control-sidebar" class="fixed top-14 right-3 bottom-3 z-20 w-[324px] max-w-[calc(100vw-1.5rem)] bg-slate-900/92 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-transform duration-300">
     <div class="p-3 overflow-y-auto custom-scroll flex-1 space-y-3 text-xs">
 
       <!-- 5 Camera View Presets -->
       <section class="space-y-1.5">
         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">鏡頭快速視角（5 種）</h2>
         <div class="grid grid-cols-2 gap-1.5">
-          <button data-cam="default" class="cam-btn py-1.5 px-2 rounded-xl font-semibold border bg-cyan-500/25 text-cyan-200 border-cyan-400/60 transition">預設 3/4 視角</button>
-          <button data-cam="screw" class="cam-btn py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">弓尾螺絲視角</button>
+          <button data-cam="default" class="cam-btn py-1.5 px-2 rounded-xl font-semibold border bg-cyan-500/25 text-cyan-200 border-cyan-400/60 transition">預設斜側視角</button>
+          <button data-cam="side" class="cam-btn py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">正側面(驗同高平掌)</button>
           <button data-cam="top" class="cam-btn py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">正上方俯視(水平∞)</button>
-          <button data-cam="firstperson" class="cam-btn py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">演奏者第一人稱</button>
-          <button data-cam="side" class="cam-btn col-span-2 py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">正側面視角（驗手肘穩定度與零Y晃動）</button>
+          <button data-cam="screw" class="cam-btn py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">弓尾螺絲特寫</button>
+          <button data-cam="firstperson" class="cam-btn col-span-2 py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">演奏者第一人稱視角</button>
         </div>
       </section>
 
@@ -270,12 +268,12 @@
         </div>
         <div class="grid grid-cols-1 gap-1.5">
           <button data-path="figure8" class="path-btn text-left px-2.5 py-1.5 rounded-xl border bg-cyan-500/25 border-cyan-400/70 text-cyan-100 transition">
-            <div class="font-bold">1. 8 字形划船派（Zukerman／弓根水平∞）</div>
-            <div class="text-[10px] opacity-85">預設反向：左上→右下→右上→左下・手肘零晃動</div>
+            <div class="font-bold">1. 8 字形划船派（弓根水平∞）</div>
+            <div class="text-[10px] opacity-85">預設繞向：左上→右下→右上→左下→左上</div>
           </button>
           <button data-path="oval" class="path-btn text-left px-2.5 py-1.5 rounded-xl border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">
-            <div class="font-bold">2. 扁橢圓划船派（Perlman／順時針）</div>
-            <div class="text-[10px] opacity-80">下弓向外、上弓向內：左上→右上→右下→左下</div>
+            <div class="font-bold">2. 扁橢圓划船派（順時針）</div>
+            <div class="text-[10px] opacity-80">左上→右上→右下→左下→左上</div>
           </button>
           <button data-path="straight" class="path-btn text-left px-2.5 py-1.5 rounded-xl border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">
             <div class="font-bold">3. 直上直下＋端點卸壓派（Galamian）</div>
@@ -283,19 +281,18 @@
           </button>
           <button data-path="rigid" class="path-btn text-left px-2.5 py-1.5 rounded-xl border bg-slate-800/75 border-slate-700 text-rose-200 hover:bg-slate-800 transition">
             <div class="font-bold">4. ⚠ 錯誤對照：鎖腕硬煞撞牆</div>
-            <div class="text-[10px] opacity-80">手腕鎖死迫使手肘代償・端點靜摩擦衝擊尖峰</div>
+            <div class="text-[10px] opacity-80">手腕鎖死・端點靜摩擦加速度衝擊尖峰</div>
           </button>
         </div>
 
-        <!-- Loop Direction Toggle -->
         <div class="pt-1 space-y-1">
-          <div class="text-[10.5px] font-semibold text-slate-300">繞行方向（8 字／橢圓專用）</div>
+          <div class="text-[10.5px] font-semibold text-slate-300">繞行方向翻轉（8 字／橢圓專用）</div>
           <div class="grid grid-cols-2 gap-1.5">
             <button data-loopdir="-1" class="loopdir-btn py-1 px-1.5 rounded-lg text-[10px] font-bold border bg-cyan-500/25 text-cyan-200 border-cyan-400/70 transition">
-              預設反向 (左上→右下)
+              預設 (左上→右下)
             </button>
             <button data-loopdir="1" class="loopdir-btn py-1 px-1.5 rounded-lg text-[10px] font-bold border bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700 transition">
-              原方向 (左下→右上)
+              翻轉 (左下→右上)
             </button>
           </div>
         </div>
@@ -314,26 +311,26 @@
         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">握弓流派（3 種）與手型微調</h2>
         <div class="grid grid-cols-1 gap-1.5">
           <button data-style="franco" class="style-btn text-left px-2.5 py-1.5 rounded-xl border bg-emerald-500/20 border-emerald-400/60 text-emerald-200 transition">
-            <div class="font-bold">1. 比利時-法式（三點平衡）</div>
-            <div class="text-[10px] opacity-80">拇指＋中指支點環＋彎曲小指立於內上斜稜・沉肩垂肘</div>
+            <div class="font-bold">1. 比利時-法式（同高平掌標準）</div>
+            <div class="text-[10px] opacity-80">肩肘腕掌弓同高・18° 自然旋前・小指圓拱踩斜稜</div>
           </button>
           <button data-style="russian" class="style-btn text-left px-2.5 py-1.5 rounded-xl border bg-slate-800/75 border-slate-700 text-slate-200 hover:bg-slate-800 transition">
-            <div class="font-bold">2. 俄式握弓法（深扣 2-3 指節）</div>
-            <div class="text-[10px] text-slate-400">食指深扣前伸併攏・手肘微抬借背力但保持穩定</div>
+            <div class="font-bold">2. 俄式握弓法（32° 深旋前＋微高肘）</div>
+            <div class="text-[10px] text-slate-400">食指深扣前伸併攏・手肘微抬借背力傳導</div>
           </button>
           <button data-style="fault" class="style-btn text-left px-2.5 py-1.5 rounded-xl border bg-slate-800/75 border-slate-700 text-rose-200 hover:bg-slate-800 transition">
-            <div class="font-bold">3. ⚠ 錯誤對照：高肘倒V鎖腕</div>
-            <div class="text-[10px] text-slate-400">右肩聳起・高肘鎖腕・小指被掀離斜稜打滑</div>
+            <div class="font-bold">3. ⚠ 錯誤對照：高肘倒V鎖死</div>
+            <div class="text-[10px] text-slate-400">手肘高聳・手腕折角・42° 過度旋前掀離小指</div>
           </button>
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-1">
           <div>
             <div class="flex justify-between text-[10.5px]">
-              <span class="text-slate-300">旋前/肘高</span>
+              <span class="text-slate-300">旋前角度</span>
               <span id="val-pron" class="font-bold text-cyan-300">18°</span>
             </div>
-            <input id="slider-pron" type="range" min="10" max="48" value="18" />
+            <input id="slider-pron" type="range" min="10" max="46" value="18" />
           </div>
           <div>
             <div class="flex justify-between text-[10.5px]">
@@ -351,11 +348,11 @@
         <div class="grid grid-cols-2 gap-1.5">
           <button data-tech="legato" class="tech-btn py-1.5 px-2 rounded-xl font-bold border bg-sky-500/25 border-sky-400/60 text-sky-200 transition">長音 Legato</button>
           <button data-tech="detache" class="tech-btn py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">快速音 Détaché</button>
-          <button data-tech="staccato" class="tech-btn py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">頓音 Staccato</button>
+          <button data-tech="staccato" class="tech-btn py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">斷奏 Staccato</button>
           <button data-tech="tenuto" class="tech-btn py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">保持音 Tenuto</button>
           <button data-tech="spiccato" class="tech-btn py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">跳弓 Spiccato</button>
           <button data-tech="ricochet" class="tech-btn py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">拋弓 Ricochet</button>
-          <button data-tech="crossing" class="tech-btn col-span-2 py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">D–A 跨弦圓弧（弓尾螺絲微提）</button>
+          <button data-tech="crossing" class="tech-btn col-span-2 py-1.5 px-2 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">D–A 跨弦圓弧（含弓尾螺絲微提）</button>
         </div>
       </section>
 
@@ -364,34 +361,38 @@
         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">音量與重音（4 種）</h2>
         <div class="grid grid-cols-2 gap-1.5">
           <button data-dyn="mf" class="dyn-btn py-1.5 rounded-xl font-bold border bg-amber-500/25 border-amber-400/60 text-amber-200 transition">mf 正常</button>
-          <button data-dyn="fff" class="dyn-btn py-1.5 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">fff 強奏近橋</button>
-          <button data-dyn="ppp" class="dyn-btn py-1.5 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">ppp 弱奏指板斜毛</button>
-          <button data-dyn="sf" class="dyn-btn py-1.5 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">sf 突強咬弦衝量</button>
+          <button data-dyn="fff" class="dyn-btn py-1.5 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">fff 近琴橋平毛</button>
+          <button data-dyn="ppp" class="dyn-btn py-1.5 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">ppp 指板傾桿斜毛</button>
+          <button data-dyn="sf" class="dyn-btn py-1.5 rounded-xl font-bold border bg-slate-800/75 border-slate-700 text-slate-300 hover:bg-slate-800 transition">sf 靜態咬弦爆發</button>
         </div>
       </section>
 
       <!-- Visibility Toggles -->
       <section class="pt-2 border-t border-slate-800 space-y-1.5 text-[11px]">
         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">視覺驗證開關</h2>
+        <label class="flex items-center gap-2 text-emerald-200 cursor-pointer font-semibold">
+          <input id="chk-coplanar" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-emerald-400 cursor-pointer" />
+          <span>顯示肩—肘—腕—弓共面參考板 (Y=0.64)</span>
+        </label>
         <label class="flex items-center gap-2 text-violet-200 cursor-pointer font-semibold">
           <input id="chk-elbow-trail" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-violet-400 cursor-pointer" />
           <span>顯示手肘軌跡（紫色・驗證穩定度）</span>
         </label>
         <label class="flex items-center gap-2 text-cyan-200 cursor-pointer">
           <input id="chk-frog-trail" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-cyan-400 cursor-pointer" />
-          <span>顯示弓根水平 8 字軌跡與 XZ 平面</span>
+          <span>顯示弓根水平 8 字軌跡與方向箭頭</span>
         </label>
         <label class="flex items-center gap-2 text-amber-200 cursor-pointer">
           <input id="chk-wrist-trail" type="checkbox" class="w-3.5 h-3.5 rounded accent-amber-400 cursor-pointer" />
-          <span>顯示手腕對照虛線（琥珀色）</span>
+          <span>顯示手腕軌跡對照（琥珀虛線）</span>
         </label>
         <label class="flex items-center gap-2 text-orange-200 cursor-pointer">
           <input id="chk-forces" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-orange-400 cursor-pointer" />
-          <span>顯示各指力度向量箭頭</span>
+          <span>顯示 3D 力度向量箭頭</span>
         </label>
-        <label class="flex items-center gap-2 text-emerald-200 cursor-pointer">
-          <input id="chk-labels" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-emerald-400 cursor-pointer" />
-          <span>顯示 3D 解剖與座標標籤</span>
+        <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
+          <input id="chk-labels" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-sky-400 cursor-pointer" />
+          <span>顯示 3D 解剖與四象限標籤</span>
         </label>
       </section>
 
@@ -402,17 +403,13 @@
   <div id="boundary-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/82 backdrop-blur-sm p-4">
     <div class="max-w-lg w-full max-h-[88vh] overflow-y-auto custom-scroll bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-3 text-xs">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h2 class="font-bold text-sm text-cyan-300">模型邊界與穩定手肘 IK 說明</h2>
+        <h2 class="font-bold text-sm text-cyan-300">模型邊界與同高平掌 IK 審計說明</h2>
         <button id="close-boundary" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <div class="space-y-2 text-slate-300 leading-relaxed">
-        <p><strong class="text-slate-100">物理比例：</strong>嚴格採 <code class="text-cyan-300">1 單位 = 10 cm</code> 右手座標系（琴橋原點、+Z 演奏者、-Z 指板、+X 弓根）。成人上臂 31.5 cm、前臂 28.5 cm、有效弓段 52 cm。</p>
-        <p><strong class="text-slate-100">為何手肘不再大幅晃動？</strong></p>
-        <ul class="list-disc pl-4 space-y-1">
-          <li><strong>手腕與手指解耦吸震</strong>：弓根的水平 8 字迴圈（Z 軸微幅繞彎）與跳弓／拋弓的垂直彈跳，主要由手腕與被動毛筆手指吸收，2-Bone IK 手腕目標只承接極小比例（Z 軸 15%、彈跳 Y 軸 35%）。</li>
-          <li><strong>上半弓與快弓樞紐化</strong>：在快速中弓（Détaché、Spiccato、Staccato、Ricochet）下，手肘幾乎保持靜止樞紐（總位移 &lt; 3.5 cm、垂直晃動 &lt; 0.5 cm），完全由前臂開合與手腕驅動。</li>
-          <li><strong>教學放大切換</strong>：水平 8 字提供 <code class="text-cyan-300">1x 真實</code>（毫米級微弧）與 <code class="text-cyan-300">2.5x 放大</code>（便於教學觀察），且可開啟紫色「手肘軌跡」直接驗證穩定度。</li>
-        </ul>
+        <p><strong class="text-slate-100">1. 同高水平全臂幾何：</strong>採 <code class="text-cyan-300">1 單位 = 10 cm</code> 嚴格右手座標系（琴橋原點、琴弦 Y=0.22、弓桿中心 Y=0.40、指板 -Z、演奏者 +Z）。右肩 S(Y=0.64)、手肘 E(Y=0.62–0.69)、手腕 W(Y=0.63–0.75) 與掌指關節 K(Y=0.66) 透過水平外展極向量維持同高共面，消除手肘下垂 V 字形。</p>
+        <p><strong class="text-slate-100">2. 平順水平手掌基底：</strong>手掌幾何體（寬 0.84 × 厚 0.15 × 長 0.78）以手腕 W 至掌指關節 K 建立正交基底，手背朝上 +Y 並繞前伸軸自然旋前（法比式 18°、俄式 32°、高肘錯誤 42°），中弓俯仰角僅 -2°，與前臂平順連成一線。</p>
+        <p><strong class="text-slate-100">3. 手腕解耦吸震：</strong>W 僅承接 15% 水平 8 字 Z 軸偏移與 30% 跳弓 Y 起伏，使手肘在快速音與跳弓時保持安靜穩定。</p>
         <p class="pt-1 border-t border-slate-800 text-[11px] text-slate-400">
           簡化聲明：琴弓為剛體模型（未模擬木桿彈性形變），Schelleng 聲學與四通道示波器為定性物理趨勢展示。
         </p>
@@ -479,21 +476,20 @@
 
       function init3D() {
         // =====================================================================
-        // 1. VERIFIED ANATOMICAL COORDINATES (1 unit = 10 cm, Right-Handed)
-        //    Bridge = (0, 0, 0) | Neck/Fingerboard along -Z | Player at +Z
-        //    Bow moves along X: Frog at +X, Tip at -X
-        //    Playable range u in [0, 1] -> x_F = 0.55 + u * 5.20 (52 cm)
+        // 1. STRICT RIGHT-HANDED ANATOMICAL CONSTANTS (1 unit = 10 cm)
+        //    Bridge = (0, 0, 0) | String Y = 0.22 | Bow Stick Center Y = 0.40
+        //    Fingerboard = -Z | Player = +Z | Frog = +X | Tip = -X
         // =====================================================================
         const L1_UPPER_ARM = 3.15; // 31.5 cm
         const L2_FOREARM   = 2.85; // 28.5 cm
         const BOW_HAIR_LEN = 6.50; // 65 cm hair
-        const Y_STRING     = 0.14; // Contact string height
-        const STICK_Y      = 0.34;
+        const Y_STRING     = 0.22;
+        const STICK_OFFSET = 0.18; // Stick center at Y_STRING + 0.18 = 0.40
         const STICK_R      = 0.068;
 
         const state = {
           pathMode: 'figure8', // 'figure8' | 'oval' | 'straight' | 'rigid'
-          loopDir: -1,         // -1 = reversed (左上→右下→右上→左下 / CW oval), +1 = original
+          loopDir: -1,         // -1 = 左上→右下→右上→左下→左上 (or CW oval), +1 = reversed
           magScale: 2.5,       // 1 | 2.5
           fig8Amp: 1.0,        // 0.2 .. 1.8
           style: 'franco',     // 'franco' | 'russian' | 'fault'
@@ -505,6 +501,7 @@
           speed: 1.0,
           manualU: 0.5,
           simTime: 0,
+          showCoplanar: true,
           showElbowTrail: true,
           showFrogTrail: true,
           showWristTrail: false,
@@ -516,8 +513,8 @@
           zLane: -0.35,
           tiltRad: 0.06,
           pronDeg: 18,
-          styleElbowY: 0,
-          brushLag: 0
+          elbowLift: 0.0,
+          brushLag: 0.0
         };
 
         // =====================================================================
@@ -538,18 +535,18 @@
         viewport.appendChild(renderer.domElement);
 
         const camCtrl = {
-          target: new THREE.Vector3(2.4, 0.05, 0.65),
-          radius: 9.8,
-          theta: 0.42,
-          phi: 0.96,
+          target: new THREE.Vector3(2.4, 0.45, 1.35),
+          radius: 10.2,
+          theta: 0.55,
+          phi: 1.08,
           animActive: false,
-          animTarget: new THREE.Vector3(2.4, 0.05, 0.65),
-          animRadius: 9.8,
-          animTheta: 0.42,
-          animPhi: 0.96,
+          animTarget: new THREE.Vector3(2.4, 0.45, 1.35),
+          animRadius: 10.2,
+          animTheta: 0.55,
+          animPhi: 1.08,
           updateCamera: function () {
             this.phi = Math.max(0.05, Math.min(Math.PI - 0.08, this.phi));
-            this.radius = Math.max(2.6, Math.min(22, this.radius));
+            this.radius = Math.max(2.6, Math.min(24, this.radius));
             const sinPhi = Math.sin(this.phi);
             camera.position.set(
               this.target.x + this.radius * sinPhi * Math.sin(this.theta),
@@ -640,7 +637,7 @@
         if (typeof ResizeObserver !== 'undefined') new ResizeObserver(handleResize).observe(viewport);
 
         // Studio Lighting
-        scene.add(new THREE.AmbientLight(0xdbeafe, 0.90));
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.92));
         const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
         keyLight.position.set(6, 12, 8);
         scene.add(keyLight);
@@ -652,20 +649,39 @@
         scene.add(rimLight);
 
         // =====================================================================
-        // 3. VIOLIN MODEL (Bridge at 0, Fingerboard -Z, Player/Chinrest +Z)
+        // 3. VIOLIN MODEL + COPLANAR REFERENCE PLANE (Y = 0.64)
         // =====================================================================
         const envGroup = new THREE.Group();
         scene.add(envGroup);
 
         const floorGrid = new THREE.GridHelper(24, 24, 0x334155, 0x1e293b);
-        floorGrid.position.set(2.2, -1.65, 0.8);
+        floorGrid.position.set(2.5, -1.35, 1.5);
         envGroup.add(floorGrid);
 
-        // Horizontal XZ Rowing Helper Plane
+        // Coplanar Shoulder-Elbow-Wrist-Bow Reference Plane at Y = 0.64
+        const coplanarGroup = new THREE.Group();
+        const coplanarPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(8.4, 6.8),
+          new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })
+        );
+        coplanarPlane.rotation.x = -Math.PI / 2;
+        coplanarPlane.position.set(3.4, 0.64, 2.2);
+        coplanarGroup.add(coplanarPlane);
+
+        const coplanarBorder = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.PlaneGeometry(8.4, 6.8)),
+          new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.45 })
+        );
+        coplanarBorder.rotation.x = -Math.PI / 2;
+        coplanarBorder.position.copy(coplanarPlane.position);
+        coplanarGroup.add(coplanarBorder);
+        envGroup.add(coplanarGroup);
+
+        // Horizontal XZ Rowing Helper Plane at Y = Y_STRING
         const xzPlaneGroup = new THREE.Group();
         const xzPlane = new THREE.Mesh(
           new THREE.PlaneGeometry(6.4, 1.8),
-          new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })
+          new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false })
         );
         xzPlane.rotation.x = -Math.PI / 2;
         xzPlane.position.set(3.15, Y_STRING - 0.005, -0.35);
@@ -685,14 +701,14 @@
           new THREE.MeshStandardMaterial({ color: 0x6b280e, roughness: 0.35, metalness: 0.1, transparent: true, opacity: 0.88 })
         );
         violinBody.scale.set(0.84, 1, 1.48);
-        violinBody.position.set(0, -0.64, 0.35);
+        violinBody.position.set(0, -0.56, 0.35);
         envGroup.add(violinBody);
 
         const tailpiece = new THREE.Mesh(
           new THREE.BoxGeometry(0.36, 0.10, 1.05),
           new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 })
         );
-        tailpiece.position.set(0, -0.32, 0.95);
+        tailpiece.position.set(0, -0.24, 0.95);
         envGroup.add(tailpiece);
 
         const chinrest = new THREE.Mesh(
@@ -700,7 +716,7 @@
           new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
         );
         chinrest.scale.set(1.25, 1, 0.85);
-        chinrest.position.set(-0.62, -0.28, 1.45);
+        chinrest.position.set(-0.62, -0.20, 1.45);
         envGroup.add(chinrest);
 
         // Bridge at (0, 0, 0)
@@ -708,14 +724,14 @@
           new THREE.BoxGeometry(0.76, 0.62, 0.08),
           new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.45 })
         );
-        bridgeMesh.position.set(0, -0.18, 0.0);
+        bridgeMesh.position.set(0, -0.10, 0.0);
         envGroup.add(bridgeMesh);
 
         const bridgeLine = new THREE.Mesh(
           new THREE.BoxGeometry(8.2, 0.014, 0.02),
           new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 })
         );
-        bridgeLine.position.set(2.2, 0.12, 0.0);
+        bridgeLine.position.set(2.2, 0.20, 0.0);
         envGroup.add(bridgeLine);
 
         // Fingerboard extending along -Z
@@ -723,10 +739,10 @@
           new THREE.BoxGeometry(0.60, 0.14, 3.1),
           new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 })
         );
-        fbMesh.position.set(0, -0.04, -2.25);
+        fbMesh.position.set(0, 0.04, -2.25);
         envGroup.add(fbMesh);
 
-        // 4 Arched Strings
+        // 4 Arched Strings at Y = 0.22
         const stringSpecs = [
           { name: 'G', x: -0.21, y: Y_STRING - 0.075, active: false },
           { name: 'D', x: -0.07, y: Y_STRING - 0.012, active: true },
@@ -771,11 +787,11 @@
             case 'ricochet': return { uMin: 0.48, uMax: 0.64 };
             case 'tenuto':   return { uMin: 0.20, uMax: 0.80 };
             case 'crossing': return { uMin: 0.35, uMax: 0.65 };
-            default:         return { uMin: 0.05, uMax: 0.95 }; // legato
+            default:         return { uMin: 0.05, uMax: 0.95 };
           }
         }
 
-        function uToFrogX(u) { return 0.55 + u * 5.20; }
+        function uToFrogX(u) { return 0.65 + u * 5.0; }
 
         function getRzAmplitude() {
           if (state.pathMode !== 'figure8' && state.pathMode !== 'oval') return 0;
@@ -833,7 +849,7 @@
           frogGuideMesh.visible = state.showFrogTrail;
           guideGroup.add(frogGuideMesh);
 
-          // 8 Glowing 3D Directional Cone Arrowheads along the active loop
+          // 8 Glowing 3D Directional Arrowheads
           if (state.pathMode === 'figure8' || state.pathMode === 'oval') {
             const arrowGeo = new THREE.ConeGeometry(0.058, 0.16, 12);
             const arrowMat = new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 1.15 });
@@ -857,7 +873,7 @@
         }
 
         const frogMarker = new THREE.Mesh(
-          new THREE.SphereGeometry(0.075, 16, 16),
+          new THREE.SphereGeometry(0.072, 16, 16),
           new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x06b6d4, emissiveIntensity: 1.25 })
         );
         scene.add(frogMarker);
@@ -878,7 +894,7 @@
 
         const frogTrail  = createTrail(0x67e8f9, false, true);
         const wristTrail = createTrail(0xfbbf24, true, false);
-        const elbowTrail = createTrail(0xc084fc, false, true); // Lavender/violet elbow stability trail
+        const elbowTrail = createTrail(0xc084fc, false, true);
 
         function pushTrail(tr, pt) {
           tr.hist.push(pt.clone());
@@ -898,8 +914,7 @@
         }
 
         // =====================================================================
-        // 5. OCTAGONAL VIOLIN BOW RIG
-        //    Local Space: Origin = Frog F | +X = Tip (World -X) | -Z = Player (+Z)
+        // 5. OCTAGONAL VIOLIN BOW RIG (Local: +X = Tip / World -X, -Z = Player / World +Z)
         // =====================================================================
         const bowRig = new THREE.Group();
         scene.add(bowRig);
@@ -911,11 +926,11 @@
         const bowStick = new THREE.Mesh(new THREE.CylinderGeometry(STICK_R * 0.74, STICK_R, 7.4, 8), stickMat);
         bowStick.rotation.z = -Math.PI / 2;
         bowStick.rotation.x = Math.PI / 8;
-        bowStick.position.set(2.88, STICK_Y, 0);
+        bowStick.position.set(2.88, STICK_OFFSET, 0);
         bowRig.add(bowStick);
 
-        const tipHead = new THREE.Mesh(new THREE.BoxGeometry(0.22, STICK_Y + 0.04, 0.11), stickMat);
-        tipHead.position.set(6.50, STICK_Y * 0.5, 0);
+        const tipHead = new THREE.Mesh(new THREE.BoxGeometry(0.22, STICK_OFFSET + 0.04, 0.11), stickMat);
+        tipHead.position.set(6.50, STICK_OFFSET * 0.5, 0);
         bowRig.add(tipHead);
 
         // Emerald Inner-Top Bevel Guide Strip (Local +Y, -Z = World +Y, +Z Player side)
@@ -924,29 +939,29 @@
           new THREE.BoxGeometry(0.68, 0.014, 0.05),
           new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.95 })
         );
-        bevelStrip.position.set(-0.38, STICK_Y + bevelD * Math.SQRT1_2 + 0.005, -(bevelD * Math.SQRT1_2 + 0.005));
+        bevelStrip.position.set(-0.38, STICK_OFFSET + bevelD * Math.SQRT1_2 + 0.005, -(bevelD * Math.SQRT1_2 + 0.005));
         bevelStrip.rotation.x = -Math.PI / 4;
         bowRig.add(bevelStrip);
 
-        const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.28, 8), silverMat);
+        const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.070, 0.28, 8), silverMat);
         screw.rotation.z = Math.PI / 2;
-        screw.position.set(-0.90, STICK_Y, 0);
+        screw.position.set(-0.90, STICK_OFFSET, 0);
         bowRig.add(screw);
 
-        const frogMesh = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.28, 0.15), ebonyMat);
-        frogMesh.position.set(-0.28, STICK_Y - 0.20, 0);
+        const frogMesh = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.18, 0.15), ebonyMat);
+        frogMesh.position.set(-0.28, STICK_OFFSET - 0.11, 0);
         bowRig.add(frogMesh);
 
-        const ferrule = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.14, 0.16), silverMat);
-        ferrule.position.set(0.02, STICK_Y - 0.27, 0);
+        const ferrule = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.16), silverMat);
+        ferrule.position.set(0.02, STICK_OFFSET - 0.16, 0);
         bowRig.add(ferrule);
 
         const pearlEye = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.045, 0.045, 0.165, 16),
+          new THREE.CylinderGeometry(0.042, 0.042, 0.165, 16),
           new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x94a3b8, emissiveIntensity: 0.45 })
         );
         pearlEye.rotation.x = Math.PI / 2;
-        pearlEye.position.set(-0.28, STICK_Y - 0.20, 0);
+        pearlEye.position.set(-0.28, STICK_OFFSET - 0.11, 0);
         bowRig.add(pearlEye);
 
         const leatherGrip = new THREE.Mesh(
@@ -954,12 +969,12 @@
           new THREE.MeshStandardMaterial({ color: 0x1e2028, roughness: 0.85 })
         );
         leatherGrip.rotation.z = Math.PI / 2;
-        leatherGrip.position.set(0.42, STICK_Y, 0);
+        leatherGrip.position.set(0.42, STICK_OFFSET, 0);
         bowRig.add(leatherGrip);
 
         const winding = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.076, 0.36, 16), silverMat);
         winding.rotation.z = Math.PI / 2;
-        winding.position.set(0.88, STICK_Y, 0);
+        winding.position.set(0.88, STICK_OFFSET, 0);
         bowRig.add(winding);
 
         const bowHair = new THREE.Mesh(
@@ -970,11 +985,11 @@
         bowRig.add(bowHair);
 
         const fulcrumRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.18, 0.013, 14, 32),
-          new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.95, transparent: true, opacity: 0.78 })
+          new THREE.TorusGeometry(0.17, 0.013, 14, 32),
+          new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.95, transparent: true, opacity: 0.82 })
         );
         fulcrumRing.rotation.y = Math.PI / 2;
-        fulcrumRing.position.set(0.04, STICK_Y - 0.02, 0);
+        fulcrumRing.position.set(0.04, STICK_OFFSET - 0.02, 0);
         bowRig.add(fulcrumRing);
 
         const pinkyRingMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.0 });
@@ -983,7 +998,7 @@
         bowRig.add(pinkyRing);
 
         // =====================================================================
-        // 6. FULL RIGHT ARM (QUIET, COMPACT 2-BONE ANALYTICAL IK)
+        // 6. FULL RIGHT ARM (COPLANAR 2-BONE ANALYTICAL IK)
         // =====================================================================
         const UP = new THREE.Vector3(0, 1, 0);
         function orientSegment(mesh, pA, pB) {
@@ -1000,7 +1015,7 @@
 
         const shoulderMesh = new THREE.Mesh(
           new THREE.SphereGeometry(0.28, 20, 20),
-          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, transparent: true, opacity: 0.85 })
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, transparent: true, opacity: 0.88 })
         );
         armGroup.add(shoulderMesh);
 
@@ -1011,7 +1026,7 @@
         armGroup.add(elbowMesh);
 
         const wristMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.17, 18, 18),
+          new THREE.SphereGeometry(0.16, 18, 18),
           new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 })
         );
         armGroup.add(wristMesh);
@@ -1045,14 +1060,29 @@
           const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
           const toPole = new THREE.Vector3().subVectors(polePos, S);
           const bendDir = toPole.addScaledVector(dir, -toPole.dot(dir));
-          if (bendDir.lengthSq() < 0.0001) bendDir.set(1, -0.8, 0.2);
+          if (bendDir.lengthSq() < 0.0001) bendDir.set(1, 0, 0);
           bendDir.normalize();
           return S.clone().addScaledVector(dir, L1 * cosA).addScaledVector(bendDir, L1 * sinA);
         }
 
         // =====================================================================
-        // 7. ARTICULATED 5 FINGERS (WITH FINGERNAILS FOR CLEAR ORIENTATION)
+        // 7. FLAT HORIZONTAL PALM & ARTICULATED 5 FINGERS (WORLD SPACE)
         // =====================================================================
+        const handGroup = new THREE.Group();
+        scene.add(handGroup);
+
+        // Flat horizontal palm (width 0.84 along X, thickness 0.15 along Y, length 0.78 along Z)
+        const palmMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.42, metalness: 0.08 });
+        const palmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.15, 0.78), palmMat);
+        // Subtle dorsal ridge stripe on top (+Y) of palm to clearly show horizontal orientation
+        const palmDorsalBar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.76, 0.025, 0.08),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 })
+        );
+        palmDorsalBar.position.set(0, 0.082, -0.26);
+        palmMesh.add(palmDorsalBar);
+        handGroup.add(palmMesh);
+
         function createFinger(radii, material) {
           const g = new THREE.Group();
           const joints = [], segments = [];
@@ -1071,7 +1101,7 @@
           );
           nail.scale.set(0.85, 1.05, 0.34);
           g.add(nail);
-          bowRig.add(g);
+          handGroup.add(g);
           return {
             update: function (pts, nailOutDir) {
               for (let i = 0; i < pts.length; i++) joints[i].position.copy(pts[i]);
@@ -1085,7 +1115,6 @@
           };
         }
 
-        const palmMat   = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45 });
         const indexMat  = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.24, roughness: 0.34 });
         const middleMat = new THREE.MeshStandardMaterial({ color: 0x6366f1, emissive: 0x3730a3, emissiveIntensity: 0.22, roughness: 0.34 });
         const ringMat   = new THREE.MeshStandardMaterial({ color: 0x818cf8, emissive: 0x4338ca, emissiveIntensity: 0.20, roughness: 0.34 });
@@ -1095,33 +1124,19 @@
         const indexFinger  = createFinger([0.062, 0.054, 0.048, 0.042], indexMat);
         const middleFinger = createFinger([0.065, 0.056, 0.048, 0.042], middleMat);
         const ringFinger   = createFinger([0.058, 0.050, 0.045, 0.040], ringMat);
-        const thumbFinger  = createFinger([0.074, 0.064, 0.056, 0.048], thumbMat);
+        const thumbFinger  = createFinger([0.072, 0.062, 0.054, 0.046], thumbMat);
         const pinkyFinger  = createFinger([0.054, 0.046, 0.041, 0.036], pinkyMat);
 
-        const metacarpals = [];
-        for (let i = 0; i < 4; i++) {
-          const m = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.072, 1, 12), palmMat);
-          bowRig.add(m); metacarpals.push(m);
-        }
-        const knuckleBridges = [];
-        for (let i = 0; i < 3; i++) {
-          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.060, 1, 10), palmMat);
-          bowRig.add(b); knuckleBridges.push(b);
-        }
-        const palmCore = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), palmMat);
-        palmCore.scale.set(1.9, 0.44, 1.35);
-        bowRig.add(palmCore);
-
         // =====================================================================
-        // 8. 4 FORCE VECTOR ARROWS
+        // 8. 3D FORCE VECTOR ARROWS (WORLD SPACE)
         // =====================================================================
-        function createForceArrow(colorHex, parent) {
+        function createForceArrow(colorHex) {
           const g = new THREE.Group();
           const mat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.9, roughness: 0.2 });
           const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 10), mat);
           const head  = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.14, 14), mat);
           g.add(shaft, head);
-          parent.add(g);
+          scene.add(g);
           return {
             set: function (origin, dir, len) {
               if (!state.showForces || len < 0.05) { g.visible = false; return; }
@@ -1136,10 +1151,10 @@
           };
         }
 
-        const arrowIndex  = createForceArrow(0xf97316, bowRig); // Arm-weight transfer
-        const arrowPinky  = createForceArrow(0x10b981, bowRig); // Pinky counterweight
-        const arrowThumb  = createForceArrow(0x06b6d4, bowRig); // Thumb fulcrum
-        const arrowString = createForceArrow(0xf59e0b, scene);  // String normal reaction / sf impulse
+        const arrowIndex  = createForceArrow(0xf97316); // Index pronation arm-weight
+        const arrowPinky  = createForceArrow(0x10b981); // Pinky counterweight
+        const arrowThumb  = createForceArrow(0x06b6d4); // Thumb upward fulcrum
+        const arrowString = createForceArrow(0xf59e0b); // String normal / sf impulse
 
         // =====================================================================
         // 9. 3D PROJECTED LABELS
@@ -1147,14 +1162,14 @@
         const labelsLayer = document.getElementById('labels-layer');
         const labelDefs = [
           { id: 'lbl-shoulder', text: '右肩 S', pos: new THREE.Vector3(), bg: 'rgba(14,116,144,0.88)', color: '#e0f2fe' },
-          { id: 'lbl-elbow',    text: '手肘 E (穩定樞紐)', pos: new THREE.Vector3(), bg: 'rgba(109,40,217,0.88)', color: '#ede9fe' },
+          { id: 'lbl-elbow',    text: '手肘 E (同高穩定)', pos: new THREE.Vector3(), bg: 'rgba(109,40,217,0.88)', color: '#ede9fe' },
           { id: 'lbl-frog',     text: '弓根 F (水平∞)', pos: new THREE.Vector3(), bg: 'rgba(8,145,178,0.92)', color: '#cffafe' },
           { id: 'lbl-contact',  text: '接觸點 C', pos: new THREE.Vector3(), bg: 'rgba(180,83,9,0.88)', color: '#fef3c7' },
-          { id: 'lbl-bridge',   text: '琴橋 (0,0,0)', pos: new THREE.Vector3(0, -0.58, 0.0), bg: 'rgba(120,53,15,0.85)', color: '#fde68a' },
-          { id: 'lbl-fb',       text: '指板 (-Z)', pos: new THREE.Vector3(0, -0.35, -2.3), bg: 'rgba(15,23,42,0.88)', color: '#cbd5e1' },
-          { id: 'lbl-q-lu',     text: '左上', pos: new THREE.Vector3(1.1, Y_STRING, -0.82), bg: 'rgba(8,51,68,0.75)', color: '#67e8f9', quad: true },
+          { id: 'lbl-bridge',   text: '琴橋 (0,0,0)', pos: new THREE.Vector3(0, -0.45, 0.0), bg: 'rgba(120,53,15,0.85)', color: '#fde68a' },
+          { id: 'lbl-fb',       text: '指板 (-Z)', pos: new THREE.Vector3(0, -0.25, -2.3), bg: 'rgba(15,23,42,0.88)', color: '#cbd5e1' },
+          { id: 'lbl-q-lu',     text: '左上', pos: new THREE.Vector3(1.2, Y_STRING, -0.82), bg: 'rgba(8,51,68,0.75)', color: '#67e8f9', quad: true },
           { id: 'lbl-q-ru',     text: '右上', pos: new THREE.Vector3(5.2, Y_STRING, -0.82), bg: 'rgba(8,51,68,0.75)', color: '#67e8f9', quad: true },
-          { id: 'lbl-q-ld',     text: '左下', pos: new THREE.Vector3(1.1, Y_STRING,  0.12), bg: 'rgba(8,51,68,0.75)', color: '#67e8f9', quad: true },
+          { id: 'lbl-q-ld',     text: '左下', pos: new THREE.Vector3(1.2, Y_STRING,  0.12), bg: 'rgba(8,51,68,0.75)', color: '#67e8f9', quad: true },
           { id: 'lbl-q-rd',     text: '右下', pos: new THREE.Vector3(5.2, Y_STRING,  0.12), bg: 'rgba(8,51,68,0.75)', color: '#67e8f9', quad: true }
         ];
         const labelEls = {};
@@ -1187,7 +1202,7 @@
         }
 
         // =====================================================================
-        // 10. KINEMATICS & PHYSICS ENGINE (QUIET ELBOW + HORIZONTAL XZ ∞)
+        // 10. KINEMATICS & PHYSICS ENGINE
         // =====================================================================
         let prevFrogPos = new THREE.Vector3(3.15, Y_STRING, -0.35);
         let prevFrogVel = new THREE.Vector3(0, 0, 0);
@@ -1200,7 +1215,7 @@
           let theta = (t * 1.45) % (Math.PI * 2);
           let u = uMid - uAmp * Math.cos(theta);
           let bowLiftY = 0;
-          let stringLevel = 0; // 0 = A string, +0.35 = D string
+          let stringYOffset = 0;
           let crossRoll = 0;
           let biteImpulse = 0;
           let pressureMod = 1.0;
@@ -1248,7 +1263,7 @@
           } else if (state.tech === 'spiccato') {
             theta = (t * 5.6) % (Math.PI * 2);
             u = uMid - uAmp * Math.cos(theta);
-            bowLiftY = Math.pow(Math.abs(Math.cos(theta)), 1.55) * 0.34;
+            bowLiftY = Math.pow(Math.abs(Math.cos(theta)), 1.55) * 0.32;
             pressureMod = bowLiftY < 0.04 ? 1.12 : 0.14;
             fig8Gain = 0.35;
           } else if (state.tech === 'ricochet') {
@@ -1260,14 +1275,14 @@
               theta = m * Math.PI;
               if (m < 0.28) {
                 const k = m / 0.28;
-                bowLiftY = Math.abs(Math.cos(k * Math.PI)) * 0.50;
+                bowLiftY = Math.abs(Math.cos(k * Math.PI)) * 0.48;
                 if (k < 0.12) biteImpulse = 0.85;
               } else if (m < 0.50) {
-                bowLiftY = Math.sin(((m - 0.28) / 0.22) * Math.PI) * 0.32;
+                bowLiftY = Math.sin(((m - 0.28) / 0.22) * Math.PI) * 0.30;
               } else if (m < 0.67) {
-                bowLiftY = Math.sin(((m - 0.50) / 0.17) * Math.PI) * 0.19;
+                bowLiftY = Math.sin(((m - 0.50) / 0.17) * Math.PI) * 0.18;
               } else if (m < 0.82) {
-                bowLiftY = Math.sin(((m - 0.67) / 0.15) * Math.PI) * 0.10;
+                bowLiftY = Math.sin(((m - 0.67) / 0.15) * Math.PI) * 0.09;
               } else {
                 bowLiftY = 0.02;
               }
@@ -1276,15 +1291,15 @@
               const m = (cyc - 0.74) / 0.26;
               u = ub.uMax - (ub.uMax - ub.uMin) * m;
               theta = Math.PI + m * Math.PI;
-              bowLiftY = Math.sin(m * Math.PI) * 0.40;
+              bowLiftY = Math.sin(m * Math.PI) * 0.38;
               pressureMod = 0.15;
             }
           } else if (state.tech === 'crossing') {
             theta = (t * 2.3) % (Math.PI * 2);
             u = uMid - uAmp * Math.cos(theta);
-            stringLevel = Math.sin(theta) * 0.28; // Compact supporting oval for elbow
+            stringYOffset = Math.sin(theta) * 0.16;
             crossRoll = Math.sin(theta) * 0.16;
-            bowLiftY = Math.max(0, Math.sin(theta - 0.35)) * 0.10; // Subtle screw lift
+            bowLiftY = Math.max(0, Math.sin(theta - 0.35)) * 0.09;
             fig8Gain = 0.55;
           }
 
@@ -1292,12 +1307,11 @@
             u = state.manualU;
             theta = Math.acos(Math.max(-1, Math.min(1, (uMid - u) / Math.max(0.01, uAmp))));
             bowLiftY = 0;
-            stringLevel = 0;
+            stringYOffset = 0;
             crossRoll = 0;
             fig8Gain = 1.0;
           }
 
-          // Contact Lane Z: fff = -0.18, mf = -0.35, ppp = -0.58
           let targetZ = -0.35, targetTilt = 0.06, dynPressure = 1.0, pinkyExtra = 0.0;
           if (state.dyn === 'fff') {
             targetZ = -0.18; targetTilt = 0.0; dynPressure = 1.52;
@@ -1325,7 +1339,11 @@
           const yFrog = Y_STRING + bowLiftY;
 
           const F = new THREE.Vector3(xFrog, yFrog, zFrog);
-          const C = new THREE.Vector3(state.tech === 'crossing' ? Math.sin(theta) * 0.07 : 0.0, Y_STRING + (state.tech === 'crossing' ? 0 : bowLiftY), smooth.zLane);
+          const C = new THREE.Vector3(
+            state.tech === 'crossing' ? Math.sin(theta) * 0.07 : 0.0,
+            Y_STRING + (state.tech === 'crossing' ? 0 : bowLiftY),
+            smooth.zLane
+          );
 
           let frogVelX = 0, frogSpeed = 0, accelMag = 0;
           if (state.playing && dt > 0.0001) {
@@ -1357,8 +1375,8 @@
           const fThumb = Math.min(1.10, 0.45 + (fPinky + fIndex) * 0.28);
 
           return {
-            theta: theta, u: u, xFrog: xFrog, zFrog: zFrog, F: F, C: C,
-            bowLiftY: bowLiftY, stringLevel: stringLevel, crossRoll: crossRoll,
+            theta: theta, u: u, xFrog: xFrog, yFrog: yFrog, zFrog: zFrog, F: F, C: C,
+            bowLiftY: bowLiftY, stringYOffset: stringYOffset, crossRoll: crossRoll,
             frogVelX: frogVelX, frogSpeed: frogSpeed, turnAccelPlot: turnAccelPlot,
             isPressureRelease: isPressureRelease, isRigidCrunch: isRigidCrunch,
             biteImpulse: biteImpulse, fPinky: fPinky, fIndex: fIndex, fThumb: fThumb
@@ -1366,9 +1384,10 @@
         }
 
         // =====================================================================
-        // 11. UPDATE 3D SCENE (DECOUPLED WRIST + QUIET ELBOW + TELEMETRY)
+        // 11. UPDATE 3D SCENE (COPLANAR S-E-W-PALM-BOW + FLAT HORIZONTAL PALM)
         // =====================================================================
         const basisMat4 = new THREE.Matrix4();
+        const palmMat4  = new THREE.Matrix4();
         const qBase = new THREE.Quaternion();
         const qTilt = new THREE.Quaternion();
         const localXAxis = new THREE.Vector3(1, 0, 0);
@@ -1395,48 +1414,55 @@
           stringMeshes[2].position.y = Y_STRING - dip + (onString ? Math.sin(state.simTime * 75) * phys.frogSpeed * 0.002 : 0);
           contactDot.position.set(phys.C.x, Y_STRING - dip, smooth.zLane);
 
-          // 2. Style & Quiet 2-Bone IK Arm (Decoupled Wrist Target W_arm)
+          // 2. Coplanar Shoulder-Elbow-Wrist-Palm-Bow 2-Bone IK
           const isRussian = state.style === 'russian';
           const isFault   = state.style === 'fault';
           const isRigid   = state.pathMode === 'rigid';
-          const targetStyleElbowY = isFault ? 0.82 : (isRussian ? 0.38 : 0.0);
+          const targetElbowLift = isFault ? 0.85 : (isRussian ? 0.35 : 0.0);
 
-          smooth.pronDeg     += (state.pronDeg - smooth.pronDeg) * 0.12;
-          smooth.styleElbowY += (targetStyleElbowY - smooth.styleElbowY) * 0.10;
-          const pNorm = Math.max(0, (smooth.pronDeg - 18) / 30);
+          smooth.pronDeg   += (state.pronDeg - smooth.pronDeg) * 0.12;
+          smooth.elbowLift += (targetElbowLift - smooth.elbowLift) * 0.10;
 
-          // Verified Right Shoulder Anchor S (angled ~35 deg across torso)
-          const S = new THREE.Vector3(
-            2.45 + (phys.u - 0.5) * 0.22,
-            0.30 + smooth.styleElbowY * 0.12,
-            4.55 - Math.abs(phys.u - 0.5) * 0.18
-          );
-          shoulderMesh.position.copy(S);
-
-          // Decoupled Wrist IK Target W_arm: absorbs Z Figure-8 (85% damped) & bounce Y (65% damped)
-          // In "rigid" fault mode, wrist lock passes more jitter to the elbow as an error contrast!
+          const yStick = phys.yFrog + STICK_OFFSET; // 0.40 when on string
           const zDamp = isRigid ? 0.85 : 0.15;
-          const yDamp = isRigid ? 0.85 : 0.35;
-          const W_arm = new THREE.Vector3(
-            phys.xFrog + 0.16,
-            0.34 - 0.08 * phys.u + phys.stringLevel * 0.08 + phys.bowLiftY * yDamp + (isFault ? 0.24 : 0),
-            smooth.zLane + 0.38 + zDamp * (phys.zFrog - smooth.zLane)
+          const yDamp = isRigid ? 0.85 : 0.30;
+
+          const z_F_ik = smooth.zLane + zDamp * (phys.zFrog - smooth.zLane);
+          const y_F_ik = (Y_STRING + STICK_OFFSET) + yDamp * phys.bowLiftY;
+
+          // Knuckle center K & Wrist center W (anatomical palm length ~7.8 cm)
+          const K = new THREE.Vector3(phys.xFrog + 0.05, yStick + 0.26, phys.zFrog + 0.22);
+
+          // Smooth wrist arch: frog +0.10, mid-bow +0.03, tip -0.04 (+0.16 in fault inverted-V)
+          const wristArchY = (0.10 * (1 - phys.u) - 0.04 * phys.u) + (isFault ? 0.16 : 0.0);
+          const W = new THREE.Vector3(
+            phys.xFrog + 0.18,
+            y_F_ik + 0.26 + wristArchY,
+            z_F_ik + 0.98
           );
 
-          // Calm, Dynamically Steered Pole Vector
+          // Coplanar Right Shoulder S (Franco-Belgian: S.y = 0.64)
+          const S = new THREE.Vector3(
+            2.35 + (phys.u - 0.5) * 0.20,
+            0.40 + 0.24 + smooth.elbowLift * 0.15,
+            5.15 - Math.abs(phys.u - 0.5) * 0.15
+          );
+
+          // Horizontal Pole Target: extends elbow outward (+X/+Z) at same height, NEVER drooping down!
           const poleTarget = new THREE.Vector3(
-            4.6 + phys.u * 0.6,
-            -2.6 + smooth.styleElbowY * 2.2 + phys.stringLevel * 0.85,
-            2.5 - phys.u * 0.4
+            8.0,
+            0.40 + 0.20 + smooth.elbowLift * 1.1 + phys.stringYOffset * 0.8,
+            3.6
           );
 
-          const E = solve2BoneIK(S, W_arm, L1_UPPER_ARM, L2_FOREARM, poleTarget);
+          const E = solve2BoneIK(S, W, L1_UPPER_ARM, L2_FOREARM, poleTarget);
 
+          shoulderMesh.position.copy(S);
           elbowMesh.position.copy(E);
-          wristMesh.position.copy(W_arm);
+          wristMesh.position.copy(W);
           orientSegment(upperArmMesh, S, E);
 
-          const fDir = new THREE.Vector3().subVectors(W_arm, E);
+          const fDir = new THREE.Vector3().subVectors(W, E);
           forearmGroup.position.copy(E).addScaledVector(fDir, 0.5);
           forearmGroup.scale.set(1, fDir.length(), 1);
           const fBaseQ = new THREE.Quaternion().setFromUnitVectors(UP, fDir.clone().normalize());
@@ -1445,13 +1471,29 @@
 
           if (state.playing) {
             pushTrail(frogTrail, phys.F);
-            pushTrail(wristTrail, W_arm);
+            pushTrail(wristTrail, W);
             pushTrail(elbowTrail, E);
           }
 
-          // Live Elbow Stability Telemetry Calculations
+          // 3. Flat Horizontal Palm Basis (W -> K)
+          const fwd = new THREE.Vector3().subVectors(K, W).normalize();
+          const right0 = new THREE.Vector3().crossVectors(fwd, UP).normalize();
+          const pronRad = THREE.MathUtils.degToRad(smooth.pronDeg);
+          const right = right0.clone().multiplyScalar(Math.cos(pronRad)).addScaledVector(UP, Math.sin(pronRad)).normalize();
+          const palmUp = new THREE.Vector3().crossVectors(right, fwd).normalize();
+
+          palmMat4.makeBasis(right, palmUp, fwd.clone().negate());
+          palmMesh.position.copy(W).add(K).multiplyScalar(0.5);
+          palmMesh.quaternion.setFromRotationMatrix(palmMat4);
+
+          // Live Geometry Telemetry: ΔY(E-S), Palm Pitch, Elbow Span, Elbow Angle
+          const dyES = ((E.y - S.y) * 10).toFixed(1);
+          document.getElementById('tel-dy-es').textContent = (Number(dyES) >= 0 ? '+' : '') + dyES + ' cm';
+          const palmPitchDeg = THREE.MathUtils.radToDeg(Math.asin(Math.max(-1, Math.min(1, fwd.y))));
+          document.getElementById('tel-palm-pitch').textContent = palmPitchDeg.toFixed(1) + '°';
+
           const vUpper = new THREE.Vector3().subVectors(S, E).normalize();
-          const vFore  = new THREE.Vector3().subVectors(W_arm, E).normalize();
+          const vFore  = new THREE.Vector3().subVectors(W, E).normalize();
           const elbowDeg = Math.round(THREE.MathUtils.radToDeg(Math.acos(Math.max(-1, Math.min(1, vUpper.dot(vFore))))));
           document.getElementById('tel-elbow-deg').textContent = elbowDeg + '°';
 
@@ -1464,117 +1506,105 @@
               if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
             }
             const spanCm = (Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 10).toFixed(1);
-            const dyCm   = ((maxY - minY) * 10).toFixed(1);
             document.getElementById('tel-elbow-span').textContent = '~' + spanCm + ' cm';
-            document.getElementById('tel-elbow-dy').textContent   = dyCm + ' cm';
           }
 
-          // Forearm vs Upper arm workload split
-          const forearmPct = (state.tech === 'detache' || state.tech === 'spiccato' || state.tech === 'staccato' || state.tech === 'ricochet')
-            ? 88
-            : (phys.u > 0.5 ? 84 : 62);
-          document.getElementById('tel-arm-split').textContent = forearmPct + '/' + (100 - forearmPct) + '%';
-
-          // 3. 5 Fingers in Bow Local Space (Connected smoothly to W_arm)
-          const localWrist = W_arm.clone();
-          bowRig.worldToLocal(localWrist);
-
+          // 4. Five Articulated Fingers in World Space (from K + right * [-0.34, -0.10, +0.13, +0.36])
           const targetBrush = isRigid ? 0 : Math.max(-1, Math.min(1, phys.frogVelX * 0.35));
           smooth.brushLag += (targetBrush - smooth.brushLag) * 0.14;
+          const brushCurl = smooth.brushLag * 0.035;
+          const pNorm = Math.max(0, (smooth.pronDeg - 18) / 28);
+          const pinkyShift = (state.pinkySpan - 0.45) * 0.20;
+          const rusShift = isRussian ? -0.10 : 0.0; // Russian shifts index further toward tip (-X)
 
-          const idxShiftX = isRussian ? 0.12 : 0.0;
-          const midCloseX = isRussian ? 0.08 : 0.0;
-          const pinkyShift = (state.pinkySpan - 0.45) * 0.22;
-          const brushX = smooth.brushLag * 0.045;
-          const brushCurl = smooth.brushLag * 0.03;
+          const idxMCP = K.clone().addScaledVector(right, -0.34 + rusShift * 0.5);
+          const midMCP = K.clone().addScaledVector(right, -0.10 + rusShift * 0.25);
+          const rngMCP = K.clone().addScaledVector(right,  0.13);
+          const pnkMCP = K.clone().addScaledVector(right,  0.36 + pinkyShift * 0.6);
 
-          const idxMCP = new THREE.Vector3(0.40 + idxShiftX + brushX, STICK_Y + 0.25 - pNorm * 0.06, -0.22 + pNorm * 0.07);
-          const midMCP = new THREE.Vector3(0.08 + midCloseX + brushX, STICK_Y + 0.29 + pNorm * 0.02, -0.24 + pNorm * 0.03);
-          const rngMCP = new THREE.Vector3(-0.18 + brushX,            STICK_Y + 0.32 + pNorm * 0.07, -0.26 - pNorm * 0.01);
-          const pnkMCP = new THREE.Vector3(-0.44 - pinkyShift + brushX, STICK_Y + 0.35 + pNorm * 0.14, -0.28 - pNorm * 0.04);
-
-          const mcps = [idxMCP, midMCP, rngMCP, pnkMCP];
-          const wOff = [
-            new THREE.Vector3(0.14, -0.02,  0.03),
-            new THREE.Vector3(0.05,  0.00,  0.01),
-            new THREE.Vector3(-0.05, 0.01, -0.01),
-            new THREE.Vector3(-0.13, 0.02, -0.03)
-          ];
-          for (let i = 0; i < 4; i++) orientSegment(metacarpals[i], localWrist.clone().add(wOff[i]), mcps[i]);
-          for (let i = 0; i < 3; i++) orientSegment(knuckleBridges[i], mcps[i], mcps[i + 1]);
-          palmCore.position.copy(localWrist).lerp(midMCP.clone().lerp(rngMCP, 0.5), 0.55);
-          palmCore.lookAt(midMCP.clone().lerp(rngMCP, 0.5));
-
-          const deepWrap = (isRussian ? 0.07 : 0) + pNorm * 0.06;
+          // Index Finger: curves over bow stick and wraps gently on -Z front side
+          const idxX = phys.xFrog - 0.36 + rusShift;
           const idxPts = [
             idxMCP,
-            new THREE.Vector3(0.46 + idxShiftX * 1.2, STICK_Y + 0.16 - deepWrap * 0.5 + brushCurl, 0.05 + deepWrap * 0.6),
-            new THREE.Vector3(0.50 + idxShiftX * 1.3, STICK_Y + 0.02 - deepWrap * 0.4, 0.15 + deepWrap * 0.3),
-            new THREE.Vector3(0.51 + idxShiftX * 1.3, STICK_Y - 0.11 - deepWrap * 0.2, 0.06)
+            new THREE.Vector3(idxX, yStick + 0.13 - pNorm * 0.03 + brushCurl, phys.zFrog - 0.04),
+            new THREE.Vector3(idxX - 0.03, yStick + 0.01 - pNorm * 0.02, phys.zFrog - 0.14),
+            new THREE.Vector3(idxX - 0.04, yStick - 0.11, phys.zFrog - 0.06)
           ];
-          indexFinger.update(idxPts, new THREE.Vector3(0.2, 0.1, 1));
+          indexFinger.update(idxPts, new THREE.Vector3(-0.2, 0.15, -1));
 
-          middleFinger.update([
+          // Middle Finger: wraps over stick opposite thumb fulcrum
+          const midX = phys.xFrog - 0.05 + rusShift * 0.3;
+          const midPts = [
             midMCP,
-            new THREE.Vector3(0.07 + midCloseX * 0.5, STICK_Y + 0.20 + brushCurl, 0.07),
-            new THREE.Vector3(0.06, STICK_Y + 0.01, 0.15),
-            new THREE.Vector3(0.05, STICK_Y - 0.18, 0.06)
-          ], new THREE.Vector3(0, -0.1, 1));
+            new THREE.Vector3(midX, yStick + 0.15 + brushCurl, phys.zFrog - 0.05),
+            new THREE.Vector3(midX, yStick - 0.01, phys.zFrog - 0.14),
+            new THREE.Vector3(midX, yStick - 0.16, phys.zFrog - 0.06)
+          ];
+          middleFinger.update(midPts, new THREE.Vector3(0, -0.1, -1));
 
-          ringFinger.update([
+          // Ring Finger: drapes beside middle finger
+          const rngX = phys.xFrog + 0.18;
+          const rngPts = [
             rngMCP,
-            new THREE.Vector3(-0.20, STICK_Y + 0.22 + pNorm * 0.03 + brushCurl, 0.06),
-            new THREE.Vector3(-0.22, STICK_Y + 0.02, 0.14),
-            new THREE.Vector3(-0.23, STICK_Y - 0.17, 0.07)
-          ], new THREE.Vector3(-0.1, -0.1, 1));
+            new THREE.Vector3(rngX, yStick + 0.16 + brushCurl, phys.zFrog - 0.04),
+            new THREE.Vector3(rngX + 0.01, yStick - 0.01, phys.zFrog - 0.13),
+            new THREE.Vector3(rngX + 0.02, yStick - 0.15, phys.zFrog - 0.06)
+          ];
+          ringFinger.update(rngPts, new THREE.Vector3(0.1, -0.1, -1));
 
-          thumbFinger.update([
-            new THREE.Vector3(0.08, STICK_Y + 0.14, -0.46),
-            new THREE.Vector3(0.06, STICK_Y - 0.04, -0.35),
-            new THREE.Vector3(0.05, STICK_Y - 0.16, -0.22),
-            new THREE.Vector3(0.04, STICK_Y - 0.10, -0.03)
-          ], new THREE.Vector3(0, -0.35, -1));
+          // Thumb: bends gently from palm base under stick to form fulcrum ring with middle finger
+          const thBase = W.clone().addScaledVector(right, -0.26).addScaledVector(fwd, 0.24).addScaledVector(palmUp, -0.08);
+          const thPts = [
+            thBase,
+            new THREE.Vector3(phys.xFrog - 0.08, yStick - 0.06, phys.zFrog + 0.36),
+            new THREE.Vector3(phys.xFrog - 0.05, yStick - 0.14, phys.zFrog + 0.20),
+            new THREE.Vector3(phys.xFrog - 0.04, yStick - 0.08, phys.zFrog + 0.02)
+          ];
+          thumbFinger.update(thPts, new THREE.Vector3(0, -0.35, 1));
 
-          const badness = isFault ? 0.92 : Math.min(1, Math.max(0, (smooth.pronDeg - 36) / 12) + Math.max(0, state.pinkySpan - 0.78) * 1.6);
+          // Pinky: arches onto inner-top bevel (+Y, +Z) of octagonal stick; slips off in fault mode
+          const badness = isFault ? 0.92 : Math.min(1, Math.max(0, (smooth.pronDeg - 35) / 11) + Math.max(0, state.pinkySpan - 0.78) * 1.5);
+          const pnkX = phys.xFrog + 0.38 + pinkyShift + (isFault ? 0.08 : 0);
           const pnkTip = new THREE.Vector3(
-            -0.46 - pinkyShift - (isFault ? 0.08 : 0),
-            STICK_Y + 0.10 + badness * 0.06,
-            -0.05 + badness * 0.07
+            pnkX,
+            yStick + 0.075 + badness * 0.08,
+            phys.zFrog + 0.05 - badness * 0.08
           );
-          const archH = Math.max(0.02, 0.14 * (1 - badness * 0.85)) + brushCurl;
+          const archH = Math.max(0.02, 0.13 * (1 - badness * 0.85)) + brushCurl;
           const pnkPIP = new THREE.Vector3(
             THREE.MathUtils.lerp(pnkMCP.x, pnkTip.x, 0.48),
             (pnkMCP.y + pnkTip.y) * 0.5 + archH,
-            THREE.MathUtils.lerp(pnkMCP.z, pnkTip.z, 0.58)
+            THREE.MathUtils.lerp(pnkMCP.z, pnkTip.z, 0.55)
           );
           const pnkDIP = new THREE.Vector3(
-            THREE.MathUtils.lerp(pnkPIP.x, pnkTip.x, 0.60),
-            THREE.MathUtils.lerp(pnkPIP.y, pnkTip.y, 0.58) + 0.03 * (1 - badness),
-            THREE.MathUtils.lerp(pnkPIP.z, pnkTip.z, 0.74)
+            THREE.MathUtils.lerp(pnkPIP.x, pnkTip.x, 0.58),
+            THREE.MathUtils.lerp(pnkPIP.y, pnkTip.y, 0.56) + 0.025 * (1 - badness),
+            THREE.MathUtils.lerp(pnkPIP.z, pnkTip.z, 0.72)
           );
-          pinkyFinger.update([pnkMCP, pnkPIP, pnkDIP, pnkTip], new THREE.Vector3(-0.3, 0.8, 0.5));
+          pinkyFinger.update([pnkMCP, pnkPIP, pnkDIP, pnkTip], new THREE.Vector3(0.3, 0.8, -0.4));
 
-          pinkyRing.position.set(pnkTip.x, STICK_Y + bevelD * Math.SQRT1_2 + 0.008, -(bevelD * Math.SQRT1_2 + 0.008));
+          // Pinky Target Ring on Bow Local Space
+          pinkyRing.position.set(-(pnkX - phys.xFrog), STICK_OFFSET + bevelD * Math.SQRT1_2 + 0.008, -(bevelD * Math.SQRT1_2 + 0.008));
           const isSlipping = badness > 0.55;
           pinkyRingMat.color.setHex(isSlipping ? 0xef4444 : 0x10b981);
           pinkyRingMat.emissive.setHex(isSlipping ? 0xef4444 : 0x10b981);
 
-          // 4. Force Vector Arrows
-          arrowIndex.set(new THREE.Vector3(idxPts[1].x, idxPts[1].y + 0.42, idxPts[1].z + 0.04), new THREE.Vector3(0, -1, 0.1), phys.fIndex * 0.52);
-          arrowPinky.set(new THREE.Vector3(pnkTip.x, pnkTip.y + 0.44, pnkTip.z - 0.16), isSlipping ? new THREE.Vector3(-0.35, -0.55, 0.72) : new THREE.Vector3(0, -0.82, 0.57), phys.fPinky * 0.52);
-          arrowThumb.set(new THREE.Vector3(0.04, STICK_Y - 0.62, -0.03), new THREE.Vector3(0, 1, 0), phys.fThumb * 0.48);
+          // 5. Force Vector Arrows (World Space)
+          arrowIndex.set(new THREE.Vector3(idxPts[1].x, idxPts[1].y + 0.44, idxPts[1].z), new THREE.Vector3(0, -1, -0.1), phys.fIndex * 0.52);
+          arrowPinky.set(new THREE.Vector3(pnkTip.x, pnkTip.y + 0.44, pnkTip.z + 0.14), isSlipping ? new THREE.Vector3(0.35, -0.55, -0.72) : new THREE.Vector3(0, -0.82, -0.57), phys.fPinky * 0.52);
+          arrowThumb.set(new THREE.Vector3(thPts[3].x, yStick - 0.56, thPts[3].z), new THREE.Vector3(0, 1, 0), phys.fThumb * 0.46);
 
           if (phys.biteImpulse > 0.15) {
-            arrowString.set(new THREE.Vector3(phys.C.x, 0.78, smooth.zLane), new THREE.Vector3(0, -1, 0), phys.biteImpulse * 0.68);
+            arrowString.set(new THREE.Vector3(phys.C.x, 0.84, smooth.zLane), new THREE.Vector3(0, -1, 0), phys.biteImpulse * 0.68);
           } else if (onString) {
             arrowString.set(new THREE.Vector3(phys.C.x, Y_STRING - 0.46, smooth.zLane), new THREE.Vector3(0, 1, 0), Math.min(0.65, phys.fIndex * 0.42));
           } else {
             arrowString.set(new THREE.Vector3(), UP, 0);
           }
 
-          // 5. Labels & Schelleng HUD
+          // 6. Labels & Schelleng HUD
           labelEls['lbl-shoulder'].def.pos.copy(S).add(new THREE.Vector3(0, 0.42, 0));
-          labelEls['lbl-elbow'].def.pos.copy(E).add(new THREE.Vector3(0.45, 0.30, 0));
+          labelEls['lbl-elbow'].def.pos.copy(E).add(new THREE.Vector3(0.45, 0.34, 0));
           labelEls['lbl-frog'].def.pos.copy(phys.F).add(new THREE.Vector3(0.55, 0.48, 0));
           labelEls['lbl-contact'].def.pos.set(phys.C.x, Y_STRING - 0.36, smooth.zLane);
           const qRz = Math.max(0.28, getRzAmplitude() + 0.16);
@@ -1605,7 +1635,7 @@
             statusPill.textContent = '✔ Galamian 端點瞬時卸壓 — 平順換弓';
             statusPill.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-150 font-bold text-xs px-4 py-1.5 rounded-full shadow-2xl bg-emerald-500/95 text-slate-950 opacity-100';
           } else if (isSlipping) {
-            statusPill.textContent = '⚠ 小指滑離八角弓內上斜稜 — 建議沉肩縮短跨距';
+            statusPill.textContent = '⚠ 小指滑離八角弓內上斜稜 — 建議沉肩回正手掌';
             statusPill.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-150 font-bold text-xs px-4 py-1.5 rounded-full shadow-2xl bg-amber-500/95 text-slate-950 opacity-100';
           } else {
             statusPill.style.opacity = '0';
@@ -1671,11 +1701,11 @@
         // 13. UI EVENT BINDINGS
         // =====================================================================
         const camPresets = {
-          default:     [2.4, 0.05,  0.65,  9.8,  0.42, 0.96],
-          screw:       [2.8, 0.40, -0.25,  5.0,  1.52, 1.46],
-          top:         [2.5, 0.00,  0.60, 11.2,  0.00, 0.08],
-          firstperson: [2.2, 0.15,  0.10,  6.4,  0.14, 0.72],
-          side:        [2.8, 0.10,  0.60,  9.4,  0.00, 1.50]
+          default:     [2.4, 0.45,  1.35, 10.2,  0.55, 1.08],
+          side:        [2.8, 0.55,  1.80,  9.2,  1.57, 1.52],
+          top:         [2.6, 0.20,  1.00, 11.5,  0.00, 0.08],
+          screw:       [3.0, 0.55, -0.20,  4.8,  1.52, 1.44],
+          firstperson: [2.2, 0.55,  0.80,  6.8,  0.14, 0.78]
         };
         document.querySelectorAll('.cam-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -1683,7 +1713,7 @@
             if (p) camCtrl.setPreset(p[0], p[1], p[2], p[3], p[4], p[5]);
             document.querySelectorAll('.cam-btn').forEach(function (b) {
               const act = b.dataset.cam === btn.dataset.cam;
-              const span = b.dataset.cam === 'side' ? ' col-span-2' : '';
+              const span = b.dataset.cam === 'firstperson' ? ' col-span-2' : '';
               b.className = act
                 ? 'cam-btn' + span + ' py-1.5 px-2 rounded-xl font-semibold border bg-cyan-500/25 text-cyan-200 border-cyan-400/60 transition'
                 : 'cam-btn' + span + ' py-1.5 px-2 rounded-xl font-semibold border bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition';
@@ -1771,7 +1801,7 @@
         document.querySelectorAll('.style-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.style = btn.dataset.style;
-            state.pronDeg = state.style === 'franco' ? 18 : (state.style === 'russian' ? 34 : 46);
+            state.pronDeg = state.style === 'franco' ? 18 : (state.style === 'russian' ? 32 : 42);
             sliderPron.value = state.pronDeg;
             document.getElementById('val-pron').textContent = state.pronDeg + '°';
             clearAllTrails();
@@ -1822,6 +1852,10 @@
           });
         });
 
+        document.getElementById('chk-coplanar').addEventListener('change', function (e) {
+          state.showCoplanar = e.target.checked;
+          coplanarGroup.visible = state.showCoplanar;
+        });
         document.getElementById('chk-elbow-trail').addEventListener('change', function (e) {
           state.showElbowTrail = e.target.checked;
           elbowTrail.line.visible = state.showElbowTrail;
