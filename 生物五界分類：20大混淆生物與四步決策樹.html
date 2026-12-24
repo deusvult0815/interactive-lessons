@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="lesson-title" content="生物五界分類：20大混淆生物與四步決策樹">
+  <meta name="lesson-category" content="跨科實戰">
+  <meta name="lesson-summary" content="拆解20種國中會考高頻混淆生物，對比死背盲點並以四步二分決策樹互動演練精準分類。">
+  <meta name="lesson-tags" content="生物五界分類,決策樹基模,命名陷阱">
+  <meta name="lesson-type" content="圖解導覽">
+  <title>生物五界分類：20+ 必考混淆生物與四步決策樹｜地山教育</title>
+  <style>
+    :root {
+      --bg-canvas: #121417;
+      --bg-panel: #1B1F26;
+      --card-bg: #FAF8F5;
+      --card-sub: #F2EFE9;
+      --border-soft: #E5E0D8;
+      --text-main: #18181B;
+      --text-sub: #52525B;
+      --accent: #F97316;
+      --accent-dark: #EA580C;
+      --accent-soft: #FFEDD5;
+      --warn-bg: #FEF08A;
+      --warn-text: #854D0E;
+      --warn-border: #EAB308;
+      --ok-bg: #DCFCE7;
+      --ok-text: #166534;
+      --err-bg: #FEE2E2;
+      --err-text: #991B1B;
+      --k-prok: #64748B;
+      --k-prot: #0284C7;
+      --k-fung: #9333EA;
+      --k-plan: #16A34A;
+      --k-anim: #E11D48;
+      --k-viru: #52525B;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 96px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 18px 40px;
+    }
+
+    /* 頂部頁首 */
+    .hero-header {
+      background: linear-gradient(135deg, #1D2229 0%, #16191F 100%);
+      border: 1px solid #2B323C;
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      color: #FAF8F5;
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.38);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero-header h1 {
+      font-size: clamp(22px, 2.8vw, 32px);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      color: #FFFFFF;
+    }
+
+    .hero-header p {
+      font-size: 15px;
+      color: #CBD5E1;
+      max-width: 820px;
+    }
+
+    /* 分頁導覽列 */
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid #353D49;
+      background: #222730;
+      color: #E2E8F0;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.42);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 空間鄰近駕駛艙 */
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .console-col {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* 米白圓角卡片 */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .sync-hint {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #9A3412;
+      background: var(--accent-soft);
+      border: 1px solid #FDBA74;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    /* 即時 KPI 數值條 */
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid #2A3038;
+    }
+
+    .kpi-item {
+      background: var(--card-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .kpi-item.pulse {
+      transform: scale(1.03);
+      border-color: var(--accent);
+      background: #FFF7ED;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .kpi-value.accent { color: var(--accent-dark); }
+    .kpi-value.ok { color: var(--ok-text); }
+    .kpi-value.err { color: var(--err-text); }
+
+    /* SVG 舞台 */
+    .svg-stage {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    /* 螢光黃警示高亮 */
+    .warn-hl {
+      background: var(--warn-bg) !important;
+      color: var(--warn-text) !important;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .warn-pill {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 控制群組與按鈕 */
+    .ctrl-group {
+      margin-bottom: 18px;
+    }
+
+    .ctrl-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .ctrl-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1.5px solid #D6D3CD;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #FFF7ED;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: #EFECE6;
+    }
+
+    /* Toggle 開關 */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .toggle-row:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-row.active {
+      background: #FFF7ED;
+      border-color: var(--accent);
+    }
+
+    .toggle-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s;
+    }
+
+    .toggle-row.active .toggle-switch {
+      background: var(--accent);
+    }
+
+    .toggle-row.active .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    /* 滑桿 */
+    .slider-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin-top: 8px;
+      height: 6px;
+    }
+
+    /* 抽屜／手風琴 */
+    .drawer {
+      background: var(--card-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .drawer-head {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .drawer-head:hover {
+      background: rgba(249, 115, 22, 0.06);
+    }
+
+    .drawer-body {
+      display: none;
+      padding: 12px 16px 14px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      border-top: 1px dashed var(--border-soft);
+      line-height: 1.65;
+    }
+
+    .drawer.open .drawer-body {
+      display: block;
+    }
+
+    .drawer.open .drawer-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drawer-arrow {
+      transition: transform 0.2s;
+      font-size: 12px;
+      color: var(--accent-dark);
+    }
+
+    /* 破案短卡 */
+    .insight-box {
+      background: #FFF7ED;
+      border: 1.5px solid #FDBA74;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .insight-box h4 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #9A3412;
+      margin-bottom: 4px;
+    }
+
+    .insight-box p {
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    /* 21 種生物矩陣表 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: #FFFFFF;
+    }
+
+    .matrix-table th {
+      background: #22272E;
+      color: #FAF8F5;
+      text-align: left;
+      padding: 11px 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .matrix-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #ECE8E1;
+      vertical-align: middle;
+    }
+
+    .matrix-table tbody tr.org-row {
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+
+    .matrix-table tbody tr.org-row:hover {
+      background: #FFF7ED;
+    }
+
+    .matrix-table tbody tr.org-row.dimmed {
+      opacity: 0.26;
+    }
+
+    .matrix-table tbody tr.detail-row {
+      display: none;
+      background: #FAF8F5;
+    }
+
+    .matrix-table tbody tr.detail-row.open {
+      display: table-row;
+    }
+
+    .detail-cell-box {
+      padding: 10px 14px;
+      border-left: 4px solid var(--accent);
+      background: #FFF7ED;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    .kingdom-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .star-rating {
+      color: #F59E0B;
+      font-size: 12px;
+      letter-spacing: 1px;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .action-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid #D6D3CD;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .mini-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .mini-btn.primary:hover {
+      background: var(--accent-dark);
+      color: #FFFFFF;
+    }
+
+    /* VS 雙欄對比卡 */
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .vs-box {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .vs-box.old {
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    .vs-box.new {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+    }
+
+    .vs-box h4 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .vs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .vs-list li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .vs-list li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      font-weight: 900;
+    }
+
+    /* 模式切換小分頁 */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card-sub);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .sub-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sub-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--accent-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .sample-scroll {
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    /* 測驗區 */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E5E0D8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #F97316, #EA580C);
+      transition: width 0.3s ease;
+    }
+
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .quiz-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .quiz-q {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      appearance: none;
+      border: 1.5px solid #D6D3CD;
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--accent);
+      background: #FFF7ED;
+    }
+
+    .quiz-opt.correct {
+      background: var(--ok-bg);
+      border-color: #22C55E;
+      color: var(--ok-text);
+    }
+
+    .quiz-opt.wrong {
+      background: var(--err-bg);
+      border-color: #EF4444;
+      color: var(--err-text);
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--card-sub);
+      border-left: 4px solid var(--accent);
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .jump-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .next-cta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #1C2026;
+      color: #FAF8F5;
+      padding: 16px 22px;
+      border-radius: var(--radius-lg);
+      border: 1px solid #2A3038;
+      margin-top: 24px;
+    }
+
+    /* SVG 動畫與互動樣式 */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .svg-active-edge {
+      stroke: #F97316 !important;
+      stroke-width: 4 !important;
+      stroke-dasharray: 8 4;
+      animation: dashFlow 0.75s linear infinite;
+      opacity: 1 !important;
+    }
+
+    .svg-dim {
+      opacity: 0.24;
+      transition: opacity 0.22s ease;
+    }
+
+    .svg-clickable {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    /* 左下角固定懸浮返回鈕 */
+    .floating-back-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(18, 20, 23, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FAF8F5;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    .floating-back-btn:hover {
+      background: rgba(249, 115, 22, 0.92);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 959px) {
+      .cockpit-grid {
+        grid-template-columns: 1fr;
+      }
+      .console-col {
+        position: static;
+      }
+      .kpi-bar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+        padding: 10px 12px;
+        gap: 8px;
+        border-width: 0 0 2px 0;
+      }
+      .kpi-item {
+        padding: 8px 10px;
+      }
+      .kpi-value {
+        font-size: 14px;
+      }
+      .vs-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 18px 16px;
+      }
+      .hero-header {
+        padding: 20px 18px;
+      }
+    }
+
+    /* === [CSS_APPEND_HERE] === */
+  </style>
+</head>
+<body>
+
+  <a href="./index.html" class="floating-back-btn">← 回到教材總目錄</a>
+
+  <div class="app-shell">
+    <header class="hero-header">
+      <div class="brand-badge">地山教育｜跨科實戰圖解範例（21 種必考混淆生物）</div>
+      <h1>國中生物五界分類：20+ 必考混淆生物 × 四步二分決策樹實戰</h1>
+      <p>收錄會考與名校段考最容易失分的 21 種混淆生物，拆解傳統死背盲點，用「四步二分決策樹＋邊界特例」精準破題。</p>
+
+      <nav class="tabs-nav" role="tablist">
+        <button class="tab-btn active" data-tab="1" role="tab">1. 常搞混地雷區（21 種）</button>
+        <button class="tab-btn" data-tab="2" role="tab">2. 一般教法 vs. 認知降維</button>
+        <button class="tab-btn" data-tab="3" role="tab">3. 我的教法：決策樹沙盒</button>
+        <button class="tab-btn" data-tab="4" role="tab">4. 會考陷阱快篩（10 題）</button>
+        <!-- === [NAV_TABS_APPEND_HERE] === -->
+      </nav>
+    </header>
+
+    <main id="main-sections">
+
+      <!-- ==================== 分頁 1：常搞混地雷區 ==================== -->
+      <section class="tab-panel active" id="tab-1">
+        <div class="cockpit-grid">
+          <div class="stage-col">
+            <div class="kpi-bar" id="t1-kpi">
+              <div class="kpi-item" id="t1-kpi-hit">
+                <div class="kpi-label">目前篩選命中數</div>
+                <div class="kpi-value accent">21 / 21 種</div>
+              </div>
+              <div class="kpi-item" id="t1-kpi-ratio">
+                <div class="kpi-label">篩選陷阱佔比</div>
+                <div class="kpi-value">100% 全景</div>
+              </div>
+              <div class="kpi-item" id="t1-kpi-focus">
+                <div class="kpi-label">當前聚焦界別</div>
+                <div class="kpi-value">全部六區</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">五界演化層級與界外邊界圖（可點擊熱區）</h2>
+                <span class="card-subtitle">點擊圖上六大區塊，立即連動篩選下方 21 種生物矩陣</span>
+              </div>
+              <div class="svg-stage">
+                <svg id="svg-t1" viewBox="0 0 840 440" aria-label="五界演化層級與界外邊界圖">
+                  <!-- 真核外框 -->
+                  <rect x="14" y="14" width="604" height="290" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <text x="28" y="38" font-size="14" font-weight="800" fill="#334155">真核生物（有核膜包覆遺傳物質）</text>
+
+                  <!-- 植物界熱區 -->
+                  <g class="svg-clickable k-hotspot" data-k="植物界">
+                    <rect x="30" y="54" width="178" height="114" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.2"/>
+                    <text x="119" y="88" font-size="17" font-weight="800" fill="#166534" text-anchor="middle">植物界</text>
+                    <text x="119" y="112" font-size="12" fill="#15803D" text-anchor="middle">纖維素壁＋陸生器官</text>
+                    <text x="119" y="136" font-size="12" font-weight="800" fill="#166534" text-anchor="middle">收錄 2 大特例</text>
+                  </g>
+
+                  <!-- 動物界熱區 -->
+                  <g class="svg-clickable k-hotspot" data-k="動物界">
+                    <rect x="226" y="54" width="178" height="114" rx="14" fill="#FFE4E6" stroke="#E11D48" stroke-width="2.2"/>
+                    <text x="315" y="88" font-size="17" font-weight="800" fill="#9F1239" text-anchor="middle">動物界</text>
+                    <text x="315" y="112" font-size="12" fill="#BE123C" text-anchor="middle">多細胞＋無壁＋異營</text>
+                    <text x="315" y="136" font-size="12" font-weight="800" fill="#9F1239" text-anchor="middle">收錄 2 大混淆</text>
+                  </g>
+
+                  <!-- 真菌界熱區 -->
+                  <g class="svg-clickable k-hotspot" data-k="真菌界">
+                    <rect x="422" y="54" width="178" height="114" rx="14" fill="#F3E8FF" stroke="#9333EA" stroke-width="2.2"/>
+                    <text x="511" y="88" font-size="17" font-weight="800" fill="#6B21A8" text-anchor="middle">真菌界</text>
+                    <text x="511" y="112" font-size="12" fill="#7E22CE" text-anchor="middle">幾丁質壁＋異營分解</text>
+                    <text x="511" y="136" font-size="12" font-weight="800" fill="#6B21A8" text-anchor="middle">收錄 4 大高頻</text>
+                  </g>
+
+                  <!-- 原生生物界熱區（承托三界） -->
+                  <g class="svg-clickable k-hotspot" data-k="原生生物界">
+                    <rect x="30" y="186" width="570" height="102" rx="16" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
+                    <text x="315" y="218" font-size="17" font-weight="800" fill="#0369A1" text-anchor="middle">原生生物界（真核演化過渡區・最大地雷庫）</text>
+                    <text x="315" y="244" font-size="12.5" fill="#0369A1" text-anchor="middle">藻類（昆布/矽藻） ｜ 原生動物（變形蟲/鞭毛蟲/眼蟲） ｜ 原生菌類（水黴菌/黏菌）</text>
+                    <text x="315" y="268" font-size="12.5" font-weight="800" fill="#075985" text-anchor="middle">共收錄 8 種超高頻混淆生物</text>
+                  </g>
+
+                  <!-- 粗黑分隔線：無核膜 vs. 有核膜 -->
+                  <line x1="14" y1="322" x2="618" y2="322" stroke="#18181B" stroke-width="4.5" stroke-linecap="round"/>
+                  <rect x="216" y="309" width="200" height="26" rx="13" fill="#18181B"/>
+                  <text x="316" y="326" font-size="12.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">第一刀：無核膜 vs. 有核膜</text>
+
+                  <!-- 原核生物界熱區 -->
+                  <g class="svg-clickable k-hotspot" data-k="原核生物界">
+                    <rect x="14" y="342" width="604" height="84" rx="14" fill="#F1F5F9" stroke="#64748B" stroke-width="2.2"/>
+                    <text x="316" y="372" font-size="17" font-weight="800" fill="#334155" text-anchor="middle">原核生物界（無核膜・細菌與藍綠菌）</text>
+                    <text x="316" y="398" font-size="12.5" fill="#475569" text-anchor="middle">根瘤菌、藍綠菌（無葉綠體）、大腸桿菌、黴漿菌（無壁特例）｜收錄 4 種</text>
+                  </g>
+
+                  <!-- 右側獨立虛線框：五界之外：病毒 -->
+                  <g class="svg-clickable k-hotspot" data-k="五界之外：病毒">
+                    <rect x="640" y="54" width="186" height="372" rx="14" fill="#F4F4F5" stroke="#52525B" stroke-width="2.2" stroke-dasharray="7 5"/>
+                    <text x="733" y="148" font-size="17" font-weight="800" fill="#27272A" text-anchor="middle">五界之外</text>
+                    <text x="733" y="176" font-size="18" font-weight="800" fill="#EA580C" text-anchor="middle">病毒</text>
+                    <text x="733" y="210" font-size="12.5" fill="#52525B" text-anchor="middle">無細胞構造</text>
+                    <text x="733" y="232" font-size="12.5" fill="#52525B" text-anchor="middle">蛋白質外殼＋核酸</text>
+                    <text x="733" y="268" font-size="12" font-weight="800" fill="#3F3F46" text-anchor="middle">流感病毒／噬菌體</text>
+                    <text x="733" y="294" font-size="12" fill="#71717A" text-anchor="middle">不屬任何一界</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- 該界核心定義抽屜 -->
+              <div class="insight-box" id="t1-kingdom-drawer">
+                <h4>點擊圖上任一界別熱區，查看該界核心定義</h4>
+                <p>目前顯示全部 21 種高頻混淆生物，也可直接用右側控制台篩選特定陷阱。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側 Sticky 控制台 -->
+          <aside class="console-col">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">互動控制台</h3>
+              <div class="sync-hint">點選或調整此側選項，左側 SVG 圖表、KPI 與下方 21 種生物矩陣即時同步！</div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-label">1. 四大考題陷阱篩選</div>
+                <div class="btn-wrap" id="t1-trap-btns">
+                  <button class="pill-btn active" data-trap="all">全部（21）</button>
+                  <button class="pill-btn" data-trap="name-jun">名字有「菌」陷阱</button>
+                  <button class="pill-btn" data-trap="like-plant">像植物或藻草</button>
+                  <button class="pill-btn" data-trap="like-animal">像動物或蟲</button>
+                  <button class="pill-btn" data-trap="boundary">逆向特例與界外</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-label">2. 界別單點聚焦（其餘降透明）</div>
+                <div class="btn-wrap" id="t1-k-btns">
+                  <button class="pill-btn active" data-k="all">全部六區</button>
+                  <button class="pill-btn" data-k="原核生物界">原核生物界</button>
+                  <button class="pill-btn" data-k="原生生物界">原生生物界</button>
+                  <button class="pill-btn" data-k="真菌界">真菌界</button>
+                  <button class="pill-btn" data-k="植物界">植物界</button>
+                  <button class="pill-btn" data-k="動物界">動物界</button>
+                  <button class="pill-btn" data-k="五界之外：病毒">病毒（界外）</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-label">3. 考題盲點高亮</div>
+                <div class="toggle-row" id="t1-hl-toggle" role="switch" aria-checked="false" tabindex="0">
+                  <span class="toggle-text">一鍵螢光黃標亮「常誤判」與「破題關鍵」</span>
+                  <span class="toggle-switch"></span>
+                </div>
+              </div>
+
+              <div class="drawer">
+                <button class="drawer-head" type="button">
+                  <span>為什麼這 21 種生物最容易考錯？</span>
+                  <span class="drawer-arrow">▼</span>
+                </button>
+                <div class="drawer-body">
+                  中文俗名（如「菌、藻、蟲、草」）多半來自早期外觀印象，與現代細胞構造分類完全不對應。只要跳過結構檢查、直接看字面猜界別，就很容易掉進命題陷阱。
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 下方聚焦對比矩陣表 -->
+        <div class="card" style="margin-top:24px;">
+          <div class="card-header">
+            <h2 class="card-title">21 種會考／名校段考高頻混淆生物矩陣</h2>
+            <span class="card-subtitle">點「展開解析」看完整構造；點「丟進決策樹 ➔」直接跑路徑</span>
+          </div>
+          <div class="table-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>生物名稱（出題頻率）</th>
+                  <th>正確界別</th>
+                  <th>常誤判為</th>
+                  <th>一眼破題關鍵</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="t1-matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="next-cta-bar">
+          <div>
+            <strong>這 21 種地雷為什麼背了又忘？</strong>
+            <span style="color:#CBD5E1; font-size:14px; margin-left:6px;">下一步看大腦工作記憶怎麼被傳統表格塞爆。</span>
+          </div>
+          <button class="jump-btn" onclick="switchTab(2)">前往 2. 一般教法 vs. 認知降維 ➔</button>
+        </div>
+        <!-- === [TAB1_APPEND_HERE] === -->
+      </section>
+
+      <!-- ==================== 分頁 2：一般教法 vs. 認知降維 ==================== -->
+      <section class="tab-panel" id="tab-2">
+        <div class="cockpit-grid">
+          <div class="stage-col">
+            <div class="kpi-bar" id="t2-kpi">
+              <div class="kpi-item" id="t2-kpi-load">
+                <div class="kpi-label">工作記憶負荷指數</div>
+                <div class="kpi-value err">92 / 100（超載）</div>
+              </div>
+              <div class="kpi-item" id="t2-kpi-err">
+                <div class="kpi-label">命名陷阱失誤率</div>
+                <div class="kpi-value err">82%</div>
+              </div>
+              <div class="kpi-item" id="t2-kpi-acc">
+                <div class="kpi-label">陌生考題遷移正確率</div>
+                <div class="kpi-value err">31%</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">工作記憶水桶 × 陌生考題正確率曲線（雙圖連動）</h2>
+                <span class="card-subtitle">拖動右側滑桿與 3 個改造開關，即時觀察負荷下降與曲線拉升</span>
+              </div>
+              <div class="svg-stage">
+                <svg id="svg-t2" viewBox="0 0 840 360" aria-label="工作記憶水桶與陌生考題正確率曲線">
+                  <!-- 左半部：工作記憶水桶 -->
+                  <rect x="16" y="18" width="380" height="324" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <text x="206" y="48" font-size="15.5" font-weight="800" fill="#18181B" text-anchor="middle">大腦工作記憶水桶（容量上限）</text>
+
+                  <!-- 水桶外框 -->
+                  <rect x="106" y="76" width="200" height="206" rx="12" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+                  <!-- 動態水位 -->
+                  <rect id="t2-water" x="110" y="94" width="192" height="184" rx="8" fill="#EF4444" opacity="0.82"/>
+                  <!-- 紅線 -->
+                  <line x1="94" y1="118" x2="318" y2="118" stroke="#991B1B" stroke-width="2.2" stroke-dasharray="6 4"/>
+                  <text x="206" y="111" font-size="11.5" font-weight="800" fill="#991B1B" text-anchor="middle">工作記憶超載紅線</text>
+
+                  <!-- 溢出氣泡（超載時顯示） -->
+                  <g id="t2-overflow-pills">
+                    <rect x="28" y="88" width="66" height="24" rx="12" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+                    <text x="61" y="104" font-size="11" font-weight="800" fill="#991B1B" text-anchor="middle">根瘤菌?</text>
+                    <rect x="316" y="88" width="66" height="24" rx="12" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+                    <text x="349" y="104" font-size="11" font-weight="800" fill="#991B1B" text-anchor="middle">水黴菌?</text>
+                    <rect x="24" y="132" width="70" height="24" rx="12" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+                    <text x="59" y="148" font-size="11" font-weight="800" fill="#854D0E" text-anchor="middle">鞭毛蟲?</text>
+                  </g>
+
+                  <text id="t2-water-label" x="206" y="196" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">名詞溢出超載</text>
+                  <text id="t2-water-sub" x="206" y="314" font-size="13" font-weight="800" fill="#991B1B" text-anchor="middle">21 種散裝名詞直接塞爆短期記憶</text>
+
+                  <!-- 右半部：陌生考題正確率曲線 -->
+                  <rect x="416" y="18" width="408" height="324" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <text x="620" y="48" font-size="15.5" font-weight="800" fill="#18181B" text-anchor="middle">陌生考題遷移正確率曲線</text>
+
+                  <!-- 座標軸 -->
+                  <line x1="468" y1="266" x2="796" y2="266" stroke="#475569" stroke-width="2"/>
+                  <line x1="468" y1="78" x2="468" y2="266" stroke="#475569" stroke-width="2"/>
+                  <text x="632" y="294" font-size="12" font-weight="700" fill="#52525B" text-anchor="middle">考卷「命名陷阱／陌生生物」比例 (10% → 90%)</text>
+                  <text x="454" y="172" font-size="12" font-weight="700" fill="#52525B" text-anchor="middle" transform="rotate(-90 454 172)">答對率 (%)</text>
+
+                  <!-- 格線標示 -->
+                  <text x="458" y="86" font-size="10.5" fill="#64748B" text-anchor="end">100</text>
+                  <text x="458" y="176" font-size="10.5" fill="#64748B" text-anchor="end">50</text>
+                  <text x="458" y="268" font-size="10.5" fill="#64748B" text-anchor="end">0</text>
+
+                  <!-- 參考基準線：傳統死背線（紅虛線） -->
+                  <path d="M 468 106 Q 620 164 796 248" fill="none" stroke="#FCA5A5" stroke-width="2.5" stroke-dasharray="6 4"/>
+                  <text x="748" y="256" font-size="11" font-weight="700" fill="#DC2626">傳統死背基準</text>
+
+                  <!-- 參考基準線：完整決策樹線（綠虛線） -->
+                  <path d="M 468 88 Q 632 94 796 108" fill="none" stroke="#86EFAC" stroke-width="2.5" stroke-dasharray="6 4"/>
+                  <text x="738" y="96" font-size="11" font-weight="700" fill="#16A34A">決策樹基準</text>
+
+                  <!-- 當前策略動態曲線 -->
+                  <path id="t2-active-curve" d="M 468 106 Q 620 164 796 248" fill="none" stroke="#F97316" stroke-width="4"/>
+                  <circle id="t2-active-dot" cx="632" cy="196" r="7.5" fill="#F97316" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <text id="t2-dot-text" x="620" y="322" font-size="13.5" font-weight="800" fill="#991B1B" text-anchor="middle">目前落點：31%（易因換題崩盤）</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- VS 雙欄對比卡 -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">傳統教法與課本排版地雷 vs. 地山教育教法</h2>
+              </div>
+              <div class="vs-grid">
+                <div class="vs-box old">
+                  <h4>✕ 傳統教法與課本排版地雷</h4>
+                  <ul class="vs-list">
+                    <li>同頁混排「細胞構造」與「生態角色」，雙主題大標害人看錯歸屬。</li>
+                    <li>背誦窮舉範例表，考卷一出現沒背過的生物就崩盤。</li>
+                    <li>口訣漏掉邊界（如無壁＝動物），遇到單細胞原生動物直接誤判。</li>
+                  </ul>
+                  <div class="drawer" style="margin-top:12px;">
+                    <button class="drawer-head" type="button">
+                      <span>真實課堂踩坑案例（點擊展開）</span>
+                      <span class="drawer-arrow">▼</span>
+                    </button>
+                    <div class="drawer-body">
+                      <p style="margin-bottom:6px;"><strong>案例 1｜雙主題大標誤導：</strong>講義標題併寫「原核生物與原生生物」，下方卻整頁都在講原核，導致「根瘤菌」被順手錯看成原生菌類。</p>
+                      <p><strong>案例 2｜筆記漏字跨界：</strong>「鞭毛蟲」抄筆記漏寫一個「毛」字變成「鞭蟲」，直接從原生生物界跳到動物界寄生線蟲！</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="vs-box new">
+                  <h4>✓ 地山教育：原型＋邊界特例教法</h4>
+                  <ul class="vs-list">
+                    <li>第一步先拆維度：五界分類只看「細胞構造」，不與能量取得混談。</li>
+                    <li>把 21 種以上範例壓縮成 4 個依序檢查的二分開關（原型主線）。</li>
+                    <li>獨立外掛「命名陷阱與邊界反例清單」，專抓菌／藻／蟲撞名地雷。</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側 Sticky 控制台 -->
+          <aside class="console-col">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">互動控制台</h3>
+              <div class="sync-hint">拖動滑桿或開啟下方改造開關，左側水桶水位、曲線與 KPI 即時同步！</div>
+
+              <div class="ctrl-group">
+                <div class="slider-box">
+                  <div class="ctrl-label">
+                    <span>考卷「命名陷阱／陌生生物」比例</span>
+                    <span id="t2-slider-val" style="color:var(--accent-dark); font-size:15px;">60%</span>
+                  </div>
+                  <input type="range" id="t2-slider" min="10" max="90" step="5" value="60">
+                  <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-sub); margin-top:4px;">
+                    <span>10%（基礎題）</span>
+                    <span>90%（名校段考／會考）</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-label">三個教學改造開關（預設關閉＝傳統教法）</div>
+                <div class="toggle-row" id="t2-sw-a" data-sw="a" role="switch" aria-checked="false" tabindex="0">
+                  <span class="toggle-text">開關 A：拆開課本混排（「構造分類」與「生產者／分解者」分離）</span>
+                  <span class="toggle-switch"></span>
+                </div>
+                <div class="toggle-row" id="t2-sw-b" data-sw="b" role="switch" aria-checked="false" tabindex="0">
+                  <span class="toggle-text">開關 B：改用「四步二分決策樹」取代窮舉背誦表</span>
+                  <span class="toggle-switch"></span>
+                </div>
+                <div class="toggle-row" id="t2-sw-c" data-sw="c" role="switch" aria-checked="false" tabindex="0">
+                  <span class="toggle-text">開關 C：外掛「命名陷阱與邊界反例清單」（隔離菌／藻／蟲）</span>
+                  <span class="toggle-switch"></span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="next-cta-bar">
+          <div>
+            <strong>親自試用這套四步二分決策樹！</strong>
+            <span style="color:#CBD5E1; font-size:14px; margin-left:6px;">21 種混淆生物一鍵代入，馬上看見破案路徑。</span>
+          </div>
+          <button class="jump-btn" onclick="switchTab(3)">前往 3. 決策樹沙盒 ➔</button>
+        </div>
+        <!-- === [TAB2_APPEND_HERE] === -->
+      </section>
+
+      <!-- ==================== 分頁 3：我的教法：四步二分決策樹沙盒 ==================== -->
+      <section class="tab-panel" id="tab-3">
+        <div class="cockpit-grid">
+          <div class="stage-col">
+            <div class="kpi-bar" id="t3-kpi">
+              <div class="kpi-item" id="t3-kpi-name">
+                <div class="kpi-label">當前測試生物</div>
+                <div class="kpi-value accent">酵母菌</div>
+              </div>
+              <div class="kpi-item" id="t3-kpi-res">
+                <div class="kpi-label">最終判定界別</div>
+                <div class="kpi-value ok">真菌界</div>
+              </div>
+              <div class="kpi-item" id="t3-kpi-path">
+                <div class="kpi-label">關鍵破案開關</div>
+                <div class="kpi-value">Step 3：幾丁質壁</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">四步二分決策樹互動沙盒（Step 0 ～ Step 4）</h2>
+                <span class="card-subtitle">點擊任一決策節點，查看「為什麼這一刀排在這裡？」</span>
+              </div>
+              <div class="svg-stage">
+                <svg id="svg-t3" viewBox="0 0 920 640" aria-label="國中生物五界四步二分決策樹">
+                  <!-- 連線層 -->
+                  <g id="t3-edges" stroke="#CBD5E1" stroke-width="2.5" fill="none">
+                    <path id="e-s0-virus" d="M 375 44 L 125 44 L 125 84"/>
+                    <path id="e-s0-s1" d="M 460 66 L 460 104"/>
+
+                    <path id="e-s1-prok" d="M 375 130 L 125 130 L 125 170"/>
+                    <path id="e-s1-s2" d="M 460 156 L 460 196"/>
+
+                    <path id="e-s2-s2a" d="M 375 222 L 220 222 L 220 266"/>
+                    <path id="e-s2-s3" d="M 545 222 L 660 222 L 660 266"/>
+
+                    <path id="e-s2a-anim" d="M 150 318 L 105 318 L 105 388"/>
+                    <path id="e-s2a-proto" d="M 290 318 L 325 318 L 325 388"/>
+
+                    <path id="e-s3-fungi" d="M 575 318 L 515 318 L 515 388"/>
+                    <path id="e-s3-s4" d="M 745 318 L 760 318 L 760 388"/>
+
+                    <path id="e-s4-pfungi" d="M 672 442 L 560 442 L 560 510"/>
+                    <path id="e-s4-algae" d="M 760 446 L 725 446 L 725 510"/>
+                    <path id="e-s4-plant" d="M 848 442 L 855 442 L 855 510"/>
+                  </g>
+
+                  <!-- 連線標籤 -->
+                  <g font-size="11.5" font-weight="800" fill="#52525B">
+                    <text x="250" y="38" text-anchor="middle">否（無細胞）</text>
+                    <text x="492" y="90">是（有細胞）</text>
+                    <text x="250" y="124" text-anchor="middle">否（無核膜）</text>
+                    <text x="498" y="180">是（有核膜・真核）</text>
+                    <text x="295" y="216" text-anchor="middle">否（無細胞壁）</text>
+                    <text x="602" y="216" text-anchor="middle">是（有細胞壁）</text>
+                    <text x="105" y="370" text-anchor="middle">是（多細胞）</text>
+                    <text x="325" y="370" text-anchor="middle">否（單細胞）</text>
+                    <text x="515" y="370" text-anchor="middle">幾丁質</text>
+                    <text x="760" y="370" text-anchor="middle">纖維素／矽質殼</text>
+                    <text x="560" y="494" text-anchor="middle">異營似黴菌</text>
+                    <text x="725" y="494" text-anchor="middle">光合無真根莖葉</text>
+                    <text x="855" y="494" text-anchor="middle">角質層／植物構造</text>
+                  </g>
+
+                  <!-- 節點層 -->
+                  <g class="svg-clickable tree-node" id="n-s0" data-node="s0">
+                    <rect x="375" y="20" width="170" height="46" rx="10" fill="#18181B"/>
+                    <text x="460" y="48" font-size="13.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">Step 0：有細胞構造？</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-virus" data-node="virus">
+                    <rect x="30" y="84" width="190" height="42" rx="10" fill="#F4F4F5" stroke="#52525B" stroke-width="2" stroke-dasharray="5 3"/>
+                    <text x="125" y="110" font-size="13.5" font-weight="800" fill="#27272A" text-anchor="middle">五界之外：病毒</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-s1" data-node="s1">
+                    <rect x="375" y="104" width="170" height="52" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+                    <text x="460" y="135" font-size="14" font-weight="800" fill="#18181B" text-anchor="middle">Step 1：有核膜嗎？</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-prok" data-node="prok">
+                    <rect x="24" y="170" width="202" height="52" rx="10" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>
+                    <text x="125" y="193" font-size="14" font-weight="800" fill="#334155" text-anchor="middle">原核生物界</text>
+                    <text x="125" y="212" font-size="11.5" fill="#475569" text-anchor="middle">根瘤菌、藍綠菌、黴漿菌</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-s2" data-node="s2">
+                    <rect x="375" y="196" width="170" height="52" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+                    <text x="460" y="227" font-size="14" font-weight="800" fill="#18181B" text-anchor="middle">Step 2：有細胞壁嗎？</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-s2a" data-node="s2a">
+                    <rect x="125" y="266" width="190" height="52" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+                    <text x="220" y="289" font-size="13.5" font-weight="800" fill="#18181B" text-anchor="middle">Step 2A：多細胞</text>
+                    <text x="220" y="308" font-size="12" fill="#52525B" text-anchor="middle">且具組織分化？</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-s3" data-node="s3">
+                    <rect x="565" y="266" width="190" height="52" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+                    <text x="660" y="289" font-size="13.5" font-weight="800" fill="#18181B" text-anchor="middle">Step 3：細胞壁</text>
+                    <text x="660" y="308" font-size="12" fill="#52525B" text-anchor="middle">主要成分為何？</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-anim" data-node="anim">
+                    <rect x="18" y="388" width="174" height="58" rx="10" fill="#FFE4E6" stroke="#E11D48" stroke-width="2"/>
+                    <text x="105" y="413" font-size="14.5" font-weight="800" fill="#9F1239" text-anchor="middle">動物界</text>
+                    <text x="105" y="433" font-size="11.5" fill="#BE123C" text-anchor="middle">鞭蟲、珊瑚、海綿</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-proto" data-node="proto">
+                    <rect x="218" y="388" width="214" height="58" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+                    <text x="325" y="412" font-size="13.5" font-weight="800" fill="#0369A1" text-anchor="middle">原生生物（原生動物）</text>
+                    <text x="325" y="432" font-size="11.5" fill="#0369A1" text-anchor="middle">變形蟲、鞭毛蟲、瘧原蟲、眼蟲</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-fungi" data-node="fungi">
+                    <rect x="444" y="388" width="142" height="58" rx="10" fill="#F3E8FF" stroke="#9333EA" stroke-width="2"/>
+                    <text x="515" y="413" font-size="14.5" font-weight="800" fill="#6B21A8" text-anchor="middle">真菌界</text>
+                    <text x="515" y="433" font-size="11.5" fill="#7E22CE" text-anchor="middle">酵母菌、冬蟲夏草</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-s4" data-node="s4">
+                    <rect x="668" y="388" width="184" height="58" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+                    <text x="760" y="412" font-size="13.5" font-weight="800" fill="#18181B" text-anchor="middle">Step 4：營養方式</text>
+                    <text x="760" y="432" font-size="12" fill="#52525B" text-anchor="middle">與植物器官構造？</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-pfungi" data-node="pfungi">
+                    <rect x="488" y="510" width="144" height="58" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+                    <text x="560" y="534" font-size="13" font-weight="800" fill="#0369A1" text-anchor="middle">原生（原生菌類）</text>
+                    <text x="560" y="554" font-size="11.5" fill="#0369A1" text-anchor="middle">水黴菌、黏菌</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-algae" data-node="algae">
+                    <rect x="646" y="510" width="142" height="58" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+                    <text x="717" y="534" font-size="13.5" font-weight="800" fill="#0369A1" text-anchor="middle">原生（藻類）</text>
+                    <text x="717" y="554" font-size="11.5" fill="#0369A1" text-anchor="middle">昆布、紫菜、矽藻</text>
+                  </g>
+
+                  <g class="svg-clickable tree-node" id="n-plant" data-node="plant">
+                    <rect x="798" y="510" width="112" height="58" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+                    <text x="854" y="535" font-size="14.5" font-weight="800" fill="#166534" text-anchor="middle">植物界</text>
+                    <text x="854" y="555" font-size="11.5" fill="#15803D" text-anchor="middle">蘚苔、菟絲子</text>
+                  </g>
+
+                  <!-- 螢光黃特例與邊界貼紙圖層（預設關閉） -->
+                  <g id="t3-exc-layer" style="display:none;">
+                    <rect x="18" y="226" width="216" height="24" rx="6" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+                    <text x="126" y="242" font-size="11" font-weight="800" fill="#854D0E" text-anchor="middle">藍綠菌無葉綠體｜黴漿菌無壁</text>
+
+                    <rect x="218" y="452" width="214" height="24" rx="6" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+                    <text x="325" y="468" font-size="11" font-weight="800" fill="#854D0E" text-anchor="middle">眼蟲無壁但有葉綠體亦在此</text>
+
+                    <rect x="444" y="452" width="142" height="24" rx="6" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+                    <text x="515" y="468" font-size="11" font-weight="800" fill="#854D0E" text-anchor="middle">酵母菌單細胞無菌絲</text>
+
+                    <rect x="460" y="576" width="186" height="24" rx="6" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+                    <text x="553" y="592" font-size="11" font-weight="800" fill="#854D0E" text-anchor="middle">黏菌營養期無細胞壁</text>
+
+                    <rect x="656" y="576" width="254" height="24" rx="6" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+                    <text x="783" y="592" font-size="11" font-weight="800" fill="#854D0E" text-anchor="middle">蘚苔無維管束｜菟絲子無葉綠素</text>
+
+                    <rect x="18" y="546" width="388" height="32" rx="8" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+                    <text x="212" y="566" font-size="11.5" font-weight="800" fill="#854D0E" text-anchor="middle">防呆備忘：原生生物界是國中五界架構的真核過渡區</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- 專屬診斷與節點心法抽屜 -->
+              <div class="insight-box" id="t3-diag-box">
+                <h4 id="t3-diag-title">破案解析：酵母菌 ➔ 真菌界</h4>
+                <p id="t3-diag-desc"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側 Sticky 控制台 -->
+          <aside class="console-col">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">互動控制台</h3>
+              <div class="sync-hint">切換模式、點選 21 種生物或撥動開關，左側決策樹路徑即時發光！</div>
+
+              <div class="sub-tabs">
+                <button class="sub-tab-btn active" id="t3-btn-modeA" data-mode="A">模式 A：21 種生物實測</button>
+                <button class="sub-tab-btn" id="t3-btn-modeB" data-mode="B">模式 B：手動特徵開關</button>
+              </div>
+
+              <!-- 模式 A -->
+              <div id="t3-modeA-box">
+                <div class="ctrl-group">
+                  <div class="ctrl-label">快速分類篩選</div>
+                  <div class="btn-wrap" id="t3-cat-btns">
+                    <button class="pill-btn active" data-cat="all">全部</button>
+                    <button class="pill-btn" data-cat="name-jun">菌字陷阱</button>
+                    <button class="pill-btn" data-cat="like-plant">藻草植物</button>
+                    <button class="pill-btn" data-cat="like-animal">動物蟲類</button>
+                    <button class="pill-btn" data-cat="boundary">界外特例</button>
+                  </div>
+                </div>
+                <div class="ctrl-group">
+                  <div class="ctrl-label">點選生物立即跑路徑</div>
+                  <div class="btn-wrap sample-scroll" id="t3-org-btns"></div>
+                </div>
+              </div>
+
+              <!-- 模式 B -->
+              <div id="t3-modeB-box" style="display:none;">
+                <div class="ctrl-group">
+                  <div class="ctrl-label">Step 0：有細胞構造嗎？</div>
+                  <div class="btn-wrap">
+                    <button class="pill-btn active" data-m="cell" data-v="yes">是（有細胞）</button>
+                    <button class="pill-btn" data-m="cell" data-v="no">否（無細胞）</button>
+                  </div>
+                </div>
+                <div class="ctrl-group">
+                  <div class="ctrl-label">Step 1：有核膜嗎？</div>
+                  <div class="btn-wrap">
+                    <button class="pill-btn active" data-m="nuc" data-v="yes">是（真核）</button>
+                    <button class="pill-btn" data-m="nuc" data-v="no">否（原核）</button>
+                  </div>
+                </div>
+                <div class="ctrl-group">
+                  <div class="ctrl-label">Step 2：有細胞壁嗎？</div>
+                  <div class="btn-wrap">
+                    <button class="pill-btn active" data-m="wall" data-v="yes">是（有壁）</button>
+                    <button class="pill-btn" data-m="wall" data-v="no">否（無壁）</button>
+                  </div>
+                </div>
+                <div class="ctrl-group" id="mb-s2a" style="display:none;">
+                  <div class="ctrl-label">Step 2A：多細胞具組織分化？</div>
+                  <div class="btn-wrap">
+                    <button class="pill-btn active" data-m="multi" data-v="yes">是（多細胞）</button>
+                    <button class="pill-btn" data-m="multi" data-v="no">否（單細胞）</button>
+                  </div>
+                </div>
+                <div class="ctrl-group" id="mb-s3">
+                  <div class="ctrl-label">Step 3：細胞壁主要成分？</div>
+                  <div class="btn-wrap">
+                    <button class="pill-btn active" data-m="comp" data-v="chitin">幾丁質</button>
+                    <button class="pill-btn" data-m="comp" data-v="cel">纖維素／矽質殼</button>
+                  </div>
+                </div>
+                <div class="ctrl-group" id="mb-s4" style="display:none;">
+                  <div class="ctrl-label">Step 4：營養方式與器官構造？</div>
+                  <div class="btn-wrap">
+                    <button class="pill-btn active" data-m="s4" data-v="pfungi">異營似黴菌</button>
+                    <button class="pill-btn" data-m="s4" data-v="algae">光合無真根莖葉</button>
+                    <button class="pill-btn" data-m="s4" data-v="plant">具角質層／植物構造</button>
+                  </div>
+                </div>
+              </div>
+
+              <hr style="border:none; border-top:1px solid var(--border-soft); margin:16px 0;">
+
+              <div class="ctrl-group">
+                <div class="toggle-row" id="t3-exc-toggle" role="switch" aria-checked="false" tabindex="0">
+                  <span class="toggle-text">在決策樹上點亮「特例與命名地雷」螢光黃疊加層</span>
+                  <span class="toggle-switch"></span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="next-cta-bar">
+          <div>
+            <strong>四步決策樹已經跑熟了嗎？</strong>
+            <span style="color:#CBD5E1; font-size:14px; margin-left:6px;">進最後一關，挑戰 10 題會考與名校段考真實陷阱！</span>
+          </div>
+          <button class="jump-btn" onclick="switchTab(4)">前往 4. 會考陷阱快篩 ➔</button>
+        </div>
+        <!-- === [TAB3_APPEND_HERE] === -->
+      </section>
+
+      <!-- ==================== 分頁 4：會考／名校段考陷阱快篩實戰 ==================== -->
+      <section class="tab-panel" id="tab-4">
+        <div class="stage-col">
+          <!-- 上方防錯 SOP SVG -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">原型主線 ＋ 邊界特例：4 階段考場防錯 SOP</h2>
+              <span class="card-subtitle">點擊任一階段方塊，展開具體考場防呆策略</span>
+            </div>
+            <div class="svg-stage">
+              <svg id="svg-t4" viewBox="0 0 880 180" aria-label="4階段考場防錯SOP接力圖">
+                <defs>
+                  <marker id="arr-t4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#F97316"/>
+                  </marker>
+                </defs>
+                <line x1="202" y1="84" x2="232" y2="84" stroke="#F97316" stroke-width="3" marker-end="url(#arr-t4)"/>
+                <line x1="422" y1="84" x2="452" y2="84" stroke="#F97316" stroke-width="3" marker-end="url(#arr-t4)"/>
+                <line x1="642" y1="84" x2="672" y2="84" stroke="#F97316" stroke-width="3" marker-end="url(#arr-t4)"/>
+
+                <g class="svg-clickable sop-box" data-sop="1">
+                  <rect x="16" y="36" width="184" height="96" rx="12" fill="#FFF7ED" stroke="#F97316" stroke-width="2.5"/>
+                  <text x="108" y="70" font-size="14" font-weight="800" fill="#9A3412" text-anchor="middle">① 先看核膜與細胞</text>
+                  <text x="108" y="98" font-size="12" fill="#52525B" text-anchor="middle">擋掉病毒與原核生物</text>
+                </g>
+
+                <g class="svg-clickable sop-box" data-sop="2">
+                  <rect x="236" y="36" width="184" height="96" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+                  <text x="328" y="70" font-size="14" font-weight="800" fill="#0369A1" text-anchor="middle">② 核對細胞壁與單多</text>
+                  <text x="328" y="98" font-size="12" fill="#0369A1" text-anchor="middle">拆開動物與原生動物</text>
+                </g>
+
+                <g class="svg-clickable sop-box" data-sop="3">
+                  <rect x="456" y="36" width="184" height="96" rx="12" fill="#FEF08A" stroke="#EAB308" stroke-width="2"/>
+                  <text x="548" y="70" font-size="14" font-weight="800" fill="#854D0E" text-anchor="middle">③ 攔截菌/藻/蟲陷阱</text>
+                  <text x="548" y="98" font-size="12" fill="#854D0E" text-anchor="middle">不看中文俗名猜界別</text>
+                </g>
+
+                <g class="svg-clickable sop-box" data-sop="4">
+                  <rect x="676" y="36" width="188" height="96" rx="12" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+                  <text x="770" y="70" font-size="14" font-weight="800" fill="#166534" text-anchor="middle">④ 寫下反例邊界備忘</text>
+                  <text x="770" y="98" font-size="12" fill="#15803D" text-anchor="middle">蘚苔、菟絲子、眼蟲</text>
+                </g>
+              </svg>
+            </div>
+            <div class="insight-box" id="t4-sop-box">
+              <h4>① 先看核膜與細胞構造</h4>
+              <p>拿到題目先確認「有沒有細胞（排除病毒）」與「有沒有核膜（切出原核）」——光是這兩刀就能直接解決藍綠菌、根瘤菌與黴漿菌。</p>
+            </div>
+          </div>
+
+          <!-- 即時作答進度與答對率 KPI -->
+          <div class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <h2 class="card-title">10 題會考／名校段考陷阱快篩測驗</h2>
+              <span class="card-subtitle" id="t4-kpi-text" style="font-weight:800; color:var(--accent-dark);">已完成 0 / 10 題 ｜ 目前答對率：--</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="t4-progress-bar"></div>
+            </div>
+            <div class="quiz-list" id="t4-quiz-list" style="margin-top:20px;"></div>
+          </div>
+        </div>
+        <!-- === [TAB4_APPEND_HERE] === -->
+      </section>
+
+      <!-- === [MAIN_SECTIONS_APPEND_HERE] === -->
+    </main>
+  </div>
+
+  <script>
+    // ==================== 1. 全域狀態與渲染鉤子 ====================
+    const state = {
+      activeTab: 1,
+      // Tab 1
+      t1Trap: 'all',
+      t1Kingdom: 'all',
+      t1Highlight: false,
+      t1ExpandedIds: {},
+      // Tab 2
+      t2Ratio: 60,
+      t2SwA: false,
+      t2SwB: false,
+      t2SwC: false,
+      // Tab 3
+      t3Mode: 'A',
+      t3Cat: 'all',
+      t3OrgId: 'yeast',
+      t3ShowExc: false,
+      t3Manual: { cell: 'yes', nuc: 'yes', wall: 'yes', multi: 'yes', comp: 'chitin', s4: 'pfungi' },
+      // Tab 4
+      t4Answers: {}
+    };
+
+    const renderHooks = [];
+
+    // ==================== 2. 21 種考試常考與高頻混淆生物資料庫 ====================
+    const KINGDOM_COLOR = {
+      '原核生物界': '#64748B',
+      '原生生物界': '#0284C7',
+      '真菌界': '#9333EA',
+      '植物界': '#16A34A',
+      '動物界': '#E11D48',
+      '五界之外：病毒': '#52525B'
+    };
+
+    const KINGDOM_INFO = {
+      '原核生物界': '核心特徵：無核膜（遺傳物質散布於細胞質）、無膜狀胞器。包含細菌與藍綠菌，極少數如黴漿菌無細胞壁。',
+      '原生生物界': '核心特徵：構造最簡單的真核生物，是國中五界架構中「塞不進動、植、真菌的過渡區」，含藻類、原生動物、原生菌類。',
+      '真菌界': '核心特徵：真核、細胞壁主要為幾丁質、無葉綠體行異營分解。大多具菌絲，酵母菌為單細胞無菌絲特例。',
+      '植物界': '核心特徵：多細胞真核、纖維素細胞壁，具角質層與植物胚胎特徵。含無維管束的蘚苔與無葉綠素的寄生植物。',
+      '動物界': '核心特徵：多細胞真核、無細胞壁、異營且具組織分化。即使固著不動（如珊瑚、海綿）仍屬動物界。',
+      '五界之外：病毒': '核心特徵：不具細胞膜與細胞質（無細胞構造），僅由蛋白質外殼與核酸組成，須寄生於活細胞內複製。'
+    };
+
+    const ORGANISMS = [
+      {
+        id: 'rhizobium', name: '根瘤菌', kingdom: '原核生物界', subType: '細菌（共生固氮）',
+        trapCategory: 'name-jun', commonMistake: '原生菌類或真菌',
+        trapReason: '無核膜、有肽聚糖壁的固氮細菌',
+        detail: '與豆科植物共生、名字有「菌」，講義雙標題排版極易讓人誤看成原生菌類；其實它沒有核膜，在 Step 1 就已歸入原核生物界。',
+        pathSteps: { nodes: ['s0', 's1', 'prok'], edges: ['e-s0-s1', 'e-s1-prok'], key: 'Step 1：無核膜' },
+        examFreq: 5
+      },
+      {
+        id: 'cyanobacteria', name: '藍綠菌（念珠藻／色球藻）', kingdom: '原核生物界', subType: '光合細菌',
+        trapCategory: 'name-jun', commonMistake: '原生生物（藻類）或植物',
+        trapReason: '無核膜也無葉綠體（僅有葉綠素）',
+        detail: '舊名「藍綠藻」且能行光合作用，但細胞內沒有核膜也沒有葉綠體（僅有葉綠素與藻藍素），確屬原核生物界。',
+        pathSteps: { nodes: ['s0', 's1', 'prok'], edges: ['e-s0-s1', 'e-s1-prok'], key: 'Step 1：無核膜' },
+        examFreq: 5
+      },
+      {
+        id: 'ecoli', name: '大腸桿菌／乳酸菌', kingdom: '原核生物界', subType: '典型細菌',
+        trapCategory: 'name-jun', commonMistake: '原生生物',
+        trapReason: '單細胞無核膜的原核標準原型',
+        detail: '無核膜、無膜狀胞器，行分裂生殖，是原核生物界最標準的對照原型。',
+        pathSteps: { nodes: ['s0', 's1', 'prok'], edges: ['e-s0-s1', 'e-s1-prok'], key: 'Step 1：無核膜' },
+        examFreq: 3
+      },
+      {
+        id: 'mycoplasma', name: '黴漿菌', kingdom: '原核生物界', subType: '無細胞壁細菌（進階特例）',
+        trapCategory: 'boundary', commonMistake: '動物界或原生動物',
+        trapReason: '極少數無細胞壁，但無核膜屬原核',
+        detail: '極少數沒有細胞壁的原核生物，但因為第一步「無核膜」就已歸入原核生物界，完全不需要看細胞壁。',
+        pathSteps: { nodes: ['s0', 's1', 'prok'], edges: ['e-s0-s1', 'e-s1-prok'], key: 'Step 1：無核膜（免看壁）' },
+        examFreq: 4
+      },
+      {
+        id: 'yeast', name: '酵母菌', kingdom: '真菌界', subType: '單細胞真菌',
+        trapCategory: 'name-jun', commonMistake: '原核生物（細菌）',
+        trapReason: '有核膜＋幾丁質壁（單細胞無菌絲）',
+        detail: '名字有「菌」、單細胞且無菌絲，極常被誤判成細菌；但具核膜與幾丁質細胞壁，行出芽生殖，屬真菌界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 'fungi'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-fungi'], key: 'Step 3：幾丁質壁' },
+        examFreq: 5
+      },
+      {
+        id: 'cordyceps', name: '冬蟲夏草', kingdom: '真菌界', subType: '寄生大型真菌',
+        trapCategory: 'like-animal', commonMistake: '動物界或植物界',
+        trapReason: '寄生幼蟲長出的子實體，屬真菌界',
+        detail: '名稱同時帶「蟲」又帶「草」，其實是真菌寄生於蛾類幼蟲體內，吸收養分後長出的子實體，屬於真菌界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 'fungi'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-fungi'], key: 'Step 3：幾丁質壁' },
+        examFreq: 4
+      },
+      {
+        id: 'penicillium', name: '青黴菌／黑黴菌', kingdom: '真菌界', subType: '多細胞黴菌',
+        trapCategory: 'name-jun', commonMistake: '原生菌類或細菌',
+        trapReason: '有核膜、有菌絲、幾丁質細胞壁',
+        detail: '多細胞真核、具菌絲且細胞壁為幾丁質，常在考題中與纖維素壁的「水黴菌」形成高頻對照。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 'fungi'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-fungi'], key: 'Step 3：幾丁質壁' },
+        examFreq: 4
+      },
+      {
+        id: 'mushroom', name: '靈芝／香菇', kingdom: '真菌界', subType: '大型蕈類',
+        trapCategory: 'like-plant', commonMistake: '植物界',
+        trapReason: '無葉綠體、幾丁質壁、異營分解',
+        detail: '長在土裡或枯木上外型像植物，但沒有葉綠體、無法行光合作用，細胞壁為幾丁質，屬真菌界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 'fungi'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-fungi'], key: 'Step 3：幾丁質壁' },
+        examFreq: 4
+      },
+      {
+        id: 'watermold', name: '水黴菌', kingdom: '原生生物界', subType: '原生菌類',
+        trapCategory: 'name-jun', commonMistake: '真菌界',
+        trapReason: '纖維素細胞壁（非幾丁質）且異營',
+        detail: '名字有「黴菌」、外表也像真菌，但細胞壁成分為纖維素而非幾丁質，在國中五界架構中歸屬原生生物界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 's4', 'pfungi'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-s4', 'e-s4-pfungi'], key: 'Step 4：纖維素異營' },
+        examFreq: 5
+      },
+      {
+        id: 'slimemold', name: '黏菌', kingdom: '原生生物界', subType: '原生菌類（特例）',
+        trapCategory: 'name-jun', commonMistake: '真菌界',
+        trapReason: '營養期無壁，孢子期具纖維素壁',
+        detail: '名字有「菌」，營養期呈變形蟲狀沒有細胞壁，繁殖期才產生具纖維素壁的孢子，歸屬原生生物界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 's4', 'pfungi'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-s4', 'e-s4-pfungi'], key: 'Step 4：原生菌類特例' },
+        examFreq: 4
+      },
+      {
+        id: 'kelp', name: '昆布（海帶）／紫菜', kingdom: '原生生物界', subType: '多細胞大型藻類',
+        trapCategory: 'like-plant', commonMistake: '植物界',
+        trapReason: '多細胞光合，但無真根莖葉與角質層',
+        detail: '雖為多細胞、有纖維素細胞壁與葉綠體，但缺乏角質層、維管束與真正的根莖葉構造，屬原生生物界藻類。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 's4', 'algae'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-s4', 'e-s4-algae'], key: 'Step 4：無真根莖葉' },
+        examFreq: 5
+      },
+      {
+        id: 'diatom', name: '矽藻／單胞藻', kingdom: '原生生物界', subType: '單細胞藻類',
+        trapCategory: 'like-plant', commonMistake: '植物界或原核',
+        trapReason: '單細胞真核光合，矽藻具二氧化矽殼',
+        detail: '具核膜與葉綠體；矽藻外殼由二氧化矽組成，死後沉積成矽藻土，屬原生生物界藻類。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 's4', 'algae'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-s4', 'e-s4-algae'], key: 'Step 4：光合無器官' },
+        examFreq: 4
+      },
+      {
+        id: 'amoeba', name: '變形蟲／草履蟲', kingdom: '原生生物界', subType: '原生動物',
+        trapCategory: 'like-animal', commonMistake: '動物界',
+        trapReason: '無壁會運動，但為單細胞無組織分化',
+        detail: '名字叫「原生動物」、真核無細胞壁又會運動攝食，但因僅為單細胞、不具組織分化，屬原生生物界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's2a', 'proto'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s2a', 'e-s2a-proto'], key: 'Step 2A：單細胞無壁' },
+        examFreq: 5
+      },
+      {
+        id: 'flagellate', name: '鞭毛蟲', kingdom: '原生生物界', subType: '原生動物',
+        trapCategory: 'like-animal', commonMistake: '動物界（與鞭蟲混寫）',
+        trapReason: '單細胞原生動物，切勿漏寫「毛」字',
+        detail: '以鞭毛運動的單細胞真核原生動物；常因筆記漏寫一個「毛」字而與動物界寄生線蟲「鞭蟲」搞混。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's2a', 'proto'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s2a', 'e-s2a-proto'], key: 'Step 2A：單細胞無壁' },
+        examFreq: 4
+      },
+      {
+        id: 'plasmodium', name: '瘧原蟲', kingdom: '原生生物界', subType: '寄生原生動物',
+        trapCategory: 'like-animal', commonMistake: '原核細菌或動物',
+        trapReason: '寄生紅血球的單細胞真核原生動物',
+        detail: '寄生於人類紅血球內引起瘧疾，具核膜、無細胞壁且為單細胞，屬於原生動物而非細菌。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's2a', 'proto'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s2a', 'e-s2a-proto'], key: 'Step 2A：單細胞無壁' },
+        examFreq: 4
+      },
+      {
+        id: 'euglena', name: '眼蟲', kingdom: '原生生物界', subType: '兼營性原生生物（複合陷阱）',
+        trapCategory: 'like-animal', commonMistake: '植物界或動物界',
+        trapReason: '單細胞無壁會游動，卻同時有葉綠體',
+        detail: '單細胞真核、無細胞壁（外層為蛋白質表膜）、有鞭毛會游動，卻同時具葉綠體可行光合作用，屬原生生物界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's2a', 'proto'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s2a', 'e-s2a-proto'], key: 'Step 2A：單細胞無壁特例' },
+        examFreq: 5
+      },
+      {
+        id: 'whipworm', name: '鞭蟲（寄生線蟲）', kingdom: '動物界', subType: '線形動物門（多細胞）',
+        trapCategory: 'like-animal', commonMistake: '原生動物（誤認鞭毛蟲）',
+        trapReason: '與鞭毛蟲一字之差，實為多細胞動物',
+        detail: '與「鞭毛蟲」僅差一字卻跨界！鞭蟲是多細胞真核、無細胞壁、具組織分化的動物界寄生線蟲。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's2a', 'anim'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s2a', 'e-s2a-anim'], key: 'Step 2A：多細胞無壁' },
+        examFreq: 4
+      },
+      {
+        id: 'coral', name: '珊瑚／海綿', kingdom: '動物界', subType: '固著性無脊椎動物',
+        trapCategory: 'boundary', commonMistake: '植物界或無生物',
+        trapReason: '固著不動像樹枝，實為多細胞異營動物',
+        detail: '雖然固著不動、外型似樹枝或礁石，但為多細胞真核、無細胞壁、行異營攝食，確屬動物界。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's2a', 'anim'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s2a', 'e-s2a-anim'], key: 'Step 2A：多細胞無壁' },
+        examFreq: 4
+      },
+      {
+        id: 'moss', name: '土馬騌／地錢（蘚苔植物）', kingdom: '植物界', subType: '無維管束植物',
+        trapCategory: 'boundary', commonMistake: '原生生物（藻類）',
+        trapReason: '無維管束，但具角質層屬最早登陸植物',
+        detail: '沒有維管束與真正的根莖葉，常被誤當藻類；但具角質層防蒸散與植物胚胎特徵，屬植物界特例。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 's4', 'plant'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-s4', 'e-s4-plant'], key: 'Step 4：具角質層特例' },
+        examFreq: 5
+      },
+      {
+        id: 'dodder', name: '菟絲子／水晶蘭（無葉綠素植物）', kingdom: '植物界', subType: '寄生／菌異營被子植物',
+        trapCategory: 'boundary', commonMistake: '真菌界',
+        trapReason: '無葉綠素不光合，但會開花結果屬植物',
+        detail: '沒有葉綠素、無法行光合作用，但會開花結果且具植物構造與演化親緣，打破「有葉綠素才是植物」迷思。',
+        pathSteps: { nodes: ['s0', 's1', 's2', 's3', 's4', 'plant'], edges: ['e-s0-s1', 'e-s1-s2', 'e-s2-s3', 'e-s3-s4', 'e-s4-plant'], key: 'Step 4：無葉綠素特例' },
+        examFreq: 5
+      },
+      {
+        id: 'virus', name: '流感病毒／噬菌體', kingdom: '五界之外：病毒', subType: '非細胞生物體',
+        trapCategory: 'boundary', commonMistake: '原核生物界',
+        trapReason: '無細胞構造，不屬於五界中任何一界',
+        detail: '沒有細胞膜與細胞質，僅由蛋白質外殼與遺傳物質組成，須寄生於活細胞內複製，在 Step 0 即排除於五界之外。',
+        pathSteps: { nodes: ['s0', 'virus'], edges: ['e-s0-virus'], key: 'Step 0：無細胞構造' },
+        examFreq: 5
+      }
+    ];
+
+    const NODE_LOGIC = {
+      s0: { title: 'Step 0 心法：為什麼先問「有細胞構造」？', desc: '先把沒有細胞的「病毒」獨立擋在五界大門外，避免學生把流感病毒或噬菌體跟細菌混在一起。' },
+      virus: { title: '終點：五界之外（病毒）', desc: '缺乏細胞膜與細胞質，必須寄生於活細胞內才能複製。' },
+      s1: { title: 'Step 1 心法：為什麼第一刀切「有無核膜」？', desc: '這是最乾淨的二分刀！一刀切出原核生物界，連無壁特例（黴漿菌）與光合細菌（藍綠菌）都能一次收乾淨。' },
+      prok: { title: '終點：原核生物界', desc: '無核膜、無膜狀胞器，包含根瘤菌、藍綠菌、大腸桿菌與黴漿菌。' },
+      s2: { title: 'Step 2 心法：切開有無細胞壁，但絕不停在這裡！', desc: '傳統簡化口訣常錯在把「無壁」直接等於動物界；後面必須接 Step 2A 才能保住原生動物。' },
+      s2a: { title: 'Step 2A 心法：為什麼一定要補「單／多細胞」？', desc: '把單細胞的原生動物（變形蟲、草履蟲、鞭毛蟲、瘧原蟲、眼蟲）與多細胞動物界（鞭蟲、珊瑚）徹底分開。' },
+      anim: { title: '終點：動物界', desc: '多細胞真核、無細胞壁、異營且具組織分化。' },
+      proto: { title: '終點：原生生物界（原生動物／眼蟲）', desc: '單細胞真核、無細胞壁；眼蟲雖具葉綠體但無壁，同樣落在此處。' },
+      s3: { title: 'Step 3 心法：為什麼要看「細胞壁成分」？', desc: '這是拆穿「酵母菌、水黴菌、青黴菌」三菌大戰的唯一利器：幾丁質進真菌界，纖維素留給下一關。' },
+      fungi: { title: '終點：真菌界', desc: '幾丁質細胞壁、異營分解，包含酵母菌、青黴菌、靈芝與冬蟲夏草。' },
+      s4: { title: 'Step 4 心法：營養方式＋角質層／器官構造', desc: '在纖維素壁陣營中，異營似黴菌歸原生菌類；光合無真根莖葉歸藻類；具角質層與植物構造歸植物界。' },
+      pfungi: { title: '終點：原生生物界（原生菌類）', desc: '水黴菌具纖維素壁；黏菌營養期無壁、孢子期具纖維素壁。' },
+      algae: { title: '終點：原生生物界（藻類）', desc: '昆布、紫菜、矽藻等，可行光合作用但缺角質層與真正根莖葉。' },
+      plant: { title: '終點：植物界', desc: '具角質層與植物胚胎特徵，含無維管束的蘚苔與無葉綠素的菟絲子。' }
+    };
+
+    const SOP_INFO = {
+      1: { title: '① 先看核膜與細胞構造', desc: '拿到題目先確認「有沒有細胞（排除病毒）」與「有沒有核膜（切出原核）」——光是這兩刀就能直接解決藍綠菌、根瘤菌與黴漿菌。' },
+      2: { title: '② 核對細胞壁與單多細胞', desc: '真核無壁立刻檢查「單細胞還是多細胞」，徹底杜絕把草履蟲、變形蟲、鞭毛蟲誤當動物界的失分。' },
+      3: { title: '③ 攔截菌／藻／蟲字面陷阱', desc: '看到中文帶「菌、藻、蟲、草」先亮黃燈，強迫自己回頭核對細胞壁成分（幾丁質 vs. 纖維素）與核膜。' },
+      4: { title: '④ 寫下反例邊界備忘', desc: '把蘚苔（無維管束）、菟絲子（無葉綠素）、眼蟲（無壁有葉綠體）、黏菌（營養期無壁）單獨列在邊界清單，考前掃一眼就穩拿分。' }
+    };
+
+    const QUIZ_LIST = [
+      {
+        id: 'q1', orgId: 'rhizobium',
+        q: '1. 根瘤菌、酵母菌、水黴菌「名字都有菌」，請問哪一個沒有核膜？',
+        opts: ['根瘤菌（原核生物界）', '酵母菌（真菌界）', '水黴菌（原生生物界）', '三者都沒有核膜'],
+        ans: 0,
+        fb: '根瘤菌是與豆科植物共生的細菌，沒有核膜屬原核生物界；酵母菌與水黴菌皆有核膜屬真核生物。'
+      },
+      {
+        id: 'q2', orgId: 'cyanobacteria',
+        q: '2. 藍綠菌（念珠藻）能行光合作用，為什麼不算原生生物的藻類或植物界？',
+        opts: ['因為它沒有細胞壁', '因為它沒有核膜也沒有葉綠體（僅有葉綠素）', '因為它是多細胞異營生物', '因為它的細胞壁是幾丁質'],
+        ans: 1,
+        fb: '藍綠菌缺乏核膜與膜狀胞器（無葉綠體），在 Step 1 就直接歸入原核生物界。'
+      },
+      {
+        id: 'q3', orgId: 'kelp',
+        q: '3. 昆布（海帶）是多細胞、有纖維素細胞壁又能行光合作用，為何不屬植物界？',
+        opts: ['缺乏角質層、維管束與真正的根莖葉構造', '細胞壁成分其實是幾丁質', '沒有細胞核', '只能寄生在動物體內'],
+        ans: 0,
+        fb: '大型藻類雖為多細胞且行光合作用，但缺乏適應陸地的角質層與真正根莖葉器官，歸在原生生物界。'
+      },
+      {
+        id: 'q4', orgId: 'amoeba',
+        q: '4. 變形蟲與草履蟲名叫「原生動物」且沒有細胞壁，為何不屬動物界？',
+        opts: ['因為它們有葉綠體', '因為它們沒有核膜', '因為它們是單細胞、不具組織分化', '因為它們沒有細胞膜'],
+        ans: 2,
+        fb: '動物界必須同時滿足「真核、無壁、多細胞且具組織分化」，單細胞的原生動物全部留在原生生物界。'
+      },
+      {
+        id: 'q5', orgId: 'euglena',
+        q: '5. 眼蟲有葉綠體又能靠鞭毛運動，且沒有細胞壁，應歸在哪一界？',
+        opts: ['植物界', '動物界', '原生生物界', '原核生物界'],
+        ans: 2,
+        fb: '眼蟲是兼具光合與運動特徵的單細胞真核生物（外層為蛋白質表膜、無壁），屬原生生物界。'
+      },
+      {
+        id: 'q6', orgId: 'whipworm',
+        q: '6. 「鞭毛蟲」與「鞭蟲」一字之差，它們分別屬於哪兩個界？',
+        opts: ['兩者都屬於原生生物界', '鞭毛蟲屬原生生物界；鞭蟲屬動物界', '鞭毛蟲屬動物界；鞭蟲屬原核生物界', '兩者都屬於動物界'],
+        ans: 1,
+        fb: '鞭毛蟲是單細胞原生動物（原生生物界）；鞭蟲是多細胞寄生線蟲（動物界），少寫一個「毛」字就跨界了！'
+      },
+      {
+        id: 'q7', orgId: 'cordyceps',
+        q: '7. 冬蟲夏草名帶「蟲」又帶「草」，靈芝長在枯木上，它們共同屬於哪一界？',
+        opts: ['植物界', '動物界', '原生生物界', '真菌界'],
+        ans: 3,
+        fb: '兩者皆具幾丁質細胞壁、無葉綠體、行異營分解或寄生，共同屬於真菌界。'
+      },
+      {
+        id: 'q8', orgId: 'watermold',
+        q: '8. 水黴菌與青黴菌外表都有菌絲狀構造，兩者分類界別不同的關鍵原因是？',
+        opts: ['水黴菌沒有核膜', '水黴菌細胞壁為纖維素（原生生物界），青黴菌為幾丁質（真菌界）', '青黴菌能行光合作用', '水黴菌沒有細胞構造'],
+        ans: 1,
+        fb: '透過 Step 3 檢查細胞壁成分，即可精準拆開纖維素壁的水黴菌（原生）與幾丁質壁的青黴菌（真菌）。'
+      },
+      {
+        id: 'q9', orgId: 'dodder',
+        q: '9. 土馬騌（蘚苔）沒有維管束、菟絲子沒有葉綠素，它們為何仍屬於植物界？',
+        opts: ['因為它們都是單細胞生物', '因為分類看整體構造與演化親緣（角質層／開花結果等植物特徵）', '因為它們的細胞壁是幾丁質', '因為它們會游泳'],
+        ans: 1,
+        fb: '蘚苔具角質層與植物胚胎特徵，菟絲子會開花結種子；兩者皆為植物界必須牢記的邊界特例。'
+      },
+      {
+        id: 'q10', orgId: 'virus',
+        q: '10. 流感病毒會複製繁殖、珊瑚固著在海底不動，兩者的分類歸屬分別是？',
+        opts: ['病毒屬原核生物界；珊瑚屬植物界', '病毒不屬五界；珊瑚屬植物界', '病毒不屬五界；珊瑚屬動物界', '病毒屬原生生物界；珊瑚屬動物界'],
+        ans: 2,
+        fb: '病毒無細胞構造不屬於五界；珊瑚為多細胞真核、無壁異營，確屬動物界。'
+      }
+    ];
+
+    // ==================== 3. 初始化事件綁定 ====================
+    function initUI() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(Number(btn.dataset.tab)));
+      });
+
+      document.querySelectorAll('.drawer-head').forEach(head => {
+        head.addEventListener('click', () => head.parentElement.classList.toggle('open'));
+      });
+
+      // Tab 1 控制
+      document.querySelectorAll('#t1-trap-btns .pill-btn').forEach(b => {
+        b.addEventListener('click', () => { state.t1Trap = b.dataset.trap; render(); });
+      });
+      document.querySelectorAll('#t1-k-btns .pill-btn').forEach(b => {
+        b.addEventListener('click', () => { state.t1Kingdom = b.dataset.k; render(); });
+      });
+      document.querySelectorAll('#svg-t1 .k-hotspot').forEach(g => {
+        g.addEventListener('click', () => {
+          state.t1Kingdom = (state.t1Kingdom === g.dataset.k) ? 'all' : g.dataset.k;
+          render();
+        });
+      });
+      bindToggle('t1-hl-toggle', () => { state.t1Highlight = !state.t1Highlight; render(); });
+
+      // Tab 2 控制
+      document.getElementById('t2-slider').addEventListener('input', e => {
+        state.t2Ratio = Number(e.target.value);
+        render();
+      });
+      bindToggle('t2-sw-a', () => { state.t2SwA = !state.t2SwA; pulseKpi('#t2-kpi .kpi-item'); render(); });
+      bindToggle('t2-sw-b', () => { state.t2SwB = !state.t2SwB; pulseKpi('#t2-kpi .kpi-item'); render(); });
+      bindToggle('t2-sw-c', () => { state.t2SwC = !state.t2SwC; pulseKpi('#t2-kpi .kpi-item'); render(); });
+
+      // Tab 3 控制
+      document.querySelectorAll('.sub-tab-btn').forEach(b => {
+        b.addEventListener('click', () => { state.t3Mode = b.dataset.mode; render(); });
+      });
+      document.querySelectorAll('#t3-cat-btns .pill-btn').forEach(b => {
+        b.addEventListener('click', () => { state.t3Cat = b.dataset.cat; render(); });
+      });
+      document.querySelectorAll('#t3-modeB-box .pill-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.t3Mode = 'B';
+          state.t3Manual[b.dataset.m] = b.dataset.v;
+          pulseKpi('#t3-kpi .kpi-item');
+          render();
+        });
+      });
+      bindToggle('t3-exc-toggle', () => { state.t3ShowExc = !state.t3ShowExc; render(); });
+
+      document.querySelectorAll('#svg-t3 .tree-node').forEach(n => {
+        n.addEventListener('click', () => {
+          const info = NODE_LOGIC[n.dataset.node];
+          if (info) {
+            document.getElementById('t3-diag-title').textContent = info.title;
+            document.getElementById('t3-diag-desc').textContent = info.desc;
+          }
+        });
+      });
+
+      // Tab 4 SOP & 測驗
+      document.querySelectorAll('#svg-t4 .sop-box').forEach(box => {
+        box.addEventListener('click', () => {
+          const info = SOP_INFO[box.dataset.sop];
+          document.getElementById('t4-sop-box').innerHTML = `<h4>${info.title}</h4><p>${info.desc}</p>`;
+        });
+      });
+
+      buildQuizDOM();
+    }
+
+    function bindToggle(id, handler) {
+      const el = document.getElementById(id);
+      el.addEventListener('click', handler);
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handler(); }
+      });
+    }
+
+    function switchTab(num) {
+      state.activeTab = num;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToTree(orgId) {
+      state.activeTab = 3;
+      state.t3Mode = 'A';
+      state.t3Cat = 'all';
+      state.t3OrgId = orgId;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      pulseKpi('#t3-kpi .kpi-item');
+    }
+
+    function pulseKpi(sel) {
+      document.querySelectorAll(sel).forEach(el => {
+        el.classList.remove('pulse');
+        void el.offsetWidth;
+        el.classList.add('pulse');
+        setTimeout(() => el.classList.remove('pulse'), 300);
+      });
+    }
+
+    function buildQuizDOM() {
+      const wrap = document.getElementById('t4-quiz-list');
+      wrap.innerHTML = '';
+      QUIZ_LIST.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+        card.innerHTML = `
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-opts" id="qopts-${item.id}"></div>
+          <div class="quiz-feedback" id="qfb-${item.id}"></div>
+        `;
+        const optsWrap = card.querySelector(`#qopts-${item.id}`);
+        item.opts.forEach((txt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'quiz-opt';
+          btn.textContent = txt;
+          btn.addEventListener('click', () => {
+            state.t4Answers[item.id] = idx;
+            renderTab4();
+          });
+          optsWrap.appendChild(btn);
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    // ==================== 4. 各分頁渲染邏輯 ====================
+    function renderTab1() {
+      document.querySelectorAll('#t1-trap-btns .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.trap === state.t1Trap);
+      });
+      document.querySelectorAll('#t1-k-btns .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.k === state.t1Kingdom);
+      });
+      const hl = document.getElementById('t1-hl-toggle');
+      hl.classList.toggle('active', state.t1Highlight);
+      hl.setAttribute('aria-checked', String(state.t1Highlight));
+
+      // SVG 熱區高亮與降透明
+      document.querySelectorAll('#svg-t1 .k-hotspot').forEach(g => {
+        const isMatch = state.t1Kingdom === 'all' || g.dataset.k === state.t1Kingdom;
+        g.classList.toggle('svg-dim', !isMatch);
+        const rect = g.querySelector('rect');
+        rect.setAttribute('stroke-width', (state.t1Kingdom === g.dataset.k) ? '4' : '2.2');
+      });
+
+      // 界別定義抽屜
+      const kDrawer = document.getElementById('t1-kingdom-drawer');
+      if (state.t1Kingdom === 'all') {
+        kDrawer.innerHTML = `<h4>點擊圖上任一界別熱區，查看該界核心定義</h4><p>目前顯示全部 21 種高頻混淆生物，也可直接用右側控制台篩選特定陷阱。</p>`;
+      } else {
+        kDrawer.innerHTML = `<h4>${state.t1Kingdom}｜核心分類定義</h4><p>${KINGDOM_INFO[state.t1Kingdom]}</p>`;
+      }
+
+      // 篩選生物
+      const matched = ORGANISMS.filter(o => {
+        const okTrap = state.t1Trap === 'all' || o.trapCategory === state.t1Trap;
+        const okK = state.t1Kingdom === 'all' || o.kingdom === state.t1Kingdom;
+        return okTrap && okK;
+      });
+
+      // KPI 更新
+      const pct = Math.round((matched.length / ORGANISMS.length) * 100);
+      document.querySelector('#t1-kpi-hit .kpi-value').textContent = `${matched.length} / ${ORGANISMS.length} 種`;
+      document.querySelector('#t1-kpi-ratio .kpi-value').textContent = `${pct}%`;
+      document.querySelector('#t1-kpi-focus .kpi-value').textContent = state.t1Kingdom === 'all' ? '全部六區' : state.t1Kingdom;
+
+      // 矩陣表渲染
+      const tbody = document.getElementById('t1-matrix-body');
+      tbody.innerHTML = '';
+      ORGANISMS.forEach(o => {
+        const isMatch = matched.some(m => m.id === o.id);
+        const isOpen = !!state.t1ExpandedIds[o.id];
+        const stars = '★'.repeat(o.examFreq) + '☆'.repeat(5 - o.examFreq);
+        const hlCls = state.t1Highlight ? 'warn-hl' : '';
+
+        const tr = document.createElement('tr');
+        tr.className = 'org-row' + (isMatch ? '' : ' dimmed');
+        tr.innerHTML = `
+          <td>
+            <strong>${o.name}</strong>
+            <span class="star-rating" title="出題頻率">${stars}</span>
+          </td>
+          <td><span class="kingdom-tag" style="background:${KINGDOM_COLOR[o.kingdom]}">${o.kingdom}</span></td>
+          <td><span class="${hlCls}" style="color:#991B1B; font-weight:700;">${o.commonMistake}</span></td>
+          <td><span class="${hlCls}">${o.trapReason}</span></td>
+          <td>
+            <div class="action-btns">
+              <button class="mini-btn" data-exp="${o.id}">${isOpen ? '收合解析' : '展開解析'}</button>
+              <button class="mini-btn primary" data-go="${o.id}">丟進決策樹 ➔</button>
+            </div>
+          </td>
+        `;
+
+        const trDetail = document.createElement('tr');
+        trDetail.className = 'detail-row' + (isOpen ? ' open' : '');
+        trDetail.innerHTML = `
+          <td colspan="5">
+            <div class="detail-cell-box">
+              <strong>【${o.subType}】完整構造解析：</strong>${o.detail}
+            </div>
+          </td>
+        `;
+
+        tr.querySelector(`[data-exp="${o.id}"]`).addEventListener('click', () => {
+          state.t1ExpandedIds[o.id] = !state.t1ExpandedIds[o.id];
+          renderTab1();
+        });
+        tr.querySelector(`[data-go="${o.id}"]`).addEventListener('click', () => jumpToTree(o.id));
+
+        tbody.appendChild(tr);
+        tbody.appendChild(trDetail);
+      });
+    }
+
+    function renderTab2() {
+      const { t2Ratio, t2SwA, t2SwB, t2SwC } = state;
+      const swCount = (t2SwA ? 1 : 0) + (t2SwB ? 1 : 0) + (t2SwC ? 1 : 0);
+
+      document.getElementById('t2-slider-val').textContent = t2Ratio + '%';
+      [['a', t2SwA], ['b', t2SwB], ['c', t2SwC]].forEach(([k, on]) => {
+        const el = document.getElementById('t2-sw-' + k);
+        el.classList.toggle('active', on);
+        el.setAttribute('aria-checked', String(on));
+      });
+
+      // 計算 KPI
+      const load = Math.max(18, Math.min(98, Math.round(74 + t2Ratio * 0.3 - (t2SwA ? 16 : 0) - (t2SwB ? 28 : 0) - (t2SwC ? 18 : 0))));
+      const errRate = Math.max(8, Math.min(94, Math.round(52 + t2Ratio * 0.5 - (t2SwA ? 14 : 0) - (t2SwB ? 26 : 0) - (t2SwC ? 32 : 0))));
+      let acc = t2SwB ? (88 - t2Ratio * 0.14) : (84 - t2Ratio * 0.78);
+      if (t2SwA) acc += 6;
+      if (t2SwC) acc += 8;
+      acc = Math.max(12, Math.min(96, Math.round(acc)));
+
+      const kLoad = document.querySelector('#t2-kpi-load .kpi-value');
+      kLoad.textContent = `${load} / 100（${load >= 70 ? '超載' : load >= 45 ? '可控' : '輕量'}）`;
+      kLoad.className = 'kpi-value ' + (load >= 70 ? 'err' : load >= 45 ? 'accent' : 'ok');
+
+      const kErr = document.querySelector('#t2-kpi-err .kpi-value');
+      kErr.textContent = errRate + '%';
+      kErr.className = 'kpi-value ' + (errRate >= 55 ? 'err' : errRate >= 25 ? 'accent' : 'ok');
+
+      const kAcc = document.querySelector('#t2-kpi-acc .kpi-value');
+      kAcc.textContent = acc + '%';
+      kAcc.className = 'kpi-value ' + (acc >= 75 ? 'ok' : acc >= 50 ? 'accent' : 'err');
+
+      // 更新水桶水位
+      const waterH = Math.round((load / 100) * 192);
+      const waterY = 278 - waterH;
+      const wColor = load >= 70 ? '#EF4444' : load >= 45 ? '#F97316' : '#16A34A';
+      const water = document.getElementById('t2-water');
+      water.setAttribute('y', waterY);
+      water.setAttribute('height', waterH);
+      water.setAttribute('fill', wColor);
+      document.getElementById('t2-overflow-pills').style.display = load >= 70 ? 'block' : 'none';
+      document.getElementById('t2-water-label').textContent = load >= 70 ? '名詞溢出超載' : load >= 45 ? '負荷可控' : '輕量順暢';
+      document.getElementById('t2-water-label').setAttribute('y', Math.min(260, waterY + waterH / 2 + 6));
+      document.getElementById('t2-water-sub').textContent = swCount === 3 ? '結構壓縮＋特例隔離，腦力全留給推理' : '開啟改造開關即可大幅釋放工作記憶';
+      document.getElementById('t2-water-sub').setAttribute('fill', wColor);
+
+      // 更新右側曲線
+      const y10 = 266 - Math.min(96, (t2SwB ? 87 : 76) + (t2SwA ? 6 : 0) + (t2SwC ? 8 : 0)) * 1.88;
+      const y90 = 266 - Math.max(12, (t2SwB ? 75 : 14) + (t2SwA ? 6 : 0) + (t2SwC ? 8 : 0)) * 1.88;
+      const yMid = (y10 + y90) / 2 + (t2SwB ? -4 : 16);
+      const curve = document.getElementById('t2-active-curve');
+      curve.setAttribute('d', `M 468 ${y10.toFixed(1)} Q 632 ${yMid.toFixed(1)} 796 ${y90.toFixed(1)}`);
+      curve.setAttribute('stroke', acc >= 75 ? '#16A34A' : '#F97316');
+
+      const dotX = 468 + ((t2Ratio - 10) / 80) * 328;
+      const dotY = 266 - acc * 1.88;
+      const dot = document.getElementById('t2-active-dot');
+      dot.setAttribute('cx', dotX.toFixed(1));
+      dot.setAttribute('cy', dotY.toFixed(1));
+
+      const dotTxt = document.getElementById('t2-dot-text');
+      dotTxt.textContent = `目前落點：${acc}%（${acc >= 75 ? '穩健高遷移' : '換題易失分'}）`;
+      dotTxt.setAttribute('fill', acc >= 75 ? '#166534' : '#991B1B');
+    }
+
+    function evalManualTree() {
+      const m = state.t3Manual;
+      const nodes = ['s0'], edges = [];
+      let res = '', key = '', desc = '';
+      if (m.cell === 'no') {
+        nodes.push('virus'); edges.push('e-s0-virus');
+        res = '五界之外：病毒'; key = 'Step 0：無細胞構造';
+        desc = '不具細胞構造，在 Step 0 直接判定為病毒（如流感病毒、噬菌體）。';
+      } else {
+        nodes.push('s1'); edges.push('e-s0-s1');
+        if (m.nuc === 'no') {
+          nodes.push('prok'); edges.push('e-s1-prok');
+          res = '原核生物界'; key = 'Step 1：無核膜';
+          desc = '缺乏核膜，歸入原核生物界（如根瘤菌、藍綠菌、大腸桿菌、黴漿菌）。';
+        } else {
+          nodes.push('s2'); edges.push('e-s1-s2');
+          if (m.wall === 'no') {
+            nodes.push('s2a'); edges.push('e-s2-s2a');
+            if (m.multi === 'yes') {
+              nodes.push('anim'); edges.push('e-s2a-anim');
+              res = '動物界'; key = 'Step 2A：多細胞無壁';
+              desc = '真核、無壁且多細胞具組織分化，歸入動物界（如鞭蟲、珊瑚、海綿）。';
+            } else {
+              nodes.push('proto'); edges.push('e-s2a-proto');
+              res = '原生生物界（原生動物／眼蟲）'; key = 'Step 2A：單細胞無壁';
+              desc = '單細胞真核、無細胞壁，歸入原生生物界（如變形蟲、草履蟲、鞭毛蟲、眼蟲）。';
+            }
+          } else {
+            nodes.push('s3'); edges.push('e-s2-s3');
+            if (m.comp === 'chitin') {
+              nodes.push('fungi'); edges.push('e-s3-fungi');
+              res = '真菌界'; key = 'Step 3：幾丁質壁';
+              desc = '真核、幾丁質細胞壁，歸入真菌界（如酵母菌、青黴菌、靈芝、冬蟲夏草）。';
+            } else {
+              nodes.push('s4'); edges.push('e-s3-s4');
+              if (m.s4 === 'pfungi') {
+                nodes.push('pfungi'); edges.push('e-s4-pfungi');
+                res = '原生生物界（原生菌類）'; key = 'Step 4：纖維素異營';
+                desc = '纖維素壁且異營似黴菌，歸入原生生物界原生菌類（如水黴菌；黏菌營養期無壁）。';
+              } else if (m.s4 === 'algae') {
+                nodes.push('algae'); edges.push('e-s4-algae');
+                res = '原生生物界（藻類）'; key = 'Step 4：光合無真根莖葉';
+                desc = '光合作用但缺角質層與真正根莖葉，歸入原生生物界藻類（如昆布、紫菜、矽藻）。';
+              } else {
+                nodes.push('plant'); edges.push('e-s4-plant');
+                res = '植物界'; key = 'Step 4：具角質層／植物構造';
+                desc = '具角質層與植物構造，歸入植物界（含蘚苔與無葉綠素的菟絲子）。';
+              }
+            }
+          }
+        }
+      }
+      return { nodes, edges, res, key, desc };
+    }
+
+    function renderTab3() {
+      document.getElementById('t3-btn-modeA').classList.toggle('active', state.t3Mode === 'A');
+      document.getElementById('t3-btn-modeB').classList.toggle('active', state.t3Mode === 'B');
+      document.getElementById('t3-modeA-box').style.display = state.t3Mode === 'A' ? 'block' : 'none';
+      document.getElementById('t3-modeB-box').style.display = state.t3Mode === 'B' ? 'block' : 'none';
+
+      const excToggle = document.getElementById('t3-exc-toggle');
+      excToggle.classList.toggle('active', state.t3ShowExc);
+      excToggle.setAttribute('aria-checked', String(state.t3ShowExc));
+      document.getElementById('t3-exc-layer').style.display = state.t3ShowExc ? 'block' : 'none';
+
+      let activeNodes = [], activeEdges = [];
+
+      if (state.t3Mode === 'A') {
+        document.querySelectorAll('#t3-cat-btns .pill-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.cat === state.t3Cat);
+        });
+
+        // 生成 21 種生物按鈕
+        const btnWrap = document.getElementById('t3-org-btns');
+        btnWrap.innerHTML = '';
+        const list = ORGANISMS.filter(o => state.t3Cat === 'all' || o.trapCategory === state.t3Cat);
+        list.forEach(o => {
+          const b = document.createElement('button');
+          b.className = 'pill-btn' + (o.id === state.t3OrgId ? ' active' : '');
+          b.textContent = o.name;
+          b.addEventListener('click', () => {
+            state.t3OrgId = o.id;
+            pulseKpi('#t3-kpi .kpi-item');
+            renderTab3();
+          });
+          btnWrap.appendChild(b);
+        });
+
+        const cur = ORGANISMS.find(o => o.id === state.t3OrgId) || ORGANISMS[0];
+        activeNodes = cur.pathSteps.nodes;
+        activeEdges = cur.pathSteps.edges;
+
+        document.querySelector('#t3-kpi-name .kpi-value').textContent = cur.name;
+        document.querySelector('#t3-kpi-res .kpi-value').textContent = cur.kingdom;
+        document.querySelector('#t3-kpi-path .kpi-value').textContent = cur.pathSteps.key;
+        document.getElementById('t3-diag-title').textContent = `破案解析：${cur.name} ➔ ${cur.kingdom}（常誤判：${cur.commonMistake}）`;
+        document.getElementById('t3-diag-desc').textContent = cur.detail;
+      } else {
+        const m = state.t3Manual;
+        const setDis = (key, dis) => {
+          document.querySelectorAll(`#t3-modeB-box .pill-btn[data-m="${key}"]`).forEach(b => {
+            b.disabled = dis;
+            b.classList.toggle('active', !dis && b.dataset.v === m[key]);
+          });
+        };
+        setDis('cell', false);
+        setDis('nuc', m.cell === 'no');
+        setDis('wall', m.cell === 'no' || m.nuc === 'no');
+
+        const show2a = m.cell === 'yes' && m.nuc === 'yes' && m.wall === 'no';
+        const show3 = m.cell === 'yes' && m.nuc === 'yes' && m.wall === 'yes';
+        const show4 = show3 && m.comp === 'cel';
+
+        document.getElementById('mb-s2a').style.display = show2a ? 'block' : 'none';
+        document.getElementById('mb-s3').style.display = show3 ? 'block' : 'none';
+        document.getElementById('mb-s4').style.display = show4 ? 'block' : 'none';
+        setDis('multi', !show2a);
+        setDis('comp', !show3);
+        setDis('s4', !show4);
+
+        const out = evalManualTree();
+        activeNodes = out.nodes;
+        activeEdges = out.edges;
+
+        document.querySelector('#t3-kpi-name .kpi-value').textContent = '手動模擬陌生生物';
+        document.querySelector('#t3-kpi-res .kpi-value').textContent = out.res;
+        document.querySelector('#t3-kpi-path .kpi-value').textContent = out.key;
+        document.getElementById('t3-diag-title').textContent = `手動判定結果 ➔ ${out.res}`;
+        document.getElementById('t3-diag-desc').textContent = out.desc;
+      }
+
+      // 更新 SVG 節點與流光路徑
+      document.querySelectorAll('#svg-t3 .tree-node').forEach(n => {
+        const on = activeNodes.includes(n.dataset.node);
+        n.classList.toggle('svg-dim', !on);
+        const rect = n.querySelector('rect');
+        rect.setAttribute('stroke', on ? '#F97316' : '#94A3B8');
+        rect.setAttribute('stroke-width', on ? '3.5' : '1.8');
+      });
+
+      document.querySelectorAll('#t3-edges path').forEach(p => {
+        const on = activeEdges.includes(p.id);
+        p.classList.toggle('svg-active-edge', on);
+        p.classList.toggle('svg-dim', !on);
+      });
+    }
+
+    function renderTab4() {
+      let done = 0, right = 0;
+      QUIZ_LIST.forEach(item => {
+        const ans = state.t4Answers[item.id];
+        const opts = document.querySelectorAll(`#qopts-${item.id} .quiz-opt`);
+        const fb = document.getElementById(`qfb-${item.id}`);
+        if (ans !== undefined) {
+          done++;
+          const ok = ans === item.ans;
+          if (ok) right++;
+          opts.forEach((b, idx) => {
+            b.classList.remove('correct', 'wrong');
+            if (idx === item.ans) b.classList.add('correct');
+            else if (idx === ans && !ok) b.classList.add('wrong');
+          });
+          fb.classList.add('show');
+          fb.innerHTML = `
+            <div><strong>${ok ? '✓ 答對了！' : '✕ 踩到陷阱囉：'}</strong> ${item.fb}</div>
+            <button class="jump-btn" onclick="jumpToTree('${item.orgId}')">前往決策樹實測此生物 ➔</button>
+          `;
+        }
+      });
+
+      const pct = Math.round((done / QUIZ_LIST.length) * 100);
+      const rate = done > 0 ? Math.round((right / done) * 100) + '%' : '--';
+      document.getElementById('t4-progress-bar').style.width = pct + '%';
+      document.getElementById('t4-kpi-text').textContent = `已完成 ${done} / ${QUIZ_LIST.length} 題 ｜ 目前答對率：${rate}`;
+    }
+
+    function render() {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.tab) === state.activeTab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'tab-' + state.activeTab);
+      });
+      renderTab1();
+      renderTab2();
+      renderTab3();
+      renderTab4();
+      renderHooks.forEach(fn => fn(state));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initUI();
+      render();
+    });
+
+    // === [JS_APPEND_HERE] ===
+  </script>
+</body>
+</html>
