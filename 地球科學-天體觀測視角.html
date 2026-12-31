@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="lesson-title" content="用雙手看懂地球自轉與天球視角">
+<meta name="lesson-category" content="跨科實戰">
+<meta name="lesson-summary" content="透過比讚指鼻子、轉身看書桌、高低滑動雙手與重力剖面四步驟，直接用身體看懂地球自轉與南北極星體旋轉方向。">
+<meta name="lesson-tags" content="地球科學,空間視角,具身認知">
+<meta name="lesson-type" content="互動沙盒">
+<title>用雙手看懂地球自轉與天球視角</title>
+<style>
+  :root {
+    --bg-canvas: #121417;
+    --bg-panel: #1B1F26;
+    --bg-panel-deep: #141820;
+    --bg-card: #FAF8F5;
+    --bg-card-alt: #F2EFE9;
+    --ink-dark: #14171A;
+    --ink-body: #2E353D;
+    --ink-muted: #5F6A75;
+    --ink-light: #F3F4F6;
+    --ink-light-muted: #9CA3AF;
+    --accent: #F97316;
+    --accent-dark: #C2410C;
+    --accent-soft: #FFEDD5;
+    --hl-yellow: #FEF08A;
+    --north: #38BDF8;
+    --equator: #34D399;
+    --south: #FB7185;
+    --warn: #F59E0B;
+    --emerald-soft: #ECFDF5;
+    --rose-soft: #FFF1F2;
+    --border-dark: #2C3340;
+    --border-card: #E2DDD5;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.34);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg-canvas);
+    color: var(--ink-dark);
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 96px;
+  }
+
+  /* ==================== HEADER & TABS ==================== */
+  .page-header {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 26px 24px 16px;
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #FDBA74;
+    background: rgba(249, 115, 22, 0.14);
+    border: 1px solid rgba(249, 115, 22, 0.38);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .page-header h1 {
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: var(--ink-light);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .page-header p {
+    font-size: 0.95rem;
+    color: var(--ink-light-muted);
+    text-wrap: pretty;
+    margin-bottom: 18px;
+  }
+
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-panel);
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid var(--border-dark);
+  }
+
+  .tab-btn {
+    flex: 1 1 180px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-light-muted);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.36);
+  }
+
+  .tab-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.24);
+    font-size: 0.76rem;
+    flex-shrink: 0;
+  }
+
+  /* ==================== MAIN LAYOUT ==================== */
+  .main-wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 10px 24px 36px;
+  }
+
+  .tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .tab-panel.active { display: flex; }
+
+  /* ==================== SANDBOX STAGE (LEFT CANVAS + RIGHT SIDEBAR) ==================== */
+  .stage-shell {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px 20px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .stage-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .station-steps {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .station-btn {
+    border: 1.5px solid #333C4D;
+    background: #141820;
+    color: #CBD5E1;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .station-btn:hover { border-color: var(--accent); color: #fff; }
+  .station-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(249, 115, 22, 0.34);
+  }
+
+  .top-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    color: #6EE7B7;
+    border: 1px solid rgba(52, 211, 153, 0.38);
+  }
+  .status-pill.warn {
+    background: rgba(245, 158, 11, 0.16);
+    color: #FCD34D;
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  .status-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .btn-play {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 8px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-play:hover { background: var(--accent-dark); }
+
+  .btn-step {
+    border: 1px solid #3F495A;
+    background: #141820;
+    color: #E2E8F0;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-step:hover { border-color: var(--accent); color: #fff; }
+
+  .btn-flip-quick {
+    display: none;
+    border: 1.5px solid var(--north);
+    background: rgba(56, 189, 248, 0.14);
+    color: #7DD3FC;
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 800;
+    padding: 7px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-flip-quick:hover { background: rgba(56, 189, 248, 0.25); color: #fff; }
+
+  /* Split Workspace: Left Interactive Stage + Right Synced Console */
+  .stage-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 312px;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .stage-canvas-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage-sidebar {
+    background: var(--bg-panel-deep);
+    border: 1.5px solid rgba(249, 115, 22, 0.55);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .sidebar-top-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .sidebar-head h2 {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: var(--ink-light);
+    line-height: 1.3;
+  }
+
+  .sidebar-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #FDBA74;
+    background: rgba(249, 115, 22, 0.16);
+    border: 1px solid rgba(249, 115, 22, 0.4);
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .sidebar-hint {
+    font-size: 0.8rem;
+    color: var(--ink-light-muted);
+    margin-top: -6px;
+    line-height: 1.45;
+  }
+
+  /* Context-aware station control panels: only active station is shown */
+  .ctrl-block {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-dark);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .ctrl-block.active {
+    display: flex;
+  }
+
+  .ctrl-divider {
+    height: 1px;
+    background: var(--border-dark);
+    margin: 2px 0;
+  }
+
+  .ctrl-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--ink-light);
+    flex-wrap: wrap;
+  }
+
+  .ctrl-val-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #FDBA74;
+    background: rgba(249, 115, 22, 0.18);
+    border: 1px solid rgba(249, 115, 22, 0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .stage-sidebar .opt-btn {
+    flex: 1 1 82px;
+    border: 1.5px solid #333C4D;
+    background: #1B212C;
+    color: #E2E8F0;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: center;
+  }
+  .stage-sidebar .opt-btn:hover {
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .stage-sidebar .opt-btn.active {
+    background: rgba(249, 115, 22, 0.22);
+    border-color: var(--accent);
+    color: #FDBA74;
+    box-shadow: 0 2px 10px rgba(249, 115, 22, 0.22);
+  }
+
+  .slider-wrap input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 6px;
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-light-muted);
+    margin-top: 4px;
+  }
+
+  .sidebar-speed-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-dark);
+  }
+
+  .mobile-swipe-hint {
+    display: none;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #FDBA74;
+    margin-bottom: 8px;
+  }
+
+  .svg-scroll-wrap {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-md);
+    background: var(--bg-panel-deep);
+    border: 1px solid var(--border-dark);
+  }
+
+  .svg-scroll-wrap svg {
+    display: block;
+    width: 100%;
+    min-width: 680px;
+    height: auto;
+  }
+
+  /* ==================== LOWER 2-COL: EXPLANATION & DASHBOARD ==================== */
+  .lower-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border-card);
+    flex-wrap: wrap;
+  }
+
+  .card-header h2 {
+    font-size: 1.18rem;
+    font-weight: 900;
+    color: var(--ink-dark);
+    line-height: 1.35;
+  }
+
+  .card-header p {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  .opt-btn {
+    flex: 1 1 130px;
+    border: 1.5px solid var(--border-card);
+    background: #fff;
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 800;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover { border-color: var(--accent); }
+  .opt-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+
+  .dash-diag {
+    margin-top: 16px;
+    background: var(--bg-card-alt);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    color: var(--ink-body);
+    font-weight: 600;
+  }
+
+  .dash-footnote {
+    margin-top: 10px;
+    text-align: right;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  /* ==================== EASY READ & CSS GRID ACCORDION ==================== */
+  .easy-highlight {
+    background: var(--hl-yellow);
+    color: var(--ink-dark);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  .try-box {
+    margin-top: 16px;
+    background: var(--accent-soft);
+    border: 1.5px solid #FDBA74;
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #9A3412;
+  }
+
+  .acc-item {
+    margin-top: 16px;
+    border: 1.5px solid var(--border-card);
+    border-radius: var(--radius-md);
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .acc-trigger {
+    width: 100%;
+    border: none;
+    background: var(--bg-card-alt);
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .acc-trigger:hover { background: #EAE5DC; }
+  .acc-arrow {
+    font-size: 0.8rem;
+    color: var(--accent-dark);
+    transition: transform 0.22s ease;
+    flex-shrink: 0;
+  }
+  .acc-item.open .acc-arrow { transform: rotate(180deg); }
+
+  .acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s ease;
+  }
+  .acc-item.open .acc-body { grid-template-rows: 1fr; }
+  .acc-inner { overflow: hidden; }
+  .acc-content {
+    padding: 15px 18px 18px;
+    font-size: 0.9rem;
+    color: var(--ink-body);
+    border-top: 1px solid var(--border-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ==================== TAB 2: BRANCH FLOWCHART ==================== */
+  .branch-toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .branch-svg-box {
+    background: var(--bg-panel-deep);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    overflow-x: auto;
+    border: 1px solid var(--border-dark);
+  }
+  .branch-svg-box svg {
+    display: block;
+    width: 100%;
+    min-width: 740px;
+    height: auto;
+  }
+  .branch-node-clickable { cursor: pointer; transition: opacity 0.2s ease; }
+  .branch-node-clickable:hover { filter: brightness(1.12); }
+
+  .blindspot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  /* ==================== TAB 3: VS CARDS & CONCEPT CARDS ==================== */
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .vs-box {
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    border: 1.5px solid var(--border-card);
+  }
+  .vs-box.bad { background: var(--rose-soft); border-color: #FECDD3; }
+  .vs-box.good { background: var(--emerald-soft); border-color: #A7F3D0; }
+  .vs-box h3 { font-size: 1rem; font-weight: 900; margin-bottom: 12px; }
+  .vs-box.bad h3 { color: #BE123C; }
+  .vs-box.good h3 { color: #047857; }
+  .vs-box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.9rem; color: var(--ink-body); }
+  .vs-box li { padding-left: 18px; position: relative; }
+  .vs-box.bad li::before { content: "✘"; position: absolute; left: 0; color: #BE123C; font-weight: 900; }
+  .vs-box.good li::before { content: "✓"; position: absolute; left: 0; color: #047857; font-weight: 900; }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .concept-trigger-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .concept-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ==================== TAB 4: QUIZ ==================== */
+  .quiz-progress-wrap {
+    background: var(--bg-card-alt);
+    border-radius: 999px;
+    height: 12px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    border: 1px solid var(--border-card);
+  }
+  .quiz-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--equator));
+    transition: width 0.3s ease;
+  }
+
+  .quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .quiz-card {
+    background: #fff;
+    border: 1.5px solid var(--border-card);
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+  }
+
+  .quiz-q {
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--ink-dark);
+    margin-bottom: 14px;
+  }
+
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-opt-btn {
+    border: 1.5px solid var(--border-card);
+    background: var(--bg-card);
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 12px 15px;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .quiz-opt-btn:hover { border-color: var(--accent); background: #FFF7ED; }
+  .quiz-opt-btn.correct { background: var(--emerald-soft); border-color: #10B981; color: #065F46; }
+  .quiz-opt-btn.wrong { background: var(--rose-soft); border-color: #FB7185; color: #9F1239; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .quiz-fb.show { display: block; }
+  .quiz-fb.ok { background: var(--emerald-soft); border: 1px solid #6EE7B7; color: #065F46; }
+  .quiz-fb.err { background: var(--rose-soft); border: 1px solid #FDA4AF; color: #9F1239; }
+
+  .btn-verify {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-verify:hover { background: var(--accent-dark); }
+
+  /* ==================== FOOTER & FLOATING BACK BUTTON ==================== */
+  .site-footer {
+    max-width: 1360px;
+    margin: 16px auto 0;
+    padding: 20px;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--ink-light-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .back-to-catalog {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    text-decoration: none;
+    color: #F3F4F6;
+    background: rgba(20, 24, 32, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    transition: all 0.16s ease;
+  }
+  .back-to-catalog:hover {
+    background: rgba(249, 115, 22, 0.92);
+    border-color: rgba(249, 115, 22, 0.92);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 1040px) {
+    .stage-workspace { grid-template-columns: 1fr; }
+    .lower-grid, .vs-grid, .concept-grid, .blindspot-grid { grid-template-columns: 1fr; }
+    .mobile-swipe-hint { display: block; }
+    .page-header { padding: 22px 16px 14px; }
+    .main-wrap { padding: 10px 16px 28px; }
+    .page-header h1 { font-size: 1.5rem; }
+    .card { padding: 20px 18px; }
+    .stage-shell { padding: 16px; }
+  }
+
+  /* === [CSS_APPEND_HERE] === */
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="eyebrow-row">
+    <span class="eyebrow-pill">跨科實戰・互動沙盒</span>
+    <span class="eyebrow-pill">地球科學 × 空間視角</span>
+  </div>
+  <h1>用雙手看懂地球自轉與天球視角</h1>
+  <p>不用死背口訣，也不用硬在腦中旋轉立體球面。跟著四個身體動作：比讚指鼻子對齊視線、轉身 90° 看書桌、雙手高低滑動、重力決定上下，直接看懂南北極星體的旋轉方向。</p>
+
+  <nav class="tabs-bar" id="tabsBar" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-num">1</span>實景互動沙盒</button>
+    <button type="button" class="tab-btn" data-tab="tab2"><span class="tab-num">2</span>視角與參考架構分支圖</button>
+    <button type="button" class="tab-btn" data-tab="tab3"><span class="tab-num">3</span>觀念對照與拆解筆記</button>
+    <button type="button" class="tab-btn" data-tab="tab4"><span class="tab-num">4</span>情境檢核</button>
+    <!-- === [NAV_TABS_APPEND_HERE] === -->
+  </nav>
+</header>
+
+<main class="main-wrap">
+
+  <!-- ==================== TAB 1: INTERACTIVE SANDBOX ==================== -->
+  <section class="tab-panel active" id="tab1">
+    <div class="stage-shell">
+      <div class="stage-topbar">
+        <div class="station-steps" id="stationSteps">
+          <button type="button" class="station-btn active" data-station="1">1. 大拇指指鼻子</button>
+          <button type="button" class="station-btn" data-station="2">2. 轉身 90° 看書桌</button>
+          <button type="button" class="station-btn" data-station="3">3. 雙手高低滑動</button>
+          <button type="button" class="station-btn" data-station="4">4. 重力決定上下</button>
+        </div>
+        <div class="top-right-tools">
+          <button type="button" class="btn-flip-quick" id="btnQuickFlip">↻ 翻轉 180° 切換南極人視角</button>
+          <span class="status-pill" id="topStatusPill"><span class="dot"></span><span id="topStatusTxt">視線已對齊</span></span>
+          <button type="button" class="btn-step" id="btnStepNext">下一步 ➔</button>
+          <button type="button" class="btn-play" id="btnPlayPause">⏸ 暫停</button>
+        </div>
+      </div>
+
+      <!-- SPLIT WORKSPACE: LEFT INTERACTIVE STAGE + RIGHT SYNCED CONSOLE -->
+      <div class="stage-workspace">
+        <!-- LEFT COLUMN: INTERACTIVE SVG STAGE -->
+        <div class="stage-canvas-col">
+          <div class="mobile-swipe-hint">← 手機可左右滑動檢視完整畫面 →</div>
+
+          <div class="svg-scroll-wrap">
+            <svg id="sandboxSvg" viewBox="0 0 1120 480" role="img" aria-label="四步驟雙手具身空間沙盒主畫布">
+              <defs>
+                <!-- Warm skin tone gradients for Station 1 hands -->
+                <linearGradient id="skinPalm" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F6C8A5"/>
+                  <stop offset="65%" stop-color="#E2A479"/>
+                  <stop offset="100%" stop-color="#C88257"/>
+                </linearGradient>
+                <linearGradient id="skinThumb" x1="20%" y1="15%" x2="85%" y2="90%">
+                  <stop offset="0%" stop-color="#FCD9BC"/>
+                  <stop offset="55%" stop-color="#E6A97F"/>
+                  <stop offset="100%" stop-color="#BA7246"/>
+                </linearGradient>
+                <linearGradient id="nailGloss" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF5EE"/>
+                  <stop offset="100%" stop-color="#E8B8A2"/>
+                </linearGradient>
+                <linearGradient id="cuffGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4A5D3F"/>
+                  <stop offset="100%" stop-color="#273222"/>
+                </linearGradient>
+              </defs>
+
+              <!-- ==================== STATION 1: THUMB TO NOSE (3D VECTOR HANDS) ==================== -->
+              <g id="sceneS1">
+                <!-- Correct Mode: Thumb Pointing to Nose -->
+                <g id="s1NoseGroup">
+                  <!-- LEFT CARD: RIGHT HAND (CCW ↺) -->
+                  <rect x="24" y="20" width="522" height="440" rx="16" fill="#181D26" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="285" y="52" text-anchor="middle" font-size="16" font-weight="900" fill="#7DD3FC">右手比讚・大拇指指著鼻子</text>
+                  <text x="285" y="74" text-anchor="middle" font-size="12.5" fill="#9CA3AF">地球自轉／北極星方向（視線對準大拇指）</text>
+
+                  <!-- Outer CCW Guide Ring (center 285, 240, R = 132) -->
+                  <circle cx="285" cy="240" r="132" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="7,6" opacity="0.5"/>
+
+                  <!-- Static Verified CCW Arrows -->
+                  <path d="M 171,174 A 132,132 0 0,0 171,306" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+                  <polygon points="175,314 159,302 174,296" fill="#38BDF8"/>
+                  <path d="M 351,126 A 132,132 0 0,0 219,126" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+                  <polygon points="211,130 223,115 228,131" fill="#38BDF8"/>
+                  <path d="M 399,306 A 132,132 0 0,0 399,174" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+                  <polygon points="395,166 411,178 396,184" fill="#38BDF8"/>
+
+                  <!-- 3D RIGHT HAND VECTOR -->
+                  <g id="s1RightHandSvg" transform="translate(285, 240)">
+                    <path d="M 48,142 L 104,142 L 84,66 L 26,80 Z" fill="url(#cuffGreen)" stroke="#1E251B" stroke-width="2.5"/>
+                    <path d="M 38,94 L 88,82 L 94,104 L 44,116 Z" fill="#687D58" stroke="#1E251B" stroke-width="2"/>
+                    <path d="M 30,82 C 62,64 78,24 72,-24 C 66,-68 32,-88 -12,-86 C -52,-84 -78,-58 -76,-22 C -74,10 -50,24 -26,24 L 22,82 Z" fill="url(#skinPalm)" stroke="#6B3E26" stroke-width="2.5"/>
+                    <path d="M 60,-32 C 44,-66 -2,-76 -46,-62 C -66,-56 -76,-34 -68,-12 C -62,6 -40,12 -18,4 C 6,-4 28,-4 46,8" fill="none" stroke="#8C5332" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M -32,-68 C -26,-42 -20,-22 -24,-2" fill="none" stroke="#8C5332" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M 2,-72 C 8,-46 10,-24 4,-4" fill="none" stroke="#8C5332" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M 34,-62 C 38,-38 38,-20 30,-2" fill="none" stroke="#8C5332" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M -46,-14 C -24,-24 10,-22 30,-4 C 12,16 -22,18 -46,-14 Z" fill="#8C5332" opacity="0.45"/>
+                    <path d="M -18,44 C 8,54 32,36 28,12 C 24,-12 -6,-26 -36,-18 C -64,-10 -78,12 -66,34 C -56,52 -36,52 -18,44 Z" fill="url(#skinThumb)" stroke="#6B3E26" stroke-width="2.5"/>
+                    <ellipse cx="-38" cy="14" rx="22" ry="16" fill="#FFE5D0" opacity="0.45"/>
+                    <path d="M -52,24 C -36,38 -12,34 0,18 C -4,36 -28,44 -52,24 Z" fill="url(#nailGloss)" stroke="#B07254" stroke-width="1.6"/>
+                    <circle cx="-30" cy="14" r="5" fill="#FEF08A" stroke="#14171A" stroke-width="1.5"/>
+                  </g>
+
+                  <!-- Animated CCW Dot -->
+                  <g id="s1RightDot"></g>
+
+                  <rect x="96" y="398" width="378" height="44" rx="10" fill="#0F293A" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="285" y="425" text-anchor="middle" font-size="15.5" font-weight="900" fill="#7DD3FC">右手四指捲曲 ＝ 逆時針 ↺</text>
+
+                  <!-- RIGHT CARD: LEFT HAND (CW ↻, Exact Horizontal Mirror) -->
+                  <rect x="574" y="20" width="522" height="440" rx="16" fill="#181D26" stroke="#F97316" stroke-width="2"/>
+                  <text x="835" y="52" text-anchor="middle" font-size="16" font-weight="900" fill="#FDBA74">左手比讚・大拇指指著鼻子</text>
+                  <text x="835" y="74" text-anchor="middle" font-size="12.5" fill="#9CA3AF">南極星方向（視線對準大拇指）</text>
+
+                  <!-- Outer CW Guide Ring (center 835, 240, R = 132) -->
+                  <circle cx="835" cy="240" r="132" fill="none" stroke="#F97316" stroke-width="2.5" stroke-dasharray="7,6" opacity="0.5"/>
+
+                  <!-- Static Verified CW Arrows -->
+                  <path d="M 721,306 A 132,132 0 0,1 721,174" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+                  <polygon points="725,166 709,178 724,184" fill="#F97316"/>
+                  <path d="M 769,126 A 132,132 0 0,1 901,126" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+                  <polygon points="909,130 897,115 892,131" fill="#F97316"/>
+                  <path d="M 949,174 A 132,132 0 0,1 949,306" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+                  <polygon points="945,314 961,302 946,296" fill="#F97316"/>
+
+                  <!-- 3D LEFT HAND VECTOR -->
+                  <g id="s1LeftHandSvg" transform="translate(835, 240) scale(-1, 1)">
+                    <path d="M 48,142 L 104,142 L 84,66 L 26,80 Z" fill="url(#cuffGreen)" stroke="#1E251B" stroke-width="2.5"/>
+                    <path d="M 38,94 L 88,82 L 94,104 L 44,116 Z" fill="#687D58" stroke="#1E251B" stroke-width="2"/>
+                    <path d="M 30,82 C 62,64 78,24 72,-24 C 66,-68 32,-88 -12,-86 C -52,-84 -78,-58 -76,-22 C -74,10 -50,24 -26,24 L 22,82 Z" fill="url(#skinPalm)" stroke="#6B3E26" stroke-width="2.5"/>
+                    <path d="M 60,-32 C 44,-66 -2,-76 -46,-62 C -66,-56 -76,-34 -68,-12 C -62,6 -40,12 -18,4 C 6,-4 28,-4 46,8" fill="none" stroke="#8C5332" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M -32,-68 C -26,-42 -20,-22 -24,-2" fill="none" stroke="#8C5332" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M 2,-72 C 8,-46 10,-24 4,-4" fill="none" stroke="#8C5332" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M 34,-62 C 38,-38 38,-20 30,-2" fill="none" stroke="#8C5332" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M -46,-14 C -24,-24 10,-22 30,-4 C 12,16 -22,18 -46,-14 Z" fill="#8C5332" opacity="0.45"/>
+                    <path d="M -18,44 C 8,54 32,36 28,12 C 24,-12 -6,-26 -36,-18 C -64,-10 -78,12 -66,34 C -56,52 -36,52 -18,44 Z" fill="url(#skinThumb)" stroke="#6B3E26" stroke-width="2.5"/>
+                    <ellipse cx="-38" cy="14" rx="22" ry="16" fill="#FFE5D0" opacity="0.45"/>
+                    <path d="M -52,24 C -36,38 -12,34 0,18 C -4,36 -28,44 -52,24 Z" fill="url(#nailGloss)" stroke="#B07254" stroke-width="1.6"/>
+                    <circle cx="-30" cy="14" r="5" fill="#FEF08A" stroke="#14171A" stroke-width="1.5"/>
+                  </g>
+
+                  <!-- Animated CW Dot -->
+                  <g id="s1LeftDot"></g>
+
+                  <rect x="646" y="398" width="378" height="44" rx="10" fill="#321B11" stroke="#F97316" stroke-width="2"/>
+                  <text x="835" y="425" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FDBA74">左手四指捲曲 ＝ 順時針 ↻</text>
+                </g>
+
+                <!-- Blindspot Mode: Thumb Pointing Up (Conflicting Views) -->
+                <g id="s1UpGroup" style="display:none;">
+                  <rect x="24" y="20" width="1072" height="440" rx="16" fill="#1F161B" stroke="#F59E0B" stroke-width="2.5"/>
+                  <text x="560" y="54" text-anchor="middle" font-size="17" font-weight="900" fill="#FCD34D">常見盲點：只說「右手比讚大拇指朝上」，沒規定從哪裡看</text>
+
+                  <!-- Side-view Upright Thumbs-Up Fist -->
+                  <g transform="translate(560, 246)">
+                    <rect x="-34" y="-36" width="68" height="84" rx="18" fill="url(#skinPalm)" stroke="#6B3E26" stroke-width="2.5"/>
+                    <line x1="-30" y1="-12" x2="20" y2="-12" stroke="#8C5332" stroke-width="2.2"/>
+                    <line x1="-30" y1="10" x2="20" y2="10" stroke="#8C5332" stroke-width="2.2"/>
+                    <line x1="-30" y1="30" x2="18" y2="30" stroke="#8C5332" stroke-width="2.2"/>
+                    <rect x="-12" y="-96" width="26" height="66" rx="13" fill="url(#skinThumb)" stroke="#6B3E26" stroke-width="2.5"/>
+                    <ellipse cx="0" cy="4" rx="96" ry="26" fill="none" stroke="#FEF08A" stroke-width="2.5" stroke-dasharray="6,5"/>
+                    <text x="0" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#E2E8F0">同一隻右手拳頭</text>
+                  </g>
+
+                  <!-- Top Eye (Sees CCW) -->
+                  <rect x="86" y="96" width="330" height="114" rx="14" fill="#122636" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="251" y="128" text-anchor="middle" font-size="15" font-weight="900" fill="#7DD3FC">從「上方俯視」</text>
+                  <text x="251" y="156" text-anchor="middle" font-size="13.5" fill="#E2E8F0">看到四指捲曲 ＝ 逆時針 ↺</text>
+                  <text x="251" y="182" text-anchor="middle" font-size="12" fill="#94A3B8">（視線由上往下對準大拇指）</text>
+                  <line x1="416" y1="148" x2="528" y2="168" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5,5"/>
+                  <polygon points="536,170 522,161 524,175" fill="#38BDF8"/>
+
+                  <!-- Bottom Eye (Sees CW) -->
+                  <rect x="704" y="274" width="330" height="114" rx="14" fill="#331520" stroke="#FB7185" stroke-width="2"/>
+                  <text x="869" y="306" text-anchor="middle" font-size="15" font-weight="900" fill="#FDA4AF">從「下方仰視」</text>
+                  <text x="869" y="334" text-anchor="middle" font-size="13.5" fill="#E2E8F0">看到四指捲曲 ＝ 順時針 ↻</text>
+                  <text x="869" y="360" text-anchor="middle" font-size="12" fill="#FCA5A5">兩個人看同一隻手，說出相反答案</text>
+                  <line x1="704" y1="322" x2="598" y2="278" stroke="#FB7185" stroke-width="2.5" stroke-dasharray="5,5"/>
+                  <polygon points="590,275 604,273 599,286" fill="#FB7185"/>
+
+                  <rect x="176" y="404" width="768" height="40" rx="10" fill="#332211" stroke="#F59E0B" stroke-width="1.5"/>
+                  <text x="560" y="429" text-anchor="middle" font-size="14" font-weight="800" fill="#FDE68A">解法：改說「大拇指指著鼻子」，強制把視線對準大拇指，順逆時針就不會打架。</text>
+                </g>
+              </g>
+
+              <!-- ==================== STATION 2: TURN 90 DEG & DESK ==================== -->
+              <g id="sceneS2" style="display:none;">
+                <rect x="24" y="20" width="544" height="440" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text x="296" y="52" text-anchor="middle" font-size="15.5" font-weight="900" fill="#F3F4F6">俯視房間：小人往左（逆時針）轉，書桌固定不動</text>
+
+                <rect x="228" y="74" width="136" height="42" rx="8" fill="#F97316" stroke="#FEF08A" stroke-width="2.5"/>
+                <text x="296" y="100" text-anchor="middle" font-size="14" font-weight="900" fill="#121417">書桌不動（12 點）</text>
+
+                <circle cx="296" cy="264" r="126" fill="none" stroke="#2D3748" stroke-width="2" stroke-dasharray="6,6"/>
+                <path d="M 296,138 A 126,126 0 0,0 170,264" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="5,4"/>
+                <polygon points="170,272 163,258 177,258" fill="#38BDF8"/>
+                <text x="158" y="176" text-anchor="middle" font-size="12" font-weight="800" fill="#7DD3FC">往左轉 90° (↺)</text>
+
+                <g id="s2PersonGroup" transform="translate(296, 264) rotate(0)">
+                  <path d="M 0,0 L -62,-108 A 124,124 0 0,1 62,-108 Z" fill="rgba(56, 189, 248, 0.16)" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.5"/>
+                  <ellipse cx="0" cy="0" rx="34" ry="18" fill="#1F5E55" stroke="#34D399" stroke-width="2.5"/>
+                  <polygon points="0,-32 -8,-18 8,-18" fill="#FEF08A"/>
+                  <circle cx="0" cy="-2" r="18" fill="#38BDF8" stroke="#E0F2FE" stroke-width="2.5"/>
+                  <text x="0" y="3" text-anchor="middle" font-size="11" font-weight="900" fill="#0F172A">人</text>
+                </g>
+
+                <rect x="116" y="408" width="360" height="36" rx="9" fill="#11161F" stroke="#334155"/>
+                <text id="s2RoomLabel" x="296" y="431" text-anchor="middle" font-size="13.5" font-weight="800" fill="#7DD3FC">小人已往左（逆時針）轉：90°</text>
+
+                <!-- Right Panel: 1st-Person Compass -->
+                <rect x="596" y="20" width="500" height="440" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text x="846" y="52" text-anchor="middle" font-size="15.5" font-weight="900" fill="#F3F4F6">小人眼中的書桌位置（相對移動方向）</text>
+
+                <circle cx="846" cy="242" r="126" fill="#10141C" stroke="#F97316" stroke-width="2.5"/>
+                <circle cx="846" cy="242" r="96" fill="none" stroke="#263042" stroke-width="1.8" stroke-dasharray="5,5"/>
+                <line x1="846" y1="116" x2="846" y2="368" stroke="#222B3A" stroke-width="1.2"/>
+                <line x1="720" y1="242" x2="972" y2="242" stroke="#222B3A" stroke-width="1.2"/>
+
+                <text x="846" y="106" text-anchor="middle" font-size="13" font-weight="900" fill="#9CA3AF">正前方</text>
+                <text id="s2RightMark" x="998" y="247" text-anchor="middle" font-size="14" font-weight="900" fill="#FEF08A">右方 ★</text>
+                <text x="846" y="388" text-anchor="middle" font-size="13" font-weight="900" fill="#9CA3AF">正後方</text>
+                <text x="694" y="247" text-anchor="middle" font-size="13" font-weight="900" fill="#9CA3AF">左方</text>
+
+                <circle cx="846" cy="242" r="14" fill="#38BDF8"/>
+                <text x="846" y="246" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0F172A">我</text>
+
+                <path id="s2DeskTrail" d="" fill="none" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
+                <g id="s2DeskDot" transform="translate(942, 242)">
+                  <rect x="-24" y="-15" width="48" height="30" rx="7" fill="#F97316" stroke="#FEF08A" stroke-width="2.5"/>
+                  <text x="0" y="5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#121417">書桌</text>
+                </g>
+
+                <rect x="646" y="406" width="400" height="38" rx="9" fill="#321B11" stroke="#F97316" stroke-width="1.8"/>
+                <text id="s2CompassLabel" x="846" y="430" text-anchor="middle" font-size="14" font-weight="900" fill="#FDBA74">書桌在「右方」➔ 前→右→後→左＝順時針 ↻</text>
+              </g>
+
+              <!-- ==================== STATION 3: HIGH-ANGLE VERTICAL HAND SLIDE + EARTH GLOBE ==================== -->
+              <g id="sceneS3" style="display:none;">
+                <!-- Left Panel: Side-view with low observer & high overhead hands (x: 20..624) -->
+                <rect x="20" y="20" width="604" height="440" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text x="322" y="44" text-anchor="middle" font-size="14.5" font-weight="900" fill="#F3F4F6">側面觀察：大幅抬頭仰視 vs. 眼前平視 vs. 低頭俯視</text>
+
+                <!-- Height Level Reference Labels (Right edge of left panel) -->
+                <text x="610" y="116" text-anchor="end" font-size="12" font-weight="800" fill="#7DD3FC">頭頂高處（北極）</text>
+                <text x="610" y="309" text-anchor="end" font-size="12" font-weight="800" fill="#6EE7B7">眼前平視（赤道）</text>
+                <text x="610" y="429" text-anchor="end" font-size="12" font-weight="800" fill="#FDA4AF">肚子高度（南極）</text>
+
+                <!-- Dotted curved path guide for hand center -->
+                <path d="M 275,112 Q 360,208 360,305 Q 360,365 275,425" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="6,6"/>
+
+                <!-- Horizontal Eye-level Reference Line -->
+                <line x1="180" y1="305" x2="500" y2="305" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,5"/>
+
+                <!-- Dynamic Vision Cone & Angle Arc -->
+                <polygon id="s3VisionCone" points="180,300 170,112 380,112" fill="#38BDF8" opacity="0.14"/>
+                <line id="s3SightLine" x1="180" y1="300" x2="275" y2="112" stroke="#FEF08A" stroke-width="2.2" stroke-dasharray="6,4"/>
+                <path id="s3AngleArc" d="" fill="none" stroke="#FEF08A" stroke-width="2"/>
+                <rect x="46" y="176" width="112" height="32" rx="8" fill="#11161F" stroke="#38BDF8" stroke-width="1.5"/>
+                <text id="s3AngleTxt" x="102" y="197" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FEF08A">仰角 +63°</text>
+
+                <!-- Observer Torso -->
+                <path d="M 122,460 L 122,374 C 122,354 140,345 165,345 C 190,345 208,354 208,374 L 208,460 Z" fill="#252C38" stroke="#64748B" stroke-width="2.5"/>
+                <text x="165" y="420" text-anchor="middle" font-size="13" font-weight="800" fill="#CBD5E1">觀測者</text>
+
+                <!-- Rotating Head Group pivoted at Neck (165, 345) -->
+                <g id="s3HeadGroup" transform="translate(165, 345) rotate(-52)">
+                  <rect x="-11" y="-22" width="22" height="26" rx="6" fill="#2E3746"/>
+                  <circle cx="0" cy="-40" r="28" fill="#2B3442" stroke="#94A3B8" stroke-width="2.5"/>
+                  <polygon points="26,-44 35,-36 26,-31" fill="#94A3B8"/>
+                  <circle cx="17" cy="-45" r="5" fill="#FEF08A"/>
+                </g>
+
+                <!-- Hands Rig -->
+                <g id="s3HandsRig" transform="translate(275, 112)">
+                  <ellipse id="s3LeftEllipse" cx="0" cy="0" rx="105" ry="46" fill="none" stroke="#F97316" stroke-width="2.8" opacity="0.88"/>
+                  <circle id="s3LeftBoundDot" cx="-105" cy="0" r="4.5" fill="#94A3B8"/>
+                  <text id="s3LeftBoundTxt" x="-105" y="-12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#94A3B8">左(9點)</text>
+                  <circle id="s3RightBoundDot" cx="105" cy="0" r="5" fill="#FEF08A"/>
+                  <text id="s3RightBoundTxt" x="105" y="-12" text-anchor="middle" font-size="11" font-weight="900" fill="#FEF08A">右(3點)</text>
+
+                  <g id="s3RightBack"></g>
+                  <circle cx="0" cy="0" r="20" fill="#1F5E55" stroke="#34D399" stroke-width="2.5"/>
+                  <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">左手</text>
+                  <g id="s3RightFront"></g>
+                </g>
+
+                <!-- TOP-RIGHT PANEL: Celestial Projection Disk (x: 644..1100, y: 20..282) -->
+                <rect x="644" y="20" width="456" height="262" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text x="872" y="44" text-anchor="middle" font-size="14" font-weight="900" fill="#F3F4F6">觀測者眼中的天球投影圓盤</text>
+
+                <circle id="s3DomeRing" cx="872" cy="152" r="92" fill="#10141C" stroke="#38BDF8" stroke-width="2.8"/>
+                <g font-size="11" font-weight="900" fill="#64748B" text-anchor="middle">
+                  <text x="872" y="73">12</text>
+                  <text id="s3Clock3" x="954" y="156" fill="#FEF08A">3</text>
+                  <text x="872" y="238">6</text>
+                  <text id="s3Clock9" x="790" y="156">9</text>
+                </g>
+
+                <ellipse id="s3OrbitEllipse" cx="872" cy="152" rx="64" ry="64" fill="none" stroke="#263042" stroke-width="1.8" stroke-dasharray="4,4"/>
+                <line id="s3EqHorizon" x1="794" y1="152" x2="950" y2="152" stroke="#34D399" stroke-width="2" stroke-dasharray="4,4" opacity="0"/>
+
+                <circle cx="872" cy="152" r="5" fill="#FEF08A"/>
+                <text id="s3PoleTxt" x="872" y="170" text-anchor="middle" font-size="11" font-weight="800" fill="#FEF08A">北極星（北天極）</text>
+
+                <path id="s3TrailArc" d="" fill="none" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
+                <g id="s3DirPoly"></g>
+                <g id="s3StarDot" transform="translate(936, 152)">
+                  <circle cx="0" cy="0" r="10.5" fill="#F97316" stroke="#FEF08A" stroke-width="2"/>
+                  <text x="0" y="3.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#121417">星</text>
+                </g>
+
+                <rect id="s3BannerRect" x="672" y="248" width="400" height="27" rx="8" fill="#102536" stroke="#38BDF8" stroke-width="1.8"/>
+                <text id="s3BannerTxt" x="872" y="266" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7DD3FC">高舉頭頂（北極仰視）：逆時針 ↺</text>
+
+                <!-- BOTTOM-RIGHT PANEL: Synced Earth Globe & Walking Observer (x: 644..1100, y: 292..460) -->
+                <rect x="644" y="292" width="456" height="168" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+
+                <!-- Earth Globe centered at (752, 376), R = 44 -->
+                <line x1="752" y1="306" x2="752" y2="446" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.7"/>
+                <circle cx="752" cy="376" r="44" fill="#1F5E55" stroke="#34D399" stroke-width="2.5"/>
+                <!-- Subtle latitude & meridian grid on globe -->
+                <ellipse cx="752" cy="376" rx="22" ry="44" fill="none" stroke="#6EE7B7" stroke-width="1" opacity="0.28"/>
+                <line x1="714" y1="354" x2="790" y2="354" stroke="#6EE7B7" stroke-width="1" stroke-dasharray="3,3" opacity="0.32"/>
+                <line x1="714" y1="398" x2="790" y2="398" stroke="#6EE7B7" stroke-width="1" stroke-dasharray="3,3" opacity="0.32"/>
+                <line x1="704" y1="376" x2="800" y2="376" stroke="#6EE7B7" stroke-width="1.6" stroke-dasharray="4,4" opacity="0.75"/>
+                <!-- Earth Core -->
+                <circle cx="752" cy="376" r="6" fill="#F97316" stroke="#FEF08A" stroke-width="1.5"/>
+
+                <!-- Latitude Highlight Arc from Equator to Observer -->
+                <path id="s3EarthLatArc" d="" fill="none" stroke="#FEF08A" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- Pole & Equator Labels (Placed left of globe so observer never overlaps) -->
+                <text x="730" y="315" text-anchor="end" font-size="11" font-weight="900" fill="#7DD3FC">北極 N</text>
+                <text x="698" y="380" text-anchor="end" font-size="10.5" font-weight="800" fill="#6EE7B7">赤道 0°</text>
+                <text x="730" y="446" text-anchor="end" font-size="11" font-weight="900" fill="#FDA4AF">南極 S</text>
+
+                <!-- Observer Walking Along Earth Meridian (rotates 0° North -> 90° Equator -> 180° South) -->
+                <g id="s3EarthPerson" transform="translate(752, 376) rotate(0)">
+                  <!-- Local ground horizon tangent -->
+                  <line x1="-18" y1="-44" x2="18" y2="-44" stroke="#FEF08A" stroke-width="2" stroke-dasharray="3,2" opacity="0.85"/>
+                  <!-- Radial gravity dot at feet -->
+                  <circle cx="0" cy="-44" r="3" fill="#FEF08A"/>
+                  <!-- Person body & head -->
+                  <line id="s3EarthBody" x1="0" y1="-44" x2="0" y2="-56" stroke="#38BDF8" stroke-width="4.2" stroke-linecap="round"/>
+                  <circle id="s3EarthHead" cx="0" cy="-61.5" r="5.5" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.3"/>
+                  <!-- Zenith / Head-Up Arrow beside person -->
+                  <line x1="13" y1="-47" x2="13" y2="-63" stroke="#FEF08A" stroke-width="2"/>
+                  <polygon points="13,-68 9.5,-61 16.5,-61" fill="#FEF08A"/>
+                </g>
+
+                <!-- Right Readout Inside Earth Panel -->
+                <text x="852" y="320" font-size="13.5" font-weight="900" fill="#F3F4F6">對應地球站立位置</text>
+                <rect id="s3EarthLatRect" x="852" y="330" width="232" height="27" rx="8" fill="#102536" stroke="#38BDF8" stroke-width="1.6"/>
+                <text id="s3EarthLatTxt" x="968" y="348" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7DD3FC">北極點（北緯 90°）</text>
+                <text id="s3EarthDesc1" x="852" y="378" font-size="12" font-weight="700" fill="#E2E8F0">• 雙手仰角：＋63°（大幅抬頭）</text>
+                <text id="s3EarthDesc2" x="852" y="400" font-size="12" font-weight="700" fill="#E2E8F0">• 頭頂方向：直指北極星</text>
+                <text id="s3EarthDesc3" x="852" y="422" font-size="12" font-weight="800" fill="#FEF08A">• 眼中星體旋轉：逆時針 ↺</text>
+                <text x="852" y="446" font-size="10.5" fill="#94A3B8">拖動右側「雙手高度」可連續移動地球緯度</text>
+              </g>
+
+              <!-- ==================== STATION 4: GRAVITY DEFINES UP/DOWN (UPRIGHT TEXT) ==================== -->
+              <g id="sceneS4" style="display:none;">
+                <rect x="24" y="20" width="1072" height="440" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text id="s4HeaderTxt" x="355" y="52" text-anchor="middle" font-size="15.5" font-weight="900" fill="#F3F4F6">北極在上視角：所有重力都指向地心</text>
+
+                <!-- ROTATING GEOMETRY ONLY -->
+                <g id="w4GeomGroup" transform="translate(355, 244) rotate(0)">
+                  <circle cx="0" cy="0" r="122" fill="#1F5E55" stroke="#34D399" stroke-width="3.5"/>
+                  <line x1="-122" y1="0" x2="122" y2="0" stroke="#6EE7B7" stroke-width="1.5" stroke-dasharray="6,6" opacity="0.6"/>
+                  <line x1="0" y1="-190" x2="0" y2="190" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4,4" opacity="0.5"/>
+                  <circle cx="0" cy="0" r="24" fill="#F97316" stroke="#FEF08A" stroke-width="2.5"/>
+
+                  <g stroke="#FEF08A" stroke-width="2.5" fill="#FEF08A">
+                    <line x1="0" y1="-100" x2="0" y2="-38"/><polygon points="0,-30 -6,-42 6,-42"/>
+                    <line x1="0" y1="100" x2="0" y2="38"/><polygon points="0,30 -6,42 6,42"/>
+                    <line x1="-100" y1="0" x2="-38" y2="0"/><polygon points="-30,0 -42,-6 -42,6"/>
+                    <line x1="100" y1="0" x2="38" y2="0"/><polygon points="30,0 42,-6 42,6"/>
+                  </g>
+
+                  <!-- North Pole Person -->
+                  <g transform="translate(0, -122)">
+                    <line x1="0" y1="0" x2="0" y2="-28" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="0" cy="-40" r="11" fill="#38BDF8"/>
+                    <line x1="22" y1="-12" x2="22" y2="-44" stroke="#FEF08A" stroke-width="3"/>
+                    <polygon points="22,-52 16,-40 28,-40" fill="#FEF08A"/>
+                  </g>
+
+                  <!-- South Pole Person -->
+                  <g transform="translate(0, 122)">
+                    <line x1="0" y1="0" x2="0" y2="28" stroke="#FDA4AF" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="0" cy="40" r="11" fill="#FB7185"/>
+                    <line x1="-22" y1="12" x2="-22" y2="44" stroke="#FEF08A" stroke-width="3"/>
+                    <polygon points="-22,52 -28,40 -16,40" fill="#FEF08A"/>
+                  </g>
+                </g>
+
+                <!-- INDEPENDENT UPRIGHT LABEL LAYER -->
+                <g id="w4LabelLayer">
+                  <text x="355" y="248" text-anchor="middle" font-size="11.5" font-weight="900" fill="#121417">地心</text>
+                  <text x="355" y="282" text-anchor="middle" font-size="11" font-weight="800" fill="#FEF08A">重力永遠拉向地心</text>
+
+                  <g id="w4LblNorthPerson" transform="translate(470, 96)">
+                    <text x="0" y="0" text-anchor="middle" font-size="13" font-weight="900" fill="#7DD3FC">北極小人</text>
+                    <text x="0" y="17" text-anchor="middle" font-size="11" fill="#CBD5E1">頭頂朝北極星</text>
+                  </g>
+
+                  <g id="w4LblSouthPerson" transform="translate(240, 392)">
+                    <text x="0" y="0" text-anchor="middle" font-size="13" font-weight="900" fill="#FDA4AF">南極小人</text>
+                    <text x="0" y="17" text-anchor="middle" font-size="11" fill="#CBD5E1">頭頂朝南極星</text>
+                  </g>
+
+                  <text id="w4LblNorthStar" x="355" y="34" text-anchor="middle" font-size="12" font-weight="900" fill="#38BDF8">▲ 北極星方向</text>
+                  <text id="w4LblSouthStar" x="355" y="446" text-anchor="middle" font-size="12" font-weight="900" fill="#FB7185">▼ 南極星方向</text>
+                </g>
+
+                <!-- Right Panel: Static Comparison Cards -->
+                <g transform="translate(632, 46)">
+                  <rect id="w4CardNorth" x="0" y="0" width="432" height="172" rx="14" fill="#122636" stroke="#38BDF8" stroke-width="2.5"/>
+                  <text x="20" y="32" font-size="15.5" font-weight="900" fill="#7DD3FC">北極觀測者</text>
+                  <text x="20" y="62" font-size="13.5" fill="#E2E8F0">• 腳下方向（下）：指向地心與南極</text>
+                  <text x="20" y="88" font-size="13.5" fill="#E2E8F0">• 頭頂方向（上）：指向北極星</text>
+                  <text x="20" y="116" font-size="13.5" font-weight="800" fill="#FEF08A">• 抬頭看天空 ＝ 雙手高舉頭頂仰視（逆時針 ↺）</text>
+                  <text x="20" y="146" font-size="12" fill="#94A3B8">人對「上下」的感覺完全靠重力決定。</text>
+
+                  <rect id="w4CardSouth" x="0" y="196" width="432" height="186" rx="14" fill="#2A1620" stroke="#475569" stroke-width="2"/>
+                  <text x="20" y="228" font-size="15.5" font-weight="900" fill="#FDA4AF">南極觀測者</text>
+                  <text x="20" y="258" font-size="13.5" fill="#E2E8F0">• 腳下方向（下）：指向地心與北極</text>
+                  <text x="20" y="284" font-size="13.5" fill="#E2E8F0">• 頭頂方向（上）：指向南極星</text>
+                  <text x="20" y="312" font-size="13.5" font-weight="800" fill="#FEF08A">• 對整個地球來說，南極人比讚其實朝「下」</text>
+                  <text x="20" y="340" font-size="13" font-weight="800" fill="#FDA4AF">• 抬頭看南極星 ＝ 雙手放低肚子俯視（順時針 ↻）</text>
+                  <text x="20" y="366" font-size="12" fill="#CBD5E1">點右側「南極人視角」就能看南極人正立站著的畫面。</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: CONTEXT-AWARE CONSOLE -->
+        <aside class="stage-sidebar" aria-label="同步實驗控制台">
+          <div class="sidebar-top-wrap">
+            <div class="sidebar-head">
+              <h2>實驗控制台</h2>
+              <span class="sidebar-badge" id="sidebarStationTag">工作站 1 / 4</span>
+            </div>
+            <p class="sidebar-hint">控制台隨左側演示自動切換，調整參數即刻觀察畫面變化。</p>
+
+            <!-- Station 1 Control (Synced) -->
+            <div class="ctrl-block active" id="ctrlS1">
+              <div class="ctrl-lbl">
+                <span>手勢視線模式</span>
+                <span class="ctrl-val-tag" id="lblThumbMode">大拇指指鼻子</span>
+              </div>
+              <div class="btn-stack" id="thumbModeBtns">
+                <button type="button" class="opt-btn active" data-tmode="nose">對齊做法：大拇指指鼻子</button>
+                <button type="button" class="opt-btn" data-tmode="up">常見盲點：大拇指朝上</button>
+              </div>
+            </div>
+
+            <!-- Station 2 Control (Synced) -->
+            <div class="ctrl-block" id="ctrlS2">
+              <div class="ctrl-lbl">
+                <span>小人往左（逆時針）轉角</span>
+                <span class="ctrl-val-tag" id="lblPersonAngle">90°（書桌在右方）</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="rngPersonAngle" min="0" max="360" step="1" value="90">
+                <div class="slider-ticks"><span>0° 前</span><span>90° 右</span><span>180° 後</span><span>270° 左</span><span>360°</span></div>
+              </div>
+              <div class="ctrl-divider"></div>
+              <div class="ctrl-lbl" style="font-size:0.78rem; color:var(--ink-light-muted);">快速鎖定觀察角度</div>
+              <div class="btn-row" id="turnPresetBtns">
+                <button type="button" class="opt-btn" data-turn="0">0° 正前</button>
+                <button type="button" class="opt-btn active" data-turn="90">90° 右方</button>
+                <button type="button" class="opt-btn" data-turn="180">180° 正後</button>
+              </div>
+            </div>
+
+            <!-- Station 3 Control (Synced) -->
+            <div class="ctrl-block" id="ctrlS3">
+              <div class="ctrl-lbl">
+                <span>雙手高度（仰／平／俯視）</span>
+                <span class="ctrl-val-tag" id="lblHandHeight">100% 高舉過頭（北極）</span>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="rngHandHeight" min="0" max="100" step="1" value="100">
+                <div class="slider-ticks"><span>0% 南極俯視</span><span>50% 赤道平視</span><span>100% 北極仰視</span></div>
+              </div>
+              <div class="btn-row" id="heightPresetBtns">
+                <button type="button" class="opt-btn active" data-h="100">頭頂 100%</button>
+                <button type="button" class="opt-btn" data-h="50">平視 50%</button>
+                <button type="button" class="opt-btn" data-h="0">肚子 0%</button>
+              </div>
+              <div class="ctrl-divider"></div>
+              <div class="slider-wrap">
+                <div class="ctrl-lbl" style="font-size:0.78rem; margin-bottom:4px;">
+                  <span>手動拖動天體角度</span>
+                  <span class="ctrl-val-tag" id="lblOrbitDeg">0°（3 點鐘）</span>
+                </div>
+                <input type="range" id="rngOrbitDeg" min="0" max="360" step="1" value="0">
+              </div>
+            </div>
+
+            <!-- Station 4 Control (Synced) -->
+            <div class="ctrl-block" id="ctrlS4">
+              <div class="ctrl-lbl">
+                <span>重力視角翻轉</span>
+                <span class="ctrl-val-tag" id="lblGravView">北極在上</span>
+              </div>
+              <div class="btn-stack" id="gravityViewBtns">
+                <button type="button" class="opt-btn active" data-gview="north">北極在上（標準地球儀視角）</button>
+                <button type="button" class="opt-btn" data-gview="south">南極人視角（翻轉 180° 正立）</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Speed Control (Shown for Stations 1-3) -->
+          <div class="sidebar-speed-box" id="ctrlSpeedBar">
+            <div class="ctrl-lbl" style="font-size:0.8rem;">
+              <span>動畫速率</span>
+              <span class="ctrl-val-tag" id="lblSpeedVal">1.0x</span>
+            </div>
+            <div class="slider-wrap">
+              <input type="range" id="rngSpeed" min="0.3" max="2.4" step="0.1" value="1.0">
+              <div class="slider-ticks"><span>慢 0.3x</span><span>中 1.0x</span><span>快 2.4x</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- LOWER 2-COL: EASY READ EXPLANATION + COGNITIVE DASHBOARD -->
+    <div class="lower-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="erTitle">工作站 1｜大拇指指著鼻子，先把順逆時針基準對齊</h2>
+            <p id="erSub">不先說清楚從哪個方向看，後面的空間推導很容易各講各的。</p>
+          </div>
+        </div>
+        <div id="erBody" style="font-size:0.95rem; color:var(--ink-body);"></div>
+        <div class="try-box" id="erTry"></div>
+
+        <div class="acc-item" id="deepDrawer">
+          <button type="button" class="acc-trigger" data-acc="deepDrawer">
+            <span>展開背後原理與教學備忘（為什麼課前要先打磨這套模型）</span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body">
+            <div class="acc-inner">
+              <div class="acc-content" id="erDeep"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COL: DASHBOARD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>認知負荷與視角指標</h2>
+            <p>隨你切換條件，即時對照大腦空間處理的難易變化。</p>
+          </div>
+        </div>
+
+        <svg id="dashSvg" viewBox="0 0 420 210" width="100%" role="img" aria-label="認知負荷與視角指標三條水平柱狀圖">
+          <text x="4" y="22" font-size="13" font-weight="800" fill="#14171A">空間對齊清晰度</text>
+          <text id="dashVal1" x="416" y="22" text-anchor="end" font-size="13" font-weight="900" fill="#10B981">96%</text>
+          <rect x="4" y="30" width="412" height="20" rx="10" fill="#E5E7EB"/>
+          <rect id="dashBar1" x="4" y="30" width="396" height="20" rx="10" fill="#10B981"/>
+
+          <text x="4" y="88" font-size="13" font-weight="800" fill="#14171A">心理旋轉負擔（越低越好）</text>
+          <text id="dashVal2" x="416" y="88" text-anchor="end" font-size="13" font-weight="900" fill="#38BDF8">12%</text>
+          <rect x="4" y="96" width="412" height="20" rx="10" fill="#E5E7EB"/>
+          <rect id="dashBar2" x="4" y="96" width="50" height="20" rx="10" fill="#38BDF8"/>
+
+          <text x="4" y="154" font-size="13" font-weight="800" fill="#14171A">仰／俯視角開度</text>
+          <text id="dashVal3" x="416" y="154" text-anchor="end" font-size="13" font-weight="900" fill="#F97316">92%</text>
+          <rect x="4" y="162" width="412" height="20" rx="10" fill="#E5E7EB"/>
+          <rect id="dashBar3" x="4" y="162" width="379" height="20" rx="10" fill="#F97316"/>
+        </svg>
+
+        <div class="dash-diag" id="dashDiagTxt">
+          大拇指指著鼻子時，旋轉軸與視線在同一條線上，老師和學生對順逆時針立刻有一致基準。
+        </div>
+        <div class="dash-footnote">※ 此為示意模型</div>
+      </div>
+    </div>
+
+    <!-- === [TAB1_APPEND_HERE] === -->
+  </section>
+
+  <!-- ==================== TAB 2: BRANCH FLOWCHART ==================== -->
+  <section class="tab-panel" id="tab2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>視角與參考架構分支圖</h2>
+          <p>點擊下方情境按鈕或直接點擊流程圖節點，會同步更新分頁 1 沙盒並展開常見卡關點。</p>
+        </div>
+      </div>
+
+      <div class="branch-toolbar" id="branchToolbar">
+        <button type="button" class="opt-btn active" data-bpreset="north">北極仰視（逆時針 ↺）</button>
+        <button type="button" class="opt-btn" data-bpreset="equator">赤道平視（東升西落）</button>
+        <button type="button" class="opt-btn" data-bpreset="south">南極仰視／等同俯視（順時針 ↻）</button>
+        <button type="button" class="opt-btn" data-bpreset="conflict">未鎖定視線（大拇指朝上衝突）</button>
+      </div>
+
+      <div class="branch-svg-box">
+        <svg id="branchSvg" viewBox="0 0 920 340" role="img" aria-label="視角與參考架構分支流程圖">
+          <rect x="275" y="14" width="370" height="46" rx="12" fill="#1F5E55" stroke="#34D399" stroke-width="2"/>
+          <text x="460" y="42" text-anchor="middle" font-size="14.5" font-weight="900" fill="#FFFFFF">起點：地球由西向東自轉（右手逆時針 ↺）</text>
+
+          <line x1="460" y1="60" x2="460" y2="86" stroke="#94A3B8" stroke-width="2.2"/>
+          <line x1="280" y1="86" x2="740" y2="86" stroke="#94A3B8" stroke-width="2.2"/>
+          <line x1="280" y1="86" x2="280" y2="108" stroke="#34D399" stroke-width="2.4"/>
+          <line x1="740" y1="86" x2="740" y2="108" stroke="#F59E0B" stroke-width="2.4"/>
+
+          <g id="bNodeAligned" class="branch-node-clickable" data-bclick="north">
+            <rect x="100" y="110" width="360" height="54" rx="12" fill="#122823" stroke="#34D399" stroke-width="2.2"/>
+            <text x="280" y="134" text-anchor="middle" font-size="13.5" font-weight="900" fill="#6EE7B7">關鍵問題：你在地球哪裡抬頭看？（視線方向）</text>
+            <text x="280" y="154" text-anchor="middle" font-size="11.5" fill="#CBD5E1">先用大拇指指鼻子對齊基準，再移動雙手高度</text>
+          </g>
+
+          <g id="bNodeConflict" class="branch-node-clickable" data-bclick="conflict">
+            <rect x="570" y="110" width="320" height="54" rx="12" fill="#332211" stroke="#F59E0B" stroke-width="2.2"/>
+            <text x="730" y="134" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FCD34D">若只說「大拇指朝上」</text>
+            <text x="730" y="154" text-anchor="middle" font-size="11.5" fill="#FDE68A">沒規定由上往下看還是由下往上看</text>
+          </g>
+
+          <line x1="280" y1="164" x2="280" y2="196" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="120" y1="196" x2="540" y2="196" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="120" y1="196" x2="120" y2="224" stroke="#38BDF8" stroke-width="2.2"/>
+          <line x1="330" y1="196" x2="330" y2="224" stroke="#34D399" stroke-width="2.2"/>
+          <line x1="540" y1="196" x2="540" y2="224" stroke="#FB7185" stroke-width="2.2"/>
+
+          <g id="bLeafNorth" class="branch-node-clickable" data-bclick="north">
+            <rect x="24" y="226" width="192" height="92" rx="12" fill="#102536" stroke="#38BDF8" stroke-width="2.2"/>
+            <text x="120" y="254" text-anchor="middle" font-size="13.5" font-weight="900" fill="#7DD3FC">北極仰視（高舉過頭）</text>
+            <text x="120" y="278" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">逆時針 ↺</text>
+            <text x="120" y="300" text-anchor="middle" font-size="11" fill="#94A3B8">3 → 12 → 9 → 6 點</text>
+          </g>
+
+          <g id="bLeafEquator" class="branch-node-clickable" data-bclick="equator">
+            <rect x="234" y="226" width="192" height="92" rx="12" fill="#102B24" stroke="#34D399" stroke-width="2.2"/>
+            <text x="330" y="254" text-anchor="middle" font-size="13.5" font-weight="900" fill="#6EE7B7">赤道平視（眼前同高）</text>
+            <text x="330" y="278" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">東升西落</text>
+            <text x="330" y="300" text-anchor="middle" font-size="11" fill="#94A3B8">看不出順逆時針</text>
+          </g>
+
+          <g id="bLeafSouth" class="branch-node-clickable" data-bclick="south">
+            <rect x="444" y="226" width="192" height="92" rx="12" fill="#2E1520" stroke="#FB7185" stroke-width="2.2"/>
+            <text x="540" y="254" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FDA4AF">南極仰視（等同俯視）</text>
+            <text x="540" y="278" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">順時針 ↻</text>
+            <text x="540" y="300" text-anchor="middle" font-size="11" fill="#94A3B8">3 → 6 → 9 → 12 點</text>
+          </g>
+
+          <line x1="730" y1="164" x2="730" y2="224" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="5,4"/>
+          <g id="bLeafConflict" class="branch-node-clickable" data-bclick="conflict">
+            <rect x="656" y="226" width="234" height="92" rx="12" fill="#2A1D12" stroke="#F59E0B" stroke-width="2.2"/>
+            <text x="773" y="254" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FCD34D">方向失去共識</text>
+            <text x="773" y="278" text-anchor="middle" font-size="12.5" fill="#FDE68A">師生看到相反方向</text>
+            <text x="773" y="300" text-anchor="middle" font-size="11" fill="#CBD5E1">最後只能靠硬背口訣</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="blindspot-grid">
+        <div class="acc-item" id="bs1">
+          <button type="button" class="acc-trigger" data-acc="bs1"><span>常見卡關 1｜把「地球自轉」和「星星移動」方向混在一起</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">地球自己由西向東轉，但站在地面上的人感覺自己沒動，所以看到的日月星辰是往反方向移動。先在工作站 2 往左轉 90° 看書桌跑到右方，就能分清楚主體和相對位移。</div></div></div>
+        </div>
+        <div class="acc-item" id="bs2">
+          <button type="button" class="acc-trigger" data-acc="bs2"><span>常見卡關 2｜雙手舉得不夠高，看起來還是平視</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">如果雙手只舉到眼睛附近，看到的軌道會壓扁成一條線，只能看到左右來回和遠近，根本看不出順逆時針。把手真的舉過頭頂、大幅抬頭往上看，圓形軌道才會張開。</div></div></div>
+        </div>
+        <div class="acc-item" id="bs3">
+          <button type="button" class="acc-trigger" data-acc="bs3"><span>常見卡關 3｜覺得南極人「倒立」所以想不通</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">重力永遠拉向地心，所以對南極人來說，腳下是地心、頭頂是南極星，完全沒有倒立的感覺。去工作站 4 點一下翻轉 180° 就會很直觀。</div></div></div>
+        </div>
+        <div class="acc-item" id="bs4">
+          <button type="button" class="acc-trigger" data-acc="bs4"><span>常見卡關 4｜考場不能帶模型，臨時忘記怎麼辦？</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">雙手就在自己身上。先比讚大拇指指著鼻子確認方向，再把左手當中心、右手繞著轉，舉高看北極、放低看南極，五秒就能自己推一遍。</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === [TAB2_APPEND_HERE] === -->
+  </section>
+
+  <!-- ==================== TAB 3: DUAL CODING & NOTES ==================== -->
+  <section class="tab-panel" id="tab3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>觀念對照：為什麼這四個動作比死背有用？</h2>
+          <p>把平常容易講不清的地方，和具體動手做的差別放在一起看。</p>
+        </div>
+      </div>
+
+      <div class="vs-grid" style="margin-bottom:20px;">
+        <div class="vs-box bad">
+          <h3>✘ 大拇指隨意朝上</h3>
+          <ul>
+            <li>只說「比讚大拇指朝上」，沒有規定從上方往下看還是從下方往上看。</li>
+            <li>學生把拳頭舉高從底下看，看到的四指方向跟老師完全相反，越聽越亂。</li>
+          </ul>
+        </div>
+        <div class="vs-box good">
+          <h3>✓ 大拇指指著鼻子</h3>
+          <ul>
+            <li>直接用身體動作把旋轉軸（法向量）和視線對準在同一條線上。</li>
+            <li>右手固定是逆時針 ↺、左手固定是順時針 ↻，馬上就有共同基準。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vs-grid">
+        <div class="vs-box bad">
+          <h3>✘ 靠腦袋硬背口訣與純文字空想</h3>
+          <ul>
+            <li>同時在腦中想像球體、自轉方向、相對位移和上下翻轉，工作記憶很快爆掉。</li>
+            <li>考題換成南半球星跡或赤道視角時，很容易背反。</li>
+          </ul>
+        </div>
+        <div class="vs-box good">
+          <h3>✓ 動手模擬＋高低移動親眼看</h3>
+          <ul>
+            <li>把 3D 空間旋轉交給雙手來做，大腦不用空想，只要直接看眼前畫面。</li>
+            <li>雙手不中斷旋轉只改變高度，親眼看到方向怎麼在頭頂和肚子之間翻轉。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>四張核心拆解筆記（點擊展開）</h2>
+        </div>
+      </div>
+      <div class="concept-grid">
+        <div class="acc-item" id="cc1">
+          <button type="button" class="acc-trigger" data-acc="cc1">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="#C2410C"/></svg></span>
+              <span>1. 法向量與視線</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">在立體空間裡，順時針或逆時針不是固定的，而是取決於你站在旋轉軸的哪一端看。大拇指指著鼻子，就是讓旋轉軸直接對準你的眼睛，消除方向歧義。</div></div></div>
+        </div>
+
+        <div class="acc-item" id="cc2">
+          <button type="button" class="acc-trigger" data-acc="cc2">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><path d="M4 12a8 8 0 1 1 2.3 5.6"/><polyline points="4 17 4 12 9 12"/></svg></span>
+              <span>2. 相對運動</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">面向書桌往左（逆時針）轉 90° 時，書桌會落到你的右方；繼續轉下去，書桌依序走「前 → 右 → 後 → 左」。地球自轉造成天體東升西落，正是同樣的相對運動。</div></div></div>
+        </div>
+
+        <div class="acc-item" id="cc3">
+          <button type="button" class="acc-trigger" data-acc="cc3">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="21" x2="12" y2="15"/></svg></span>
+              <span>3. 重力決定上下</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">人對「上與下」的感知全靠重力。不管站在地球哪裡，腳下永遠指向地心、頭頂指向天空。對南極人來說，頭頂是南極星，對整個地球而言其實朝下。</div></div></div>
+        </div>
+
+        <div class="acc-item" id="cc4">
+          <button type="button" class="acc-trigger" data-acc="cc4">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg></span>
+              <span>4. 為什麼平視看不出順逆時針？</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">當眼睛跟旋轉平面剛好一樣高（平視 0°）時，整個圓形軌道會投影成一條水平線，只能看到物體左右來回和遠近變化。必須大幅抬頭仰視或低頭俯視，圓形與旋轉方向才會顯現。</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === [TAB3_APPEND_HERE] === -->
+  </section>
+
+  <!-- ==================== TAB 4: SCENARIO QUIZ ==================== -->
+  <section class="tab-panel" id="tab4">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>情境檢核（答完可跳回沙盒親自驗證）</h2>
+          <p id="quizProgressTxt">已完成 0 / 3 題</p>
+        </div>
+      </div>
+
+      <div class="quiz-progress-wrap"><div class="quiz-progress-bar" id="quizProgressBar"></div></div>
+      <div class="quiz-list" id="quizList"></div>
+    </div>
+
+    <!-- === [TAB4_APPEND_HERE] === -->
+  </section>
+
+  <!-- === [TABS_END_APPEND_HERE] === -->
+</main>
+
+<footer class="site-footer">地山教育</footer>
+<a href="./index.html" class="back-to-catalog">← 回到教材總目錄</a>
+
+<script>
+// ==================== 1. SINGLE SOURCE OF TRUTH ====================
+const state = {
+  activeTab: "tab1",
+  station: 1,
+  playing: true,
+  speed: 1.0,
+  thumbMode: "nose",       // 'nose' | 'up'
+  turnAngle: 90,           // 0..360 (CCW body turn)
+  handHeight: 100,         // 0 (South belly) .. 50 (Equator) .. 100 (North overhead)
+  orbitAngle: 0,           // radians
+  southView: false,        // false = North up, true = South 1st-person (180 deg)
+  currentFlipDeg: 0,       // smooth 0..180
+  branchKey: "north"
+};
+
+const renderHooks = [];
+
+const STATION_INFO = {
+  1: {
+    title: "工作站 1｜大拇指指著鼻子，先把順逆時針基準對齊",
+    sub: "沒先說清楚從哪個方向看，後面的空間推導很容易各講各的。",
+    body: "伸出雙手比個讚，把<span class='easy-highlight'>大拇指尖直接指著自己的鼻子</span>。看著其餘四隻手指捲曲的方向：<strong>右手是逆時針 ↺，左手是順時針 ↻</strong>。你可以切到「常見盲點：大拇指朝上」，看看沒規定視線方向時，為什麼兩個人會說出相反的答案。",
+    tryTxt: "動手試試看：切換右側控制台的「常見盲點：大拇指朝上」，直接對比上方俯視與下方仰視的差異。",
+    deep: "<p><strong>為什麼大拇指指鼻子這麼好用？</strong>在立體空間中，順逆時針取決於旋轉軸（法向量）與觀測者視線的相對關係。大拇指指著鼻子，就是不用提任何數學名詞，直接把旋轉軸和視線對準在同一條線上。</p><p><strong>教學備忘：</strong>這個看似簡單的小動作，其實是反覆試錯才找到的清楚說法。課前預留備課時間先把這類容易打結的講法修順，上課時學生照做一次就能看懂，省下大量來回猜測的時間。</p>"
+  },
+  2: {
+    title: "工作站 2｜往左轉 90° 看書桌，體會相對運動",
+    sub: "自己轉動、書桌不動，書桌在眼中的位置就會往反方向跑。",
+    body: "面向正前方的書桌，慢慢往自己的左邊（俯視逆時針）轉 <span class='easy-highlight'>90°（四分之一圈）</span>。原本在正前方的書桌，現在是不是跑到你的<strong>右方</strong>？繼續轉下去，書桌依序經過「正前 → 右方 → 正後 → 左方」，這就是<strong>順時針</strong>移動。",
+    tryTxt: "動手試試看：點右側控制台的「90° 右方」按鈕或拖動滑桿，即時對照俯視圖和第一人稱圓盤。",
+    deep: "<p><strong>對應到地球自轉：</strong>地球由西向東（北極俯視逆時針）自轉，但站在地面的我們覺得自己靜止不動，所以遠方的太陽、月亮和星星看起來就變成順時針的東升西落。</p>"
+  },
+  3: {
+    title: "工作站 3｜雙手高舉過頭 vs. 放低到肚子，同步對照地球站立緯度",
+    sub: "拖動雙手高度時，右下地球上的小人也會同步從北極走過赤道再到南極。",
+    body: "左手固定當中心，右手持續繞左手轉（不要停）。把雙手<span class='easy-highlight'>高舉到頭頂上方</span>、大幅抬頭仰視，相當於站在地球<strong>北極點</strong>，圓形軌道張開呈<strong>逆時針 ↺</strong>；移到眼前平視（50%）對應<strong>赤道</strong>，軌道壓扁成一條線；降到<span class='easy-highlight'>肚子高度</span>俯視則對應<strong>南極點</strong>，同一隻手立刻翻轉成<strong>順時針 ↻</strong>。",
+    tryTxt: "動手試試看：邊看左側畫面與右下地球小人位置，邊拖動右側「雙手高度」從 100% 慢慢滑到 50% 再滑到 0%。",
+    deep: "<p><strong>為什麼一定要舉得夠高？</strong>只要高度不夠、眼睛接近平視，圓形軌道在視網膜上會壓得很扁，只能看到左右移動和遠近。大幅拉高仰角（約 +63°）或俯角（約 -52°），旋轉平面張開，順逆時針才一目了然。</p><p><strong>搭配右下地球圖看空間關係：</strong>隨著小人沿地球表面從北極走到赤道、再走到南極，腳下地平面與頭頂方向會連續旋轉 180°，剛好對應雙手從頭頂移到肚子的視線變化。</p>"
+  },
+  4: {
+    title: "工作站 4｜重力永遠拉向地心，南極人其實正立站著",
+    sub: "切換「南極人視角（翻轉 180°）」，畫面翻轉但所有文字都保持正向好讀。",
+    body: "為什麼北極星對應舉高仰視、南極星卻對應放低俯視？因為人對「上下」的感覺完全靠<span class='easy-highlight'>指向地心的重力</span>。對南極人來說，腳下是地心、頭頂是南極星；但對整個地球來看，南極人頭頂比讚的方向其實朝「下」。",
+    tryTxt: "動手試試看：點擊右側「南極人視角（翻轉 180° 正立）」，直接看南極人眼中的正立世界。",
+    deep: "<p><strong>把第 3 站和第 4 站接起來：</strong>南極人抬頭看南極星時，視線是從地心往南極方向看出去——這跟我們在工作站 3 把雙手放低到肚子、由上往下看的方向完全相同，所以南極星空呈順時針旋轉。</p>"
+  }
+};
+
+const QUIZ_DATA = [
+  {
+    q: "1. 某同學用右手比讚，但把拳頭舉得比眼睛高、從下方往上看，結果說四指是順時針——為什麼會跟課本寫的「右手逆時針」打架？",
+    opts: [
+      "A. 因為他左右手分不清楚",
+      "B. 因為只說「大拇指朝上」沒規定視線方向，從下方往上看方向會反轉；改說「大拇指指著鼻子」就能對齊",
+      "C. 因為地球在南半球會反方向自轉"
+    ],
+    ans: 1,
+    fbOk: "答對了！順逆時針取決於視線方向。改成「大拇指指著鼻子」，旋轉軸與視線對齊，右手就會固定是逆時針。",
+    fbErr: "再想一下喔！問題出在「沒規定從上方看還是下方看」，點下方按鈕回工作站 1 看對照圖。",
+    verify: { station: 1, thumbMode: "up" }
+  },
+  {
+    q: "2. 你站在房間中央，身體往左（逆時針）轉四分之一圈（90°），原本在正前方的書桌現在會在你哪一邊？這跟天體東升西落有什麼關係？",
+    opts: [
+      "A. 書桌會在「右方」；表示自己逆時針轉時，不動的物體看起來會順時針移動（就像地球自轉造成天體東升西落）",
+      "B. 書桌會在「左方」；表示天體會跟著地球同方向旋轉",
+      "C. 書桌會在「正後方」；跟天體運動沒有關係"
+    ],
+    ans: 0,
+    fbOk: "完全正確！往左轉 90° 時書桌會落到右方，依序走「前 → 右 → 後 → 左」的順時針相對位移。",
+    fbErr: "可以站起來往左轉 90° 試試看，或點下方按鈕回工作站 2 鎖定 90° 觀察書桌位置。",
+    verify: { station: 2, turnAngle: 90, playing: false }
+  },
+  {
+    q: "3. 雙手持續維持同一個旋轉方向，從「高舉過頭」慢慢降到「肚子前面」，眼睛看到的旋轉方向為什麼會從逆時針變成順時針？",
+    opts: [
+      "A. 因為手在下降的時候不小心轉反了",
+      "B. 因為旋轉方向本身沒變，只是觀測視線從旋轉平面的下方（仰視）換到了上方（俯視）",
+      "C. 因為眼睛平視的時候會產生錯覺"
+    ],
+    ans: 1,
+    fbOk: "沒錯！雙手旋轉方向從頭到尾都沒變，單純因為觀測者站在旋轉平面的哪一側改變了，看到的順逆時針就會翻轉。",
+    fbErr: "點下方按鈕回工作站 3，把高度從 100% 慢慢滑到 0% 親自觀察看看！",
+    verify: { station: 3, handHeight: 100, playing: true }
+  }
+];
+const quizSolved = [false, false, false];
+
+// ==================== 2. CENTRAL RENDER ====================
+function render() {
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === state.activeTab));
+
+  // Station buttons, SVG scenes & Synced Right Console
+  document.querySelectorAll("#stationSteps .station-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.station) === state.station));
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById("sceneS" + i).style.display = state.station === i ? "block" : "none";
+    const ctrlEl = document.getElementById("ctrlS" + i);
+    if (ctrlEl) ctrlEl.classList.toggle("active", state.station === i);
+  }
+
+  document.getElementById("sidebarStationTag").textContent = `工作站 ${state.station} / 4`;
+  document.getElementById("ctrlSpeedBar").style.display = state.station === 4 ? "none" : "flex";
+  document.getElementById("btnQuickFlip").style.display = state.station === 4 ? "inline-flex" : "none";
+  document.getElementById("btnPlayPause").textContent = state.playing ? "⏸ 暫停" : "▶ 播放";
+
+  // Station 1 Mode
+  document.getElementById("s1NoseGroup").style.display = state.thumbMode === "nose" ? "block" : "none";
+  document.getElementById("s1UpGroup").style.display = state.thumbMode === "up" ? "block" : "none";
+  document.querySelectorAll("#thumbModeBtns .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.tmode === state.thumbMode));
+  document.getElementById("lblThumbMode").textContent = state.thumbMode === "nose" ? "大拇指指鼻子" : "常見盲點：朝上";
+
+  // Station 2 Controls
+  const degInt = Math.round(state.turnAngle) % 360;
+  document.getElementById("rngPersonAngle").value = degInt;
+  const dirLabel = (degInt >= 45 && degInt < 135) ? "書桌在右方" : (degInt >= 135 && degInt < 225) ? "書桌在正後方" : (degInt >= 225 && degInt < 315) ? "書桌在左方" : "書桌在正前方";
+  document.getElementById("lblPersonAngle").textContent = `${degInt}°（${dirLabel}）`;
+  document.querySelectorAll("#turnPresetBtns .opt-btn").forEach(b => b.classList.toggle("active", Math.abs(Number(b.dataset.turn) - degInt) <= 5));
+
+  // Station 3 Controls
+  const h = Math.round(state.handHeight);
+  document.getElementById("rngHandHeight").value = h;
+  const hLabel = h >= 65 ? `${h}% 高舉過頭（北極）` : (h <= 35 ? `${h}% 肚子俯視（南極）` : `${h}% 眼前平視（赤道）`);
+  document.getElementById("lblHandHeight").textContent = hLabel;
+  document.querySelectorAll("#heightPresetBtns .opt-btn").forEach(b => b.classList.toggle("active", Math.abs(Number(b.dataset.h) - h) <= 10));
+
+  // Station 4 Controls & Shared Speed
+  document.querySelectorAll("#gravityViewBtns .opt-btn").forEach(b => b.classList.toggle("active", (b.dataset.gview === "south") === state.southView));
+  document.getElementById("lblGravView").textContent = state.southView ? "南極人視角" : "北極在上";
+  document.getElementById("rngSpeed").value = state.speed;
+  document.getElementById("lblSpeedVal").textContent = `${state.speed.toFixed(1)}x`;
+
+  document.getElementById("s4HeaderTxt").textContent = state.southView
+    ? "南極人視角（已翻轉 180°）：南極小人正立站著，頭頂就是南極星"
+    : "北極在上視角：所有重力都指向地心";
+  document.getElementById("w4CardNorth").setAttribute("stroke", state.southView ? "#475569" : "#38BDF8");
+  document.getElementById("w4CardNorth").setAttribute("stroke-width", state.southView ? "1.8" : "3");
+  document.getElementById("w4CardSouth").setAttribute("stroke", state.southView ? "#FB7185" : "#475569");
+  document.getElementById("w4CardSouth").setAttribute("stroke-width", state.southView ? "3" : "1.8");
+
+  // Top Status Pill & Dashboard Metrics
+  const pill = document.getElementById("topStatusPill");
+  const pillTxt = document.getElementById("topStatusTxt");
+  let clarity = 96, burden = 12, openness = 92, diag = "";
+  if (state.station === 1 && state.thumbMode === "up") {
+    pill.classList.add("warn");
+    pillTxt.textContent = "視線未對齊・方向衝突";
+    clarity = 28; burden = 86; openness = 40;
+    diag = "沒規定從上方看還是下方看時，兩個人看同一隻手會說出相反方向，大腦容易混亂。";
+  } else {
+    pill.classList.remove("warn");
+    if (state.station === 1) {
+      pillTxt.textContent = "大拇指指鼻子・視線對齊";
+      diag = "大拇指指著鼻子時，旋轉軸與視線在同一條線上，老師和學生對順逆時針立刻有一致基準。";
+    } else if (state.station === 2) {
+      pillTxt.textContent = `往左轉 ${degInt}°（${dirLabel}）`;
+      clarity = 94; burden = 16; openness = 88;
+      diag = "用房間裡不動的書桌當參考，身體往左轉 90° 書桌跑向右方，直接看懂相對位移。";
+    } else if (state.station === 3) {
+      const tiltAbs = Math.abs((50 - h) / 50);
+      openness = Math.round(10 + tiltAbs * 88);
+      if (tiltAbs < 0.22) {
+        pillTxt.textContent = "眼前平視（赤道）：看不出順逆時針";
+        clarity = 88; burden = 24;
+        diag = "雙手在眼前平視（對應赤道）時，軌道壓成一條水平線，只看得到左右移動與遠近，看不出順逆時針。";
+      } else if (h > 50) {
+        pillTxt.textContent = "高舉過頭（北極仰視）：逆時針 ↺";
+        clarity = 98; burden = 10;
+        diag = "雙手高舉過頭並大幅抬頭仰視（對應北半球高緯度／北極），圓形軌道張開呈逆時針，右下地球小人同步移往北極。";
+      } else {
+        pillTxt.textContent = "肚子高度（南極俯視）：順時針 ↻";
+        clarity = 98; burden = 10;
+        diag = "雙手降到肚子高度低頭俯視（對應南半球高緯度／南極），旋轉方向沒變，但眼中投影與地球站姿同步翻轉成順時針。";
+      }
+    } else {
+      pillTxt.textContent = state.southView ? "南極人正立視角" : "北極在上標準視角";
+      clarity = 97; burden = 12; openness = 95;
+      diag = "重力永遠拉向地心，翻轉 180° 後南極人完全是正立站著的，文字也維持正向好讀。";
+    }
+  }
+
+  const setBar = (idBar, idVal, pct, col) => {
+    document.getElementById(idBar).setAttribute("width", ((pct / 100) * 412).toFixed(1));
+    document.getElementById(idBar).setAttribute("fill", col);
+    document.getElementById(idVal).textContent = pct + "%";
+    document.getElementById(idVal).setAttribute("fill", col);
+  };
+  setBar("dashBar1", "dashVal1", clarity, clarity >= 70 ? "#34D399" : "#F59E0B");
+  setBar("dashBar2", "dashVal2", burden, burden <= 35 ? "#38BDF8" : "#FB7185");
+  setBar("dashBar3", "dashVal3", openness, openness >= 60 ? "#F97316" : "#94A3B8");
+  document.getElementById("dashDiagTxt").textContent = diag;
+
+  // Easy Read Card
+  const info = STATION_INFO[state.station];
+  document.getElementById("erTitle").textContent = info.title;
+  document.getElementById("erSub").textContent = info.sub;
+  document.getElementById("erBody").innerHTML = info.body;
+  document.getElementById("erTry").textContent = info.tryTxt;
+  document.getElementById("erDeep").innerHTML = info.deep;
+
+  // Tab 2 Branch Sync
+  state.branchKey = (state.thumbMode === "up") ? "conflict" : (h >= 65 ? "north" : (h <= 35 ? "south" : "equator"));
+  document.querySelectorAll("#branchToolbar .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.bpreset === state.branchKey));
+  const setOp = (id, on) => document.getElementById(id).setAttribute("opacity", on ? "1" : "0.24");
+  setOp("bNodeAligned", state.branchKey !== "conflict");
+  setOp("bNodeConflict", state.branchKey === "conflict");
+  setOp("bLeafNorth", state.branchKey === "north");
+  setOp("bLeafEquator", state.branchKey === "equator");
+  setOp("bLeafSouth", state.branchKey === "south");
+  setOp("bLeafConflict", state.branchKey === "conflict");
+
+  renderAnimatedGeometry();
+  renderHooks.forEach(fn => fn(state));
+}
+
+// ==================== 3. REAL-TIME GEOMETRY ====================
+function renderAnimatedGeometry() {
+  const theta = state.orbitAngle;
+
+  // Station 1: Verified CCW (Right hand) & CW (Left hand) moving light dots
+  if (state.station === 1 && state.thumbMode === "nose") {
+    const R = 132;
+    const rx = 285 + R * Math.cos(theta);
+    const ry = 240 - R * Math.sin(theta);
+    const rDeg = Math.atan2(-Math.cos(theta), -Math.sin(theta)) * 180 / Math.PI;
+    document.getElementById("s1RightDot").innerHTML = `
+      <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="9" fill="#38BDF8" stroke="#FEF08A" stroke-width="2"/>
+      <polygon points="10,0 -6,-6 -6,6" fill="#FEF08A" transform="translate(${rx.toFixed(1)},${ry.toFixed(1)}) rotate(${rDeg.toFixed(1)})"/>
+    `;
+
+    const lx = 835 + R * Math.cos(theta);
+    const ly = 240 + R * Math.sin(theta);
+    const lDeg = Math.atan2(Math.cos(theta), -Math.sin(theta)) * 180 / Math.PI;
+    document.getElementById("s1LeftDot").innerHTML = `
+      <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="9" fill="#F97316" stroke="#FEF08A" stroke-width="2"/>
+      <polygon points="10,0 -6,-6 -6,6" fill="#FEF08A" transform="translate(${lx.toFixed(1)},${ly.toFixed(1)}) rotate(${lDeg.toFixed(1)})"/>
+    `;
+  }
+
+  // Station 2: Overhead Room Turn & 1st-Person Compass
+  if (state.station === 2) {
+    const deg = state.turnAngle % 360;
+    document.getElementById("s2PersonGroup").setAttribute("transform", `translate(296, 264) rotate(${(-deg).toFixed(1)})`);
+    document.getElementById("s2RoomLabel").textContent = `小人已往左（逆時針）轉：${Math.round(deg)}°`;
+
+    const cx = 846, cy = 242, R = 96;
+    const rad = (-Math.PI / 2) + (deg * Math.PI / 180);
+    const dx = cx + R * Math.cos(rad), dy = cy + R * Math.sin(rad);
+    document.getElementById("s2DeskDot").setAttribute("transform", `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
+
+    const pts = [];
+    for (let i = 0; i <= 18; i++) {
+      const a = rad - 0.9 + (0.9 * i / 18);
+      pts.push(`${(cx + R * Math.cos(a)).toFixed(1)},${(cy + R * Math.sin(a)).toFixed(1)}`);
+    }
+    document.getElementById("s2DeskTrail").setAttribute("d", "M " + pts.join(" L "));
+
+    document.getElementById("s2RightMark").setAttribute("fill", (deg >= 60 && deg <= 120) ? "#FEF08A" : "#9CA3AF");
+    const posTxt = (deg >= 45 && deg < 135) ? "右方" : (deg >= 135 && deg < 225) ? "正後方" : (deg >= 225 && deg < 315) ? "左方" : "正前方";
+    document.getElementById("s2CompassLabel").textContent = `書桌在「${posTxt}」➔ 前→右→後→左＝順時針 ↻`;
+  }
+
+  // Station 3: High-angle Side-View + Projection Disk + Synced Earth Observer Position
+  if (state.station === 3) {
+    const h = state.handHeight;      // 0..100
+    const tilt = (50 - h) / 50;      // -1 (North 100%) .. 0 (Equator 50%) .. +1 (South 0%)
+    const absTilt = Math.abs(tilt);
+
+    // Hand center trajectory: (275, 112) at h=100, (360, 305) at h=50, (275, 425) at h=0
+    const orbitCx = 360 - 85 * absTilt;
+    const orbitCy = tilt < 0 ? (305 + tilt * 193) : (305 + tilt * 120);
+    document.getElementById("s3HandsRig").setAttribute("transform", `translate(${orbitCx.toFixed(1)}, ${orbitCy.toFixed(1)})`);
+
+    // Head tilt & sight angle from eye (180, 300) to (orbitCx, orbitCy)
+    const eyeX = 180, eyeY = 300;
+    const sightRad = Math.atan2(orbitCy - eyeY, orbitCx - eyeX);
+    const elevDeg = Math.round(-sightRad * 180 / Math.PI);
+    const headTiltDeg = Math.max(-54, Math.min(42, -elevDeg * 0.82));
+    document.getElementById("s3HeadGroup").setAttribute("transform", `translate(165, 345) rotate(${headTiltDeg.toFixed(1)})`);
+
+    // Vision cone, sight line & elevation angle badge
+    const coneCol = h >= 65 ? "#38BDF8" : (h <= 35 ? "#FB7185" : "#34D399");
+    document.getElementById("s3VisionCone").setAttribute("fill", coneCol);
+    document.getElementById("s3VisionCone").setAttribute("points", `${eyeX},${eyeY} ${(orbitCx - 105).toFixed(1)},${orbitCy.toFixed(1)} ${(orbitCx + 105).toFixed(1)},${orbitCy.toFixed(1)}`);
+    document.getElementById("s3SightLine").setAttribute("x2", orbitCx.toFixed(1));
+    document.getElementById("s3SightLine").setAttribute("y2", orbitCy.toFixed(1));
+
+    const arcR = 54;
+    const axEnd = eyeX + arcR * Math.cos(sightRad);
+    const ayEnd = eyeY + arcR * Math.sin(sightRad);
+    const sweep = sightRad < 0 ? 0 : 1;
+    document.getElementById("s3AngleArc").setAttribute("d", `M ${eyeX + arcR},${eyeY} A ${arcR},${arcR} 0 0,${sweep} ${axEnd.toFixed(1)},${ayEnd.toFixed(1)}`);
+    document.getElementById("s3AngleTxt").textContent = elevDeg > 8 ? `仰角 +${elevDeg}°` : (elevDeg < -8 ? `俯角 ${elevDeg}°` : `平視 ${elevDeg}°`);
+
+    // Left panel orbit ellipse (rx=105, ry opens cleanly below title)
+    const rxL = 105;
+    const ryAbsL = 42 * absTilt + 4;
+    document.getElementById("s3LeftEllipse").setAttribute("ry", ryAbsL.toFixed(1));
+
+    const hx = rxL * Math.cos(theta);
+    const hy = (ryAbsL * tilt) * Math.sin(theta);
+    const isFront = Math.sin(theta) >= 0;
+    const fistSvg = `
+      <g transform="translate(${hx.toFixed(1)}, ${hy.toFixed(1)})" opacity="${isFront ? '1' : '0.45'}">
+        <circle cx="0" cy="0" r="16" fill="#F97316" stroke="#FEF08A" stroke-width="2.5"/>
+        <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#121417">右手</text>
+      </g>
+    `;
+    document.getElementById("s3RightFront").innerHTML = isFront ? fistSvg : "";
+    document.getElementById("s3RightBack").innerHTML = isFront ? "" : fistSvg;
+
+    // Top-Right Panel: Celestial Projection Disk (center 872, 152, R=64)
+    const dialCx = 872, dialCy = 152, R = 64;
+    const sx = dialCx + R * Math.cos(theta);
+    const sy = dialCy + (R * tilt) * Math.sin(theta);
+    const isEqZone = absTilt < 0.22;
+    const isNorth = tilt <= -0.22;
+
+    document.getElementById("s3OrbitEllipse").setAttribute("ry", Math.max(1.5, absTilt * R).toFixed(1));
+    document.getElementById("s3EqHorizon").setAttribute("opacity", isEqZone ? "0.75" : "0");
+
+    const starEl = document.getElementById("s3StarDot");
+    starEl.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)})`);
+    starEl.setAttribute("opacity", (isEqZone && !isFront) ? "0.35" : "1");
+
+    const pts = [];
+    for (let i = 0; i <= 18; i++) {
+      const a = theta - 0.85 + (0.85 * i / 18);
+      pts.push(`${(dialCx + R * Math.cos(a)).toFixed(1)},${(dialCy + (R * tilt) * Math.sin(a)).toFixed(1)}`);
+    }
+    const trailEl = document.getElementById("s3TrailArc");
+    trailEl.setAttribute("d", "M " + pts.join(" L "));
+    trailEl.setAttribute("stroke-dasharray", (isEqZone && !isFront) ? "5,5" : "none");
+    trailEl.setAttribute("opacity", (isEqZone && !isFront) ? "0.45" : "0.95");
+
+    const tdx = -R * Math.sin(theta);
+    const tdy = R * tilt * Math.cos(theta);
+    const tDeg = Math.hypot(tdx, tdy) > 0.01 ? (Math.atan2(tdy, tdx) * 180 / Math.PI) : (isFront ? 180 : 0);
+    const aheadX = dialCx + R * Math.cos(theta + 0.2);
+    const aheadY = dialCy + (R * tilt) * Math.sin(theta + 0.2);
+    document.getElementById("s3DirPoly").innerHTML = `
+      <polygon points="7,0 -5,-5 -5,5" fill="#FEF08A" opacity="${(isEqZone && !isFront) ? '0.4' : '1'}"
+        transform="translate(${aheadX.toFixed(1)},${aheadY.toFixed(1)}) rotate(${tDeg.toFixed(1)})"/>
+    `;
+
+    const atRight = Math.cos(theta) > 0.94;
+    const atLeft = Math.cos(theta) < -0.94;
+    document.getElementById("s3RightBoundDot").setAttribute("r", atRight ? "8" : "4.5");
+    document.getElementById("s3Clock3").setAttribute("fill", atRight ? "#FEF08A" : "#64748B");
+    document.getElementById("s3Clock3").setAttribute("font-size", atRight ? "14" : "11");
+    document.getElementById("s3LeftBoundDot").setAttribute("r", atLeft ? "8" : "4.5");
+    document.getElementById("s3Clock9").setAttribute("fill", atLeft ? "#FEF08A" : "#64748B");
+    document.getElementById("s3Clock9").setAttribute("font-size", atLeft ? "14" : "11");
+
+    const oDeg = Math.round((theta * 180 / Math.PI) % 360);
+    document.getElementById("rngOrbitDeg").value = oDeg;
+    document.getElementById("lblOrbitDeg").textContent = atRight ? `${oDeg}°（3 點鐘對齊）` : (atLeft ? `${oDeg}°（9 點鐘對齊）` : `${oDeg}°`);
+
+    const strokeCol = isEqZone ? "#34D399" : (isNorth ? "#38BDF8" : "#FB7185");
+    const txtCol = isEqZone ? "#6EE7B7" : (isNorth ? "#7DD3FC" : "#FDA4AF");
+    const bgCol = isEqZone ? "#102B24" : (isNorth ? "#102536" : "#2E1520");
+    document.getElementById("s3DomeRing").setAttribute("stroke", strokeCol);
+    document.getElementById("s3BannerRect").setAttribute("stroke", strokeCol);
+    document.getElementById("s3BannerRect").setAttribute("fill", bgCol);
+    document.getElementById("s3BannerTxt").setAttribute("fill", txtCol);
+    document.getElementById("s3PoleTxt").textContent = isEqZone ? "赤道平視（東 → 西）" : (isNorth ? "北極星（北天極）" : "南極星（南天極）");
+    document.getElementById("s3BannerTxt").textContent = isEqZone
+      ? "眼前平視（赤道）：左右往返，看不出順逆時針"
+      : (isNorth ? "高舉頭頂（北極仰視）：逆時針 ↺" : "肚子高度（南極俯視）：順時針 ↻");
+
+    // Bottom-Right Panel: Synced Earth Globe & Walking Observer
+    // h=100 -> lat=+90° (rot=0° North Pole), h=50 -> lat=0° (rot=90° Equator), h=0 -> lat=-90° (rot=180° South Pole)
+    const gx = 752, gy = 376, gR = 44;
+    const earthRotDeg = (100 - h) * 1.8;
+    const latDeg = Math.round((h - 50) * 1.8); // +90 .. 0 .. -90
+    document.getElementById("s3EarthPerson").setAttribute("transform", `translate(${gx}, ${gy}) rotate(${earthRotDeg.toFixed(1)})`);
+    document.getElementById("s3EarthBody").setAttribute("stroke", strokeCol);
+    document.getElementById("s3EarthHead").setAttribute("fill", strokeCol);
+
+    // Highlighted arc on Earth's right rim from Equator (0°) to current latitude
+    if (Math.abs(latDeg) >= 2) {
+      const latRad = latDeg * Math.PI / 180;
+      const fx = gx + gR * Math.cos(latRad);
+      const fy = gy - gR * Math.sin(latRad);
+      const sweepLat = latDeg > 0 ? 0 : 1;
+      document.getElementById("s3EarthLatArc").setAttribute("d", `M ${gx + gR},${gy} A ${gR},${gR} 0 0,${sweepLat} ${fx.toFixed(1)},${fy.toFixed(1)}`);
+    } else {
+      document.getElementById("s3EarthLatArc").setAttribute("d", "");
+    }
+
+    // Update Earth Latitude Badge & Spatial Descriptions
+    let latBadgeTxt = "";
+    if (latDeg >= 85) latBadgeTxt = `北極點（北緯 ${latDeg}°）`;
+    else if (latDeg <= -85) latBadgeTxt = `南極點（南緯 ${Math.abs(latDeg)}°）`;
+    else if (Math.abs(latDeg) <= 6) latBadgeTxt = `赤道附近（緯度 ${Math.abs(latDeg)}°）`;
+    else if (latDeg > 0) latBadgeTxt = `北半球（北緯 ${latDeg}°）`;
+    else latBadgeTxt = `南半球（南緯 ${Math.abs(latDeg)}°）`;
+
+    document.getElementById("s3EarthLatRect").setAttribute("stroke", strokeCol);
+    document.getElementById("s3EarthLatRect").setAttribute("fill", bgCol);
+    document.getElementById("s3EarthLatTxt").setAttribute("fill", txtCol);
+    document.getElementById("s3EarthLatTxt").textContent = latBadgeTxt;
+
+    const elevStr = elevDeg > 8 ? `仰角 ＋${elevDeg}°（抬頭仰視）` : (elevDeg < -8 ? `俯角 ${elevDeg}°（低頭俯視）` : `平視 ${elevDeg}°（眼前同高）`);
+    document.getElementById("s3EarthDesc1").textContent = `• 視線角度：${elevStr}`;
+    document.getElementById("s3EarthDesc2").textContent = isEqZone
+      ? "• 頭頂方向：垂直地球自轉軸"
+      : (isNorth ? "• 頭頂方向：朝向北半球／北極星" : "• 頭頂方向：朝向南半球／南極星");
+    document.getElementById("s3EarthDesc3").textContent = isEqZone
+      ? "• 眼中星體軌跡：東升西落（平視）"
+      : (isNorth ? "• 眼中星體旋轉：逆時針 ↺" : "• 眼中星體旋轉：順時針 ↻");
+  }
+
+  // Station 4: Rotate geometry only; keep all labels upright
+  if (state.station === 4) {
+    const deg = state.currentFlipDeg;
+    const rad = deg * Math.PI / 180;
+    const cx = 355, cy = 244;
+    document.getElementById("w4GeomGroup").setAttribute("transform", `translate(${cx}, ${cy}) rotate(${deg.toFixed(1)})`);
+
+    const rotPt = (ox, oy) => [
+      cx + ox * Math.cos(rad) - oy * Math.sin(rad),
+      cy + ox * Math.sin(rad) + oy * Math.cos(rad)
+    ];
+
+    const [npx, npy] = rotPt(115, -148);
+    const [spx, spy] = rotPt(-115, 148);
+    const [nsx, nsy] = rotPt(0, -210);
+    const [ssx, ssy] = rotPt(0, 202);
+
+    document.getElementById("w4LblNorthPerson").setAttribute("transform", `translate(${npx.toFixed(1)}, ${npy.toFixed(1)})`);
+    document.getElementById("w4LblSouthPerson").setAttribute("transform", `translate(${spx.toFixed(1)}, ${spy.toFixed(1)})`);
+    document.getElementById("w4LblNorthStar").setAttribute("x", nsx.toFixed(1));
+    document.getElementById("w4LblNorthStar").setAttribute("y", nsy.toFixed(1));
+    document.getElementById("w4LblNorthStar").textContent = deg > 90 ? "▼ 北極星方向" : "▲ 北極星方向";
+    document.getElementById("w4LblSouthStar").setAttribute("x", ssx.toFixed(1));
+    document.getElementById("w4LblSouthStar").setAttribute("y", ssy.toFixed(1));
+    document.getElementById("w4LblSouthStar").textContent = deg > 90 ? "▲ 南極星方向" : "▼ 南極星方向";
+  }
+}
+
+// ==================== 4. ANIMATION LOOP ====================
+let lastTime = performance.now();
+function animate(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  const targetFlip = state.southView ? 180 : 0;
+  if (Math.abs(targetFlip - state.currentFlipDeg) > 0.2) {
+    state.currentFlipDeg += (targetFlip - state.currentFlipDeg) * Math.min(1, dt * 7);
+  } else {
+    state.currentFlipDeg = targetFlip;
+  }
+
+  if (state.playing) {
+    state.orbitAngle = (state.orbitAngle + dt * 1.05 * state.speed) % (Math.PI * 2);
+    if (state.station === 2) {
+      state.turnAngle = (state.turnAngle + dt * 32 * state.speed) % 360;
+      const degInt = Math.round(state.turnAngle) % 360;
+      document.getElementById("rngPersonAngle").value = degInt;
+      const dirLabel = (degInt >= 45 && degInt < 135) ? "書桌在右方" : (degInt >= 135 && degInt < 225) ? "書桌在正後方" : (degInt >= 225 && degInt < 315) ? "書桌在左方" : "書桌在正前方";
+      document.getElementById("lblPersonAngle").textContent = `${degInt}°（${dirLabel}）`;
+    }
+  }
+
+  renderAnimatedGeometry();
+  requestAnimationFrame(animate);
+}
+
+// ==================== 5. QUIZ BUILDER ====================
+function buildQuiz() {
+  const list = document.getElementById("quizList");
+  list.innerHTML = QUIZ_DATA.map((item, idx) => `
+    <div class="quiz-card" id="qCard_${idx}">
+      <div class="quiz-q">${item.q}</div>
+      <div class="quiz-opts">
+        ${item.opts.map((opt, oi) => `<button type="button" class="quiz-opt-btn" data-qi="${idx}" data-oi="${oi}">${opt}</button>`).join("")}
+      </div>
+      <div class="quiz-fb" id="qFb_${idx}"></div>
+    </div>
+  `).join("");
+
+  list.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi);
+      const item = QUIZ_DATA[qi];
+      const card = document.getElementById(`qCard_${qi}`);
+      card.querySelectorAll(".quiz-opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+      const isOk = oi === item.ans;
+      btn.classList.add(isOk ? "correct" : "wrong");
+      if (isOk) quizSolved[qi] = true;
+
+      const fb = document.getElementById(`qFb_${qi}`);
+      fb.className = `quiz-fb show ${isOk ? "ok" : "err"}`;
+      fb.innerHTML = `
+        <div>${isOk ? item.fbOk : item.fbErr}</div>
+        <button type="button" class="btn-verify" data-verify="${qi}">回到沙盒親自驗證 ➔</button>
+      `;
+      fb.querySelector(".btn-verify").addEventListener("click", () => {
+        Object.assign(state, item.verify, { activeTab: "tab1" });
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const done = quizSolved.filter(Boolean).length;
+      document.getElementById("quizProgressTxt").textContent = `已完成 ${done} / ${QUIZ_DATA.length} 題`;
+      document.getElementById("quizProgressBar").style.width = `${(done / QUIZ_DATA.length) * 100}%`;
+    });
+  });
+}
+
+// ==================== 6. EVENT WIRING ====================
+document.querySelectorAll(".tab-btn").forEach(b => {
+  b.addEventListener("click", () => { state.activeTab = b.dataset.tab; render(); });
+});
+
+document.querySelectorAll("#stationSteps .station-btn").forEach(b => {
+  b.addEventListener("click", () => { state.station = Number(b.dataset.station); render(); });
+});
+
+document.getElementById("btnStepNext").addEventListener("click", () => {
+  state.station = state.station < 4 ? state.station + 1 : 1;
+  render();
+});
+
+document.getElementById("btnPlayPause").addEventListener("click", () => {
+  state.playing = !state.playing;
+  render();
+});
+
+document.getElementById("btnQuickFlip").addEventListener("click", () => {
+  state.southView = !state.southView;
+  render();
+});
+
+document.querySelectorAll("#thumbModeBtns .opt-btn").forEach(b => {
+  b.addEventListener("click", () => { state.station = 1; state.thumbMode = b.dataset.tmode; render(); });
+});
+
+document.getElementById("rngPersonAngle").addEventListener("input", e => {
+  state.station = 2; state.playing = false; state.turnAngle = Number(e.target.value); render();
+});
+
+document.querySelectorAll("#turnPresetBtns .opt-btn").forEach(b => {
+  b.addEventListener("click", () => { state.station = 2; state.playing = false; state.turnAngle = Number(b.dataset.turn); render(); });
+});
+
+document.getElementById("rngHandHeight").addEventListener("input", e => {
+  state.station = 3; state.handHeight = Number(e.target.value); render();
+});
+
+document.querySelectorAll("#heightPresetBtns .opt-btn").forEach(b => {
+  b.addEventListener("click", () => { state.station = 3; state.handHeight = Number(b.dataset.h); render(); });
+});
+
+document.getElementById("rngOrbitDeg").addEventListener("input", e => {
+  state.station = 3; state.playing = false; state.orbitAngle = Number(e.target.value) * Math.PI / 180; render();
+});
+
+document.querySelectorAll("#gravityViewBtns .opt-btn").forEach(b => {
+  b.addEventListener("click", () => { state.station = 4; state.southView = b.dataset.gview === "south"; render(); });
+});
+
+document.getElementById("rngSpeed").addEventListener("input", e => {
+  state.speed = Number(e.target.value); render();
+});
+
+const applyBranch = key => {
+  if (key === "conflict") { state.thumbMode = "up"; state.station = 1; }
+  else {
+    state.thumbMode = "nose";
+    state.station = 3;
+    state.handHeight = key === "north" ? 100 : (key === "south" ? 0 : 50);
+  }
+  render();
+};
+
+document.querySelectorAll("#branchToolbar .opt-btn").forEach(b => {
+  b.addEventListener("click", () => applyBranch(b.dataset.bpreset));
+});
+
+document.querySelectorAll("[data-bclick]").forEach(node => {
+  node.addEventListener("click", () => {
+    const k = node.dataset.bclick;
+    applyBranch(k);
+    const mapAcc = { north: "bs2", equator: "bs2", south: "bs3", conflict: "bs1" };
+    const accEl = document.getElementById(mapAcc[k]);
+    if (accEl) accEl.classList.add("open");
+  });
+});
+
+document.querySelectorAll("[data-acc]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById(btn.dataset.acc).classList.toggle("open");
+  });
+});
+
+window.onload = function () {
+  buildQuiz();
+  render();
+  requestAnimationFrame(animate);
+};
+
+// === [JS_APPEND_HERE] ===
+</script>
+</body>
+</html>
