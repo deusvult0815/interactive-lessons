@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="lesson-title" content="看懂公式代號：從燒杯混液到河川廢水濃度計算">
+<meta name="lesson-category" content="跨科實戰">
+<meta name="lesson-summary" content="拆解英文公式縮寫並箭頭對應原題，用國中燒杯混液看懂質量守恆，再釐清流速與流量差異及枯水期汙染風險。">
+<meta name="lesson-tags" content="環境科學,符號接地,流速與流量">
+<meta name="lesson-type" content="互動沙盒">
+<title>看懂公式代號：從燒杯混液到河川廢水濃度計算</title>
+<style>
+  :root {
+    --bg-canvas: #121417;
+    --bg-panel: #1B1F26;
+    --bg-panel-deep: #141820;
+    --bg-card: #FAF8F5;
+    --bg-card-alt: #F2EFE9;
+    --ink-dark: #14171A;
+    --ink-body: #2E353D;
+    --ink-muted: #5F6A75;
+    --ink-light: #F3F4F6;
+    --ink-light-muted: #9CA3AF;
+    --accent: #F97316;
+    --accent-dark: #C2410C;
+    --accent-soft: #FFEDD5;
+    --hl-yellow: #FEF08A;
+    --river-blue: #38BDF8;
+    --safe-green: #34D399;
+    --warn-amber: #F59E0B;
+    --danger-red: #FB7185;
+    --emerald-soft: #ECFDF5;
+    --rose-soft: #FFF1F2;
+    --border-dark: #2C3340;
+    --border-card: #E2DDD5;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.34);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg-canvas);
+    color: var(--ink-dark);
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 96px;
+  }
+
+  /* ==================== HEADER & TABS ==================== */
+  .page-header {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 26px 24px 16px;
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #FDBA74;
+    background: rgba(249, 115, 22, 0.14);
+    border: 1px solid rgba(249, 115, 22, 0.38);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .page-header h1 {
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: var(--ink-light);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .page-header p {
+    font-size: 0.95rem;
+    color: var(--ink-light-muted);
+    text-wrap: pretty;
+    margin-bottom: 16px;
+  }
+
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-panel);
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid var(--border-dark);
+  }
+
+  .tab-btn {
+    flex: 1 1 180px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-light-muted);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.36);
+  }
+
+  .tab-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.24);
+    font-size: 0.76rem;
+    flex-shrink: 0;
+  }
+
+  /* ==================== MAIN LAYOUT ==================== */
+  .main-wrap {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 10px 24px 36px;
+  }
+
+  .tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .tab-panel.active { display: flex; }
+
+  /* ==================== ORIGINAL QUESTION QUICK DRAWER ==================== */
+  .orig-q-box {
+    background: #161B23;
+    border: 1px solid #2E3747;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .orig-q-trigger {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #E2E8F0;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 12px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+  }
+  .orig-q-trigger:hover { background: rgba(255, 255, 255, 0.03); }
+  .orig-q-tag {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #7DD3FC;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-right: 8px;
+  }
+  .orig-q-arrow {
+    color: #FDBA74;
+    font-size: 0.78rem;
+    transition: transform 0.22s ease;
+  }
+  .orig-q-box.open .orig-q-arrow { transform: rotate(180deg); }
+
+  .orig-q-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.26s ease;
+  }
+  .orig-q-box.open .orig-q-body { grid-template-rows: 1fr; }
+  .orig-q-inner { overflow: hidden; }
+  .orig-q-content {
+    padding: 14px 18px 16px;
+    border-top: 1px solid #262E3D;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .orig-q-en {
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-size: 0.94rem;
+    color: #F3F4F6;
+    background: #10141B;
+    border-left: 3px solid var(--river-blue);
+    padding: 11px 14px;
+    border-radius: 8px;
+    line-height: 1.65;
+  }
+  .orig-q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.82rem;
+    color: #CBD5E1;
+  }
+  .orig-q-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-weight: 700;
+  }
+
+  /* ==================== SANDBOX STAGE (7:3 LEFT CANVAS + RIGHT SYNCED CONSOLE) ==================== */
+  .stage-shell {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px 20px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .stage-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .station-steps {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .station-btn {
+    border: 1.5px solid #333C4D;
+    background: #141820;
+    color: #CBD5E1;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .station-btn:hover { border-color: var(--accent); color: #fff; }
+  .station-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(249, 115, 22, 0.34);
+  }
+
+  .top-right-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    color: #6EE7B7;
+    border: 1px solid rgba(52, 211, 153, 0.38);
+  }
+  .status-pill.warn {
+    background: rgba(245, 158, 11, 0.16);
+    color: #FCD34D;
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+  .status-pill.danger {
+    background: rgba(251, 113, 133, 0.18);
+    color: #FDA4AF;
+    border-color: rgba(251, 113, 133, 0.48);
+  }
+  .status-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .btn-play {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 8px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-play:hover { background: var(--accent-dark); }
+
+  .btn-step {
+    border: 1px solid #3F495A;
+    background: #141820;
+    color: #E2E8F0;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-step:hover { border-color: var(--accent); color: #fff; }
+
+  /* 7:3 Split Workspace: Left Interactive Canvas + Right Synced Console */
+  .stage-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .stage-canvas-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-swipe-hint {
+    display: none;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #FDBA74;
+    margin-bottom: 8px;
+  }
+
+  .svg-scroll-wrap {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--radius-md);
+    background: var(--bg-panel-deep);
+    border: 1px solid var(--border-dark);
+  }
+
+  .svg-scroll-wrap svg {
+    display: block;
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+  }
+
+  .svg-clickable {
+    cursor: pointer;
+    transition: opacity 0.16s ease, filter 0.16s ease;
+  }
+  .svg-clickable:hover { filter: brightness(1.14); }
+
+  /* Right Sidebar: Synced Console */
+  .stage-sidebar {
+    background: var(--bg-panel-deep);
+    border: 1.5px solid rgba(249, 115, 22, 0.55);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .sidebar-top-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .sidebar-head h2 {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: var(--ink-light);
+    line-height: 1.3;
+  }
+
+  .sidebar-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #FDBA74;
+    background: rgba(249, 115, 22, 0.16);
+    border: 1px solid rgba(249, 115, 22, 0.4);
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .sidebar-hint {
+    font-size: 0.8rem;
+    color: #FDBA74;
+    background: rgba(249, 115, 22, 0.08);
+    border: 1px solid rgba(249, 115, 22, 0.25);
+    border-radius: 9px;
+    padding: 7px 10px;
+    line-height: 1.45;
+    font-weight: 700;
+  }
+
+  .ctrl-block {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-dark);
+    border-radius: 12px;
+    padding: 13px;
+  }
+  .ctrl-block.active { display: flex; }
+
+  .ctrl-divider {
+    height: 1px;
+    background: var(--border-dark);
+    margin: 2px 0;
+  }
+
+  .ctrl-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.83rem;
+    font-weight: 800;
+    color: var(--ink-light);
+    flex-wrap: wrap;
+  }
+
+  .ctrl-val-tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #FDBA74;
+    background: rgba(249, 115, 22, 0.18);
+    border: 1px solid rgba(249, 115, 22, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .ctrl-val-tag.blue {
+    color: #7DD3FC;
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .ctrl-val-tag.red {
+    color: #FDA4AF;
+    background: rgba(251, 113, 133, 0.16);
+    border-color: rgba(251, 113, 133, 0.38);
+  }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .stage-sidebar .opt-btn {
+    flex: 1 1 78px;
+    border: 1.5px solid #333C4D;
+    background: #1B212C;
+    color: #E2E8F0;
+    font-family: inherit;
+    font-size: 0.79rem;
+    font-weight: 800;
+    padding: 7.5px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: center;
+  }
+  .stage-sidebar .opt-btn:hover { border-color: var(--accent); color: #fff; }
+  .stage-sidebar .opt-btn.active {
+    background: rgba(249, 115, 22, 0.22);
+    border-color: var(--accent);
+    color: #FDBA74;
+    box-shadow: 0 2px 10px rgba(249, 115, 22, 0.22);
+  }
+
+  .btn-reset-mini {
+    border: 1px dashed #475569;
+    background: transparent;
+    color: #CBD5E1;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn-reset-mini:hover { border-color: var(--river-blue); color: #7DD3FC; }
+
+  .slider-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .slider-wrap input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 6px;
+  }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--ink-light-muted);
+  }
+
+  .sidebar-speed-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-dark);
+  }
+
+  /* ==================== LOWER 2-COL: EXPLANATION & DASHBOARD ==================== */
+  .lower-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border-card);
+    flex-wrap: wrap;
+  }
+
+  .card-header h2 {
+    font-size: 1.18rem;
+    font-weight: 900;
+    color: var(--ink-dark);
+    line-height: 1.35;
+  }
+
+  .card-header p {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  .opt-btn {
+    flex: 1 1 130px;
+    border: 1.5px solid var(--border-card);
+    background: #fff;
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 800;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover { border-color: var(--accent); }
+  .opt-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+
+  .dash-diag {
+    margin-top: 16px;
+    background: var(--bg-card-alt);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    color: var(--ink-body);
+    font-weight: 600;
+  }
+
+  .dash-footnote {
+    margin-top: 10px;
+    text-align: right;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  /* ==================== EASY READ & CSS GRID ACCORDION ==================== */
+  .easy-highlight {
+    background: var(--hl-yellow);
+    color: var(--ink-dark);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  .try-box {
+    margin-top: 16px;
+    background: var(--accent-soft);
+    border: 1.5px solid #FDBA74;
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #9A3412;
+  }
+
+  .acc-item {
+    margin-top: 16px;
+    border: 1.5px solid var(--border-card);
+    border-radius: var(--radius-md);
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .acc-trigger {
+    width: 100%;
+    border: none;
+    background: var(--bg-card-alt);
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .acc-trigger:hover { background: #EAE5DC; }
+  .acc-arrow {
+    font-size: 0.8rem;
+    color: var(--accent-dark);
+    transition: transform 0.22s ease;
+    flex-shrink: 0;
+  }
+  .acc-item.open .acc-arrow { transform: rotate(180deg); }
+
+  .acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s ease;
+  }
+  .acc-item.open .acc-body { grid-template-rows: 1fr; }
+  .acc-inner { overflow: hidden; }
+  .acc-content {
+    padding: 15px 18px 18px;
+    font-size: 0.9rem;
+    color: var(--ink-body);
+    border-top: 1px solid var(--border-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ==================== TAB 2: BRANCH FLOWCHART ==================== */
+  .branch-toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .branch-svg-box {
+    background: var(--bg-panel-deep);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    overflow-x: auto;
+    border: 1px solid var(--border-dark);
+  }
+  .branch-svg-box svg {
+    display: block;
+    width: 100%;
+    min-width: 780px;
+    height: auto;
+  }
+  .branch-node-clickable { cursor: pointer; transition: opacity 0.2s ease; }
+  .branch-node-clickable:hover { filter: brightness(1.12); }
+
+  .blindspot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  /* ==================== TAB 3: VS CARDS & CONCEPT CARDS ==================== */
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .vs-box {
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    border: 1.5px solid var(--border-card);
+  }
+  .vs-box.bad { background: var(--rose-soft); border-color: #FECDD3; }
+  .vs-box.good { background: var(--emerald-soft); border-color: #A7F3D0; }
+  .vs-box h3 { font-size: 1rem; font-weight: 900; margin-bottom: 12px; }
+  .vs-box.bad h3 { color: #BE123C; }
+  .vs-box.good h3 { color: #047857; }
+  .vs-box ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 0.9rem; color: var(--ink-body); }
+  .vs-box li { padding-left: 18px; position: relative; }
+  .vs-box.bad li::before { content: "✘"; position: absolute; left: 0; color: #BE123C; font-weight: 900; }
+  .vs-box.good li::before { content: "✓"; position: absolute; left: 0; color: #047857; font-weight: 900; }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .concept-trigger-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .concept-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ==================== TAB 4: QUIZ ==================== */
+  .quiz-progress-wrap {
+    background: var(--bg-card-alt);
+    border-radius: 999px;
+    height: 12px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    border: 1px solid var(--border-card);
+  }
+  .quiz-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--safe-green));
+    transition: width 0.3s ease;
+  }
+
+  .quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .quiz-card {
+    background: #fff;
+    border: 1.5px solid var(--border-card);
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+  }
+
+  .quiz-q {
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--ink-dark);
+    margin-bottom: 14px;
+  }
+
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-opt-btn {
+    border: 1.5px solid var(--border-card);
+    background: var(--bg-card);
+    color: var(--ink-dark);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 12px 15px;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .quiz-opt-btn:hover { border-color: var(--accent); background: #FFF7ED; }
+  .quiz-opt-btn.correct { background: var(--emerald-soft); border-color: #10B981; color: #065F46; }
+  .quiz-opt-btn.wrong { background: var(--rose-soft); border-color: #FB7185; color: #9F1239; }
+
+  .quiz-fb {
+    display: none;
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .quiz-fb.show { display: block; }
+  .quiz-fb.ok { background: var(--emerald-soft); border: 1px solid #6EE7B7; color: #065F46; }
+  .quiz-fb.err { background: var(--rose-soft); border: 1px solid #FDA4AF; color: #9F1239; }
+
+  .btn-verify {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 800;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-verify:hover { background: var(--accent-dark); }
+
+  /* ==================== FOOTER & FLOATING BACK BUTTON ==================== */
+  .site-footer {
+    max-width: 1380px;
+    margin: 16px auto 0;
+    padding: 20px;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--ink-light-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .back-to-catalog {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 9999;
+    text-decoration: none;
+    color: #F3F4F6;
+    background: rgba(20, 24, 32, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    transition: all 0.16s ease;
+  }
+  .back-to-catalog:hover {
+    background: rgba(249, 115, 22, 0.92);
+    border-color: rgba(249, 115, 22, 0.92);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 1040px) {
+    .stage-workspace { grid-template-columns: 1fr; }
+    .lower-grid, .vs-grid, .concept-grid, .blindspot-grid { grid-template-columns: 1fr; }
+    .mobile-swipe-hint { display: block; }
+    .page-header { padding: 22px 16px 14px; }
+    .main-wrap { padding: 10px 16px 28px; }
+    .page-header h1 { font-size: 1.5rem; }
+    .card { padding: 20px 18px; }
+    .stage-shell { padding: 16px; }
+  }
+
+  /* === [CSS_APPEND_HERE] === */
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="eyebrow-row">
+    <span class="eyebrow-pill">跨科實戰・互動沙盒</span>
+    <span class="eyebrow-pill">環境科學 × 符號接地 × 流速與流量</span>
+  </div>
+  <h1>看懂公式代號：從燒杯混液到河川廢水濃度計算</h1>
+  <p>看到英文計算題別急著把數字硬塞進公式。先把縮寫與下標逐一翻譯並對應回原題，轉成國中學過的燒杯溶液混合模型，再分清「流速 v」與「流量 Q」的差別，直接看懂枯水期與蒸發濃縮帶來的汙染暴漲風險。</p>
+
+  <nav class="tabs-bar" id="tabsBar" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="tab1"><span class="tab-num">1</span>實景互動沙盒</button>
+    <button type="button" class="tab-btn" data-tab="tab2"><span class="tab-num">2</span>解題思維與風險分支圖</button>
+    <button type="button" class="tab-btn" data-tab="tab3"><span class="tab-num">3</span>觀念對照與拆解筆記</button>
+    <button type="button" class="tab-btn" data-tab="tab4"><span class="tab-num">4</span>情境檢核</button>
+    <!-- === [NAV_TABS_APPEND_HERE] === -->
+  </nav>
+</header>
+
+<main class="main-wrap">
+
+  <!-- ==================== TAB 1: INTERACTIVE SANDBOX ==================== -->
+  <section class="tab-panel active" id="tab1">
+
+    <!-- ORIGINAL QUESTION QUICK REFERENCE BAR -->
+    <div class="orig-q-box" id="origQBox">
+      <button type="button" class="orig-q-trigger" id="origQTrigger">
+        <span><span class="orig-q-tag">講義 p.26 原題目</span>Consider the point at which wastewater is discharged to a river...（點擊展開完整原題與公式對照）</span>
+        <span class="orig-q-arrow">▼</span>
+      </button>
+      <div class="orig-q-body">
+        <div class="orig-q-inner">
+          <div class="orig-q-content">
+            <div class="orig-q-en">
+              Consider the point at which wastewater is discharged to a river. The river is flowing at <strong>15.0 m³ s⁻¹</strong> and the rate of wastewater discharge to this river is <strong>2.0 m³ s⁻¹</strong>. The <strong>BOD₅</strong> of the river upstream of the discharge point is <strong>7.0 mg L⁻¹</strong>. The wastewater has a <strong>BOD₅</strong> of <strong>100 mg L⁻¹</strong>. Calculate the <strong>downstream BOD₅ concentration</strong>...
+            </div>
+            <div class="orig-q-meta">
+              <span class="orig-q-pill">核心公式：C_US · Q_US + C_WW · Q_WW = C_DS · Q_DS</span>
+              <span class="orig-q-pill">白話註解：BOD₅（生化需氧量）數值越高 ＝ 水中有機汙染物越多、越耗氧</span>
+              <span class="orig-q-pill">精度與誤差觀念：305 ÷ 17.0 = 17.941... → 依原題量測精度取小數第一位 ≈ 17.9 mg/L</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-shell">
+      <div class="stage-topbar">
+        <div class="station-steps" id="stationSteps">
+          <button type="button" class="station-btn active" data-station="1">1. 原題 → 翻譯 → 公式對應</button>
+          <button type="button" class="station-btn" data-station="2">2. 國中燒杯混液模型</button>
+          <button type="button" class="station-btn" data-station="3">3. 動態河川與 Q = A × v</button>
+          <button type="button" class="station-btn" data-station="4">4. 流速、枯水與蒸發風險</button>
+        </div>
+        <div class="top-right-tools">
+          <span class="status-pill" id="topStatusPill"><span class="dot"></span><span id="topStatusTxt">符號已對齊原題</span></span>
+          <button type="button" class="btn-step" id="btnStepNext">下一步 ➔</button>
+          <button type="button" class="btn-play" id="btnPlayPause">⏸ 暫停</button>
+        </div>
+      </div>
+
+      <!-- 7:3 SPLIT WORKSPACE: LEFT SVG STAGE + RIGHT SYNCED CONSOLE -->
+      <div class="stage-workspace">
+        <!-- LEFT 7FR: INTERACTIVE SVG STAGE -->
+        <div class="stage-canvas-col">
+          <div class="mobile-swipe-hint">← 手機可左右滑動檢視完整畫面 →</div>
+          <div class="svg-scroll-wrap">
+            <svg id="sandboxSvg" viewBox="0 0 1120 500" role="img" aria-label="河川廢水混合區濃度計算四步驟互動沙盒">
+              <defs>
+                <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+                </marker>
+                <marker id="arrOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F97316"/>
+                </marker>
+                <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+                </marker>
+                <marker id="arrYellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FEF08A"/>
+                </marker>
+                <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FB7185"/>
+                </marker>
+                <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#C084FC"/>
+                </marker>
+                <linearGradient id="cColorLegend" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#FEF08A"/>
+                  <stop offset="50%" stop-color="#F97316"/>
+                  <stop offset="100%" stop-color="#DC2626"/>
+                </linearGradient>
+                <linearGradient id="glassShine" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+                  <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+                </linearGradient>
+              </defs>
+
+              <!-- ==================== STATION 1: TEXT -> GLOSSARY -> FORMULA ARROWS ==================== -->
+              <g id="sceneS1">
+                <!-- TIER 1: ORIGINAL QUESTION PANEL -->
+                <rect x="18" y="14" width="1084" height="148" rx="14" fill="#181D26" stroke="#334155" stroke-width="1.8"/>
+                <rect x="34" y="24" width="144" height="22" rx="6" fill="#0F293A" stroke="#38BDF8" stroke-width="1.2"/>
+                <text x="106" y="39" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7DD3FC">① 原題文字（p.26）</text>
+                <text x="192" y="39" font-size="12" font-weight="700" fill="#9CA3AF">點擊任意代號或下方卡片，檢視「原題 → 縮寫翻譯 → 公式位置」的箭頭連線</text>
+
+                <!-- Verbatim English Problem Text -->
+                <text x="36" y="65" font-size="13.2" font-weight="600" fill="#E2E8F0">Consider the point at which wastewater is discharged to a river. The river is flowing at <tspan fill="#7DD3FC" font-weight="900">15.0 m³ s⁻¹</tspan> and the rate of wastewater</text>
+                <text x="36" y="86" font-size="13.2" font-weight="600" fill="#E2E8F0">discharge to this river is <tspan fill="#FDBA74" font-weight="900">2.0 m³ s⁻¹</tspan>. The <tspan fill="#E9D5FF" font-weight="900">BOD₅</tspan> of the river <tspan fill="#7DD3FC" font-weight="900">upstream</tspan> of the discharge point is <tspan fill="#FEF08A" font-weight="900">7.0 mg L⁻¹</tspan>.</text>
+                <text x="36" y="107" font-size="13.2" font-weight="600" fill="#E2E8F0">The <tspan fill="#FDBA74" font-weight="900">wastewater</tspan> has a <tspan fill="#E9D5FF" font-weight="900">BOD₅</tspan> of <tspan fill="#FDA4AF" font-weight="900">100 mg L⁻¹</tspan>. Calculate the <tspan fill="#6EE7B7" font-weight="900">downstream BOD₅ concentration</tspan>...</text>
+
+                <!-- 5 Extracted Verbatim Quote Chips -->
+                <g id="s1PhraseRow">
+                  <g class="svg-clickable" data-s1pick="Q" id="s1Chip1">
+                    <rect x="34" y="121" width="194" height="30" rx="8" fill="#102536" stroke="#38BDF8" stroke-width="1.6"/>
+                    <text x="131" y="140" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7DD3FC">river flowing 15.0 m³ s⁻¹</text>
+                  </g>
+                  <g class="svg-clickable" data-s1pick="US" id="s1Chip2">
+                    <rect x="242" y="121" width="198" height="30" rx="8" fill="#102536" stroke="#38BDF8" stroke-width="1.6"/>
+                    <text x="341" y="140" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FEF08A">upstream BOD₅ 7.0 mg L⁻¹</text>
+                  </g>
+                  <g class="svg-clickable" data-s1pick="WW" id="s1Chip3">
+                    <rect x="454" y="121" width="204" height="30" rx="8" fill="#321B11" stroke="#F97316" stroke-width="1.6"/>
+                    <text x="556" y="140" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FDBA74">wastewater 2.0 m³ s⁻¹</text>
+                  </g>
+                  <g class="svg-clickable" data-s1pick="C" id="s1Chip4">
+                    <rect x="672" y="121" width="196" height="30" rx="8" fill="#331520" stroke="#FB7185" stroke-width="1.6"/>
+                    <text x="770" y="140" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FDA4AF">WW BOD₅ 100 mg L⁻¹</text>
+                  </g>
+                  <g class="svg-clickable" data-s1pick="DS" id="s1Chip5">
+                    <rect x="882" y="121" width="204" height="30" rx="8" fill="#102B24" stroke="#34D399" stroke-width="1.6"/>
+                    <text x="984" y="140" text-anchor="middle" font-size="11.5" font-weight="900" fill="#6EE7B7">downstream BOD₅ = ?</text>
+                  </g>
+                </g>
+
+                <!-- DYNAMIC ARROWS LAYER 1 (TIER 1 -> TIER 2) -->
+                <g id="s1ArrowsTop"></g>
+
+                <!-- TIER 2: TRANSLATION GLOSSARY LIST (6 CARDS) -->
+                <g id="s1GlossaryGroup">
+                  <text x="26" y="196" font-size="11.5" font-weight="900" fill="#9CA3AF">② 縮寫翻譯列表（點選單一項目可聚焦箭頭）</text>
+
+                  <g class="svg-clickable" data-s1pick="US" id="s1GlossUS">
+                    <rect x="24" y="204" width="170" height="100" rx="12" fill="#152230" stroke="#38BDF8" stroke-width="2"/>
+                    <text x="109" y="228" text-anchor="middle" font-size="16" font-weight="900" fill="#7DD3FC">US</text>
+                    <text x="109" y="248" text-anchor="middle" font-size="12" font-weight="800" fill="#E2E8F0">Upstream</text>
+                    <text x="109" y="269" text-anchor="middle" font-size="13" font-weight="900" fill="#FEF08A">上游（原本河水）</text>
+                    <text x="109" y="291" text-anchor="middle" font-size="10.8" fill="#94A3B8">汙水排入前的河川</text>
+                  </g>
+
+                  <g class="svg-clickable" data-s1pick="WW" id="s1GlossWW">
+                    <rect x="204" y="204" width="170" height="100" rx="12" fill="#2B1A13" stroke="#F97316" stroke-width="2"/>
+                    <text x="289" y="228" text-anchor="middle" font-size="16" font-weight="900" fill="#FDBA74">WW</text>
+                    <text x="289" y="248" text-anchor="middle" font-size="12" font-weight="800" fill="#E2E8F0">Waste Water</text>
+                    <text x="289" y="269" text-anchor="middle" font-size="13" font-weight="900" fill="#FEF08A">廢水（排放汙水）</text>
+                    <text x="289" y="291" text-anchor="middle" font-size="10.8" fill="#CBD5E1">管線排入的高濃水</text>
+                  </g>
+
+                  <g class="svg-clickable" data-s1pick="DS" id="s1GlossDS">
+                    <rect x="384" y="204" width="170" height="100" rx="12" fill="#122823" stroke="#34D399" stroke-width="2"/>
+                    <text x="469" y="228" text-anchor="middle" font-size="16" font-weight="900" fill="#6EE7B7">DS</text>
+                    <text x="469" y="248" text-anchor="middle" font-size="12" font-weight="800" fill="#E2E8F0">Downstream</text>
+                    <text x="469" y="269" text-anchor="middle" font-size="13" font-weight="900" fill="#FEF08A">下游（混合之後）</text>
+                    <text x="469" y="291" text-anchor="middle" font-size="10.8" fill="#94A3B8">上游＋廢水合流處</text>
+                  </g>
+
+                  <g class="svg-clickable" data-s1pick="Q" id="s1GlossQ">
+                    <rect x="564" y="204" width="170" height="100" rx="12" fill="#182232" stroke="#38BDF8" stroke-width="2"/>
+                    <text x="649" y="228" text-anchor="middle" font-size="16" font-weight="900" fill="#7DD3FC">Q</text>
+                    <text x="649" y="248" text-anchor="middle" font-size="12" font-weight="800" fill="#E2E8F0">Current (water)</text>
+                    <text x="649" y="269" text-anchor="middle" font-size="13" font-weight="900" fill="#FEF08A">水流流量 (m³/s)</text>
+                    <text x="649" y="291" text-anchor="middle" font-size="10.8" fill="#94A3B8">每秒流過多少體積</text>
+                  </g>
+
+                  <g class="svg-clickable" data-s1pick="C" id="s1GlossC">
+                    <rect x="744" y="204" width="170" height="100" rx="12" fill="#2E1621" stroke="#FB7185" stroke-width="2"/>
+                    <text x="829" y="228" text-anchor="middle" font-size="16" font-weight="900" fill="#FDA4AF">C</text>
+                    <text x="829" y="248" text-anchor="middle" font-size="12" font-weight="800" fill="#E2E8F0">Concentration</text>
+                    <text x="829" y="269" text-anchor="middle" font-size="13" font-weight="900" fill="#FEF08A">濃度 (mg/L)</text>
+                    <text x="829" y="291" text-anchor="middle" font-size="10.8" fill="#CBD5E1">每公升含多少汙染物</text>
+                  </g>
+
+                  <g class="svg-clickable" data-s1pick="BOD" id="s1GlossBOD">
+                    <rect x="924" y="204" width="172" height="100" rx="12" fill="#241932" stroke="#C084FC" stroke-width="2"/>
+                    <text x="1010" y="228" text-anchor="middle" font-size="15.5" font-weight="900" fill="#E9D5FF">BOD₅</text>
+                    <text x="1010" y="247" text-anchor="middle" font-size="11.2" font-weight="800" fill="#E2E8F0">生化需氧量</text>
+                    <text x="1010" y="269" text-anchor="middle" font-size="12" font-weight="900" fill="#FEF08A">白話：汙染耗氧指標</text>
+                    <text x="1010" y="291" text-anchor="middle" font-size="10.6" fill="#CBD5E1">數值越高＝水越髒</text>
+                  </g>
+                </g>
+
+                <!-- DYNAMIC ARROWS LAYER 2 (TIER 2 -> TIER 3) -->
+                <g id="s1ArrowsBot"></g>
+
+                <!-- TIER 3: FORMULA SYMBOL MAPPING BAR -->
+                <rect x="18" y="362" width="1084" height="122" rx="14" fill="#181D26" stroke="#F97316" stroke-width="2"/>
+                <text x="36" y="384" font-size="12" font-weight="900" fill="#FDBA74" id="s1Tier3Title">③ 公式縮寫對應：每個符號都有清楚來源，不是憑空背出來的字母</text>
+
+                <g id="s1FormulaTokens">
+                  <g class="svg-clickable" data-s1pick="C" id="s1TokCUS">
+                    <rect x="34" y="396" width="132" height="72" rx="10" fill="#122636" stroke="#38BDF8" stroke-width="2"/>
+                    <text x="100" y="424" text-anchor="middle" font-size="19" font-weight="900" fill="#FFFFFF">C<tspan dy="5" font-size="12" fill="#7DD3FC">US</tspan></text>
+                    <text id="s1SubCUS" x="100" y="454" text-anchor="middle" font-size="12" font-weight="800" fill="#FEF08A">上游濃度 7.0</text>
+                  </g>
+                  <text x="180" y="438" text-anchor="middle" font-size="20" font-weight="900" fill="#94A3B8">×</text>
+
+                  <g class="svg-clickable" data-s1pick="Q" id="s1TokQUS">
+                    <rect x="194" y="396" width="132" height="72" rx="10" fill="#122636" stroke="#38BDF8" stroke-width="2"/>
+                    <text x="260" y="424" text-anchor="middle" font-size="19" font-weight="900" fill="#FFFFFF">Q<tspan dy="5" font-size="12" fill="#7DD3FC">US</tspan></text>
+                    <text id="s1SubQUS" x="260" y="454" text-anchor="middle" font-size="12" font-weight="800" fill="#7DD3FC">上游流量 15.0</text>
+                  </g>
+                  <text x="344" y="438" text-anchor="middle" font-size="22" font-weight="900" fill="#FEF08A">+</text>
+
+                  <g class="svg-clickable" data-s1pick="WW" id="s1TokCWW">
+                    <rect x="362" y="396" width="132" height="72" rx="10" fill="#321B11" stroke="#F97316" stroke-width="2"/>
+                    <text x="428" y="424" text-anchor="middle" font-size="19" font-weight="900" fill="#FFFFFF">C<tspan dy="5" font-size="12" fill="#FDBA74">WW</tspan></text>
+                    <text id="s1SubCWW" x="428" y="454" text-anchor="middle" font-size="12" font-weight="800" fill="#FDA4AF">廢水濃度 100</text>
+                  </g>
+                  <text x="508" y="438" text-anchor="middle" font-size="20" font-weight="900" fill="#94A3B8">×</text>
+
+                  <g class="svg-clickable" data-s1pick="WW" id="s1TokQWW">
+                    <rect x="522" y="396" width="132" height="72" rx="10" fill="#321B11" stroke="#F97316" stroke-width="2"/>
+                    <text x="588" y="424" text-anchor="middle" font-size="19" font-weight="900" fill="#FFFFFF">Q<tspan dy="5" font-size="12" fill="#FDBA74">WW</tspan></text>
+                    <text id="s1SubQWW" x="588" y="454" text-anchor="middle" font-size="12" font-weight="800" fill="#FDBA74">廢水流量 2.0</text>
+                  </g>
+                  <text x="674" y="438" text-anchor="middle" font-size="22" font-weight="900" fill="#FEF08A">=</text>
+
+                  <g class="svg-clickable" data-s1pick="DS" id="s1TokCDS">
+                    <rect x="692" y="396" width="132" height="72" rx="10" fill="#102B24" stroke="#34D399" stroke-width="2"/>
+                    <text x="758" y="424" text-anchor="middle" font-size="19" font-weight="900" fill="#FFFFFF">C<tspan dy="5" font-size="12" fill="#6EE7B7">DS</tspan></text>
+                    <text id="s1SubCDS" x="758" y="454" text-anchor="middle" font-size="12" font-weight="900" fill="#6EE7B7">所求 ≈ 17.9</text>
+                  </g>
+                  <text x="838" y="438" text-anchor="middle" font-size="20" font-weight="900" fill="#94A3B8">×</text>
+
+                  <g class="svg-clickable" data-s1pick="DS" id="s1TokQDS">
+                    <rect x="852" y="396" width="232" height="72" rx="10" fill="#102B24" stroke="#34D399" stroke-width="2"/>
+                    <text x="968" y="424" text-anchor="middle" font-size="19" font-weight="900" fill="#FFFFFF">Q<tspan dy="5" font-size="12" fill="#6EE7B7">DS</tspan><tspan dy="-5" font-size="13" fill="#94A3B8"> (= Q_US + Q_WW)</tspan></text>
+                    <text id="s1SubQDS" x="968" y="454" text-anchor="middle" font-size="12" font-weight="800" fill="#6EE7B7">下游總流量 15.0 + 2.0 = 17.0</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- ==================== STATION 2: BEAKER MIXING MODEL ==================== -->
+              <g id="sceneS2" style="display:none;">
+                <rect x="18" y="14" width="1084" height="472" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text x="560" y="44" text-anchor="middle" font-size="15.5" font-weight="900" fill="#F3F4F6">國中燒杯調配模型：A 杯（上游水）＋ B 杯（廢水）＝ C 杯（下游混合液）</text>
+                <text x="560" y="65" text-anchor="middle" font-size="12" fill="#9CA3AF">拖動右側 4 組體積與濃度滑桿，觀察 C 杯水位、溶質顆粒密度與液體顏色（淡黃 → 橘 → 橘紅）即時變化</text>
+
+                <!-- BEAKER A -->
+                <text x="134" y="102" text-anchor="middle" font-size="14" font-weight="900" fill="#7DD3FC">A 杯（上游水 US）</text>
+                <g id="s2BeakerA">
+                  <rect id="s2LiqA" x="68" y="268" width="132" height="96" rx="4" fill="#38BDF8" opacity="0.55"/>
+                  <g id="s2DotsA"></g>
+                  <path d="M 60,152 L 68,162 L 68,364 Q 68,370 76,370 L 192,370 Q 200,370 200,364 L 200,162 L 208,152" fill="url(#glassShine)" stroke="#94A3B8" stroke-width="3" stroke-linejoin="round"/>
+                  <line x1="68" y1="210" x2="80" y2="210" stroke="#94A3B8" stroke-width="1.5"/>
+                  <line x1="68" y1="262" x2="84" y2="262" stroke="#94A3B8" stroke-width="1.5"/>
+                  <line x1="68" y1="314" x2="80" y2="314" stroke="#94A3B8" stroke-width="1.5"/>
+                </g>
+                <rect x="46" y="382" width="176" height="58" rx="9" fill="#101824" stroke="#38BDF8" stroke-width="1.5"/>
+                <text id="s2InfoA1" x="134" y="404" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7DD3FC">V_A = 15.0 L ｜ C_A = 7.0</text>
+                <text id="s2InfoA2" x="134" y="426" text-anchor="middle" font-size="12" font-weight="800" fill="#FEF08A">溶質 = 105.0 mg</text>
+
+                <!-- PLUS SIGN -->
+                <circle cx="250" cy="264" r="18" fill="#141820" stroke="#475569" stroke-width="2"/>
+                <text x="250" y="271" text-anchor="middle" font-size="22" font-weight="900" fill="#FEF08A">+</text>
+
+                <!-- BEAKER B -->
+                <text x="366" y="102" text-anchor="middle" font-size="14" font-weight="900" fill="#FDBA74">B 杯（廢水 WW）</text>
+                <g id="s2BeakerB">
+                  <rect id="s2LiqB" x="300" y="340" width="132" height="24" rx="4" fill="#EA580C" opacity="0.82"/>
+                  <g id="s2DotsB"></g>
+                  <path d="M 292,152 L 300,162 L 300,364 Q 300,370 308,370 L 424,370 Q 432,370 432,364 L 432,162 L 440,152" fill="url(#glassShine)" stroke="#94A3B8" stroke-width="3" stroke-linejoin="round"/>
+                  <line x1="300" y1="210" x2="312" y2="210" stroke="#94A3B8" stroke-width="1.5"/>
+                  <line x1="300" y1="262" x2="316" y2="262" stroke="#94A3B8" stroke-width="1.5"/>
+                  <line x1="300" y1="314" x2="312" y2="314" stroke="#94A3B8" stroke-width="1.5"/>
+                </g>
+                <rect x="278" y="382" width="176" height="58" rx="9" fill="#261610" stroke="#F97316" stroke-width="1.5"/>
+                <text id="s2InfoB1" x="366" y="404" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FDBA74">V_B = 2.0 L ｜ C_B = 100.0</text>
+                <text id="s2InfoB2" x="366" y="426" text-anchor="middle" font-size="12" font-weight="800" fill="#FEF08A">溶質 = 200.0 mg</text>
+
+                <!-- MIXING ARROW -->
+                <g id="s2MixArrowGroup">
+                  <line x1="464" y1="264" x2="528" y2="264" stroke="#F97316" stroke-width="4" stroke-dasharray="7,5" id="s2PourLine"/>
+                  <polygon points="538,264 522,255 522,273" fill="#F97316"/>
+                  <text x="500" y="246" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FEF08A">倒在一起</text>
+                </g>
+
+                <!-- BEAKER C -->
+                <text x="644" y="102" text-anchor="middle" font-size="14.5" font-weight="900" fill="#FEF08A">C 杯（混合後下游 DS）</text>
+                <g id="s2BeakerC">
+                  <rect id="s2LiqC" x="560" y="256" width="168" height="108" rx="5" fill="#FBBF24" opacity="0.88"/>
+                  <g id="s2DotsC"></g>
+                  <path d="M 550,126 L 560,138 L 560,364 Q 560,370 568,370 L 720,370 Q 728,370 728,364 L 728,138 L 738,126" fill="url(#glassShine)" stroke="#FEF08A" stroke-width="3.2" stroke-linejoin="round"/>
+                  <line x1="560" y1="184" x2="574" y2="184" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <line x1="560" y1="244" x2="578" y2="244" stroke="#CBD5E1" stroke-width="1.5"/>
+                  <line x1="560" y1="304" x2="574" y2="304" stroke="#CBD5E1" stroke-width="1.5"/>
+                </g>
+                <rect id="s2CardC" x="550" y="382" width="188" height="58" rx="9" fill="#231D12" stroke="#F97316" stroke-width="2"/>
+                <text id="s2InfoC1" x="644" y="404" text-anchor="middle" font-size="12.5" font-weight="900" fill="#E2E8F0">總體積 V_C = 17.0 L</text>
+                <text id="s2InfoC2" x="644" y="427" text-anchor="middle" font-size="14" font-weight="900" fill="#FEF08A">C_C ≈ 17.9 mg/L</text>
+
+                <!-- COLOR SCALE LEGEND -->
+                <rect x="756" y="148" width="14" height="214" rx="7" fill="url(#cColorLegend)" stroke="#475569" stroke-width="1.5"/>
+                <text x="763" y="140" text-anchor="middle" font-size="10" font-weight="900" fill="#FDA4AF">橘紅</text>
+                <text x="763" y="376" text-anchor="middle" font-size="10" font-weight="900" fill="#FEF08A">淡黃</text>
+                <polygon id="s2ColorPtr" points="748,300 755,295 755,305" fill="#FFFFFF"/>
+
+                <!-- RIGHT PANEL: MASS CONSERVATION FRACTION -->
+                <rect x="802" y="100" width="280" height="340" rx="14" fill="#121720" stroke="#334155" stroke-width="1.8"/>
+                <text x="942" y="128" text-anchor="middle" font-size="14" font-weight="900" fill="#F3F4F6">質量守恆算式拆解</text>
+
+                <rect x="820" y="146" width="244" height="58" rx="9" fill="#1D2432" stroke="#F97316" stroke-width="1.5"/>
+                <text x="942" y="167" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FDBA74">分子：兩杯溶質總和</text>
+                <text id="s2CalcNum" x="942" y="191" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">105.0 + 200.0 = 305.0</text>
+
+                <line x1="824" y1="216" x2="1060" y2="216" stroke="#FEF08A" stroke-width="3" stroke-linecap="round"/>
+
+                <rect x="820" y="228" width="244" height="54" rx="9" fill="#1D2432" stroke="#38BDF8" stroke-width="1.5"/>
+                <text x="942" y="248" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7DD3FC">分母：兩杯總體積相加</text>
+                <text id="s2CalcDen" x="942" y="271" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FFFFFF">15.0 + 2.0 = 17.0 L</text>
+
+                <rect id="s2ResBox" x="820" y="298" width="244" height="124" rx="11" fill="#231D12" stroke="#FEF08A" stroke-width="2"/>
+                <text id="s2CalcRaw" x="942" y="322" text-anchor="middle" font-size="12" font-weight="700" fill="#CBD5E1">原除得：17.941 mg/L</text>
+                <text id="s2CalcFinal" x="942" y="354" text-anchor="middle" font-size="22" font-weight="900" fill="#FEF08A">≈ 17.9 mg/L</text>
+                <text x="942" y="382" text-anchor="middle" font-size="11" font-weight="800" fill="#FDBA74">誤差觀念：原量測只到小數第一位</text>
+                <text id="s2CalcErr" x="942" y="402" text-anchor="middle" font-size="10.8" fill="#94A3B8">捨入誤差僅 0.041，取第一位即可</text>
+
+                <rect x="46" y="448" width="1036" height="28" rx="7" fill="#101824" stroke="#2D3748"/>
+                <text x="564" y="467" text-anchor="middle" font-size="12" font-weight="800" fill="#CBD5E1">概念橋樑：把燒杯的「總溶質 ÷ 總體積」理解透徹後，下一步只要把靜止體積 V 換成「每秒流過的水流量 Q = A × v」就完全相通！</text>
+              </g>
+
+              <!-- ==================== STATION 3: DYNAMIC FLOWING RIVER + Q = A x v ==================== -->
+              <g id="sceneS3" style="display:none;">
+                <rect x="18" y="14" width="1084" height="472" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text x="560" y="42" text-anchor="middle" font-size="15.5" font-weight="900" fill="#F3F4F6">動態流動河川：分清「流速 v（跑多快）」與「流量 Q = A × v（每秒過多少水）」</text>
+                <text x="560" y="63" text-anchor="middle" font-size="12" fill="#9CA3AF">虛線框 ＝ 河道截面積 A × 每秒前進距離 v ＝ 每 1 秒通過的水體體積（相當於把 A、B、C 燒杯拉長成流動水柱）</text>
+
+                <!-- River Terrain Background -->
+                <rect x="34" y="78" width="1052" height="314" rx="14" fill="#10151E" stroke="#263042" stroke-width="1.5"/>
+
+                <!-- Upstream River Channel (Blue) -->
+                <path id="s3RiverUS" d="M 34,122 L 510,122 L 555,158 L 555,258 L 510,240 L 34,240 Z" fill="#0F3550" stroke="#38BDF8" stroke-width="2.5"/>
+                <!-- Downstream River Channel (Dynamic Color) -->
+                <path id="s3RiverDS" d="M 520,148 L 1086,148 L 1086,284 L 520,284 Z" fill="#92400E" stroke="#F97316" stroke-width="2.5"/>
+                <!-- Wastewater Pipe -->
+                <path id="s3PipeWW" d="M 164,392 L 385,392 Q 465,392 496,312 L 534,256 L 486,234 L 456,294 Q 438,342 382,342 L 164,342 Z" fill="#7C2D12" stroke="#FB7185" stroke-width="2.5"/>
+
+                <!-- Mixing Zone Glow -->
+                <ellipse cx="526" cy="214" rx="56" ry="64" fill="#F97316" opacity="0.18"/>
+
+                <!-- Animated Water & Solute Stream Layer -->
+                <g id="s3FlowParticles"></g>
+
+                <!-- UPSTREAM 1-SECOND CROSS-SECTION BOX WITH Q = A x v ANNOTATION -->
+                <rect x="192" y="122" width="136" height="118" rx="8" fill="rgba(56,189,248,0.12)" stroke="#7DD3FC" stroke-width="2.2" stroke-dasharray="6,5"/>
+                <!-- Vertical Double-Arrow for Cross-Section Area A -->
+                <line x1="176" y1="126" x2="176" y2="236" stroke="#FEF08A" stroke-width="2" marker-start="url(#arrYellow)" marker-end="url(#arrYellow)"/>
+                <rect x="52" y="160" width="114" height="44" rx="7" fill="#122130" stroke="#FEF08A" stroke-width="1.3"/>
+                <text x="109" y="179" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FEF08A">河道截面積 A</text>
+                <text x="109" y="196" text-anchor="middle" font-size="10.2" font-weight="700" fill="#CBD5E1">寬 × 深 (m²)</text>
+
+                <!-- Horizontal Arrow for Velocity v (1 sec travel distance) -->
+                <line x1="196" y1="108" x2="324" y2="108" stroke="#6EE7B7" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+                <rect x="172" y="82" width="184" height="22" rx="6" fill="#102B24" stroke="#34D399" stroke-width="1.2"/>
+                <text x="264" y="97" text-anchor="middle" font-size="11" font-weight="900" fill="#6EE7B7">流速 v：每秒前進距離 (m/s)</text>
+
+                <!-- Formula Badge Directly Below Upstream Box -->
+                <rect x="148" y="250" width="246" height="36" rx="8" fill="#0F293A" stroke="#38BDF8" stroke-width="1.5"/>
+                <text x="271" y="266" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FEF08A">流量 Q ＝ 截面積 A × 流速 v (m³/s)</text>
+                <text id="s3LblUS" x="271" y="281" text-anchor="middle" font-size="11" font-weight="800" fill="#7DD3FC">Q_US = 15.0 m³/s ｜ C_US = 7.0</text>
+
+                <!-- Wastewater 1-sec box -->
+                <rect x="236" y="332" width="98" height="60" rx="8" fill="rgba(249,115,22,0.12)" stroke="#FDBA74" stroke-width="2" stroke-dasharray="5,4"/>
+                <text x="285" y="324" text-anchor="middle" font-size="11" font-weight="900" fill="#FDBA74">廢水 1 秒排放（如 B 杯）</text>
+                <text id="s3LblWW" x="152" y="368" text-anchor="end" font-size="12" font-weight="900" fill="#FDA4AF">Q_WW = 2.0</text>
+                <text id="s3LblCWW" x="152" y="385" text-anchor="end" font-size="11.5" font-weight="800" fill="#FEF08A">C_WW = 100</text>
+
+                <!-- Downstream 1-sec box -->
+                <rect x="758" y="138" width="158" height="156" rx="10" fill="rgba(254,240,138,0.07)" stroke="#FEF08A" stroke-width="2.2" stroke-dasharray="6,5"/>
+                <rect x="752" y="110" width="170" height="22" rx="6" fill="#2A2010" stroke="#FEF08A" stroke-width="1.2"/>
+                <text x="837" y="125" text-anchor="middle" font-size="11" font-weight="900" fill="#FEF08A">下游 1 秒混合截面（如 C 杯）</text>
+                <text id="s3LblDS" x="837" y="315" text-anchor="middle" font-size="13" font-weight="900" fill="#FEF08A">Q_DS = 17.0 m³/s ｜ C_DS ≈ 17.9 mg/L</text>
+
+                <!-- Confluence Badge -->
+                <rect x="478" y="296" width="108" height="24" rx="6" fill="#1F2937" stroke="#F97316"/>
+                <text x="532" y="312" text-anchor="middle" font-size="11" font-weight="900" fill="#FDBA74">匯流混合區</text>
+
+                <!-- Bottom Live Formula Ribbon -->
+                <rect x="34" y="404" width="1052" height="68" rx="12" fill="#121720" stroke="#334155" stroke-width="1.8"/>
+                <text id="s3EqLine1" x="560" y="431" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFFFF">C_DS = (7.0 × 15.0 + 100.0 × 2.0) ÷ (15.0 + 2.0) = 305.0 ÷ 17.0 = 17.94... ≈ 17.9 mg/L</text>
+                <text x="560" y="456" text-anchor="middle" font-size="12" font-weight="700" fill="#9CA3AF">白話單位提醒：1 m³ = 1000 L，所以「mg/L × m³/s」剛好等於「g/s」；等號兩邊都有 1000 會直接約掉，不用手動換算！</text>
+              </g>
+
+              <!-- ==================== STATION 4: VELOCITY vs FLOW, DROUGHT & EVAPORATION ==================== -->
+              <g id="sceneS4" style="display:none;">
+                <rect x="18" y="14" width="1084" height="472" rx="16" fill="#181D26" stroke="#2D3442" stroke-width="2"/>
+                <text id="s4TitleTxt" x="396" y="42" text-anchor="middle" font-size="15.5" font-weight="900" fill="#F3F4F6">現實河川風險測試：對比「純緩流守恆」與「水量流失暴漲」</text>
+
+                <!-- Left River Cross-Section & Channel Viewport (x: 34..760, y: 58..390) -->
+                <rect x="34" y="58" width="726" height="332" rx="14" fill="#10151E" stroke="#2D3748" stroke-width="1.8"/>
+
+                <!-- Dynamic Terrain Slope & Riverbed Line -->
+                <path id="s4TerrainBg" d="M 34,296 L 760,316 L 760,390 L 34,390 Z" fill="#1E2430"/>
+                <!-- Upstream Channel Water (Dynamic Height) -->
+                <rect id="s4WaterUS" x="36" y="176" width="324" height="122" fill="#0F3550" stroke="#38BDF8" stroke-width="2"/>
+                <!-- Downstream Channel Water (Dynamic Height & Color) -->
+                <rect id="s4WaterDS" x="360" y="174" width="398" height="124" fill="#B45309" stroke="#F97316" stroke-width="2"/>
+
+                <!-- Wastewater Pipe Entering From Top -->
+                <rect x="336" y="60" width="48" height="86" fill="#2A1610" stroke="#FB7185" stroke-width="2"/>
+                <rect x="346" y="62" width="28" height="90" fill="#EA580C" opacity="0.85"/>
+                <rect x="274" y="66" width="172" height="24" rx="6" fill="#331520" stroke="#FB7185"/>
+                <text id="s4PipeTag" x="360" y="82" text-anchor="middle" font-size="11" font-weight="900" fill="#FDA4AF">廢水 Q=2.0 ｜ C=100</text>
+
+                <!-- Upstream Withdrawal Gate (Shown when Q_US <= 8) -->
+                <g id="s4GateGroup" style="display:none;">
+                  <rect x="122" y="102" width="144" height="26" rx="6" fill="#332211" stroke="#F59E0B"/>
+                  <text x="194" y="119" text-anchor="middle" font-size="11" font-weight="900" fill="#FCD34D">⚠ 枯水／上游取水</text>
+                  <line x1="194" y1="128" x2="194" y2="168" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4,3"/>
+                </g>
+
+                <!-- PURE FLAT-TERRAIN CONSERVATION CALLOUT (Shown when s4Preset === 'flat_pure') -->
+                <g id="s4FlatPureGroup" style="display:none;">
+                  <rect x="448" y="68" width="298" height="46" rx="8" fill="#102536" stroke="#38BDF8" stroke-width="1.8"/>
+                  <text x="597" y="87" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7DD3FC">✓ 地勢低平純緩流（無蒸發）</text>
+                  <text x="597" y="105" text-anchor="middle" font-size="11" font-weight="800" fill="#FEF08A">水變深 A↑ × 流速變慢 v↓ ＝ 流量 Q 守恆！</text>
+                </g>
+
+                <!-- Flat Terrain Evaporation & Slow-Flow Visual (Shown when evapLoss > 0) -->
+                <g id="s4EvapGroup" style="display:none;">
+                  <rect x="454" y="68" width="286" height="26" rx="6" fill="#331520" stroke="#F59E0B"/>
+                  <text id="s4EvapTag" x="597" y="85" text-anchor="middle" font-size="11" font-weight="900" fill="#FCD34D">☀ 地勢低平滯流：純水蒸發 30%（汙染留存）</text>
+                  <g id="s4EvapArrows" stroke="#FCD34D" stroke-width="2.2" fill="none" stroke-dasharray="4,3">
+                    <path d="M 506,154 Q 498,130 510,104" marker-end="url(#arrYellow)"/>
+                    <path d="M 594,154 Q 586,130 598,104" marker-end="url(#arrYellow)"/>
+                    <path d="M 682,154 Q 674,130 686,104" marker-end="url(#arrYellow)"/>
+                  </g>
+                </g>
+
+                <!-- Strict Control Filter Badge (Shown when C_WW <= 35) -->
+                <g id="s4FilterGroup" style="display:none;">
+                  <rect x="462" y="68" width="248" height="26" rx="6" fill="#102B24" stroke="#34D399"/>
+                  <text x="586" y="85" text-anchor="middle" font-size="11" font-weight="900" fill="#6EE7B7">✓ 源頭排放管制：低濃度排放</text>
+                </g>
+
+                <!-- Live Q = A x v Readout Pill Inside Downstream Channel -->
+                <rect id="s4QAvPill" x="456" y="314" width="288" height="24" rx="6" fill="#141B26" stroke="#475569" stroke-width="1.2"/>
+                <text id="s4QAvTxt" x="600" y="330" text-anchor="middle" font-size="11.2" font-weight="900" fill="#E2E8F0">截面積 A：標準 ｜ 流速 v：1.0x ｜ 流量 Q = 17.0</text>
+
+                <!-- Animated Particles inside S4 River -->
+                <g id="s4FlowDots"></g>
+
+                <!-- Labels Inside Channel -->
+                <text id="s4LblUS" x="194" y="346" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7DD3FC">上游來水 Q_US = 15.0 m³/s</text>
+                <text id="s4LblDS" x="598" y="357" text-anchor="middle" font-size="12.2" font-weight="900" fill="#FEF08A">下游有效流量 Q_DS = 17.0 m³/s</text>
+                <text id="s4FlowHint" x="598" y="378" text-anchor="middle" font-size="11" font-weight="700" fill="#94A3B8">流速正常・混合均勻</text>
+
+                <!-- Bottom Physics Clarification Strip -->
+                <rect x="34" y="402" width="726" height="68" rx="12" fill="#121720" stroke="#38BDF8" stroke-width="1.6"/>
+                <text id="s4Note1" x="50" y="427" font-size="12.5" font-weight="900" fill="#FEF08A">關鍵釐清：流速 v（跑多快）≠ 流量 Q（每秒過多少水）！</text>
+                <text id="s4Note2" x="50" y="451" font-size="11.8" font-weight="600" fill="#CBD5E1">點右側「② 地勢低平・純緩流」看水變深(A↑)、流速變慢(v↓)時濃度為何不動；再點「④ 滯流蒸發」對比真正的暴漲原因！</text>
+
+                <!-- RIGHT PANEL: CONCENTRATION THERMOMETER & LIVE RISK READOUT -->
+                <rect x="778" y="58" width="306" height="412" rx="14" fill="#121720" stroke="#334155" stroke-width="1.8"/>
+                <text x="931" y="86" text-anchor="middle" font-size="14" font-weight="900" fill="#F3F4F6">下游 BOD₅ 風險標尺</text>
+
+                <!-- Vertical Risk Bar (y: 106..346, height 240 -> 0..60 mg/L) -->
+                <rect x="808" y="106" width="30" height="240" rx="8" fill="#1E2532" stroke="#475569" stroke-width="1.5"/>
+                <rect x="810" y="108" width="26" height="120" rx="6" fill="rgba(220,38,38,0.22)"/>
+                <rect x="810" y="228" width="26" height="60" fill="rgba(249,115,22,0.22)"/>
+                <rect x="810" y="288" width="26" height="56" rx="6" fill="rgba(254,240,138,0.18)"/>
+                <rect id="s4RiskFill" x="812" y="274" width="22" height="70" rx="6" fill="#F97316"/>
+
+                <line x1="838" y1="106" x2="848" y2="106" stroke="#FDA4AF" stroke-width="1.5"/>
+                <text x="854" y="110" font-size="10.5" font-weight="800" fill="#FDA4AF">60+ 高汙染</text>
+                <line x1="838" y1="226" x2="848" y2="226" stroke="#FDBA74" stroke-width="1.5"/>
+                <text x="854" y="230" font-size="10.5" font-weight="800" fill="#FDBA74">30 暴漲警戒</text>
+                <line x1="838" y1="286" x2="848" y2="286" stroke="#FEF08A" stroke-width="1.5"/>
+                <text x="854" y="290" font-size="10.5" font-weight="800" fill="#FEF08A">15 一般警戒</text>
+                <line x1="838" y1="346" x2="848" y2="346" stroke="#6EE7B7" stroke-width="1.5"/>
+                <text x="854" y="350" font-size="10.5" font-weight="800" fill="#6EE7B7">0 mg/L</text>
+
+                <!-- Big Readout Card -->
+                <rect id="s4BigCard" x="928" y="128" width="140" height="114" rx="12" fill="#231D12" stroke="#F97316" stroke-width="2"/>
+                <text x="998" y="152" text-anchor="middle" font-size="11.5" font-weight="800" fill="#CBD5E1">下游最終濃度</text>
+                <text id="s4BigVal" x="998" y="190" text-anchor="middle" font-size="25" font-weight="900" fill="#FEF08A">17.9</text>
+                <text x="998" y="210" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9CA3AF">mg/L（取一位）</text>
+                <text id="s4BigRatio" x="998" y="232" text-anchor="middle" font-size="11" font-weight="900" fill="#FDBA74">基準 1.0x</text>
+
+                <!-- Scenario Summary Inside Right Panel -->
+                <rect x="796" y="366" width="270" height="86" rx="10" fill="#181F2B" stroke="#334155"/>
+                <text id="s4SumHead" x="810" y="388" font-size="12" font-weight="900" fill="#7DD3FC">目前情境：p.26 標準例題水位</text>
+                <text id="s4SumLine1" x="810" y="410" font-size="11.2" font-weight="700" fill="#E2E8F0">上游 15.0 m³/s 稀釋 2.0 m³/s 廢水。</text>
+                <text id="s4SumLine2" x="810" y="432" font-size="11.2" font-weight="700" fill="#FDBA74">點右側「純緩流」與「枯水期」對照！</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- RIGHT 3FR: CONTEXT-AWARE SYNCED CONSOLE -->
+        <aside class="stage-sidebar" aria-label="同步實驗控制台">
+          <div class="sidebar-top-wrap">
+            <div class="sidebar-head">
+              <h2>實驗控制台</h2>
+              <span class="sidebar-badge" id="sidebarStationTag">工作站 1 / 4</span>
+            </div>
+            <div class="sidebar-hint">控制台隨左側演示自動切換，調整這裡的變數，左側畫面會即時跟著變化。</div>
+
+            <!-- STATION 1 CONTROLS -->
+            <div class="ctrl-block active" id="ctrlS1">
+              <div class="ctrl-lbl">
+                <span>箭頭對應階段</span>
+                <span class="ctrl-val-tag" id="lblS1Stage">縮寫箭頭對應</span>
+              </div>
+              <div class="btn-stack" id="s1StageBtns">
+                <button type="button" class="opt-btn" data-s1stage="raw">① 只看原題與代號（容易慌張）</button>
+                <button type="button" class="opt-btn active" data-s1stage="map">② 縮寫翻譯 ＋ 箭頭精準對應</button>
+                <button type="button" class="opt-btn" data-s1stage="sub">③ 數值歸位代入（≈ 17.9 mg/L）</button>
+              </div>
+              <div class="ctrl-divider"></div>
+              <div class="ctrl-lbl">
+                <span>聚焦單一代號箭頭</span>
+                <span class="ctrl-val-tag blue" id="lblS1Focus">全部顯示</span>
+              </div>
+              <div class="btn-row" id="s1FocusBtns">
+                <button type="button" class="opt-btn active" data-s1focus="ALL">全部</button>
+                <button type="button" class="opt-btn" data-s1focus="US">US 上游</button>
+                <button type="button" class="opt-btn" data-s1focus="WW">WW 廢水</button>
+                <button type="button" class="opt-btn" data-s1focus="DS">DS 下游</button>
+                <button type="button" class="opt-btn" data-s1focus="Q">Q 流量</button>
+                <button type="button" class="opt-btn" data-s1focus="C">C 濃度</button>
+                <button type="button" class="opt-btn" data-s1focus="BOD">BOD₅</button>
+              </div>
+            </div>
+
+            <!-- STATION 2 CONTROLS (4 BEAKER SLIDERS) -->
+            <div class="ctrl-block" id="ctrlS2">
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>A 杯體積（上游水）</span>
+                  <span class="ctrl-val-tag blue" id="lblVA">15.0 L</span>
+                </div>
+                <input type="range" id="rngVA" min="1" max="30" step="0.5" value="15">
+                <div class="slider-ticks"><span>1 L</span><span>15 L</span><span>30 L</span></div>
+              </div>
+
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>A 杯濃度（上游水）</span>
+                  <span class="ctrl-val-tag blue" id="lblCA">7.0 mg/L</span>
+                </div>
+                <input type="range" id="rngCA" min="0" max="50" step="0.5" value="7">
+                <div class="slider-ticks"><span>0</span><span>25</span><span>50 mg/L</span></div>
+              </div>
+
+              <div class="ctrl-divider"></div>
+
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>B 杯體積（排放廢水）</span>
+                  <span class="ctrl-val-tag" id="lblVB">2.0 L</span>
+                </div>
+                <input type="range" id="rngVB" min="0.5" max="15" step="0.5" value="2">
+                <div class="slider-ticks"><span>0.5 L</span><span>7.5 L</span><span>15 L</span></div>
+              </div>
+
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>B 杯濃度（排放廢水）</span>
+                  <span class="ctrl-val-tag red" id="lblCB">100.0 mg/L</span>
+                </div>
+                <input type="range" id="rngCB" min="10" max="200" step="5" value="100">
+                <div class="slider-ticks"><span>10</span><span>100</span><span>200 mg/L</span></div>
+              </div>
+
+              <button type="button" class="btn-reset-mini" id="btnResetS2">↺ 還原 p.26 例題數值（15.0 / 7.0 / 2.0 / 100）</button>
+            </div>
+
+            <!-- STATION 3 CONTROLS (RIVER FLOW SLIDERS) -->
+            <div class="ctrl-block" id="ctrlS3">
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>上游流量 Q_US</span>
+                  <span class="ctrl-val-tag blue" id="lblQUS3">15.0 m³/s</span>
+                </div>
+                <input type="range" id="rngQUS3" min="1" max="30" step="0.5" value="15">
+              </div>
+
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>上游濃度 C_US</span>
+                  <span class="ctrl-val-tag blue" id="lblCUS3">7.0 mg/L</span>
+                </div>
+                <input type="range" id="rngCUS3" min="0" max="50" step="0.5" value="7">
+              </div>
+
+              <div class="ctrl-divider"></div>
+
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>廢水流量 Q_WW</span>
+                  <span class="ctrl-val-tag" id="lblQWW3">2.0 m³/s</span>
+                </div>
+                <input type="range" id="rngQWW3" min="0.5" max="12" step="0.5" value="2">
+              </div>
+
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>廢水濃度 C_WW</span>
+                  <span class="ctrl-val-tag red" id="lblCWW3">100.0 mg/L</span>
+                </div>
+                <input type="range" id="rngCWW3" min="10" max="200" step="5" value="100">
+              </div>
+
+              <button type="button" class="btn-reset-mini" id="btnResetS3">↺ 還原 p.26 例題數值</button>
+            </div>
+
+            <!-- STATION 4 CONTROLS (5 CONTRAST SCENARIOS + SLIDERS) -->
+            <div class="ctrl-block" id="ctrlS4">
+              <div class="ctrl-lbl">
+                <span>對照情境切換（先看 ② 再看 ④！）</span>
+              </div>
+              <div class="btn-stack" id="s4PresetBtns">
+                <button type="button" class="opt-btn active" data-s4="standard">① 標準水位（例題：17.9 mg/L）</button>
+                <button type="button" class="opt-btn" data-s4="flat_pure">② 地勢低平・純緩流（Q 守恆仍 17.9）</button>
+                <button type="button" class="opt-btn" data-s4="drought">③ 枯水期／上游取水（暴漲 44.2）</button>
+                <button type="button" class="opt-btn" data-s4="flat_evap">④ 地勢低平・滯流蒸發 30%（36.6）</button>
+                <button type="button" class="opt-btn" data-s4="strict">⑤ 枯水期＋源頭嚴格管制（壓回 12.2）</button>
+              </div>
+              <div class="ctrl-divider"></div>
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>上游水量 Q_US</span>
+                  <span class="ctrl-val-tag blue" id="lblQUS4">15.0 m³/s</span>
+                </div>
+                <input type="range" id="rngQUS4" min="1" max="25" step="0.5" value="15">
+              </div>
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>排放水濃度 C_WW</span>
+                  <span class="ctrl-val-tag red" id="lblCWW4">100.0 mg/L</span>
+                </div>
+                <input type="range" id="rngCWW4" min="10" max="200" step="5" value="100">
+              </div>
+              <div class="slider-wrap">
+                <div class="ctrl-lbl">
+                  <span>純水蒸發折損（汙染留存）</span>
+                  <span class="ctrl-val-tag" id="lblEvap4">0%</span>
+                </div>
+                <input type="range" id="rngEvap4" min="0" max="50" step="5" value="0">
+              </div>
+            </div>
+          </div>
+
+          <!-- SHARED ANIMATION SPEED (Shown on Stations 2, 3, 4) -->
+          <div class="sidebar-speed-box" id="ctrlSpeedBar">
+            <div class="ctrl-lbl" style="font-size:0.8rem;">
+              <span>水流／粒子動畫速率</span>
+              <span class="ctrl-val-tag" id="lblSpeedVal">1.0x</span>
+            </div>
+            <div class="slider-wrap">
+              <input type="range" id="rngSpeed" min="0.3" max="2.4" step="0.1" value="1.0">
+              <div class="slider-ticks"><span>慢 0.3x</span><span>中 1.0x</span><span>快 2.4x</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- LOWER 2-COL: EASY READ EXPLANATION + SYNCED DASHBOARD -->
+    <div class="lower-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="erTitle">工作站 1｜先翻譯每個英文縮寫，再把箭頭連回公式</h2>
+            <p id="erSub">看懂代號代表什麼，就不會看到計算題直接慌張亂塞數字。</p>
+          </div>
+        </div>
+        <div id="erBody" style="font-size:0.95rem; color:var(--ink-body);"></div>
+        <div class="try-box" id="erTry"></div>
+
+        <div class="acc-item" id="deepDrawer">
+          <button type="button" class="acc-trigger" data-acc="deepDrawer">
+            <span>展開進階物理細節與精度觀念（單位約分、誤差捨入、Q = A × v 深入解析）</span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body">
+            <div class="acc-inner">
+              <div class="acc-content" id="erDeep"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COL: LIVE METRICS DASHBOARD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>水質濃度與汙染貢獻指標</h2>
+            <p>隨你調整參數，即時觀察廢水對下游水質的實際衝擊。</p>
+          </div>
+        </div>
+
+        <svg id="dashSvg" viewBox="0 0 420 216" width="100%" role="img" aria-label="下游濃度、廢水汙染貢獻與稀釋緩衝三條水平柱狀圖">
+          <text x="4" y="22" font-size="13" font-weight="800" fill="#14171A">下游混合 BOD₅ 濃度（取第一位）</text>
+          <text id="dashVal1" x="416" y="22" text-anchor="end" font-size="13" font-weight="900" fill="#F97316">17.9 mg/L</text>
+          <rect x="4" y="30" width="412" height="20" rx="10" fill="#E5E7EB"/>
+          <rect id="dashBar1" x="4" y="30" width="123" height="20" rx="10" fill="#F97316"/>
+
+          <text x="4" y="90" font-size="13" font-weight="800" fill="#14171A">廢水貢獻的汙染物總量佔比</text>
+          <text id="dashVal2" x="416" y="90" text-anchor="end" font-size="13" font-weight="900" fill="#FB7185">65.6%</text>
+          <rect x="4" y="98" width="412" height="20" rx="10" fill="#E5E7EB"/>
+          <rect id="dashBar2" x="4" y="98" width="270" height="20" rx="10" fill="#FB7185"/>
+
+          <text x="4" y="158" font-size="13" font-weight="800" fill="#14171A">河川稀釋緩衝餘裕（越高越安全）</text>
+          <text id="dashVal3" x="416" y="158" text-anchor="end" font-size="13" font-weight="900" fill="#10B981">70%</text>
+          <rect x="4" y="166" width="412" height="20" rx="10" fill="#E5E7EB"/>
+          <rect id="dashBar3" x="4" y="166" width="288" height="20" rx="10" fill="#10B981"/>
+        </svg>
+
+        <div class="dash-diag" id="dashDiagTxt">
+          在 p.26 例題中，廢水水量只佔總流量的 11.8%，卻貢獻了高達 65.6% 的總汙染物量！
+        </div>
+        <div class="dash-footnote">※ 濃度與佔比依質量守恆公式即時計算；警戒區間與緩衝指標為教學示意模型</div>
+      </div>
+    </div>
+
+    <!-- === [TAB1_APPEND_HERE] === -->
+  </section>
+
+  <!-- ==================== TAB 2: BRANCH FLOWCHART ==================== -->
+  <section class="tab-panel" id="tab2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>解題思維與環境風險分支圖</h2>
+          <p>點擊下方情境按鈕或直接點擊流程圖節點，會同步更新分頁 1 沙盒並展開常見盲點。</p>
+        </div>
+      </div>
+
+      <div class="branch-toolbar" id="branchToolbar">
+        <button type="button" class="opt-btn active" data-bpreset="standard">① 標準例題（17.9）</button>
+        <button type="button" class="opt-btn" data-bpreset="flat_pure">② 地勢低平純緩流（守恆 17.9）</button>
+        <button type="button" class="opt-btn" data-bpreset="drought">③ 枯水／上游取水（暴漲 44.2）</button>
+        <button type="button" class="opt-btn" data-bpreset="flat_evap">④ 低平滯流蒸發（飆升 36.6）</button>
+        <button type="button" class="opt-btn" data-bpreset="strict">⑤ 源頭嚴格管制（壓回 12.2）</button>
+      </div>
+
+      <div class="branch-svg-box">
+        <svg id="branchSvg" viewBox="0 0 960 356" role="img" aria-label="解題思維與環境風險分支流程圖">
+          <rect x="240" y="14" width="480" height="46" rx="12" fill="#1F5E55" stroke="#34D399" stroke-width="2"/>
+          <text x="480" y="42" text-anchor="middle" font-size="14.5" font-weight="900" fill="#FFFFFF">起點：遇到英文公式計算題（C_US Q_US + C_WW Q_WW = C_DS Q_DS）</text>
+
+          <line x1="480" y1="60" x2="480" y2="86" stroke="#94A3B8" stroke-width="2.2"/>
+          <line x1="300" y1="86" x2="770" y2="86" stroke="#94A3B8" stroke-width="2.2"/>
+          <line x1="300" y1="86" x2="300" y2="108" stroke="#34D399" stroke-width="2.4"/>
+          <line x1="770" y1="86" x2="770" y2="108" stroke="#FB7185" stroke-width="2.4"/>
+
+          <g id="bNodeRight" class="branch-node-clickable" data-bclick="standard">
+            <rect x="64" y="110" width="472" height="56" rx="12" fill="#122823" stroke="#34D399" stroke-width="2.2"/>
+            <text x="300" y="134" text-anchor="middle" font-size="13.2" font-weight="900" fill="#6EE7B7">拆縮寫 → 轉燒杯（總溶質 ÷ 總體積）→ 分清流速 v 與流量 Q = A × v</text>
+            <text x="300" y="154" text-anchor="middle" font-size="11.5" fill="#CBD5E1">分母記得相加 (15.0 + 2.0 = 17.0)，依原題精度取小數第一位</text>
+          </g>
+
+          <g id="bNodeWrong" class="branch-node-clickable" data-bclick="standard">
+            <rect x="606" y="110" width="330" height="56" rx="12" fill="#331520" stroke="#FB7185" stroke-width="2.2"/>
+            <text x="771" y="134" text-anchor="middle" font-size="13.2" font-weight="900" fill="#FDA4AF">不翻譯代號直接塞數字／混淆流速與流量</text>
+            <text x="771" y="154" text-anchor="middle" font-size="11.2" fill="#FECDD3">漏加 Q_WW（誤除以 15）或誤以為變慢＝變濃</text>
+          </g>
+
+          <line x1="300" y1="166" x2="300" y2="198" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="104" y1="198" x2="856" y2="198" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="104" y1="198" x2="104" y2="226" stroke="#38BDF8" stroke-width="2.2"/>
+          <line x1="292" y1="198" x2="292" y2="226" stroke="#7DD3FC" stroke-width="2.2"/>
+          <line x1="480" y1="198" x2="480" y2="226" stroke="#FB7185" stroke-width="2.2"/>
+          <line x1="668" y1="198" x2="668" y2="226" stroke="#F59E0B" stroke-width="2.2"/>
+          <line x1="856" y1="198" x2="856" y2="226" stroke="#34D399" stroke-width="2.2"/>
+
+          <g id="bLeafStd" class="branch-node-clickable" data-bclick="standard">
+            <rect x="17" y="228" width="174" height="100" rx="12" fill="#102536" stroke="#38BDF8" stroke-width="2.2"/>
+            <text x="104" y="254" text-anchor="middle" font-size="13" font-weight="900" fill="#7DD3FC">① 標準水位</text>
+            <text x="104" y="280" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">≈ 17.9 mg/L</text>
+            <text x="104" y="302" text-anchor="middle" font-size="10.8" fill="#94A3B8">305 ÷ 17.0</text>
+            <text x="104" y="318" text-anchor="middle" font-size="10.5" fill="#94A3B8">例題正常稀釋</text>
+          </g>
+
+          <g id="bLeafFlatPure" class="branch-node-clickable" data-bclick="flat_pure">
+            <rect x="205" y="228" width="174" height="100" rx="12" fill="#12283A" stroke="#7DD3FC" stroke-width="2.2"/>
+            <text x="292" y="254" text-anchor="middle" font-size="13" font-weight="900" fill="#BAE6FD">② 純緩流(無蒸發)</text>
+            <text x="292" y="280" text-anchor="middle" font-size="14" font-weight="900" fill="#FEF08A">維持 17.9 mg/L</text>
+            <text x="292" y="302" text-anchor="middle" font-size="10.8" fill="#CBD5E1">v↓ 但水深 A↑</text>
+            <text x="292" y="318" text-anchor="middle" font-size="10.5" fill="#7DD3FC">Q = A×v 守恆！</text>
+          </g>
+
+          <g id="bLeafDrought" class="branch-node-clickable" data-bclick="drought">
+            <rect x="393" y="228" width="174" height="100" rx="12" fill="#331520" stroke="#FB7185" stroke-width="2.2"/>
+            <text x="480" y="254" text-anchor="middle" font-size="13" font-weight="900" fill="#FDA4AF">③ 枯水／取水</text>
+            <text x="480" y="280" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">44.2 mg/L 暴漲</text>
+            <text x="480" y="302" text-anchor="middle" font-size="10.8" fill="#FECDD3">稀釋水量 Q_US 驟減</text>
+            <text x="480" y="318" text-anchor="middle" font-size="10.5" fill="#FECDD3">濃度翻 2.5 倍</text>
+          </g>
+
+          <g id="bLeafFlat" class="branch-node-clickable" data-bclick="flat_evap">
+            <rect x="581" y="228" width="174" height="100" rx="12" fill="#2A1D12" stroke="#F59E0B" stroke-width="2.2"/>
+            <text x="668" y="254" text-anchor="middle" font-size="13" font-weight="900" fill="#FCD34D">④ 滯流蒸發濃縮</text>
+            <text x="668" y="280" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">≈ 36.6 mg/L</text>
+            <text x="668" y="302" text-anchor="middle" font-size="10.8" fill="#FDE68A">純水蒸發 30%</text>
+            <text x="668" y="318" text-anchor="middle" font-size="10.5" fill="#FDE68A">汙染物留存濃縮</text>
+          </g>
+
+          <g id="bLeafStrict" class="branch-node-clickable" data-bclick="strict">
+            <rect x="769" y="228" width="174" height="100" rx="12" fill="#102B24" stroke="#34D399" stroke-width="2.2"/>
+            <text x="856" y="254" text-anchor="middle" font-size="13" font-weight="900" fill="#6EE7B7">⑤ 源頭嚴格管制</text>
+            <text x="856" y="280" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">12.2 mg/L 安全</text>
+            <text x="856" y="302" text-anchor="middle" font-size="10.8" fill="#A7F3D0">壓低排放 C_WW</text>
+            <text x="856" y="318" text-anchor="middle" font-size="10.5" fill="#A7F3D0">枯水期依然守住</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="blindspot-grid">
+        <div class="acc-item" id="bs1">
+          <button type="button" class="acc-trigger" data-acc="bs1"><span>常見卡關 1｜分母忘記加廢水水量，直接除以 15.0</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">把兩杯水倒進同一個燒杯時，最後的總體積一定是「15 L + 2 L = 17 L」。若直接拿 305 除以 15.0 會算出 20.3 mg/L，這是漏掉廢水本身也佔據了下游流量的典型失誤。</div></div></div>
+        </div>
+        <div class="acc-item" id="bs2">
+          <button type="button" class="acc-trigger" data-acc="bs2"><span>常見卡關 2｜看到 m³ s⁻¹ 和 mg L⁻¹ 不一樣就慌張換單位</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">雖然 1 m³ = 1000 L，但因為公式等號左邊與右邊「每一項」都同時乘上 1000，在計算 C_DS 時這個 1000 會分子分母直接約掉！只要兩邊濃度的單位都是 mg/L、流量的單位都是 m³/s，就可以直接代入計算。</div></div></div>
+        </div>
+        <div class="acc-item" id="bs3">
+          <button type="button" class="acc-trigger" data-acc="bs3"><span>常見卡關 3｜把「流速變慢」誤當成「流量變小」</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">要分清楚物理機制：① 單純坡度變平只會讓流速 v 變慢、水變深變寬（截面積 A 變大），總流量 Q = A × v 仍守恆，濃度維持 17.9 mg/L；② 均勻混合後的河水分流成兩條支流，水與汙染物等比例分走，濃度也不變；③ 真正讓濃度暴漲的，是「上游枯水／取水」、「滯留純水蒸發」或「未混勻就流進小支流」。</div></div></div>
+        </div>
+        <div class="acc-item" id="bs4">
+          <button type="button" class="acc-trigger" data-acc="bs4"><span>常見卡關 4｜算出 17.941176... 到底要寫幾位小數？</span><span class="acc-arrow">▼</span></button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">這牽涉到量測精度與誤差觀念：原題給的 15.0、2.0、7.0 精確度只到小數第一位，且真實河川流速與 BOD₅ 檢測本身就有波動誤差。四捨五入取小數第一位寫成 17.9 mg/L 最合理，硬寫到小數五位反而是假精確。</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === [TAB2_APPEND_HERE] === -->
+  </section>
+
+  <!-- ==================== TAB 3: DUAL CODING & NOTES ==================== -->
+  <section class="tab-panel" id="tab3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>觀念對照：拆解最容易卡關的三個誤區</h2>
+          <p>把平常最容易混在一起的概念（公式符號、動態水量、流速 vs. 流量）直接攤開對照。</p>
+        </div>
+      </div>
+
+      <div class="vs-grid" style="margin-bottom:20px;">
+        <div class="vs-box bad">
+          <h3>✘ 看到計算題就找數字往公式硬塞</h3>
+          <ul>
+            <li>不搞懂 US、WW、DS、Q、C 的意思，只憑印象套字母，稍微改個敘述順序就填錯位置。</li>
+            <li>忘記下游流量是兩股水相加，或被英文單位符號（m³ s⁻¹、mg L⁻¹）嚇住直接放棄。</li>
+          </ul>
+        </div>
+        <div class="vs-box good">
+          <h3>✓ 先翻譯縮寫 → 轉成國中燒杯模型</h3>
+          <ul>
+            <li>把每個英文縮寫與下標攤開對應回原題，大腦立刻知道誰是上游、誰是廢水。</li>
+            <li>用早已熟練的「總溶質 ÷ 總體積」理解質量守恆，根本不用死背公式長相。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vs-grid" style="margin-bottom:20px;">
+        <div class="vs-box bad">
+          <h3>✘ 把「流速變慢」誤當成「流量變小」</h3>
+          <ul>
+            <li>以為地勢變平、水流變慢，下游總水量 Q 就會自動變小、汙染濃度就會暴漲。</li>
+            <li>把「水跑多快（流速 v，m/s）」與「每秒過多少體積（流量 Q，m³/s）」混為一談。</li>
+          </ul>
+        </div>
+        <div class="vs-box good">
+          <h3>✓ 用 Q = A × v 分清流速與流量（澆花水管模型）</h3>
+          <ul>
+            <li>像捏扁澆花水管：捏扁時水噴很快（v↑、A↓），但水龍頭沒開大，每秒總水量 Q 其實一樣。</li>
+            <li>地勢變平時流速變慢（v↓），但河水會變深變寬（A↑）；只要沒蒸發流失，總流量 Q 與濃度仍守恆！</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="vs-grid">
+        <div class="vs-box bad">
+          <h3>✘ 把河川當成水量永遠不變的靜止燒杯</h3>
+          <ul>
+            <li>以為只要平常測起來濃度不高，排放水就可以不用嚴格把關。</li>
+            <li>忽略枯水期、上游農業／工業取水與低平河道純水蒸發帶來的濃度暴漲風險。</li>
+          </ul>
+        </div>
+        <div class="vs-box good">
+          <h3>✓ 看懂真實水量變動，掌握源頭管制必要</h3>
+          <ul>
+            <li>真實河川的水量會隨季節、取水與蒸發劇烈變動，自然稀釋能力並不可靠。</li>
+            <li>當廢水水量只佔 11.8% 卻貢獻 65.6% 汙染物時，從源頭嚴格壓低排放濃度才是治本之道。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>四張核心拆解筆記（點擊展開）</h2>
+        </div>
+      </div>
+      <div class="concept-grid">
+        <div class="acc-item" id="cc1">
+          <button type="button" class="acc-trigger" data-acc="cc1">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><path d="M4 7h16M4 12h10M4 17h7"/><polyline points="16 14 20 17 16 20"/></svg></span>
+              <span>1. 符號接地（把縮寫翻譯成人話）</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">公式裡的字母只是英文單字的偷懶縮寫：US＝上游、WW＝廢水、DS＝下游、Q＝流量、C＝濃度。先把下標和字母拆開翻譯並連回題目句子，陌生感就會消失。</div></div></div>
+        </div>
+
+        <div class="acc-item" id="cc2">
+          <button type="button" class="acc-trigger" data-acc="cc2">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><path d="M6 3h12l-1 16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 3z"/><line x1="7" y1="13" x2="17" y2="13"/></svg></span>
+              <span>2. 燒杯溶質守恆（總溶質 ÷ 總體積）</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">濃度 × 體積 ＝ 溶質總量。兩杯混合時，溶質不會憑空消失或增加，所以「A 杯溶質 ＋ B 杯溶質 ＝ C 杯溶質」，最後除以總體積就是混合後濃度。</div></div></div>
+        </div>
+
+        <div class="acc-item" id="cc3">
+          <button type="button" class="acc-trigger" data-acc="cc3">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/></svg></span>
+              <span>3. Q = A × v 與 BOD₅ 白話解說</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">流量 Q（m³/s）是「河道截面積 A × 流速 v」；單純流速變慢但水變深變寬時，Q 依然守恆。BOD₅（五日生化需氧量）白話就是「水中有機汙染物分解時要消耗多少氧氣」，數值越高代表水越髒。</div></div></div>
+        </div>
+
+        <div class="acc-item" id="cc4">
+          <button type="button" class="acc-trigger" data-acc="cc4">
+            <span class="concept-trigger-inner">
+              <span class="concept-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="1" fill="#C2410C"/></svg></span>
+              <span>4. 誤差觀念與工程源頭控管</span>
+            </span>
+            <span class="acc-arrow">▼</span>
+          </button>
+          <div class="acc-body"><div class="acc-inner"><div class="acc-content">算出的 17.941... 依量測精度與誤差觀念取小數第一位（17.9 mg/L）即可。更重要的是背後的環境意義：河川水量隨時可能因枯水或蒸發而減少，只有嚴格檢測並壓低排放水濃度，才能守住下游水質。</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === [TAB3_APPEND_HERE] === -->
+  </section>
+
+  <!-- ==================== TAB 4: SCENARIO QUIZ ==================== -->
+  <section class="tab-panel" id="tab4">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>情境檢核（答完可跳回沙盒親自驗證）</h2>
+          <p id="quizProgressTxt">已完成 0 / 4 題</p>
+        </div>
+      </div>
+
+      <div class="quiz-progress-wrap"><div class="quiz-progress-bar" id="quizProgressBar"></div></div>
+      <div class="quiz-list" id="quizList"></div>
+    </div>
+
+    <!-- === [TAB4_APPEND_HERE] === -->
+  </section>
+
+  <!-- === [TABS_END_APPEND_HERE] === -->
+</main>
+
+<footer class="site-footer">地山教育</footer>
+<a href="./index.html" class="back-to-catalog">← 回到教材總目錄</a>
+
+<script>
+// ==================== 1. SINGLE SOURCE OF TRUTH ====================
+const state = {
+  activeTab: "tab1",
+  station: 1,
+  playing: true,
+  speed: 1.0,
+  // Station 1
+  s1Stage: "map",       // 'raw' | 'map' | 'sub'
+  s1Focus: "ALL",       // 'ALL' | 'US' | 'WW' | 'DS' | 'Q' | 'C' | 'BOD'
+  // Shared River / Beaker Model (p.26 defaults)
+  qUS: 15.0,
+  cUS: 7.0,
+  qWW: 2.0,
+  cWW: 100.0,
+  // Station 4 Risk Scenario
+  s4Preset: "standard", // 'standard' | 'flat_pure' | 'drought' | 'flat_evap' | 'strict' | 'custom'
+  evapLoss: 0,          // 0..50 (%)
+  animTime: 0
+};
+
+const renderHooks = [];
+
+const DOT_SEEDS = Array.from({ length: 72 }, (_, i) => ({
+  rx: ((i * 37 + 13) % 86 + 7) / 100,
+  ry: ((i * 53 + 19) % 84 + 8) / 100,
+  phase: (i * 0.73) % (Math.PI * 2),
+  r: 2.4 + (i % 3) * 0.55
+}));
+
+// Smooth color ramp: Pale Yellow (#FEF08A) -> Orange (#F97316) -> Orange-Red (#DC2626)
+function getMixedLiquidColor(conc) {
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => Math.round(a + (b - a) * t);
+  const c0 = [254, 240, 138]; // Pale Yellow (<= 10 mg/L)
+  const c1 = [249, 115, 22];  // Vibrant Orange (~28 mg/L)
+  const c2 = [220, 38, 38];   // Deep Orange-Red (>= 65 mg/L)
+  let r, g, b;
+  if (conc <= 28) {
+    const t = clamp((conc - 8) / 20, 0, 1);
+    r = lerp(c0[0], c1[0], t);
+    g = lerp(c0[1], c1[1], t);
+    b = lerp(c0[2], c1[2], t);
+  } else {
+    const t = clamp((conc - 28) / 37, 0, 1);
+    r = lerp(c1[0], c2[0], t);
+    g = lerp(c1[1], c2[1], t);
+    b = lerp(c1[2], c2[2], t);
+  }
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function computeModel() {
+  const massUS = state.cUS * state.qUS;
+  const massWW = state.cWW * state.qWW;
+  const totalMass = massUS + massWW;
+  const rawQDS = state.qUS + state.qWW;
+  const evapFactor = state.station === 4 ? (1 - state.evapLoss / 100) : 1;
+  const effQDS = Math.max(0.5, rawQDS * evapFactor);
+  const exactCDS = totalMass / effQDS;
+  const roundedCDS = Math.round(exactCDS * 10) / 10;
+  const roundErr = Math.abs(exactCDS - roundedCDS);
+  const wwMassPct = totalMass > 0 ? (massWW / totalMass) * 100 : 0;
+  const wwFlowPct = rawQDS > 0 ? (state.qWW / rawQDS) * 100 : 0;
+  return { massUS, massWW, totalMass, rawQDS, effQDS, exactCDS, roundedCDS, roundErr, wwMassPct, wwFlowPct };
+}
+
+const STATION_INFO = {
+  1: {
+    title: "工作站 1｜原題文字 → 縮寫翻譯列表 → 公式縮寫箭頭對應",
+    sub: "先把每一個英文縮寫與下標攤開對應回原題，公式就不再是一串嚇人的密碼。",
+    body: "很多同學一看到 <span class='easy-highlight'>C_US Q_US + C_WW Q_WW = C_DS Q_DS</span> 就急著把數字往裡塞。其實只要先做三層對齊：<strong>US（上游）、WW（廢水）、DS（下游）、Q（水流量）、C（濃度）、BOD₅（生化需氧量，白話就是水中有機汙染物越多、越耗氧，數值越高）</strong>，每個數字該放哪一格立刻一目了然。",
+    tryTxt: "動手試試看：點右側控制台的單一代號按鈕（或直接點畫布中的卡片），追蹤那條箭頭怎麼從原題一路連到公式！",
+    deep: "<p><strong>為什麼這一步叫做「符號接地」？</strong>抽象字母如果沒有連回具體物件（上游河水、排放管線、混合後下游），大腦只能硬記位置；一旦完成「原題句子 → 中文翻譯 → 公式代號」三層箭頭對應，看到新題目也能自己重新組裝公式。</p><p><strong>精度與誤差觀念：</strong>這題算出來是 <code>305 ÷ 17.0 = 17.9411...</code>，但題目給的量測數字（15.0、2.0、7.0）精度只到小數第一位，四捨五入取 <strong>17.9 mg/L</strong> 即可（捨入誤差僅 0.041 mg/L，遠小於真實河川的量測波動）。</p>"
+  },
+  2: {
+    title: "工作站 2｜先忘記水流量，轉成國中學過的燒杯溶液調配",
+    sub: "把上游水想成 A 杯、排放水想成 B 杯，兩杯倒進 C 杯的濃度怎麼算？",
+    body: "其實這條大學環境工程公式，骨子裡就是國中化學的燒杯混合題：<strong>把 A 杯與 B 杯提供的<span class='easy-highlight'>溶質總量加起來</span>（105 + 200 = 305 mg），再除以 <span class='easy-highlight'>C 杯總體積</span>（15 + 2 = 17 L）</strong>，就得到 17.9 mg/L。觀察 C 杯液體顏色如何隨濃度從<strong>淡黃 → 橘色 → 橘紅色</strong>變化。",
+    tryTxt: "動手試試看：拖動右側 A 杯與 B 杯的四組體積、濃度滑桿，觀察 C 杯水位、粒子密度、顏色與小數第一位結果如何即時重算。",
+    deep: "<p><strong>為什麼分子是濃度乘體積？</strong>因為濃度 <code>C</code> 代表「每 1 公升裡有多少毫克溶質」，乘上總公升數 <code>V</code> 就是這杯水帶來的溶質總重。兩杯倒在一起時溶質不會憑空消失，這就是質量守恆。</p><p><strong>為何可以忽略小數第二位以後？</strong>在科學計算中，結果不能比原始量測數據更精細；原題數字精度到小數第一位，因此取 <strong>17.9 mg/L</strong> 就能準確反映汙染程度。</p>"
+  },
+  3: {
+    title: "工作站 3｜拉長成動態河川，一次分清「流速 v」與「流量 Q = A × v」",
+    sub: "不要把「水跑多快（流速）」跟「每秒過多少水（流量）」混在一起。",
+    body: "真實河川是持續流動的活水，所以公式要把靜止體積 V 換成每秒<span class='easy-highlight'>流量 Q（m³/s）</span>。請特別看左側虛線框：<strong>流量 Q ＝ 河道截面積 A（寬 × 深）× 流速 v（每秒前進距離）</strong>。就像澆花時捏扁水管：水噴很快（v 變大、A 變小），但水龍頭沒轉大，每秒流出的總水量 Q 其實完全一樣！",
+    tryTxt: "動手試試看：微調右側四組河川參數，觀察上游 1 秒截面如何跟廢水匯流，並留意下方算式為何不用先乘 1000 換單位。",
+    deep: "<p><strong>單位看起來不同（mg/L 與 m³/s）為什麼不用先換算？</strong>因為 <code>1 m³ = 1000 L</code>，所以 <code>(mg/L) × (m³/s) = 1000 mg/s = 1 g/s</code>。公式等號兩邊每一項都同時乘上 1000，分子分母直接約掉消去，只要濃度同為 mg/L、流量同為 m³/s 就能直接代入！</p><p><strong>先分清 v 與 Q，下一站才不會踩坑：</strong>流體力學裡的 <code>Q = A × v</code> 是理解地形坡度與河川濃度的關鍵鑰匙。</p>"
+  },
+  4: {
+    title: "工作站 4｜對照「純緩流守恆」與「枯水／蒸發濃縮」的真正差別",
+    sub: "單純坡度變緩不會讓濃度暴漲；只有水量實質流失或稀釋水變少，濃度才會失控。",
+    body: "先點右側<strong>「② 地勢低平・純緩流」</strong>：你會看到河床變平、流速變慢（v↓），但河水同時變深變寬（A↑），<span class='easy-highlight'>總流量 Q 依然守恆，濃度維持 17.9 mg/L</span>！再切到<strong>「③ 枯水期／上游取水」</strong>或<strong>「④ 滯流蒸發 30%」</strong>，當水實質變少而廢水沒減少時，濃度才會暴衝到 <strong>36.6～44.2 mg/L</strong>。",
+    tryTxt: "動手試試看：先按 ②「地勢低平・純緩流」確認濃度不動，再按 ④「滯流蒸發 30%」和 ⑤「源頭嚴格管制」，把物理邏輯一次看透！",
+    deep: "<p><strong>徹底釐清地勢低平與河道分流的三種情況：</strong></p><p>① <strong>單純地勢低平（無蒸發）</strong>：依 <code>Q = A × v</code>，流速 <code>v</code> 變慢、水深截面積 <code>A</code> 變大，總水量 <code>Q</code> 守恆，混合後濃度仍是 <strong>17.9 mg/L</strong>（雖然滯留時間拉長會讓溶氧補充變差，但並非流量變小造成的濃度升高）。</p><p>② <strong>混勻後的河道分流</strong>：如果廢水已經跟河水混勻才分岔成兩條支流，水和汙染物按同樣比例分走，就像一杯 17.9 mg/L 的鹽水倒成兩杯，每杯濃度依然是 17.9 mg/L。</p><p>③ <strong>什麼時候濃度才會真的暴漲？</strong>必須滿足「水變少、汙染物沒跟著少」——例如<strong>上游枯水／取水</strong>（稀釋水變少）、<strong>寬淺緩流造成純水蒸發</strong>（水氣跑掉、有機物留存），或<strong>廢水還沒混勻</strong>就直接灌進小支流！</p>"
+  }
+};
+
+const QUIZ_DATA = [
+  {
+    q: "1. 某同學套用公式算出上游與廢水的溶質總量為 305 後，直接拿 305 除以原本河川流量 15.0 得到 20.3 mg/L，請問哪裡算錯了？",
+    opts: [
+      "A. 單位沒先乘以 1000 導致數值偏大",
+      "B. 下游總流量忘記加上廢水本身的 2.0 m³/s；想成燒杯模型，兩杯混合後的總體積應該是 15.0 + 2.0 = 17.0，正確答案取小數第一位約 17.9 mg/L",
+      "C. 因為 BOD₅ 濃度不能直接相乘"
+    ],
+    ans: 1,
+    fbOk: "答對了！用燒杯模型一想就知道，15 L 和 2 L 倒在一起總體積是 17 L，分母一定要是 Q_US + Q_WW。",
+    fbErr: "再想一下燒杯模型喔！把兩杯水倒進 C 杯時，總體積會變多少？點下方按鈕回工作站 2 確認。",
+    verify: { station: 2, qUS: 15, cUS: 7, qWW: 2, cWW: 100 }
+  },
+  {
+    q: "2. 河川流到地勢低平的河段時，水流速度明顯變慢，但沒有蒸發、也沒有取水。請問這時下游的「總流量 Q」與「混合濃度 C_DS」會如何變化？",
+    opts: [
+      "A. 因為流速變慢，所以流量 Q 一定變小，導致下游濃度暴漲",
+      "B. 依 Q = A × v，流速 v 變慢時河水會變寬變深（截面積 A 變大），只要沒流失水分，總流量 Q 守恆、濃度維持約 17.9 mg/L 不變",
+      "C. 流速變慢會讓汙染物直接歸零"
+    ],
+    ans: 1,
+    fbOk: "完全抓到核心差別！流速（m/s）不等於流量（m³/s）；沒有水分蒸發或取水時，單純變慢只會讓水變深變寬，總流量與濃度都守恆。",
+    fbErr: "小心不要把「流速 v」當成「流量 Q」喔！點下方按鈕切到工作站 4 的「② 地勢低平・純緩流」親眼確認。",
+    verify: { station: 4, s4Preset: "flat_pure", qUS: 15.0, cUS: 7.0, qWW: 2.0, cWW: 100.0, evapLoss: 0 }
+  },
+  {
+    q: "3. 把國中燒杯模型遷移到真實河川計算時，為什麼要把「靜止體積 V」替換成「每秒水流量 Q（m³/s）」？",
+    opts: [
+      "A. 只是為了讓大學課本的公式看起來比較專業",
+      "B. 因為真實河川是動態流動的水流，會隨枯水期、取水或蒸發而變動，不像靜止燒杯水量固定不變",
+      "C. 因為水流動之後溶質就會自動消失"
+    ],
+    ans: 1,
+    fbOk: "完全正確！河川水量隨時會變動，改用每秒流過的流量 Q 才能精準描述動態匯流與枯水風險。",
+    fbErr: "想想真實河川和桌上燒杯最大的不同是什麼？點下方按鈕回工作站 3 觀察流動截面。",
+    verify: { station: 3, qUS: 15, cUS: 7, qWW: 2, cWW: 100, playing: true }
+  },
+  {
+    q: "4. 遇到枯水期上游水量從 15.0 掉到 3.0 m³/s，若排放廢水量與濃度不變，下游 BOD₅ 會發生什麼事？這說明工程上為何要嚴格把關排放水？",
+    opts: [
+      "A. 濃度會維持 17.9 mg/L 不變，因為廢水本身沒變多",
+      "B. 濃度會暴漲到 44.2 mg/L（超過原本 2.4 倍）；因為河川稀釋能力不可靠，必須從源頭嚴格管制排放水濃度",
+      "C. 濃度會反而變低，因為水變少了"
+    ],
+    ans: 1,
+    fbOk: "精準抓到這條公式的工程核心！水量變小、汙染量不減，濃度就會暴漲，所以不能只靠河川自然稀釋。",
+    fbErr: "點下方按鈕直接切到工作站 4 的「③ 枯水期」情境，親眼看看濃度標尺怎麼飆升！",
+    verify: { station: 4, s4Preset: "drought", qUS: 3.0, cUS: 7.0, qWW: 2.0, cWW: 100.0, evapLoss: 0 }
+  }
+];
+const quizSolved = [false, false, false, false];
+
+// ==================== 2. STATION 1 ARROWS RENDERER ====================
+function renderStation1() {
+  const stage = state.s1Stage;
+  const focus = state.s1Focus;
+
+  document.querySelectorAll("#s1StageBtns .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.s1stage === stage));
+  document.querySelectorAll("#s1FocusBtns .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.s1focus === focus));
+
+  const stageNames = { raw: "只看原題代號", map: "縮寫箭頭對應", sub: "數值歸位代入" };
+  const focusNames = { ALL: "全部顯示", US: "US 上游", WW: "WW 廢水", DS: "DS 下游", Q: "Q 流量", C: "C 濃度", BOD: "BOD₅" };
+  document.getElementById("lblS1Stage").textContent = stageNames[stage];
+  document.getElementById("lblS1Focus").textContent = focusNames[focus];
+
+  const showMap = stage !== "raw";
+  document.getElementById("s1GlossaryGroup").setAttribute("opacity", showMap ? "1" : "0.18");
+  document.getElementById("s1PhraseRow").setAttribute("opacity", showMap ? "1" : "0.22");
+  document.getElementById("s1Tier3Title").textContent =
+    stage === "raw" ? "③ 只看冷冰冰的公式：沒翻譯縮寫之前，很容易不知道每個數字該填哪裡" :
+    stage === "map" ? "③ 公式縮寫對應：順著箭頭看，原題句子 → 縮寫翻譯 → 公式位置一一對齊" :
+    "③ 數值歸位代入：7.0 × 15.0 + 100 × 2.0 = C_DS × 17.0  ➔  C_DS = 305 ÷ 17.0 ≈ 17.9 mg/L";
+
+  const subMap = {
+    raw: { CUS: "？", QUS: "？", CWW: "？", QWW: "？", CDS: "？", QDS: "？" },
+    map: { CUS: "上游濃度", QUS: "上游流量", CWW: "廢水濃度", QWW: "廢水流量", CDS: "下游濃度(所求)", QDS: "下游總流量(相加)" },
+    sub: { CUS: "7.0 mg/L", QUS: "15.0 m³/s", CWW: "100 mg/L", QWW: "2.0 m³/s", CDS: "≈ 17.9 mg/L", QDS: "15.0 + 2.0 = 17.0" }
+  }[stage];
+  document.getElementById("s1SubCUS").textContent = subMap.CUS;
+  document.getElementById("s1SubQUS").textContent = subMap.QUS;
+  document.getElementById("s1SubCWW").textContent = subMap.CWW;
+  document.getElementById("s1SubQWW").textContent = subMap.QWW;
+  document.getElementById("s1SubCDS").textContent = subMap.CDS;
+  document.getElementById("s1SubQDS").textContent = subMap.QDS;
+
+  const chipMatch = {
+    s1Chip1: ["ALL", "US", "Q"],
+    s1Chip2: ["ALL", "US", "C", "BOD"],
+    s1Chip3: ["ALL", "WW", "Q"],
+    s1Chip4: ["ALL", "WW", "C", "BOD"],
+    s1Chip5: ["ALL", "DS", "C", "BOD", "Q"]
+  };
+  const glossMatch = {
+    s1GlossUS: "US", s1GlossWW: "WW", s1GlossDS: "DS",
+    s1GlossQ: "Q", s1GlossC: "C", s1GlossBOD: "BOD"
+  };
+  const tokMatch = {
+    s1TokCUS: ["ALL", "US", "C", "BOD"],
+    s1TokQUS: ["ALL", "US", "Q"],
+    s1TokCWW: ["ALL", "WW", "C", "BOD"],
+    s1TokQWW: ["ALL", "WW", "Q"],
+    s1TokCDS: ["ALL", "DS", "C", "BOD"],
+    s1TokQDS: ["ALL", "DS", "Q"]
+  };
+
+  Object.entries(chipMatch).forEach(([id, keys]) => {
+    document.getElementById(id).setAttribute("opacity", !showMap ? "0.25" : (keys.includes(focus) ? "1" : "0.22"));
+  });
+  Object.entries(glossMatch).forEach(([id, key]) => {
+    const on = focus === "ALL" || focus === key;
+    document.getElementById(id).setAttribute("opacity", !showMap ? "0.2" : (on ? "1" : "0.22"));
+  });
+  Object.entries(tokMatch).forEach(([id, keys]) => {
+    document.getElementById(id).setAttribute("opacity", !showMap ? "0.9" : (keys.includes(focus) ? "1" : "0.22"));
+  });
+
+  if (!showMap) {
+    document.getElementById("s1ArrowsTop").innerHTML = "";
+    document.getElementById("s1ArrowsBot").innerHTML = "";
+    return;
+  }
+
+  const topEdges = [
+    { x1: 131, x2: 649, col: "#38BDF8", mk: "arrBlue",   keys: ["Q"] },
+    { x1: 131, x2: 109, col: "#38BDF8", mk: "arrBlue",   keys: ["ALL", "US"] },
+    { x1: 341, x2: 109, col: "#38BDF8", mk: "arrBlue",   keys: ["US"] },
+    { x1: 341, x2: 829, col: "#FB7185", mk: "arrRose",   keys: ["C"] },
+    { x1: 341, x2: 1010, col: "#C084FC", mk: "arrPurple", keys: ["BOD"] },
+    { x1: 556, x2: 289, col: "#F97316", mk: "arrOrange", keys: ["ALL", "WW"] },
+    { x1: 556, x2: 649, col: "#38BDF8", mk: "arrBlue",   keys: ["ALL", "Q"] },
+    { x1: 770, x2: 289, col: "#F97316", mk: "arrOrange", keys: ["WW"] },
+    { x1: 770, x2: 829, col: "#FB7185", mk: "arrRose",   keys: ["ALL", "C"] },
+    { x1: 770, x2: 1010, col: "#C084FC", mk: "arrPurple", keys: ["ALL", "BOD"] },
+    { x1: 984, x2: 469, col: "#34D399", mk: "arrGreen",  keys: ["ALL", "DS"] },
+    { x1: 984, x2: 1010, col: "#C084FC", mk: "arrPurple", keys: ["BOD"] }
+  ];
+
+  const botEdges = [
+    { x1: 109, x2: 100, col: "#38BDF8", mk: "arrBlue",   keys: ["ALL", "US"] },
+    { x1: 109, x2: 260, col: "#38BDF8", mk: "arrBlue",   keys: ["US"] },
+    { x1: 289, x2: 428, col: "#F97316", mk: "arrOrange", keys: ["ALL", "WW"] },
+    { x1: 289, x2: 588, col: "#F97316", mk: "arrOrange", keys: ["WW"] },
+    { x1: 469, x2: 758, col: "#34D399", mk: "arrGreen",  keys: ["ALL", "DS"] },
+    { x1: 469, x2: 968, col: "#34D399", mk: "arrGreen",  keys: ["DS"] },
+    { x1: 649, x2: 260, col: "#38BDF8", mk: "arrBlue",   keys: ["ALL", "Q"] },
+    { x1: 649, x2: 588, col: "#38BDF8", mk: "arrBlue",   keys: ["Q"] },
+    { x1: 649, x2: 968, col: "#38BDF8", mk: "arrBlue",   keys: ["Q"] },
+    { x1: 829, x2: 100, col: "#FB7185", mk: "arrRose",   keys: ["C"] },
+    { x1: 829, x2: 428, col: "#FB7185", mk: "arrRose",   keys: ["C"] },
+    { x1: 829, x2: 758, col: "#FB7185", mk: "arrRose",   keys: ["ALL", "C"] },
+    { x1: 1010, x2: 100, col: "#C084FC", mk: "arrPurple", keys: ["BOD"] },
+    { x1: 1010, x2: 428, col: "#C084FC", mk: "arrPurple", keys: ["BOD"] },
+    { x1: 1010, x2: 758, col: "#C084FC", mk: "arrPurple", keys: ["ALL", "BOD"] }
+  ];
+
+  const makeCurve = (x1, y1, x2, y2, col, mk, strong) => {
+    const my = (y1 + y2) / 2;
+    return `<path d="M ${x1},${y1} C ${x1},${my} ${x2},${my} ${x2},${y2}" fill="none" stroke="${col}" stroke-width="${strong ? 2.6 : 1.7}" opacity="${strong ? 0.95 : 0.52}" marker-end="url(#${mk})"/>`;
+  };
+
+  const activeTop = topEdges.filter(e => e.keys.includes(focus));
+  const activeBot = botEdges.filter(e => e.keys.includes(focus));
+  document.getElementById("s1ArrowsTop").innerHTML = activeTop.map(e => makeCurve(e.x1, 152, e.x2, 200, e.col, e.mk, focus !== "ALL")).join("");
+  document.getElementById("s1ArrowsBot").innerHTML = activeBot.map(e => makeCurve(e.x1, 305, e.x2, 392, e.col, e.mk, focus !== "ALL")).join("");
+}
+
+// ==================== 3. CENTRAL RENDER ====================
+function render() {
+  const m = computeModel();
+
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === state.activeTab));
+
+  document.querySelectorAll("#stationSteps .station-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.station) === state.station));
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById("sceneS" + i).style.display = state.station === i ? "block" : "none";
+    const ctrlEl = document.getElementById("ctrlS" + i);
+    if (ctrlEl) ctrlEl.classList.toggle("active", state.station === i);
+  }
+  document.getElementById("sidebarStationTag").textContent = `工作站 ${state.station} / 4`;
+  document.getElementById("ctrlSpeedBar").style.display = state.station === 1 ? "none" : "flex";
+  document.getElementById("btnPlayPause").textContent = state.playing ? "⏸ 暫停" : "▶ 播放";
+  document.getElementById("rngSpeed").value = state.speed;
+  document.getElementById("lblSpeedVal").textContent = `${state.speed.toFixed(1)}x`;
+
+  // Sync Station 2, 3, 4 Sliders
+  document.getElementById("rngVA").value = state.qUS;
+  document.getElementById("rngCA").value = state.cUS;
+  document.getElementById("rngVB").value = state.qWW;
+  document.getElementById("rngCB").value = state.cWW;
+  document.getElementById("lblVA").textContent = `${state.qUS.toFixed(1)} L`;
+  document.getElementById("lblCA").textContent = `${state.cUS.toFixed(1)} mg/L`;
+  document.getElementById("lblVB").textContent = `${state.qWW.toFixed(1)} L`;
+  document.getElementById("lblCB").textContent = `${state.cWW.toFixed(1)} mg/L`;
+
+  document.getElementById("rngQUS3").value = state.qUS;
+  document.getElementById("rngCUS3").value = state.cUS;
+  document.getElementById("rngQWW3").value = state.qWW;
+  document.getElementById("rngCWW3").value = state.cWW;
+  document.getElementById("lblQUS3").textContent = `${state.qUS.toFixed(1)} m³/s`;
+  document.getElementById("lblCUS3").textContent = `${state.cUS.toFixed(1)} mg/L`;
+  document.getElementById("lblQWW3").textContent = `${state.qWW.toFixed(1)} m³/s`;
+  document.getElementById("lblCWW3").textContent = `${state.cWW.toFixed(1)} mg/L`;
+
+  document.getElementById("rngQUS4").value = Math.min(25, state.qUS);
+  document.getElementById("rngCWW4").value = state.cWW;
+  document.getElementById("rngEvap4").value = state.evapLoss;
+  document.getElementById("lblQUS4").textContent = `${state.qUS.toFixed(1)} m³/s`;
+  document.getElementById("lblCWW4").textContent = `${state.cWW.toFixed(1)} mg/L`;
+  document.getElementById("lblEvap4").textContent = `${state.evapLoss}%`;
+  document.querySelectorAll("#s4PresetBtns .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.s4 === state.s4Preset));
+
+  if (state.station === 1) renderStation1();
+
+  // Render Station 2 (Beakers Static Info & Colors)
+  const mixedCol = getMixedLiquidColor(m.exactCDS);
+  const aCol = getMixedLiquidColor(state.cUS);
+  const bCol = getMixedLiquidColor(state.cWW);
+
+  const hA = Math.max(14, Math.min(188, (state.qUS / 30) * 188));
+  const hB = Math.max(14, Math.min(188, (state.qWW / 15) * 188));
+  const hC = Math.max(18, Math.min(214, (m.rawQDS / 45) * 214));
+
+  const liqA = document.getElementById("s2LiqA");
+  liqA.setAttribute("y", (366 - hA).toFixed(1));
+  liqA.setAttribute("height", hA.toFixed(1));
+  liqA.setAttribute("fill", state.cUS <= 12 ? "#38BDF8" : aCol);
+
+  const liqB = document.getElementById("s2LiqB");
+  liqB.setAttribute("y", (366 - hB).toFixed(1));
+  liqB.setAttribute("height", hB.toFixed(1));
+  liqB.setAttribute("fill", bCol);
+
+  const liqC = document.getElementById("s2LiqC");
+  liqC.setAttribute("y", (366 - hC).toFixed(1));
+  liqC.setAttribute("height", hC.toFixed(1));
+  liqC.setAttribute("fill", mixedCol);
+
+  document.getElementById("s2CardC").setAttribute("stroke", mixedCol);
+  document.getElementById("s2InfoA1").textContent = `V_A = ${state.qUS.toFixed(1)} L ｜ C_A = ${state.cUS.toFixed(1)}`;
+  document.getElementById("s2InfoA2").textContent = `溶質 = ${m.massUS.toFixed(1)} mg`;
+  document.getElementById("s2InfoB1").textContent = `V_B = ${state.qWW.toFixed(1)} L ｜ C_B = ${state.cWW.toFixed(1)}`;
+  document.getElementById("s2InfoB2").textContent = `溶質 = ${m.massWW.toFixed(1)} mg`;
+  document.getElementById("s2InfoC1").textContent = `總體積 V_C = ${m.rawQDS.toFixed(1)} L`;
+  document.getElementById("s2InfoC2").textContent = `C_C ≈ ${m.roundedCDS.toFixed(1)} mg/L`;
+
+  const ptrT = Math.max(0, Math.min(1, (m.exactCDS - 8) / 57));
+  const ptrY = 362 - ptrT * 212;
+  document.getElementById("s2ColorPtr").setAttribute("points", `747,${ptrY.toFixed(1)} 755,${(ptrY - 5).toFixed(1)} 755,${(ptrY + 5).toFixed(1)}`);
+
+  document.getElementById("s2CalcNum").textContent = `${m.massUS.toFixed(1)} + ${m.massWW.toFixed(1)} = ${m.totalMass.toFixed(1)}`;
+  document.getElementById("s2CalcDen").textContent = `${state.qUS.toFixed(1)} + ${state.qWW.toFixed(1)} = ${m.rawQDS.toFixed(1)} L`;
+  document.getElementById("s2CalcRaw").textContent = `原除得：${m.exactCDS.toFixed(3)} mg/L`;
+  document.getElementById("s2CalcFinal").textContent = `≈ ${m.roundedCDS.toFixed(1)} mg/L`;
+  document.getElementById("s2CalcFinal").setAttribute("fill", mixedCol);
+  document.getElementById("s2ResBox").setAttribute("stroke", mixedCol);
+  document.getElementById("s2CalcErr").textContent = `捨入誤差僅 ${m.roundErr.toFixed(3)}，取第一位即可`;
+
+  // Render Station 3
+  document.getElementById("s3RiverDS").setAttribute("fill", mixedCol);
+  document.getElementById("s3RiverDS").setAttribute("fill-opacity", "0.55");
+  document.getElementById("s3RiverDS").setAttribute("stroke", mixedCol);
+  document.getElementById("s3LblUS").textContent = `Q_US = ${state.qUS.toFixed(1)} m³/s ｜ C_US = ${state.cUS.toFixed(1)}`;
+  document.getElementById("s3LblWW").textContent = `Q_WW = ${state.qWW.toFixed(1)}`;
+  document.getElementById("s3LblCWW").textContent = `C_WW = ${state.cWW.toFixed(1)}`;
+  document.getElementById("s3LblDS").textContent = `Q_DS = ${m.rawQDS.toFixed(1)} m³/s ｜ C_DS ≈ ${m.roundedCDS.toFixed(1)} mg/L`;
+  document.getElementById("s3EqLine1").textContent =
+    `C_DS = (${state.cUS.toFixed(1)} × ${state.qUS.toFixed(1)} + ${state.cWW.toFixed(1)} × ${state.qWW.toFixed(1)}) ÷ (${state.qUS.toFixed(1)} + ${state.qWW.toFixed(1)}) = ${m.totalMass.toFixed(1)} ÷ ${m.rawQDS.toFixed(1)} = ${m.exactCDS.toFixed(2)}... ≈ ${m.roundedCDS.toFixed(1)} mg/L`;
+
+  // Render Station 4: Distinct Pure Flat-Terrain (A↑, v↓, Q constant) vs Evaporation vs Drought
+  const isFlatPure = state.s4Preset === "flat_pure";
+  const isFlatEvap = state.s4Preset === "flat_evap";
+  const usH4 = Math.max(36, Math.min(132, 30 + (state.qUS / 20) * 102));
+  // In pure flat terrain, cross-sectional area A gets visually deeper (+36px) as velocity slows!
+  const dsBaseH4 = Math.max(36, Math.min(134, 30 + (m.effQDS / 22) * 100));
+  const dsH4 = isFlatPure ? Math.min(162, dsBaseH4 + 38) : dsBaseH4;
+  const baseLine4 = 298;
+
+  document.getElementById("s4WaterUS").setAttribute("y", (baseLine4 - usH4).toFixed(1));
+  document.getElementById("s4WaterUS").setAttribute("height", usH4.toFixed(1));
+  document.getElementById("s4WaterDS").setAttribute("y", (baseLine4 - dsH4).toFixed(1));
+  document.getElementById("s4WaterDS").setAttribute("height", dsH4.toFixed(1));
+  document.getElementById("s4WaterDS").setAttribute("fill", mixedCol);
+  document.getElementById("s4WaterDS").setAttribute("fill-opacity", "0.78");
+  document.getElementById("s4WaterDS").setAttribute("stroke", mixedCol);
+
+  document.getElementById("s4TerrainBg").setAttribute("d",
+    (isFlatPure || isFlatEvap)
+      ? "M 34,298 L 760,298 L 760,390 L 34,390 Z"
+      : "M 34,296 L 760,316 L 760,390 L 34,390 Z"
+  );
+
+  document.getElementById("s4PipeTag").textContent = `廢水 Q=${state.qWW.toFixed(1)} ｜ C=${state.cWW.toFixed(1)}`;
+  document.getElementById("s4GateGroup").style.display = state.qUS <= 8 ? "block" : "none";
+  document.getElementById("s4FlatPureGroup").style.display = isFlatPure ? "block" : "none";
+  document.getElementById("s4EvapGroup").style.display = state.evapLoss > 0 ? "block" : "none";
+  document.getElementById("s4EvapTag").textContent = `☀ 地勢低平滯流：純水蒸發 ${state.evapLoss}%（汙染留存）`;
+  document.getElementById("s4FilterGroup").style.display = (state.cWW <= 35 && !isFlatPure && state.evapLoss === 0) ? "block" : "none";
+
+  // Live Q = A x v pill readout inside Station 4
+  const qavEl = document.getElementById("s4QAvTxt");
+  const qavBox = document.getElementById("s4QAvPill");
+  if (isFlatPure) {
+    qavEl.textContent = `截面積 A：變深 1.5x ↑ ｜ 流速 v：變慢 0.67x ↓ ｜ Q 守恆 = ${m.effQDS.toFixed(1)}`;
+    qavEl.setAttribute("fill", "#7DD3FC");
+    qavBox.setAttribute("stroke", "#38BDF8");
+  } else if (state.evapLoss > 0) {
+    qavEl.textContent = `流速 v：變慢 ↓ ｜ 純水蒸發 -${state.evapLoss}% ｜ 有效 Q = ${m.effQDS.toFixed(1)}`;
+    qavEl.setAttribute("fill", "#FCD34D");
+    qavBox.setAttribute("stroke", "#F59E0B");
+  } else if (state.qUS <= 6) {
+    qavEl.textContent = `上游枯水 A↓ ｜ 稀釋水劇減 ｜ 下游 Q = ${m.effQDS.toFixed(1)}`;
+    qavEl.setAttribute("fill", "#FDA4AF");
+    qavBox.setAttribute("stroke", "#FB7185");
+  } else {
+    qavEl.textContent = `截面積 A：標準 ｜ 流速 v：1.0x ｜ 流量 Q = ${m.effQDS.toFixed(1)}`;
+    qavEl.setAttribute("fill", "#E2E8F0");
+    qavBox.setAttribute("stroke", "#475569");
+  }
+
+  document.getElementById("s4LblUS").textContent = `上游來水 Q_US = ${state.qUS.toFixed(1)} m³/s`;
+  document.getElementById("s4LblDS").textContent = state.evapLoss > 0
+    ? `下游有效流量 Q_DS = ${m.effQDS.toFixed(1)} m³/s（原 ${m.rawQDS.toFixed(1)}，蒸發 ${state.evapLoss}%）`
+    : `下游有效流量 Q_DS = ${m.effQDS.toFixed(1)} m³/s`;
+  document.getElementById("s4FlowHint").textContent =
+    isFlatPure ? "單純坡度平緩 → 水深變深(A↑)且流速變慢(v↓)，總流量 Q 與濃度完全不變！" :
+    state.evapLoss > 0 ? "地勢低平滯流 ＋ 純水蒸發 → 水量流失但汙染物留存，濃度實質飆升" :
+    state.qUS <= 6 ? "上游來水劇減 → 稀釋水量不足，汙染物濃度急劇拉高" :
+    state.cWW <= 35 ? "源頭排放濃度壓低 → 即使低水量也能維持水質安全" :
+    "流速正常・混合均勻";
+
+  const riskH = Math.max(8, Math.min(236, (m.exactCDS / 60) * 236));
+  document.getElementById("s4RiskFill").setAttribute("y", (344 - riskH).toFixed(1));
+  document.getElementById("s4RiskFill").setAttribute("height", riskH.toFixed(1));
+  document.getElementById("s4RiskFill").setAttribute("fill", mixedCol);
+  document.getElementById("s4BigCard").setAttribute("stroke", mixedCol);
+  document.getElementById("s4BigVal").textContent = m.roundedCDS.toFixed(1);
+  document.getElementById("s4BigVal").setAttribute("fill", mixedCol);
+  const ratioBase = m.exactCDS / 17.941;
+  document.getElementById("s4BigRatio").textContent = `為例題基準 ${ratioBase.toFixed(1)}x`;
+
+  const s4Summaries = {
+    standard:  ["目前情境：① p.26 標準例題水位", "上游 15.0 m³/s 稀釋 2.0 m³/s 廢水。", "點 ② 純緩流與 ③ 枯水期直接對照！"],
+    flat_pure: ["目前情境：② 地勢低平・純緩流", "坡度平緩使 v↓ 但水深 A↑，Q 守恆。", "無蒸發時濃度維持 17.9 mg/L 不變！"],
+    drought:   ["目前情境：③ 枯水期／上游取水", "上游只剩 3.0 m³/s，廢水汙染不變。", "濃度暴漲至 44.2 mg/L（2.5 倍）！"],
+    flat_evap: ["目前情境：④ 地勢低平・滯流蒸發", "流速慢且純水蒸發 30%，汙染留存。", "有效流量下降，濃度攀升至 36.6！"],
+    strict:    ["目前情境：⑤ 枯水期＋源頭嚴格管制", "雖然上游枯水，但排放 C_WW 壓到 20。", "下游穩在 12.2 mg/L，源頭把關最關鍵！"]
+  };
+  const sumArr = s4Summaries[state.s4Preset] || ["目前情境：自訂參數實驗", `上游 ${state.qUS.toFixed(1)} m³/s ｜ 廢水濃度 ${state.cWW.toFixed(1)}`, `下游濃度 ≈ ${m.roundedCDS.toFixed(1)} mg/L`];
+  document.getElementById("s4SumHead").textContent = sumArr[0];
+  document.getElementById("s4SumLine1").textContent = sumArr[1];
+  document.getElementById("s4SumLine2").textContent = sumArr[2];
+
+  // Top Status Pill & Lower Dashboard
+  const pill = document.getElementById("topStatusPill");
+  const pillTxt = document.getElementById("topStatusTxt");
+  pill.classList.remove("warn", "danger");
+  if (state.station === 1) {
+    if (state.s1Stage === "raw") {
+      pill.classList.add("warn");
+      pillTxt.textContent = "未拆解縮寫・容易混亂";
+    } else {
+      pillTxt.textContent = state.s1Stage === "sub" ? "數值歸位 ≈ 17.9 mg/L" : "三層箭頭已對齊";
+    }
+  } else if (state.station === 4 && isFlatPure) {
+    pillTxt.textContent = "純緩流：Q = A×v 守恆（17.9 mg/L）";
+  } else if (m.roundedCDS >= 30) {
+    pill.classList.add("danger");
+    pillTxt.textContent = `高汙染暴漲警報：${m.roundedCDS.toFixed(1)} mg/L`;
+  } else if (m.roundedCDS >= 15) {
+    pill.classList.add("warn");
+    pillTxt.textContent = `中度警戒：${m.roundedCDS.toFixed(1)} mg/L`;
+  } else {
+    pillTxt.textContent = `水質相對安全：${m.roundedCDS.toFixed(1)} mg/L`;
+  }
+
+  // Dashboard Bars
+  const cPct = Math.min(100, (m.exactCDS / 60) * 100);
+  const bufferPct = Math.max(4, Math.min(100, Math.round(100 - (m.exactCDS / 60) * 100)));
+  const setBar = (idBar, idVal, pct, txt, col) => {
+    document.getElementById(idBar).setAttribute("width", ((pct / 100) * 412).toFixed(1));
+    document.getElementById(idBar).setAttribute("fill", col);
+    document.getElementById(idVal).textContent = txt;
+    document.getElementById(idVal).setAttribute("fill", col);
+  };
+  setBar("dashBar1", "dashVal1", cPct, `${m.roundedCDS.toFixed(1)} mg/L`, mixedCol);
+  setBar("dashBar2", "dashVal2", m.wwMassPct, `${m.wwMassPct.toFixed(1)}%`, m.wwMassPct >= 50 ? "#FB7185" : "#F59E0B");
+  setBar("dashBar3", "dashVal3", bufferPct, `${bufferPct}%`, bufferPct >= 65 ? "#10B981" : (bufferPct >= 35 ? "#F59E0B" : "#EF4444"));
+
+  document.getElementById("dashDiagTxt").textContent =
+    (state.station === 4 && isFlatPure)
+      ? "地勢低平純緩流時，水變深(A↑)抵消流速變慢(v↓)，總流量 Q 維持 17.0 m³/s，因此下游濃度依然為 17.9 mg/L。"
+      : `目前廢水水量佔總流量的 ${m.wwFlowPct.toFixed(1)}%，卻貢獻了 ${m.wwMassPct.toFixed(1)}% 的總汙染物量；下游最終濃度取小數第一位約為 ${m.roundedCDS.toFixed(1)} mg/L。`;
+
+  // Easy Read Card
+  const info = STATION_INFO[state.station];
+  document.getElementById("erTitle").textContent = info.title;
+  document.getElementById("erSub").textContent = info.sub;
+  document.getElementById("erBody").innerHTML = info.body;
+  document.getElementById("erTry").textContent = info.tryTxt;
+  document.getElementById("erDeep").innerHTML = info.deep;
+
+  // Tab 2 Branch Sync
+  document.querySelectorAll("#branchToolbar .opt-btn").forEach(b => b.classList.toggle("active", b.dataset.bpreset === state.s4Preset));
+  const setOp = (id, on) => document.getElementById(id).setAttribute("opacity", on ? "1" : "0.26");
+  setOp("bLeafStd", state.s4Preset === "standard");
+  setOp("bLeafFlatPure", state.s4Preset === "flat_pure");
+  setOp("bLeafDrought", state.s4Preset === "drought");
+  setOp("bLeafFlat", state.s4Preset === "flat_evap");
+  setOp("bLeafStrict", state.s4Preset === "strict");
+
+  renderAnimatedParticles();
+  renderHooks.forEach(fn => fn(state));
+}
+
+// ==================== 4. REAL-TIME ANIMATION GEOMETRY ====================
+function renderAnimatedParticles() {
+  const t = state.animTime;
+  const m = computeModel();
+
+  if (state.station === 2) {
+    const drawBeakerDots = (elId, x0, w, baseY, h, conc, dotCol) => {
+      const count = Math.max(2, Math.min(48, Math.round((conc / 120) * 34) + 2));
+      const padX = 10, padY = 8;
+      const effW = Math.max(10, w - padX * 2);
+      const effH = Math.max(8, h - padY * 2);
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        const s = DOT_SEEDS[i];
+        const dx = Math.sin(t * 1.4 + s.phase) * 3.5;
+        const dy = Math.cos(t * 1.2 + s.phase * 1.3) * 2.5;
+        const cx = x0 + padX + s.rx * effW + dx;
+        const cy = (baseY - h + padY) + s.ry * effH + dy;
+        html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${s.r.toFixed(1)}" fill="${dotCol}" opacity="0.86"/>`;
+      }
+      document.getElementById(elId).innerHTML = html;
+    };
+
+    const hA = Math.max(14, Math.min(188, (state.qUS / 30) * 188));
+    const hB = Math.max(14, Math.min(188, (state.qWW / 15) * 188));
+    const hC = Math.max(18, Math.min(214, (m.rawQDS / 45) * 214));
+
+    drawBeakerDots("s2DotsA", 68, 132, 366, hA, state.cUS, "#FEF08A");
+    drawBeakerDots("s2DotsB", 300, 132, 366, hB, state.cWW, "#FEF08A");
+    drawBeakerDots("s2DotsC", 560, 168, 366, hC, m.exactCDS, "#FFFBEB");
+
+    document.getElementById("s2PourLine").setAttribute("stroke-dashoffset", (-t * 36).toFixed(1));
+  }
+
+  if (state.station === 3) {
+    let html = "";
+    const usDots = Math.max(4, Math.min(22, Math.round(state.cUS * 0.45) + 4));
+    for (let i = 0; i < 10; i++) {
+      const p = ((t * 0.34 + i / 10) % 1);
+      const x = 44 + p * 468;
+      const y = 140 + (i % 4) * 26;
+      html += `<line x1="${x.toFixed(1)}" y1="${y}" x2="${(x + 22).toFixed(1)}" y2="${y}" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>`;
+    }
+    for (let i = 0; i < usDots; i++) {
+      const p = ((t * 0.28 + i / usDots) % 1);
+      const x = 44 + p * 468;
+      const y = 132 + ((i * 29) % 94);
+      html += `<circle cx="${x.toFixed(1)}" cy="${y}" r="3" fill="#FEF08A" opacity="0.85"/>`;
+    }
+
+    const wwDots = Math.max(6, Math.min(28, Math.round(state.cWW * 0.14) + 5));
+    for (let i = 0; i < wwDots; i++) {
+      const p = ((t * 0.42 + i / wwDots) % 1);
+      let x, y;
+      if (p < 0.6) {
+        const u = p / 0.6;
+        x = 174 + u * 238;
+        y = 354 + ((i * 17) % 26);
+      } else {
+        const u = (p - 0.6) / 0.4;
+        x = 412 + u * 104;
+        y = 366 - u * 134 + ((i % 3) - 1) * 7;
+      }
+      html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#FEF08A" stroke="#DC2626" stroke-width="0.9"/>`;
+    }
+
+    const dsDots = Math.max(6, Math.min(44, Math.round(m.exactCDS * 0.52) + 6));
+    for (let i = 0; i < dsDots; i++) {
+      const p = ((t * 0.36 + i / dsDots) % 1);
+      const x = 532 + p * 542;
+      const y = 162 + ((i * 37) % 110);
+      html += `<circle cx="${x.toFixed(1)}" cy="${y}" r="3.2" fill="#FFFBEB" opacity="0.9"/>`;
+    }
+    document.getElementById("s3FlowParticles").innerHTML = html;
+  }
+
+  if (state.station === 4) {
+    const isFlatPure = state.s4Preset === "flat_pure";
+    const isFlatEvap = state.s4Preset === "flat_evap";
+    const usH4 = Math.max(36, Math.min(132, 30 + (state.qUS / 20) * 102));
+    const dsBaseH4 = Math.max(36, Math.min(134, 30 + (m.effQDS / 22) * 100));
+    const dsH4 = isFlatPure ? Math.min(162, dsBaseH4 + 38) : dsBaseH4;
+    const baseLine4 = 298;
+
+    // Downstream moves visibly slower in flat_pure & flat_evap
+    const dsSpeedFactor = (isFlatPure || isFlatEvap) ? 0.36 : 1.0;
+
+    let html = "";
+    for (let i = 0; i < 10; i++) {
+      const p = ((t * 0.35 + i / 10) % 1);
+      const x = 44 + p * 308;
+      const y = (baseLine4 - usH4 + 12) + ((i * 23) % Math.max(12, usH4 - 22));
+      html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="#7DD3FC" opacity="0.75"/>`;
+    }
+    for (let i = 0; i < 5; i++) {
+      const p = ((t * 0.75 + i / 5) % 1);
+      const dropSpan = Math.max(16, baseLine4 - dsH4 - 78);
+      const y = 94 + p * dropSpan;
+      const x = 353 + (i % 3) * 7;
+      html += `<circle cx="${x}" cy="${y.toFixed(1)}" r="3.5" fill="#FEF08A"/>`;
+    }
+    const dsCount = Math.max(6, Math.min(48, Math.round(m.exactCDS * 0.65) + 5));
+    for (let i = 0; i < dsCount; i++) {
+      const p = ((t * 0.35 * dsSpeedFactor + i / dsCount) % 1);
+      const x = 368 + p * 380;
+      const y = (baseLine4 - dsH4 + 12) + ((i * 31) % Math.max(12, dsH4 - 22));
+      html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.1" fill="#FFFBEB" opacity="0.9"/>`;
+    }
+    document.getElementById("s4FlowDots").innerHTML = html;
+  }
+}
+
+// ==================== 5. ANIMATION LOOP ====================
+let lastTime = performance.now();
+function animate(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  if (state.playing) {
+    state.animTime += dt * state.speed;
+  }
+  renderAnimatedParticles();
+  requestAnimationFrame(animate);
+}
+
+// ==================== 6. QUIZ BUILDER ====================
+function buildQuiz() {
+  const list = document.getElementById("quizList");
+  list.innerHTML = QUIZ_DATA.map((item, idx) => `
+    <div class="quiz-card" id="qCard_${idx}">
+      <div class="quiz-q">${item.q}</div>
+      <div class="quiz-opts">
+        ${item.opts.map((opt, oi) => `<button type="button" class="quiz-opt-btn" data-qi="${idx}" data-oi="${oi}">${opt}</button>`).join("")}
+      </div>
+      <div class="quiz-fb" id="qFb_${idx}"></div>
+    </div>
+  `).join("");
+
+  list.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qi = Number(btn.dataset.qi), oi = Number(btn.dataset.oi);
+      const item = QUIZ_DATA[qi];
+      const card = document.getElementById(`qCard_${qi}`);
+      card.querySelectorAll(".quiz-opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+      const isOk = oi === item.ans;
+      btn.classList.add(isOk ? "correct" : "wrong");
+      if (isOk) quizSolved[qi] = true;
+
+      const fb = document.getElementById(`qFb_${qi}`);
+      fb.className = `quiz-fb show ${isOk ? "ok" : "err"}`;
+      fb.innerHTML = `
+        <div>${isOk ? item.fbOk : item.fbErr}</div>
+        <button type="button" class="btn-verify" data-verify="${qi}">回到沙盒親自驗證 ➔</button>
+      `;
+      fb.querySelector(".btn-verify").addEventListener("click", () => {
+        Object.assign(state, item.verify, { activeTab: "tab1" });
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const done = quizSolved.filter(Boolean).length;
+      document.getElementById("quizProgressTxt").textContent = `已完成 ${done} / ${QUIZ_DATA.length} 題`;
+      document.getElementById("quizProgressBar").style.width = `${(done / QUIZ_DATA.length) * 100}%`;
+    });
+  });
+}
+
+// ==================== 7. EVENT WIRING ====================
+document.getElementById("origQTrigger").addEventListener("click", () => {
+  document.getElementById("origQBox").classList.toggle("open");
+});
+
+document.querySelectorAll(".tab-btn").forEach(b => {
+  b.addEventListener("click", () => { state.activeTab = b.dataset.tab; render(); });
+});
+
+document.querySelectorAll("#stationSteps .station-btn").forEach(b => {
+  b.addEventListener("click", () => { state.station = Number(b.dataset.station); render(); });
+});
+
+document.getElementById("btnStepNext").addEventListener("click", () => {
+  state.station = state.station < 4 ? state.station + 1 : 1;
+  render();
+});
+
+document.getElementById("btnPlayPause").addEventListener("click", () => {
+  state.playing = !state.playing;
+  render();
+});
+
+document.getElementById("rngSpeed").addEventListener("input", e => {
+  state.speed = Number(e.target.value);
+  render();
+});
+
+// Station 1 Controls & SVG Clicks
+document.querySelectorAll("#s1StageBtns .opt-btn").forEach(b => {
+  b.addEventListener("click", () => { state.s1Stage = b.dataset.s1stage; render(); });
+});
+document.querySelectorAll("#s1FocusBtns .opt-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    if (state.s1Stage === "raw") state.s1Stage = "map";
+    state.s1Focus = b.dataset.s1focus;
+    render();
+  });
+});
+document.querySelectorAll("[data-s1pick]").forEach(el => {
+  el.addEventListener("click", () => {
+    const pick = el.dataset.s1pick;
+    if (state.s1Stage === "raw") state.s1Stage = "map";
+    state.s1Focus = state.s1Focus === pick ? "ALL" : pick;
+    render();
+  });
+});
+
+// Station 2 Beaker Sliders
+const resetDefaults = () => {
+  state.qUS = 15.0; state.cUS = 7.0; state.qWW = 2.0; state.cWW = 100.0;
+  state.evapLoss = 0; state.s4Preset = "standard";
+  render();
+};
+document.getElementById("rngVA").addEventListener("input", e => { state.qUS = Number(e.target.value); render(); });
+document.getElementById("rngCA").addEventListener("input", e => { state.cUS = Number(e.target.value); render(); });
+document.getElementById("rngVB").addEventListener("input", e => { state.qWW = Number(e.target.value); render(); });
+document.getElementById("rngCB").addEventListener("input", e => { state.cWW = Number(e.target.value); render(); });
+document.getElementById("btnResetS2").addEventListener("click", resetDefaults);
+
+// Station 3 River Sliders
+document.getElementById("rngQUS3").addEventListener("input", e => { state.qUS = Number(e.target.value); render(); });
+document.getElementById("rngCUS3").addEventListener("input", e => { state.cUS = Number(e.target.value); render(); });
+document.getElementById("rngQWW3").addEventListener("input", e => { state.qWW = Number(e.target.value); render(); });
+document.getElementById("rngCWW3").addEventListener("input", e => { state.cWW = Number(e.target.value); render(); });
+document.getElementById("btnResetS3").addEventListener("click", resetDefaults);
+
+// Station 4 Risk Presets & Sliders
+function applyS4Preset(key) {
+  state.s4Preset = key;
+  if (key === "standard" || key === "flat_pure") {
+    state.qUS = 15.0; state.cUS = 7.0; state.qWW = 2.0; state.cWW = 100.0; state.evapLoss = 0;
+  } else if (key === "drought") {
+    state.qUS = 3.0; state.cUS = 7.0; state.qWW = 2.0; state.cWW = 100.0; state.evapLoss = 0;
+  } else if (key === "flat_evap") {
+    state.qUS = 8.0; state.cUS = 7.0; state.qWW = 2.0; state.cWW = 100.0; state.evapLoss = 30;
+  } else if (key === "strict") {
+    state.qUS = 3.0; state.cUS = 7.0; state.qWW = 2.0; state.cWW = 20.0; state.evapLoss = 0;
+  }
+  render();
+}
+document.querySelectorAll("#s4PresetBtns .opt-btn").forEach(b => {
+  b.addEventListener("click", () => applyS4Preset(b.dataset.s4));
+});
+document.getElementById("rngQUS4").addEventListener("input", e => { state.s4Preset = "custom"; state.qUS = Number(e.target.value); render(); });
+document.getElementById("rngCWW4").addEventListener("input", e => { state.s4Preset = "custom"; state.cWW = Number(e.target.value); render(); });
+document.getElementById("rngEvap4").addEventListener("input", e => { state.s4Preset = "custom"; state.evapLoss = Number(e.target.value); render(); });
+
+// Tab 2 Branch Sync
+document.querySelectorAll("#branchToolbar .opt-btn").forEach(b => {
+  b.addEventListener("click", () => applyS4Preset(b.dataset.bpreset));
+});
+document.querySelectorAll("[data-bclick]").forEach(node => {
+  node.addEventListener("click", () => {
+    const k = node.dataset.bclick;
+    applyS4Preset(k);
+    const mapAcc = { standard: "bs1", flat_pure: "bs3", drought: "bs4", flat_evap: "bs3", strict: "bs2" };
+    const accEl = document.getElementById(mapAcc[k]);
+    if (accEl) accEl.classList.add("open");
+  });
+});
+
+// Accordions
+document.querySelectorAll("[data-acc]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById(btn.dataset.acc).classList.toggle("open");
+  });
+});
+
+window.onload = function () {
+  buildQuiz();
+  render();
+  requestAnimationFrame(animate);
+};
+
+// === [JS_APPEND_HERE] ===
+</script>
+</body>
+</html>
